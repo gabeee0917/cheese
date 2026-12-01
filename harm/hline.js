@@ -1,0 +1,129 @@
+/* ===== Harmony line: a second voice under or over the melody (double-stops) =====
+   In the key (diatonic), a fixed interval, or from the chord underneath; above or below; smooth movement that can hold a
+   note while the melody moves; only where you want it; playable string/fret pairs with other positions; ringing notes
+   count toward the two-note limit. The melody itself is never changed (pitch and rhythm). */
+function hzHL(){if(!hz.hl){let v={};try{v=JSON.parse(localStorage.getItem('guitarlab-hz-hl')||'{}')||{}}catch(e){}
+ hz.hl={voices:v.voices===2?2:1,side3:['below','around','above'].includes(v.side3)?v.side3:'below',fix3:['maj','min','q4','sus2','six3','cl'].includes(v.fix3)?v.fix3:'maj',space:v.space==='open'?'open':'close',pick:['triad','guide','colour'].includes(v.pick)?v.pick:'triad',mode:['key','fixed','chord','counter'].includes(v.mode)?v.mode:'key',ivl:v.ivl||'3',fix:v.fix||'4',dir:v.dir==='above'?'above':'below',wide:!!v.wide,hold:v.hold!==false,smooth:v.smooth!==false,skip:+v.skip||0,skipPass:!!v.skipPass}}return hz.hl}
+function hzHLSave(){try{localStorage.setItem('guitarlab-hz-hl',JSON.stringify(hz.hl))}catch(e){}}
+const HZ_HL_STEPS={3:2,4:3,5:4,6:5,8:7,10:9};
+const HZ_HL_FIX={m3:3,M3:4,P4:5,P5:7,m6:8,M6:9,P8:12};
+function hzScalePcs(){const {K,mode}=hzKey();return hzKP(K,mode)}
+function hzStepFrom(m,steps,dir){const sc=hzScalePcs();let x=m,c=0;while(c<steps){x+=dir;if(sc.includes(mod(x)))c++;if(Math.abs(x-m)>30)break}return x}
+function hzChordOfNote(i){const opt=curOpt();if(!opt||!opt.segs)return null;let si=-1;opt.segs.forEach((s,k)=>{if(s.start<=i)si=k});const sl=opt.slots[si];return sl?sl.ch:null}
+const HZ_OK=new Set([3,4,5,7,8,9,12,15,16,19,20,21]);
+/* candidate harmony pitches for melody note i */
+function hzHLCands(i,n){const h=hzHL(),d=h.dir==='above'?1:-1,m=n.m,out=[];
+ if(h.mode==='fixed'){const iv=HZ_HL_FIX[h.fix]||4;out.push(m+d*(iv+(h.wide&&iv<12?12:0)))}
+ else if(h.mode==='key'){const st=HZ_HL_STEPS[h.ivl]||2;out.push(hzStepFrom(m,st+(h.wide&&st<7?7:0),d));if(h.smooth&&st!==7){const inv=7-st;if(inv>0)out.push(hzStepFrom(m,inv+(h.wide?7:0),d))}}
+ else{const ch=hzChordOfNote(i),A=window.GuitarLabArrange;if(ch&&A){const pcs=A.chordPcs(ch);for(let k=1;k<=24;k++){const p=m+d*k;if(pcs.includes(mod(p))&&mod(p)!==mod(m)&&HZ_OK.has(k)&&(h.wide?k>=12:k<=9))out.push(p)}}if(!out.length){out.push(hzStepFrom(m,2,d));out.push(hzStepFrom(m,5,d))}}
+ return [...new Set(out)].filter(p=>p>=T[0]&&p<=T[5]+22&&Math.abs(p-m)!==6&&Math.abs(p-m)%12!==1&&Math.abs(p-m)%12!==11)}
+/* where to play a pair of pitches: strings next to each other, hand span ≤ 4 frets */
+function hzPairSpots(m,h,fixedMel){const out=[];for(let ms=0;ms<6;ms++){if(fixedMel&&ms!==fixedMel.s)continue;const mf=fixedMel&&ms===fixedMel.s?fixedMel.f:m-T[ms];if(mf<0||mf>22)continue;
+ for(let hs=0;hs<6;hs++){if(hs===ms)continue;if((h<m)!==(hs<ms)&&Math.abs(h-m)<12)continue;const hf=h-T[hs];if(hf<0||hf>22)continue;const fr=[mf,hf].filter(f=>f>0),span=fr.length>1?Math.max(...fr)-Math.min(...fr):0;if(span>4)continue;
+  const gap=Math.abs(hs-ms);out.push({ms,mf,hs,hf,cost:(gap-1)*2.2+span*.6+(Math.max(mf,hf)>12?2:0)+(mf===0||hf===0?-.3:0)})}}return out.sort((a,b)=>a.cost-b.cost)}
+function hzRingAt(t,except){const tm=hzTiming(),out=[];tm.forEach(o=>{if(o.t>=t-1e-6)return;(o.n.with||[]).forEach(e=>{if(e===except)return;if(o.t+(e.len||o.n.len)>t+1e-6)out.push({s:e.s,e,o})});if(o.n.ring>o.n.len&&o.t+o.n.ring>t+1e-6&&!tm.some(q=>q.t>o.t+1e-6&&q.t<=t+1e-6&&(q.n.s===o.n.s||(q.n.with||[]).some(e=>e.s===o.n.s))))out.push({s:o.n.s,ringMel:true,o});if(o.n.x&&o.n.x.lr){const nx=tm.find(q=>q.t>o.t+1e-6&&(q.n.s===o.n.s||(q.n.with||[]).some(e=>e.s===o.n.s)));if(!nx||nx.t>t+1e-6)out.push({s:o.n.s,lr:true,o})}});return out}
+function hzAddHarmony(scope){const h=hzHL();if(h.voices===2)return hzAddHarmony3(scope);if(h.mode==='counter')return hzAddCounter(scope);const sel=hzSelNotes(),tm=hzTiming(),targets=new Set(scope==='sel'&&sel.length?sel:hz.notes);if(!hz.notes.length){hzSay('Add a melody first.');return}
+ if(h.mode==='chord'&&!curOpt()){hzCompute()}hzSnapshot();let added=0,held=0,skipped=0,moved=0,ring=0,prev=null;const why={};
+ tm.forEach(o=>{const n=o.n,i=o.i;if(!targets.has(n)){prev=null;return}n.with=(n.with||[]).filter(e=>!e.gen);if(!n.with.length)delete n.with;
+  const x=n.x||{};if(x.dead||x.perc||x.harm){skipped++;why.muted=1;prev=null;return}if(n.len<h.skip-1e-6){skipped++;why.short=1;prev=null;return}
+  if(h.skipPass){const ch=hzChordOfNote(i),A=window.GuitarLabArrange;if(ch&&A&&!A.chordPcs(ch).includes(mod(n.m))){skipped++;why.pass=1;prev=null;return}}
+  if(hzW(n)){skipped++;why.own=1;prev=null;return}
+  const rings=hzRingAt(o.t).filter(r=>r.s!==n.s&&!(prev&&r.e===prev.e));if(rings.length){ring++;prev=null;return}
+  const cands=hzHLCands(i,n);if(!cands.length){skipped++;why.none=1;prev=null;return}
+  // hold the previous harmony note if it still fits under the new melody note
+  if(h.hold&&prev&&prev.e&&prev.e.s!==n.s){const hp=prev.e.m,iv=Math.abs(n.m-hp),side=h.dir==='above'?hp>n.m:hp<n.m,fits=h.mode==='chord'?(()=>{const ch=hzChordOfNote(i),A=window.GuitarLabArrange;return ch&&A&&A.chordPcs(ch).includes(mod(hp))})():hzScalePcs().includes(mod(hp));const fr=[prev.e.f,n.f].filter(f=>f>0),span=fr.length>1?Math.max(...fr)-Math.min(...fr):0;
+   if(side&&HZ_OK.has(iv)&&fits&&n.m!==prev.m&&span<=4&&h.mode!=='fixed'){prev.e.len=+(o.t+n.len-prev.t).toFixed(4);held++;prev={...prev,m:n.m};return}}
+  // pick the smoothest candidate
+  const ref=prev?prev.e.m:null;let best=null;for(const p of cands){const sp=hzPairSpots(n.m,p,hzJoined(i)||hz.lock?{s:n.s,f:n.f}:null);if(!sp.length)continue;const keep=sp.find(q=>q.ms===n.s);const pick=keep&&keep.cost<=sp[0].cost+2.5?keep:sp[0];const c=(ref!=null?Math.abs(p-ref)*.5:0)+cands.indexOf(p)*1.2+pick.cost*.4+(pick.ms!==n.s?3:0);if(!best||c<best.c)best={c,p,sp:pick}}
+  if(!best){skipped++;why.reach=1;prev=null;return}if(best.sp.ms!==n.s){n.s=best.sp.ms;n.f=best.sp.mf;moved++}
+  const e={s:best.sp.hs,f:best.sp.hf,m:best.p,len:n.len,gen:true};n.with=[...(n.with||[]),e];added++;prev={e,t:o.t,m:n.m}});
+ hzChanged();const notes=[];if(why.own)notes.push('notes that already have notes with them were left as they are');if(ring)notes.push(`${ring} note${ring>1?'s':''} already had a note ringing under ${ring>1?'them':'it'} (that counts as the second note)`);if(why.short)notes.push('short notes were skipped');if(why.pass)notes.push('passing notes were skipped');if(why.muted)notes.push('muted notes and harmonics were skipped');if(why.reach)notes.push('some harmony notes couldn’t be reached comfortably');
+ hzSay(`Harmony line: ${added} note${added===1?'':'s'} added${held?`, ${held} held while the melody moves`:''}${moved?`, ${moved} melody note${moved>1?'s':''} moved to another string (same pitch) so the pair fits your hand`:''}.${notes.length?' '+notes.join('; ')+'.':''} Click any harmony note to change it, or Remove to clear them.`)}
+function hzRemoveHarmony(scope){const sel=hzSelNotes(),targets=new Set(scope==='sel'&&sel.length?sel:hz.notes);let k=0;hzSnapshot();hz.notes.forEach(n=>{if(!targets.has(n)||!n.with)return;const b=n.with.length;n.with=n.with.filter(e=>!e.gen);k+=b-n.with.length;if(!n.with.length)delete n.with});if(!k){hz.hist.pop();hzSay('There’s no harmony line there to remove.');return}hzChanged();hzSay(`Removed ${k} harmony note${k>1?'s':''}. Your melody is untouched.`)}
+/* other places on the neck for the same stack (same pitches) */
+function hzStackSpots(n){const ps=[n.m,...n.with.map(e=>e.m)],out=[];const rec=(k,used,acc)=>{if(k===ps.length){const fr=acc.map(a=>a.f).filter(f=>f>0),span=fr.length>1?Math.max(...fr)-Math.min(...fr):0;if(span<=4){const avg=fr.length?fr.reduce((a,b)=>a+b,0)/fr.length:0;out.push({acc:acc.slice(),cost:avg+span*.5,key:acc.map(a=>a.s+':'+a.f).join(',')})}return}
+ for(let s=0;s<6;s++){if(used&(1<<s))continue;const f=ps[k]-T[s];if(f<0||f>22)continue;acc.push({s,f});rec(k+1,used|(1<<s),acc);acc.pop()}};rec(0,0,[]);return out.sort((a,b)=>a.cost-b.cost)}
+function hzOtherPosition(){const n=hz.notes[hz.sel];if(!n||!hzW(n)){hzSay('Select a note that has notes played with it (a double-stop or chord).');return}if(hzJoined(hz.sel)){hzSay('This note is joined to its neighbour by a hammer-on, slide or tie, so it has to stay on its string.');return}
+ const sp=hzStackSpots(n);if(sp.length<2){hzSay('That’s the only comfortable place to play these notes.');return}const cur=[n,...n.with].map(x=>x.s+':'+x.f).join(','),i=sp.findIndex(x=>x.key===cur),nx=sp[(i+1)%sp.length];hzSnapshot();
+ [n,...n.with].forEach((x,k)=>{x.s=nx.acc[k].s;x.f=nx.acc[k].f});n._m=n.m;hzChanged();hzHear(n);const fr=nx.acc.map(a=>a.f);hzSay(`Position ${(sp.indexOf(nx))+1} of ${sp.length}: frets ${Math.min(...fr)}–${Math.max(...fr)}. Same notes, different place on the neck.`)}
+/* lock the melody: you can still change the harmony and how notes are played */
+function hzLockBlock(){if(!hz.lock)return false;hzSay('Your line is locked (🔒). Unlock it in the Harmony line box to change the melody; you can still change the harmony notes and techniques.');return true}
+function hzHLCard(){let d=$('hzHL');if(d)return d;d=document.createElement('details');d.className='hzHL';d.id='hzHL';const sm=document.createElement('summary');sm.innerHTML='<b>Harmony line</b><span>Add a second voice (double-stops) or two (3-part harmony) under your melody</span>';d.append(sm);
+ const body=el('div','hzHLBody');const h=hzHL();const set=(k,v)=>{h[k]=v;hzHLSave();hzHLSync()};
+ const seg=(id,opts,key)=>{const g=el('div','hzSeg mini');g.id=id;opts.forEach(([v,t,tip])=>{const b=btn(t,'hzSegBtn',()=>set(key,v),tip);b.dataset.v=v;g.append(b)});return g};
+ const row=(lab,...kids)=>{const r=el('div','hzHLRow');r.append(el('span','hzHLLab',lab),...kids);return r};
+ body.append(row('Voices',seg('hzHLVoices',[[1,'1 voice','Double-stops: the melody plus one harmony note'],[2,'2 voices','3-part harmony: the melody plus two harmony notes, like the close harmony of This Boy or Because']],'voices')),row('Harmony from',seg('hzHLMode',[['key','In the key','Each note gets the note a 3rd (or 4th, 5th, 6th…) away inside the key: the classic double-stop sound'],['fixed','Fixed interval','The same exact distance every time (parallel): shiny and modern'],['chord','From the chord','A note from the chord underneath each melody note, picked to move smoothly'],['counter','Counter-melody','A second line of its own: it moves when your melody holds and holds when your melody moves, mostly in the opposite direction (Scarborough Fair / Canticle)']],'mode')),
+  row('Interval',seg('hzHLIvl',[['3','3rd'],['4','4th'],['5','5th'],['6','6th'],['8','Octave'],['10','10th']],'ivl'),seg('hzHLFix',[['m3','♭3'],['M3','3'],['P4','4'],['P5','5'],['m6','♭6'],['M6','6'],['P8','8']],'fix'),el('small','hzHLChordNote','Chord tones are chosen for you, closest to the last harmony note.')),
+  row('Shape',seg('hzHLFix3',[['maj','Major triads','The melody is the 5th of a major triad every time'],['min','Minor triads','The melody is the 5th of a minor triad every time'],['six3','6th chords','A 4th and a 6th under every note: gliding first-inversion triads (the oldest parallel harmony there is, and a Beatles backing-vocal favourite)'],['q4','Stacked 4ths','Two 4ths under every note: open and modern'],['sus2','Sus2 shapes','A 4th and a 5th: hollow and bright'],['cl','Clusters','A 2nd and a 5th under every note: the close rub of Joni Mitchell and Radiohead']],'fix3'),el('small','hzHL3Note','Close triads from the key around every note: the classic 3-part sound.')),
+  row('Chord notes',seg('hzHLPick',[['triad','Root, 3, 5','The plain notes of the chord: strong and settled'],['guide','3 & 7','The two notes that say what kind of chord it is (the 3rd and 7th): the rich, smooth shells of jazz and Burt Bacharach'],['colour','Colours','The chord’s colour notes (9, 11, 13) with a 3rd or 7th: dreamy, like Jobim, Joni Mitchell and Radiohead']],'pick')),
+  row('Spacing',seg('hzHLSpace',[['close','Close','All three notes within an octave: tight, like This Boy or Because'],['open','Spread out','The middle voice moves an octave away so the three notes spread across the strings: open and ringing, like Simon & Garfunkel or fingerpicked folk']],'space')),
+  row('Side',seg('hzHLDir',[['below','Below the melody'],['above','Above the melody']],'dir'),seg('hzHLSide3',[['below','Both below (melody on top)'],['around','One above, one below'],['above','Both above']],'side3'),hzChk('hzHLWide','An octave further away',h.wide,c=>set('wide',c))),
+  row('Movement',hzChk('hzHLSmooth','Smooth (switch 3rds↔6ths, 4ths↔5ths to move less)',h.smooth,c=>set('smooth',c)),hzChk('hzHLHold','Hold a note while the melody moves',h.hold,c=>set('hold',c))),
+  row('Leave space',hzSel('hzHLSkip',[[0,'Harmonize every note'],[.5,'Skip notes shorter than ½ beat'],[1,'Skip notes shorter than 1 beat'],[2,'Only notes of 2 beats or more']],h.skip,v=>set('skip',+v)),hzChk('hzHLPass','Skip passing notes',h.skipPass,c=>set('skipPass',c))));
+ const acts=el('div','hzHLActs');acts.append(btn('Add to the selected notes','btn small primary',()=>hzAddHarmony('sel'),'Harmonize only the notes you’ve selected (drag a box around a phrase)'),btn('Add to the whole line','btn small',()=>hzAddHarmony('all'),'Harmonize every note'),btn('Remove','btn small',()=>hzRemoveHarmony(hzSelNotes().length?'sel':'all'),'Remove the harmony notes (from the selection, or everywhere)'),btn('⇄ Other position','btn small',hzOtherPosition,'Same notes, another place on the neck (for the selected double-stop)'));
+ const lk=hzChk('hzLock','🔒 Lock my line',hz.lock,c=>{hz.lock=c;hzSay(c?'Your line is locked: the melody can’t be moved or changed, but harmony notes and techniques still can.':'Your line is unlocked.');hzRenderTL()});acts.append(lk);
+ body.append(acts,el('p','hzHLTip','Tip: select a phrase first (drag a box on the tab) to harmonize just that part. Harmony notes are the light boxes; click one to move it, stretch it, or delete it. Notes already ringing count as the second note.'));d.append(body);
+ const tools=$('hzNoteTools');tools.after(d);hzHLSync();return d}
+function hzHLSync(){const h=hzHL();const on=(id,v)=>{const g=$(id);if(g)g.querySelectorAll('.hzSegBtn').forEach(b=>{b.classList.toggle('on',b.dataset.v===String(v));b.setAttribute('aria-pressed',String(b.dataset.v===String(v)))})};on('hzHLMode',h.mode);on('hzHLIvl',h.ivl);on('hzHLFix',h.fix);on('hzHLDir',h.dir);on('hzHLVoices',h.voices);on('hzHLSide3',h.side3);on('hzHLFix3',h.fix3);on('hzHLSpace',h.space);on('hzHLPick',h.pick);const pkr=$('hzHLPick')&&$('hzHLPick').closest('.hzHLRow');if(pkr)pkr.hidden=!(h.voices===2&&h.mode==='chord');const spr=$('hzHLSpace')&&$('hzHLSpace').closest('.hzHLRow');if(spr)spr.hidden=h.voices!==2;const two=h.voices===2,sh=(id,v)=>{const g=$(id);if(g)g.hidden=!v};sh('hzHLDir',!two);sh('hzHLSide3',two);sh('hzHLFix3',two&&h.mode==='fixed');const n3=document.querySelector('#hzHL .hzHL3Note');if(n3){n3.hidden=!(two&&h.mode==='key');n3.textContent=h.space==='open'?'Triads from the key around every note, spread across the strings so they ring.':'Close triads from the key around every note: the classic 3-part sound.'}const fr=$('hzHLFix3')&&$('hzHLFix3').closest('.hzHLRow');if(fr)fr.hidden=!two||h.mode==='chord';const wd=$('hzHLWide');if(wd)wd.closest('label').hidden=two;const mvr=$('hzHLHold')&&$('hzHLHold').closest('.hzHLRow');if(mvr)mvr.hidden=two;const cb=document.querySelector('#hzHLMode .hzSegBtn[data-v="counter"]');if(cb)cb.hidden=two;if(two&&h.mode==='counter'){h.mode='key';hzHLSave();on('hzHLMode','key')}const ctr=h.mode==='counter'&&!two;const ivr2=$('hzHLIvl')&&$('hzHLIvl').closest('.hzHLRow');if(ctr&&ivr2)ivr2.hidden=true;if(ctr&&mvr)mvr.hidden=true;
+ const iv=$('hzHLIvl'),fx=$('hzHLFix'),cn=document.querySelector('#hzHL .hzHLChordNote');if(iv)iv.hidden=h.mode!=='key'||two;if(fx)fx.hidden=h.mode!=='fixed'||two;const ivr=iv&&iv.closest('.hzHLRow');if(ivr)ivr.hidden=two&&h.mode!=='chord'?true:false;if(cn)cn.hidden=h.mode!=='chord';const sm=$('hzHLSmooth');if(sm)sm.closest('label').hidden=h.mode!=='key';const lk=$('hzLock');if(lk)lk.checked=!!hz.lock}
+/* ===== 3-part harmony: the melody plus two voices (close harmony, parallel shapes, or from the chord) ===== */
+const HZ_FIX3={maj:[-3,-7],min:[-4,-7],six3:[-5,-9],q4:[-5,-10],sus2:[-5,-7],cl:[-2,-7]};
+function hzTriadOptions(i,n){const h=hzHL(),base=hzTriadOptionsBase(i,n);if(h.space!=='open')return base;const m=n.m;
+ return base.map(o=>{const v=o.v.slice().sort((a,b)=>a-b);let w;if(h.side3==='above')w=[v[0],v[1]+12];else if(h.side3==='around')w=[v[0]-12,v[1]];else w=[v[1]-12,v[0]];return {...o,v:w.sort((a,b)=>a-b)}}).filter(o=>o.v.every(p=>Math.abs(p-m)<=24))}
+/* 3-part from the chord: guide tones (3 & 7) or colour notes (9, 11, 13) under the melody */
+function hzPickNotes(ch,pcs,mpc,pick){const iv=p=>mod(p-ch.r),has=x=>pcs.some(p=>iv(p)===x),pcOf=x=>mod(ch.r+x);const q=ch.q;
+ const third=has(4)?4:has(3)?3:has(5)?5:has(2)?2:null,sev=has(10)?10:has(11)?11:has(9)?9:null;
+ const dom=['7','9','11','13','7b9','7#9','7sus4','7#5'].includes(q),min=/^m(?!aj)/.test(q)||q==='min',dim=/dim|b5/.test(q)||q==='aug';
+ const ten=dim?[]:dom?[2,9,6]:min?[2,5]:[2,9,6];const okT=x=>ten.includes(x)&&mod(pcOf(x)-mpc)!==1&&mod(mpc-pcOf(x))!==1;
+ const pickFrom=(list)=>{const o=[];for(const x of list){if(x==null)continue;const p=pcOf(x);if(p!==mpc&&!o.includes(p)&&mod(p-mpc)!==1&&mod(mpc-p)!==1)o.push(p);if(o.length===2)break}return o.length===2?o:null};
+ if(pick==='guide')return pickFrom([third,sev,7,0]);
+ return pickFrom([...ten.filter(okT),third,sev])}
+function hzTriadOptionsBase(i,n){const h=hzHL(),m=n.m,mpc=mod(m),out=[];const place=(pcs)=>{const others=pcs.filter(p=>p!==mpc);if(others.length<2)return;const [a,b]=others;
+  const below=p=>{let x=m-1;while(mod(x)!==p)x--;return x},above=p=>{let x=m+1;while(mod(x)!==p)x++;return x};
+  if(h.side3==='below'){const xa=below(a),xb=below(b);const lo=Math.min(xa,xb),hi=Math.max(xa,xb);out.push([lo,hi])}
+  else if(h.side3==='above'){const xa=above(a),xb=above(b);out.push([Math.min(xa,xb),Math.max(xa,xb)])}
+  else{out.push([below(a),above(b)]);out.push([below(b),above(a)])}};
+ if(h.mode==='fixed'){const iv=HZ_FIX3[h.fix3]||HZ_FIX3.maj;const d=h.side3==='above'?-1:1;out.push(iv.map(x=>m+x*d).sort((p,q)=>p-q));return out.map(v=>({v,fit:0}))}
+ const ch=h.mode==='chord'?hzChordOfNote(i):null,A=window.GuitarLabArrange;
+ if(ch&&A&&h.pick!=='triad'&&h.voices===2){const pcs=A.chordPcs(ch);const g=hzPickNotes(ch,pcs,mpc,h.pick);if(g){place([mpc,...g]);if(out.length)return out.map(v=>({v,fit:2}))}}
+ if(ch&&A){const pcs=A.chordPcs(ch);if(pcs.includes(mpc)){const tri=[mpc];const pref=[...pcs].sort((p,q)=>{const r=x=>mod(x-ch.r);const rank={0:0,3:1,4:1,7:2,10:3,11:3,9:3,2:4,5:4}; return (rank[r(p)]??5)-(rank[r(q)]??5)});for(const p of pref){if(tri.length>=3)break;if(!tri.includes(p))tri.push(p)}place(tri);if(pcs.length>3){const alt=[mpc,...pcs.filter(p=>p!==mpc&&p!==ch.r)].slice(0,3);place(alt)}return out.map(v=>({v,fit:2}))}}
+ // close triads from the key that contain the melody note
+ const sc=hzScalePcs(),{K}=hzKey(),chNow=hzChordOfNote(i),cp=chNow&&A?A.chordPcs(chNow):null;
+ sc.forEach(r=>{const idx=sc.indexOf(r),tri=[r,sc[(idx+2)%7],sc[(idx+4)%7]];if(!tri.includes(mpc))return;const before=out.length;place(tri);const dim=mod(tri[1]-r)===3&&mod(tri[2]-r)===6;for(let k=before;k<out.length;k++)out[k]={v:out[k],fit:(cp?tri.filter(p=>cp.includes(p)).length:0)-(dim?1.5:0)+(r===K?.3:0)}});
+ return out.map(o=>o.v?o:{v:o,fit:0})}
+function hzTrioSpots(m,hs,fixedMel){const pts=[m,...hs].map((p,k)=>({p,k})).sort((a,b)=>a.p-b.p);const out=[];
+ const rec=(j,used,acc)=>{if(j===pts.length){const fr=acc.map(x=>x.f).filter(f=>f>0),span=fr.length>1?Math.max(...fr)-Math.min(...fr):0;if(span>4)return;const strs=acc.map(x=>x.s);let gaps=0;for(let q=1;q<strs.length;q++)gaps+=strs[q]-strs[q-1]-1;const mel=acc.find(x=>x.k===0);out.push({acc:acc.slice(),cost:gaps*1.5+span*.6+(Math.max(...acc.map(x=>x.f))>12?2:0)-acc.filter(x=>x.f===0).length*.3,mel});return}
+  const lastS=acc.length?acc.at(-1).s:-1;for(let s=lastS+1;s<6;s++){const f=pts[j].p-T[s];if(f<0||f>20)continue;if(pts[j].k===0&&fixedMel&&(s!==fixedMel.s))continue;acc.push({s,f,k:pts[j].k,p:pts[j].p});rec(j+1,used,acc);acc.pop()}};
+ rec(0,null,[]);return out.sort((a,b)=>a.cost-b.cost)}
+function hzAddHarmony3(scope){const h=hzHL(),sel=hzSelNotes(),tm=hzTiming(),targets=new Set(scope==='sel'&&sel.length?sel:hz.notes);if(!hz.notes.length){hzSay('Add a melody first.');return}
+ if(h.mode==='chord'&&!curOpt())hzCompute();hzSnapshot();let added=0,skipped=0,moved=0,ring=0,prev=null;const why={};
+ tm.forEach(o=>{const n=o.n,i=o.i;if(!targets.has(n)){prev=null;return}n.with=(n.with||[]).filter(e=>!e.gen);if(!n.with.length)delete n.with;
+  const x=n.x||{};if(x.dead||x.perc||x.harm){skipped++;why.muted=1;prev=null;return}if(n.len<h.skip-1e-6){skipped++;why.short=1;prev=null;return}
+  if(h.skipPass){const ch=hzChordOfNote(i),A=window.GuitarLabArrange;if(ch&&A&&!A.chordPcs(ch).includes(mod(n.m))){skipped++;why.pass=1;prev=null;return}}
+  if(hzW(n)){skipped++;why.own=1;prev=null;return}if(hzRingAt(o.t).filter(r=>r.s!==n.s).length){ring++;prev=null;return}
+  const opts=hzTriadOptions(i,n).filter(o2=>o2.v.every(p=>p>=T[0]&&p<=T[5]+20&&Math.abs(p-n.m)%12!==0));if(!opts.length){skipped++;why.none=1;prev=null;return}
+  const fixedMel=hzJoined(i)||hz.lock?{s:n.s,f:n.f}:null;let best=null;
+  for(const o2 of opts){const sp=hzTrioSpots(n.m,o2.v,fixedMel);if(!sp.length)continue;const keep=sp.find(q=>q.mel.s===n.s);const pick=keep&&keep.cost<=sp[0].cost+2.5?keep:sp[0];
+   const lead=prev?o2.v.reduce((a,p,k)=>a+Math.min(7,Math.abs(p-prev.v[k])),0):0;const par=prev&&prev.v.every((p,k)=>o2.v[k]-p===n.m-prev.m)&&h.mode!=='fixed'?.4:0;
+   const c=lead*.45+pick.cost*.5-o2.fit*1.2+(pick.mel.s!==n.s?3:0)+par;if(!best||c<best.c)best={c,v:o2.v,sp:pick}}
+  if(!best){skipped++;why.reach=1;prev=null;return}if(best.sp.mel.s!==n.s){n.s=best.sp.mel.s;n.f=best.sp.mel.f;moved++}
+  const es=best.sp.acc.filter(q=>q.k!==0).map(q=>({s:q.s,f:q.f,m:q.p,len:n.len,gen:true}));n.with=[...(n.with||[]),...es];added++;prev={v:best.v,m:n.m}});
+ hzChanged();const notes=[];if(why.own)notes.push('notes that already have notes with them were left as they are');if(ring)notes.push(`${ring} note${ring>1?'s':''} already had a note ringing under ${ring>1?'them':'it'}`);if(why.short)notes.push('short notes were skipped');if(why.pass)notes.push('passing notes were skipped');if(why.muted)notes.push('muted notes and harmonics were skipped');if(why.reach)notes.push('some chords couldn’t be reached comfortably');
+ const side={below:'under',around:'around',above:'over'}[h.side3];hzSay(`3-part harmony: ${added} note${added===1?'':'s'} now have two voices ${side} the melody${moved?`, ${moved} melody note${moved>1?'s':''} moved to another string (same pitch) so the shape fits your hand`:''}.${notes.length?' '+notes.join('; ')+'.':''} Click any harmony note to change it, or Remove to clear them.`)}
+
+/* ===== Counter-melody: its own line, moving against yours (Simon & Garfunkel's Canticle, Beatles backing lines) ===== */
+function hzAddCounter(scope){const h=hzHL(),sel=hzSelNotes(),tm=hzTiming(),targets=new Set(scope==='sel'&&sel.length?sel:hz.notes);if(!hz.notes.length){hzSay('Add a melody first.');return}
+ if(!curOpt())hzCompute();hzSnapshot();const A=window.GuitarLabArrange,d=h.dir==='above'?1:-1;let added=0,held=0,skipped=0,cur=null,pm=null;
+ const OKI=new Set([3,4,8,9,15,16,20,21]),FINE=new Set([5,7,12,19]);
+ tm.forEach((o,k)=>{const n=o.n,i=o.i;if(!targets.has(n)){cur=null;pm=null;return}n.with=(n.with||[]).filter(e=>!e.gen);if(!n.with.length)delete n.with;
+  const x=n.x||{};if(x.dead||x.perc||x.harm||hzW(n)){skipped++;cur=null;pm=n.m;return}if(hzRingAt(o.t).filter(r=>r.s!==n.s&&!(cur&&r.e===cur.e)).length){skipped++;cur=null;pm=n.m;return}
+  const ch=hzChordOfNote(i),pcs=ch&&A?A.chordPcs(ch):hzScalePcs(),mv=pm==null?0:n.m-pm;
+  // hold: the melody moves (by step, quickly) and the held note still sounds good against it
+  if(cur&&cur.e.s!==n.s&&mv!==0&&Math.abs(mv)<=2&&n.len<=1.5){const iv=Math.abs(n.m-cur.p);const fr=[cur.e.f,n.f].filter(f=>f>0),span=fr.length>1?Math.max(...fr)-Math.min(...fr):0;if((OKI.has(iv)||FINE.has(iv))&&iv%12!==0&&span<=4&&(d<0?cur.p<n.m:cur.p>n.m)){cur.e.len=+(o.t+n.len-cur.t).toFixed(4);held++;pm=n.m;return}}
+  const cands=[],SC=hzScalePcs();for(let q=n.m+d*3;Math.abs(q-n.m)<=17;q+=d){if(!pcs.includes(mod(q))&&!(SC.includes(mod(q))&&n.len<=1))continue;const iv=Math.abs(q-n.m);if(!(OKI.has(iv)||FINE.has(iv))||iv%12===0)continue;cands.push(q)}
+  let best=null;for(const q of cands){const sp=hzPairSpots(n.m,q,hzJoined(i)||hz.lock?{s:n.s,f:n.f}:null);if(!sp.length)continue;const keep=sp.find(z=>z.ms===n.s);const pick=keep&&keep.cost<=sp[0].cost+2.5?keep:sp[0];
+   let c=pick.cost*.4+(pick.ms!==n.s?3:0);if(cur){const step=q-cur.p;c+=Math.abs(step)>5?2.5+Math.abs(step)*.2:Math.abs(step)*.25;if(step===0)c+=mv===0?2.6:1.4;if(mv&&step&&Math.sign(step)===-Math.sign(mv))c-=2.6;if(!mv&&step&&Math.abs(step)<=2)c-=.8;if(mv&&step&&Math.sign(step)===Math.sign(mv)&&FINE.has(Math.abs(q-n.m))&&FINE.has(Math.abs(cur.p-pm)))c+=3}
+   {const iv=Math.abs(q-n.m);if([8,9,15,16].includes(iv))c-=1.1;else if(OKI.has(iv))c-=.2}if(!pcs.includes(mod(q)))c+=.9;if(!best||c<best.c)best={c,q,sp:pick}}
+  if(!best){skipped++;cur=null;pm=n.m;return}if(best.sp.ms!==n.s){n.s=best.sp.ms;n.f=best.sp.mf}
+  const e={s:best.sp.hs,f:best.sp.hf,m:best.q,len:n.len,gen:true};n.with=[...(n.with||[]),e];added++;cur={e,p:best.q,t:o.t};pm=n.m});
+ hzChanged();hzSay(`Counter-melody: ${added} note${added===1?'':'s'}, ${held} held while your melody moves. It moves mostly against your line; click any of its notes to change it, or Remove to clear it.`)}

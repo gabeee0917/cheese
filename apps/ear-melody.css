@@ -1,0 +1,22 @@
+/* Sing: the Sing test and the Melody checker */
+.sing-modes { margin-bottom: 14px; }
+.sing-modes button { padding: 8px 6px; font-size: 13.5px; }
+.mc-target { gap: 4px; }
+.mc-move { display: inline-flex; flex-direction: column; align-items: center; min-width: 26px; color: var(--ink-3); line-height: 1.05; }
+.mc-move b { font-size: 15px; font-weight: 700; color: var(--accent); }
+.mc-move small { font-size: 10.5px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.mc-target.long .mc-move { min-width: 20px; }
+.mc-target.long .st-chip { min-width: 38px; padding: 5px 5px 4px; }
+.mc-target.long .st-chip-deg { font-size: 20px; }
+.mc-chip .st-chip-sub { font-variant-numeric: tabular-nums; }
+.mc-steps .st-step span:last-child { line-height: 1.4; }
+.mc-drift { font-size: 13px; color: var(--ink-2); margin-top: 10px; line-height: 1.45; }
+.mc-how { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--gl-fill, var(--seg-bg)); }
+.mc-how-title { font-size: 12px; font-weight: 650; color: var(--ink-2); letter-spacing: .02em; }
+.mc-how ol { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+.mc-how li { margin: 3px 0; }
+.mc-tally .st-tcell b { font-size: 13px; }
+@media (max-width: 380px) {
+  .sing-modes button { font-size: 12.5px; padding: 7px 3px; }
+  .mc-move small { font-size: 9.5px; }
+}

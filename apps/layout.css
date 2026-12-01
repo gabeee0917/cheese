@@ -1,0 +1,33 @@
+/* Wider screens: the tools use the room the way the site's pages do,
+   question on the left, answering on the right. Phones keep one column. */
+.gl-cols { display: block; }
+@media (min-width: 900px) {
+  .gl-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
+  .gl-col > :first-child { margin-top: 0 !important; }
+  .gl-col.gl-b > #inputArea > :first-child:not([hidden]) { margin-top: 0; }
+
+  /* Ear studio */
+  [data-gl-embed="ear"] #view-train .qcard, [data-gl-embed="ear"] #pitchRun .qcard, [data-gl-embed="ear"] #warmRun .qcard { min-height: 250px; display: flex; flex-direction: column; justify-content: center; }
+  [data-gl-embed="ear"] .gl-b .pad { margin-top: 0; }
+  [data-gl-embed="ear"] #view-stats, [data-gl-embed="ear"] #view-settings { columns: 2 380px; column-gap: 28px; }
+  [data-gl-embed="ear"] #view-stats > *, [data-gl-embed="ear"] #view-settings > * { break-inside: avoid; }
+  [data-gl-embed="ear"] #view-settings > .group:first-child, [data-gl-embed="ear"] #view-stats > :first-child { margin-top: 0; }
+  [data-gl-embed="ear"] #view-sounds { max-width: 980px; }
+  [data-gl-embed="ear"] .phome { max-width: 720px; }
+
+  /* Theory Quizzer */
+  [data-gl-embed="quiz"] #quizBody .qcard { min-height: 260px; }
+  [data-gl-embed="quiz"] .levels { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  [data-gl-embed="quiz"] .start { max-width: 980px; }
+  [data-gl-embed="quiz"] #view-progress, [data-gl-embed="quiz"] #view-settings { columns: 2 380px; column-gap: 28px; }
+  [data-gl-embed="quiz"] #view-progress > *, [data-gl-embed="quiz"] #view-settings > * { break-inside: avoid; }
+  [data-gl-embed="quiz"] #view-progress > :first-child, [data-gl-embed="quiz"] #view-settings > :first-child { margin-top: 0; }
+
+  /* Key Chain */
+  [data-gl-embed="keychain"] .gl-cols + .gl-cols { margin-top: 18px; }
+  [data-gl-embed="keychain"] .gl-b > .group-head:first-child { padding-top: 0; }
+  [data-gl-embed="keychain"] .gl-a > .card:last-child { margin-bottom: 0; }
+}
+@media (min-width: 900px) {
+  [data-gl-embed="quiz"] #view-explore { max-width: 940px; }
+}

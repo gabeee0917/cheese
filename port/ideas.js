@@ -1,0 +1,42 @@
+I('ts-chain-tray','transLab',['lead','theory'],2,15,'Turn your chord tray into one melody',
+ 'Stop going chord, fill, chord, fill: hear one line that travels through the whole progression.',
+ ['In Chord shapes, add three or four shapes to the chord tray (for example C, A minor, F, G).','Press Connect them with a melody. It opens Fills & connections and writes a line through every change.','Press Play and listen with the chords: each fill starts on the note where the last one landed.','Learn the first link, then add the next one, until you can play the whole line.','Press Another take and compare where each version lands on every chord.'],
+ ['Switch off “Keep one idea running through” and hear how much the repeated shape was holding it together.','Set Bars for each chord to 2 and Melody notes per chord to 8.','Improvise your own line through the same chords, landing on the same notes the studio chose.'],
+ 'You can play a connected line through four chords without stopping between them.',
+ {tab:'transLab'},'connect progression continuous melody tray chain whole');
+I('ts-chain-song','transLab',['lead','theory','styles'],2,20,'Connect the changes of a song you know',
+ 'Type the chords of a real song and get a melody that walks through them, then make it yours.',
+ ['Scroll to Connect a whole progression and choose Type chords.','Type the chords in order, for example Am7 D7 Gmaj7 Cmaj7 F♯m7♭5 B7 Em.','Press Connect the progression, then Play.','Pick the link you like least and press Work on this link; develop it with the moves above.','Reconnect and keep the version you like in the notebook.'],
+ ['Land every link on the 3 (Targets & harmony, Land the melody on).','Try the same chords with three different moods.'],
+ 'You can name the note each link lands on and its degree in the chord.',
+ {tab:'transLab'},'song changes chords typed connect chain jazz standard');
+I('ts-one-note','transLab',['lead','ear'],1,10,'Change one note at a time',
+ 'Learn how each sound is made by changing a phrase one note at a time and hearing the difference.',
+ ['Generate a fill you like and press Play with Loop phrase on.','Set Each repeat to “changes one note”.','Every pass, one note moves. Say which note changed and whether you like it better.','When you hear a version you like, stop and save it in the notebook.'],
+ ['Play along with the loop and follow each change on your guitar.','Turn on Hide the tab (challenge) and find the changed note by ear.'],
+ 'You can hear which note changed on most passes.',
+ {tab:'transLab'},'one note at a time loop change ear slow practice');
+I('ts-six-ways','transLab',['lead','theory'],2,15,'One idea, six ways',
+ 'Real players reuse one idea in many forms. Practise the moves that turn one phrase into six.',
+ ['Generate a short fill (6 to 8 melody attacks).','Play it, then press Mirror it and play the new version.','Undo, then try Move it up a step, Shift the rhythm, Fill in the leaps and Thin it out, playing each one.','Save the two versions you like most in the notebook.'],
+ ['Do the moves yourself first, then check with the button.','Chain three moves in a row and see how far the idea can travel and still sound related.'],
+ 'You can play a phrase and three developed versions of it from memory.',
+ {tab:'transLab'},'develop motif mirror sequence variation rhythm');
+I('hp-swap','progGen',['theory','ear'],1,10,'Swap one chord and hear what changes',
+ 'Learn what substitutions do by changing one chord in a progression and keeping the rest.',
+ ['In Progression generator, generate a four-chord progression and press Hear progression.','Press ↻ Swap under the third chord. It lists the chords that could go there, grouped by what they do (new colour, shares its notes, leans into the next chord, darker or brighter, a bass that walks).','Tap ▶ on a few: each one plays between the chords around it. Press Use on the one you like, then Hear progression.','Keep the version you like and press Save progression.'],
+ ['Swap two chords and hear how much the progression can change.','Turn on Show guitar grips and play the new version yourself.'],
+ 'You can explain why your chosen swap works, using its label.',
+ {tab:'progGen'},'substitution swap relative tritone reharmonise progression');
+I('hp-pick','progGen',['rhythm','styles'],2,20,'Fingerpick a progression from the tab',
+ 'Hear your chords as one flowing guitar part, then learn it: the thumb keeps going and every change is joined.',
+ ['In Progression generator, start from a feeling (Dreamy or Warm and hopeful), then set Play it as → Travis picking.','Press ▶ Hear progression and follow the thumb: it never stops, and the bass walks or steps into the next chord.','Open Fingerpicking & arpeggios and press Show the tab. Learn the first bar slowly: p is your thumb, i and m your index and middle fingers.','Read How the changes connect. For one change, choose Hammer into it or Walk the bass, and hear the difference.','Play it with the recording, then press Open in Riff Vault to keep it and loop the hard bar.'],
+ ['Play the same chords as Bossa nova (nylon), then as Ringing cascade: same chords, a different song.','Press ✎ Write a melody over it: the picking keeps playing under your line.','Choose Clawhammer roll and hum over it: the sparse top leaves room for a voice.'],
+ 'You can fingerpick a four-chord progression without stopping between the chords.',
+ {tab:'progGen'},'fingerpicking fingerstyle travis picking arpeggio arpeggiator bossa nova clawhammer pattern tab thumb');
+I('hp-band','progGen',['rhythm','lead'],1,15,'From a random progression to a jam',
+ 'Generate something new, learn its grips, then play over it with a full band.',
+ ['In Progression generator, generate a progression and turn on Show guitar grips.','Play the grips yourself until the changes are smooth.','Press Play it with the band and choose a genre.','Solo over it, landing on a chord tone at each change.'],
+ ['Press Connect it with a melody and learn the composed line before you improvise.'],
+ 'You can play the grips in time with the band for two loops.',
+ {tab:'progGen'},'jam band backing random progression grips');

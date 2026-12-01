@@ -1,0 +1,56 @@
+/* Guitar Lab theme for the embedded tools. Loaded after each tool's own styles.
+   The colours come from the site (bridge.js copies its tokens), so this file is
+   about shape: the site's hairline cards, green buttons, its segmented controls,
+   wider layouts on a desktop and no double margins on a phone. */
+html, body { background: transparent !important; }
+body { font-size: 15px; -webkit-font-smoothing: antialiased; }
+.app { max-width: 1180px !important; margin: 0 !important; padding: 0 0 28px !important; }
+
+/* The page title lives in the site's header above, so the tool's own goes. */
+.top > .title { display: none !important; }
+.top { margin-bottom: 16px !important; justify-content: flex-start !important; }
+
+/* Segmented controls, the site's way: a soft track, a white thumb, quiet text. */
+.seg { background: var(--seg-bg); border-radius: 10px; padding: 3px; gap: 2px; }
+.seg button { color: var(--ink-2); font-weight: 600; border-radius: 8px; }
+.seg button[aria-selected="true"], .seg button[aria-pressed="true"] { color: var(--ink); background: var(--seg-thumb); box-shadow: var(--seg-shadow); }
+.top > .seg { padding: 4px; border-radius: 12px; }
+.top > .seg button { font-size: 13.5px; padding: 8px 15px; }
+
+/* Cards: white, a hairline, the site's soft shadow, calmer corners. */
+.qcard, .card, .list, .feedback, .review, .keybar, .summary, .st-opts, .pad-sing, .pad-echo, .pad-tune,
+.phome, .snd-now, .daily, .warm-key, .anchor-set, .custom-ed, .caged-card, .hcell {
+  border: 1px solid var(--hair);
+  box-shadow: var(--gl-shadow, none);
+}
+.qcard, .card { border-radius: 16px !important; }
+.feedback, .review, .st-opts, .phome { border-radius: 14px; }
+.level-btn { box-shadow: 0 0 0 1px var(--hair); border-radius: 14px; }
+.level-btn.on { box-shadow: none; }
+
+/* Buttons and keys */
+.btn.primary, .play-btn { background: var(--accent); color: var(--accent-ink); }
+.btn.primary { border-radius: 10px; }
+.play-btn { border-radius: 14px; box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 22%, transparent); }
+.btn.text { color: var(--accent); }
+.key-btn, .key, .deg-key, .iv-key, .ch-key, .kchip { box-shadow: 0 0 0 1px var(--hair); }
+.key-btn:hover, .key:hover, .deg-key:hover, .iv-key:hover, .ch-key:hover { box-shadow: 0 0 0 1px var(--gl-hair-solid, var(--hair)); }
+.keybar-btn, .qual, .q-say, .btn.hear { background: var(--accent-tint); color: var(--accent); }
+.chip.on, .cf-chip[aria-pressed="true"], .ce-chip[aria-pressed="true"], .ps-deg[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.switch::after, .row[aria-checked="true"] .switch::after { background: #fff; }
+select, input, textarea { accent-color: var(--accent); }
+
+/* Section titles read like the site's small eyebrows. */
+.group-title, .snd-group-title, .ps-label, .ce-label { letter-spacing: .01em; }
+.q-drill, .keybar-label, .label { letter-spacing: .02em; }
+
+/* Focus ring in the site's green. */
+:focus-visible { outline: 2px solid var(--accent) !important; outline-offset: 2px; }
+
+/* Phone: the site already gives the page its margins. */
+@media (max-width: 600px) {
+  .top > .seg { display: flex; width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .top > .seg::-webkit-scrollbar { display: none; }
+  .top > .seg button { flex: 1 1 auto; min-width: 0; padding: 7px 4px; font-size: 12.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .play-btn { box-shadow: none; } }

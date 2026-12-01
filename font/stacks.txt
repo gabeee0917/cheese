@@ -1,0 +1,2 @@
+GLHelvetica,GLSymbols,GLSymbols2,Helvetica,Arial,sans-serif
+GLHelveticaMono,GLHelvetica,GLSymbols,GLSymbols2,Helvetica,Arial,sans-serif

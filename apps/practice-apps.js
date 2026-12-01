@@ -1,0 +1,30 @@
+I('as-melody-check','earStudio',['ear','singing'],2,10,'Sing a melody with no root',
+ 'Sing a few random degrees with nothing played first, and see how close every note and every move was.',
+ ['In Ear studio, Sing has opened on the Melody checker.','Read the degrees and the moves between them (↑ m3, ↓ m2). Hear the line in your head before you sing.','Press 🎤 Sing, sing the first note anywhere comfortable and hold it until its bar fills: that note sets your key.','Sing each next note and hold it. The meter’s centre line is where the note should be; it says go higher or lower.','Read the result: which moves were in tune, and which way the others were off. Press ► Hear it to compare.'],
+ ['Set Notes in a melody to 5 and Leaps to Either way, up to an octave.','Hide the moves, so each interval comes from the degrees alone.','Judge each note From your first note, so drifting counts too.'],
+ 'Three melodies in a row come back In tune all the way.',
+ {tab:'earStudio',app:{view:'sing',clicks:['#singModes [data-smode="melody"]']}},'melody checker sing degrees no root intervals pitch mic cents relative pitch ear');
+I('as-sing-test','earStudio',['ear','singing'],1,10,'Sing degrees against a root',
+ 'Hear a root, then sing the degree it asks for and hold it in tune.',
+ ['In Ear studio, Sing has opened on the Sing test.','Press ► Root (or turn the drone on) and listen.','Press 🎤 Sing and sing the degree shown; hold it until the bar fills.','After five, the root changes. Open Options to choose the degrees and how many notes.'],
+ ['Raise Notes each time to 3.','Switch the drone off and only play the root once.'],
+ 'Five in a row in tune on one root.',
+ {tab:'earStudio',app:{view:'sing',clicks:['#singModes [data-smode="root"]']}},'sing test root degree drone sing ear');
+I('as-drone','earStudio',['ear','improv'],1,10,'Play over the drone',
+ 'Hear every note you play as a degree of the key, with nothing but a drone underneath.',
+ ['In Ear studio, Sounds has opened on the Soundboard. Choose a key and turn on Drone.','Play up and down the major scale on your guitar over it, naming each degree.','Pick one degree and arpeggiate its chord in the key, then move to another.','Sing a note, then find it on the guitar.'],
+ ['Turn on Chords and play each chord from the board, then on your guitar.','Change the key every two minutes.'],
+ 'You can say the degree of any note you play over the drone.',
+ {tab:'earStudio',app:{view:'sounds',clicks:['#sndTabPad']}},'drone soundboard key improvise degrees ear');
+I('as-keychain','keyChain',['theory','writing','shapes'],2,15,'Modulate three times with Key Chain',
+ 'Play a progression, take a key change, play the next progression in the new key, and keep going.',
+ ['Play the progression in the key shown, building every chord yourself.','Pick one of the three ways to modulate. Work out the bridge chords before you turn on Show examples.','Play the bridge and the new progression without stopping.','Do it three times in a row, then press Back to retrace the chain.'],
+ ['Turn off Show chord names and play from the degrees alone.','Turn on Advanced moves and take a diminished or Neapolitan pivot.'],
+ 'You can play through three key changes in a row without stopping.',
+ {tab:'keyChain'},'key chain keychain modulation key change bridge pivot truck driver progression');
+I('as-quiz','theoryQuiz',['theory','fretboard'],1,10,'A ten-minute theory quiz',
+ 'Keep keys, degrees and chords instant, and find the keys that are slower.',
+ ['Open Theory Quizzer and pick Medium (Easy to start).','Answer each question; jot your working when you are unsure, and read the checker.','After a pass, open Stats and note your two weakest keys.','Open those keys in Explore, read their chords, then quiz again.'],
+ ['Turn on Quick-fire.','Pick Hard, then God mode.'],
+ 'Your weakest key in Stats is above 80%.',
+ {tab:'theoryQuiz',app:{view:'quiz'}},'theory quiz key fluency degrees chords intervals keys stats gooby goober');

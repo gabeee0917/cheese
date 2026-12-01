@@ -1,0 +1,60 @@
+      <div id="mcPane" hidden>
+      <div class="gl-cols"><div class="gl-col gl-a">
+      <div class="keybar mc-bar">
+        <div class="keybar-main">
+          <p class="keybar-label">Melody checker</p>
+          <p class="keybar-key" id="mcTitle">No root, just the notes</p>
+        </div>
+        <div class="keybar-btns">
+          <button type="button" class="keybar-btn" id="mcFirst" hidden>
+            <span class="keybar-btn-main">► First note</span>
+            <span class="keybar-btn-sub">your start</span>
+          </button>
+          <button type="button" class="keybar-btn" id="mcRoot" title="Play the root, the 1 of this melody">
+            <span class="keybar-btn-main">► Root</span>
+            <span class="keybar-btn-sub">the 1</span>
+          </button>
+          <button type="button" class="keybar-btn" id="mcNew">
+            <span class="keybar-btn-main">↻ New</span>
+            <span class="keybar-btn-sub">melody</span>
+          </button>
+        </div>
+      </div>
+      <div class="run">
+        <div class="run-row">
+          <span id="mcCount"></span>
+          <span id="mcScore"></span>
+        </div>
+      </div>
+      <div class="qcard st-card mc-card" aria-live="polite">
+        <p class="q-drill" id="mcDrill">Sing these degrees</p>
+        <div class="st-target mc-target" id="mcTarget"></div>
+        <p class="st-sub" id="mcSub"></p>
+        <div class="st-meter" id="mcMeter" hidden>
+          <canvas id="mcCanvas" aria-hidden="true"></canvas>
+          <p class="st-read" id="mcRead">Sing a note…</p>
+        </div>
+      </div>
+      </div><div class="gl-col gl-b">
+      <div class="st-actions" id="mcActions">
+        <button type="button" class="btn primary st-mic" id="mcMic">🎤 Sing</button>
+        <button type="button" class="btn text" id="mcCheck">Check without mic</button>
+        <button type="button" class="btn text" id="mcSkip">Skip</button>
+      </div>
+      <p class="mic-note" id="mcMicNote" hidden></p>
+      <div class="feedback" id="mcFeedback" aria-live="polite" hidden></div>
+      <div class="mc-how" id="mcHow">
+        <p class="mc-how-title">How it works</p>
+        <ol>
+          <li>Nothing plays first. Hear the degrees in your head, as if a key were sounding.</li>
+          <li>Press Sing and sing the first note wherever it sits comfortably. Hold it until its bar fills: that note sets your key.</li>
+          <li>Sing each next note and hold it. The meter shows how far off you are, in cents, while you sing.</li>
+          <li>Afterwards you see every note and every move: which ones were in tune, which way you were off, and by how much.</li>
+        </ol>
+      </div>
+      <details class="st-opts" id="mcOpts">
+        <summary>Options</summary>
+        <div id="mcOptsBody"></div>
+      </details>
+      </div></div>
+      </div>
