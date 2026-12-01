@@ -89,7 +89,11 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-02a',date:'2 Dec 2026',title:'Riff ideas, rechecked',items:[
+s=s.replace(a,a+""" {v:'2026-12-02b',date:'2 Dec 2026',title:'Back up everything as one .zip',items:[
+  ['One file with everything','Settings, Keep a copy, Export full backup now downloads one .zip: the restore file with all your riffs, chord shapes, progressions, melodies, fills, practice, notes and settings, plus a readable tab of every riff, your chord shapes as text, and your backing recording from the Melody harmonizer (that one was never in the old backup).'],
+  ['Restore takes the .zip','Restore backup takes the .zip (even one your computer unzipped and zipped again) or an older .json. It only adds what this browser does not have yet, so nothing already here is lost.'],
+  ['See where you stand','Keep a copy now shows when you last backed up, how much is saved in this browser, and whether the browser has agreed not to clear it on its own.']]},
+"""+""" {v:'2026-12-02a',date:'2 Dec 2026',title:'Riff ideas, rechecked',items:[
   ['Comes home, even when yours already does','If your riff already ends on the 1, Same start, comes home used to vanish (it would just be your riff again). Now its second half comes back a 3rd higher or lower and steps into the 1 another way, so every riff gets this answer (↻ for more takes).'],
   ['Smoother landings','When an idea lands on the 1 (tails, echoes, the endings of sections), it now picks the 1 just above or below that keeps the last notes close and inside your riff range, instead of leaping a 7th up into it. No more two of the same note right before the 1.'],
   ['Chord shapes stay near your hand','A shape far up the neck now costs more than moving it one string set over, so in a riff like your F spread triad the B part plays its Dm as the same spread shape around the 5th fret instead of jumping to the 10th.']]},

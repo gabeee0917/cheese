@@ -6,7 +6,7 @@ seed['ear.progress.v1']=JSON.stringify({DSKEEP:'ear progress'});seed['gooby.prog
 // 1. a browser full of saved work: export the backup
 let ctx=await b.newContext({viewport:{width:1440,height:900}});let p=await ctx.newPage();p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
 await ctx.addInitScript(seed=>{if(!sessionStorage.getItem('bkSeeded')){localStorage.clear();for(const [k,v] of Object.entries(seed))localStorage.setItem(k,v);sessionStorage.setItem('bkSeeded','1')}},seed);await p.goto(url);await p.waitForTimeout(2000);
-await p.evaluate(()=>{window.glSave=async blob=>{window.__bk=await blob.text()}});
+await p.evaluate(()=>{window.glSaveBackupZip=async()=>'unavailable';window.glSave=async blob=>{window.__bk=await blob.text()}});/* the .json fallback; the .zip is tested in bz1.js */
 await p.evaluate(()=>window.GuitarLabStudio.exportBackup());await p.waitForTimeout(800);
 const bk=await p.evaluate(()=>window.__bk);ok(!!bk,'backup made ('+(bk||'').length+' characters)');await ctx.close();
 const data=JSON.parse(bk);const keys=Object.keys(data.legacy||{});
