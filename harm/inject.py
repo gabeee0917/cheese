@@ -89,7 +89,11 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-02b',date:'2 Dec 2026',title:'Back up everything as one .zip',items:[
+s=s.replace(a,a+""" {v:'2026-12-02c',date:'2 Dec 2026',title:'Fills: pick the scale',items:[
+  ['Scale for the line','Fills and connections, Targets and harmony now starts with Scale for the line: Major or minor pentatonic, the blues scales, major, natural minor, harmonic and melodic minor, the modes (Dorian, Mixolydian, Lydian, Phrygian, Locrian) and jazz colours (bebop, Lydian dominant, altered, whole tone, diminished). It used to be called Passing-note palette, further down.'],
+  ['The whole line stays in it','Pick a scale and every note of the fill comes from it, including the note it lands on: a note of chord B that is in the scale. A line under the menu names the scale and its notes in your key, for example A minor pentatonic: A C D E G.'],
+  ['Built on the key, chord A or chord B','Build the scale on the key, on the chord the fill starts from, or on the chord it lands on (A minor pentatonic over Am, then D minor pentatonic over D7, and so on). Choose Let the chords own notes in too if you want the chord tones as well.']]},
+"""+""" {v:'2026-12-02b',date:'2 Dec 2026',title:'Back up everything as one .zip',items:[
   ['One file with everything','Settings, Keep a copy, Export full backup now downloads one .zip: the restore file with all your riffs, chord shapes, progressions, melodies, fills, practice, notes and settings, plus a readable tab of every riff, your chord shapes as text, and your backing recording from the Melody harmonizer (that one was never in the old backup).'],
   ['Restore takes the .zip','Restore backup takes the .zip (even one your computer unzipped and zipped again) or an older .json. It only adds what this browser does not have yet, so nothing already here is lost.'],
   ['See where you stand','Keep a copy now shows when you last backed up, how much is saved in this browser, and whether the browser has agreed not to clear it on its own.']]},

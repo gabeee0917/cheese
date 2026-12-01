@@ -170,7 +170,7 @@ const profiles=[
  ['buckingham','Lindsey Buckingham','Fingerpicked rolls with a melody poking through.',{forms:['answer','pentroll'],texture:'roll',art:'picked',rhythm:'syncopated'}],
  ['prince','Prince','Funky chord pushes, then a soaring held note.',{forms:['hook','breath'],texture:'triads',art:'bends',rhythm:'push',tension:.3}]
 ].map(([id,name,description,recipe])=>({id,name,description,...recipe}));
-const palettes=[['auto','Follow the key'],['majorPent','Major pentatonic'],['minorPent','Minor pentatonic'],['blues','Minor blues'],['dorian','Dorian'],['mixolydian','Mixolydian'],['lydian','Lydian'],['phrygian','Phrygian'],['harmonicMinor','Harmonic minor'],['melodicMinor','Melodic minor'],['majorBlues','Major blues'],['bebopDominant','Bebop dominant'],['bebopMajor','Bebop major'],['lydianDominant','Lydian dominant'],['phrygianDominant','Phrygian dominant'],['altered','Altered'],['wholeTone','Whole tone'],['diminished','Half-whole diminished'],['hirajoshi','Hirajoshi (Japanese pentatonic)'],['locrian','Locrian'],['chord','Chord tones only'],['chromatic','Chromatic approaches']];
+const palettes=[['auto','Follow the key'],['major','Major scale'],['minor','Natural minor'],['majorPent','Major pentatonic'],['minorPent','Minor pentatonic'],['blues','Minor blues'],['dorian','Dorian'],['mixolydian','Mixolydian'],['lydian','Lydian'],['phrygian','Phrygian'],['harmonicMinor','Harmonic minor'],['melodicMinor','Melodic minor'],['majorBlues','Major blues'],['bebopDominant','Bebop dominant'],['bebopMajor','Bebop major'],['lydianDominant','Lydian dominant'],['phrygianDominant','Phrygian dominant'],['altered','Altered'],['wholeTone','Whole tone'],['diminished','Half-whole diminished'],['hirajoshi','Hirajoshi (Japanese pentatonic)'],['locrian','Locrian'],['chord','Chord tones only'],['chromatic','Chromatic approaches']];
 const scaleSteps={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10],majorPent:[0,2,4,7,9],minorPent:[0,3,5,7,10],blues:[0,3,5,6,7,10],dorian:[0,2,3,5,7,9,10],mixolydian:[0,2,4,5,7,9,10],lydian:[0,2,4,6,7,9,11],phrygian:[0,1,3,5,7,8,10],harmonicMinor:[0,2,3,5,7,8,11],melodicMinor:[0,2,3,5,7,9,11],majorBlues:[0,2,3,4,7,9],bebopDominant:[0,2,4,5,7,9,10,11],bebopMajor:[0,2,4,5,7,8,9,11],lydianDominant:[0,2,4,6,7,9,10],phrygianDominant:[0,1,4,5,7,8,10],altered:[0,1,3,4,6,8,10],wholeTone:[0,2,4,6,8,10],diminished:[0,1,3,4,6,7,9,10],hirajoshi:[0,2,3,7,8],locrian:[0,1,3,5,6,8,10]};
 const rhythms=[['auto','Let the mood / influence choose'],['song','Singing phrase'],['straight','Even eighths'],['syncopated','Offbeat conversation'],['pocket','Soul pocket'],['sixteenths','Sixteenth-note flow'],['triplet','Triplet groups'],['swing','Swing eighths'],['spacious','Long thought, short reply'],['dotted','Dotted gesture'],['lilt','Acoustic lilt'],['bossa','Bossa-style displacement'],['funk','Clipped funk hook'],['displaced','Displaced repeating cell'],['shuffle','Shuffle · long-short triplets'],['hemiola','Hemiola · groups of three'],['clave','Clave · 3-2 placement'],['push','Pushes · notes arrive early'],['halftime','Half-time · wide and heavy'],['gallop','Gallop · one long, two short'],['quartertrip','Quarter-note triplets']];
 const textures=[['auto','Follow technique / influence'],['single','One singing line'],['thirds','Melody in thirds'],['sixths','Melody in sixths'],['fourths','Open fourths'],['octaves','Octave melody'],['moving','Hold one, move one'],['triads','Three-note fragments'],['shells','Guide-tone fragments'],['fingerstyle','Melody + bass'],['alternating','Alternating thumb'],['pedal','Drone + melody'],['counterpoint','Two moving voices'],['crosspick','Broken chord fragments'],['ringing','Ringing string changes'],['tenths','Tenths across a skipped string'],['spread','Spread triads'],['chordmelody','Chord melody'],['roll','Banjo-style rolls'],['oblique','Hold above, bend below']];
@@ -211,7 +211,7 @@ const presets=[
  ['Sliding double-stops',{mood:'soulful',artist:'cropper',tech:'dyadslides',form:'question',count:'6',rhythm:'pocket',bpm:'86'}]
 ].map(([name,settings])=>({name,settings}));
 const cells={sentence:[0,2,1,0,2,1,3,2],period:[0,1,2,1,0,1,-1,0],echo:[2,1,0,1,2,1,0,1],inversion:[0,2,3,1,0,-2,-3,-1],zigzag:[0,2,1,3,2,4,3,5],pedalhigh:[4,0,4,1,4,2,4,1],trill:[0,1,0,1,0,1,0,-1],motifladder:[0,1,2,1,2,3,2,3],pentroll:[0,1,2,1,2,3,2,3],octave:[0,1,2,1,0,2,1,0],breath:[0,0,1,0,2,1,0,0],answer:[0,2,1,0,2,1,-1,0],hook:[0,0,2,1,0,0,2,-1],sigh:[1,0,0,2,1,0,-1,0],neighbour:[0,1,0,-1,0,2,1,0],arch:[0,1,3,4,3,2,1,0],valley:[0,-1,-3,-2,-1,1,2,0],rise:[0,1,2,1,3,4,3,4],fall:[4,3,2,3,1,2,1,0],question:[0,2,1,3,0,2,1,0],sequence:[0,2,1,1,3,2,2,4],turn:[0,1,0,-1,0,2,1,0],enclosure:[0,2,1,0,2,1,-1,0],suspension:[0,1,2,1,1,1,1,0],pedal:[0,2,0,3,0,1,0,2],climb:[0,1,2,3,2,3,4,3],cascade:[4,3,2,3,2,1,2,1],angular:[0,4,3,2,1,4,3,2],bassreply:[0,2,1,0,-3,-2,-1,0],contrary:[0,1,3,2,4,3,2,1],crosspick:[0,2,4,2,1,3,4,2]};
-const defaults={mood:'wistful',artist:'own',form:'auto',tech:'voice',texture:'auto',palette:'auto',rhythm:'auto',art:'auto',count:8,bars:1,meter:'4',space:55,tension:15,ornament:45,variation:50,register:'auto',motion:'balanced',target:'any',approach:'auto',launch:'auto',minFret:0,maxFret:17,strings:'all',open:'allow',stretch:4,reach:5,placement:'auto',bassLevel:45,touch:20,motif:'',feature:'off',featureAt:'.5'};
+const defaults={mood:'wistful',artist:'own',form:'auto',tech:'voice',texture:'auto',palette:'auto',scaleRoot:'key',scaleNotes:'strict',rhythm:'auto',art:'auto',count:8,bars:1,meter:'4',space:55,tension:15,ornament:45,variation:50,register:'auto',motion:'balanced',target:'any',approach:'auto',launch:'auto',minFret:0,maxFret:17,strings:'all',open:'allow',stretch:4,reach:5,placement:'auto',bassLevel:45,touch:20,motif:'',feature:'off',featureAt:'.5'};
 function parseMotif(text,key=0,mode='major'){
  const words=String(text||'').trim().split(/[\s,]+/).filter(Boolean);if(words.length>4)return{error:'Use up to four seed notes; the composer will develop them into a longer phrase.'};const notes=[];
  for(const word of words){const m=word.match(/^([b#♭♯]?)([1-7])('?)$/);if(!m)return{error:'Write seed notes as scale degrees, for example 3 2 1, b3, #4 or 1\'.'};const steps=m[1]?scaleSteps.major:scaleSteps[mode]||scaleSteps.major,iv=steps[+m[2]-1]+(/[b♭]/.test(m[1])?-1:/[#♯]/.test(m[1])?1:0);notes.push({pc:mod(key+iv),iv,octave:m[3]?12:0})}
@@ -285,7 +285,8 @@ function timing(c,profile,mood,random,form){
  return {beats,durs,land:total,feel,pulse};
 }
 function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variation){
- const N=c.count,ap=chordPcs(A),bp=chordPcs(B),pitches=uniq(available.map(n=>n.m)),finals=targets(c,B,A,B,available);if(!finals.length)return null;
+ const N=c.count,ap=chordPcs(A),bp=chordPcs(B),pitches=uniq(available.map(n=>n.m)),inPal=m=>scale.has(mod(m))||(!c.strictScale&&(ap.has(mod(m))||bp.has(mod(m))));let finals=targets(c,B,A,B,available);if(!finals.length)return null;
+ if(c.strictScale&&['any','top','bass'].includes(String(c.target))){const inS=finals.filter(m=>scale.has(mod(m)));if(inS.length)finals=inS}
  const openF=openFeature(c),openM=openSet(c),openFinals=openF?finals.filter(m=>openM.has(m)):[];
  const target=openFinals.length&&variation%3!==2?openFinals[(variation+Math.floor(random()*openFinals.length))%openFinals.length]:finals[(variation+Math.floor(random()*finals.length))%finals.length],sourceNotes=chordNotes(A,c.tuning),center=c.register==='low'?50:c.register==='middle'?62:c.register==='high'?76:Math.max(...sourceNotes.map(n=>n.m));
  let starts=pitches.filter(m=>ap.has(mod(m))&&Math.abs(m-center)<=10);
@@ -295,11 +296,12 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
  else if(c.launch==='r')starts=pitches.filter(m=>mod(m)===A.r);
  else if(c.launch.startsWith('key:'))starts=pitches.filter(m=>mod(m)===mod(c.key+keySteps[+c.launch.slice(4)]));
  else if(c.launch.startsWith('m:'))starts=pitches.filter(m=>m===+c.launch.slice(2));
+ if(c.strictScale&&c.launch==='auto'){const inS=starts.filter(m=>scale.has(mod(m)));if(inS.length)starts=inS}
  if(c.seedNotes?.length){const first=c.seedNotes[0];starts=(c.launch==='auto'?pitches:starts).filter(m=>mod(m)===first.pc&&Math.abs(m-center-first.octave)<=12)}
  if(!starts.length)return null;
  starts.sort((a,b)=>Math.abs(a-center)-(openF&&openM.has(a)?5:0)-(Math.abs(b-center)-(openF&&openM.has(b)?5:0)));const start=starts[(variation+Math.floor(random()*Math.min(4,starts.length)))%Math.min(4,starts.length)];
- let ladder=pitchLadder(new Set([...scale,...ap,...bp])),si=nearIndex(ladder,start),ti=nearIndex(ladder,target),cell=cells[form]||cells.answer;
- const tension=c.palette==='chord'?0:Math.max(c.palette==='chromatic'?.55:0,c.tension/100),approach=c.approach==='auto'?(form==='enclosure'?'enclose':form==='suspension'?'above':c.tech==='walkup'?(variation%2?'above':'below'):c.tech==='chromatic'||c.tech==='jz'?'enclose':'step'):c.approach;
+ let ladder=pitchLadder(new Set(c.strictScale?[...scale]:[...scale,...ap,...bp])),si=nearIndex(ladder,start),ti=nearIndex(ladder,target),cell=cells[form]||cells.answer;
+ const tension=c.palette==='chord'?0:Math.max(c.palette==='chromatic'?.55:0,c.tension/100),approach=c.approach==='auto'?(c.strictScale?'step':form==='enclosure'?'enclose':form==='suspension'?'above':c.tech==='walkup'?(variation%2?'above':'below'):c.tech==='chromatic'||c.tech==='jz'?'enclose':'step'):c.approach;
  let beam=[{line:[start],cost:0}];const wide=['echo','octave'].includes(form)||c.tech==='stringskip',maxLeap=Math.max(wide?12:0,c.motion==='smooth'?5:c.motion==='bold'?12:profile.leap||7);
  const guideOf=ch=>{const r=ch.r,g=new Set();if(ch.third!=null)g.add(mod(r+ch.third));if(ch.seventh!=null)g.add(mod(r+ch.seventh));if(g.size<2&&ch.fifth!=null)g.add(mod(r+ch.fifth));if(!g.size)chordPcs(ch).forEach(x=>g.add(x));return g};
  const walkDir=variation%2?-1:1;
@@ -321,17 +323,17 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
    if(form==='run'||form==='guide')arc=0;
    desired=ladder[clamp(Math.round(si+(ti-si)*phase+arc+(variation%3-1)),0,ladder.length-1)];
   }
-  let options=i===N-1?[target]:pitches.filter(m=>Math.abs(m-desired)<=7&&(scale.has(mod(m))||ap.has(mod(m))||bp.has(mod(m))));
-  if(c.seedNotes?.length&&i<N-2){const motif=c.seedNotes[i%c.seedNotes.length],want=start+(motif.iv-c.seedNotes[0].iv)+(motif.octave-c.seedNotes[0].octave);if(i<c.seedNotes.length){options=pitches.filter(m=>m===want)}else{desired=want+(form==='sequence'?Math.floor(i/c.seedNotes.length)*2:0);options=pitches.filter(m=>Math.abs(m-desired)<=4&&(scale.has(mod(m))||ap.has(mod(m))||bp.has(mod(m))))}}
+  let options=i===N-1?[target]:pitches.filter(m=>Math.abs(m-desired)<=7&&inPal(m));
+  if(c.seedNotes?.length&&i<N-2){const motif=c.seedNotes[i%c.seedNotes.length],want=start+(motif.iv-c.seedNotes[0].iv)+(motif.octave-c.seedNotes[0].octave);if(i<c.seedNotes.length){options=pitches.filter(m=>m===want)}else{desired=want+(form==='sequence'?Math.floor(i/c.seedNotes.length)*2:0);options=pitches.filter(m=>Math.abs(m-desired)<=4&&inPal(m))}}
   if(c.palette==='chord'&&i<N-1)options=options.filter(m=>(c.harmony==='anticipate'&&phase>.65?bp:ap).has(mod(m)));
   if((c.tech==='arpeggio'||c.tech==='crosspick'||form==='crosspick'||c.tech==='sweep'||(form==='arpsweep'&&phase<.6))&&i<N-1)options=options.filter(m=>(phase>.65?bp:ap).has(mod(m)));
   if((c.tech==='guidetone'||form==='guide')&&i<N-1){const g=guideOf(phase>.6?B:A),near=pitches.filter(m=>g.has(mod(m))&&Math.abs(m-desired)<=7);if(near.length)options=near}
   if(c.tech==='walkup'&&i>=N-4&&i<N-1){const w=pitches.filter(m=>m===target-walkDir*(N-1-i));if(w.length)options=w}
-  if(c.seedShape?.length&&!c.seedNotes?.length&&i<c.seedShape.length&&i<N-2){const want=start+c.seedShape[i],near=pitches.filter(m=>Math.abs(m-want)<=1&&(scale.has(mod(m))||ap.has(mod(m)))).sort((a,b)=>Math.abs(a-want)-Math.abs(b-want));if(near.length)options=near.slice(0,2)}
+  if(c.seedShape?.length&&!c.seedNotes?.length&&i<c.seedShape.length&&i<N-2){const want=start+c.seedShape[i],near=pitches.filter(m=>Math.abs(m-want)<=1&&(scale.has(mod(m))||(!c.strictScale&&ap.has(mod(m))))).sort((a,b)=>Math.abs(a-want)-Math.abs(b-want));if(near.length)options=near.slice(0,2)}
   if(c.tech==='diminished'&&i>Math.floor(N/2)&&i<N-1)options=pitches.filter(m=>[0,3,6,9].includes(mod(m-(B.r-1)))&&Math.abs(m-desired)<9);
   if(c.tech==='secondary'&&i>Math.floor(N/2)&&i<N-1)options=pitches.filter(m=>[0,4,7,10].includes(mod(m-(B.r+7)))&&Math.abs(m-desired)<9);
   if(i===N-2&&approach!=='free'&&!(c.tech==='walkup'&&options.length===1&&Math.abs(options[0]-target)===1)){
-   let close=pitches.filter(m=>approach==='below'?m===target-1:approach==='above'?m===target+1||m===target+2:approach==='enclose'?Math.abs(m-target)===1:Math.abs(m-target)>0&&Math.abs(m-target)<=2&&(scale.has(mod(m))||ap.has(mod(m))||bp.has(mod(m))));
+   let close=pitches.filter(m=>approach==='below'?m===target-1:approach==='above'?m===target+1||m===target+2:approach==='enclose'?Math.abs(m-target)===1:Math.abs(m-target)>0&&Math.abs(m-target)<=2&&inPal(m));
    if(c.palette==='chord')close=close.filter(m=>ap.has(mod(m))||bp.has(mod(m)));
    if(close.length)options=close;else if(c.approach!=='auto'&&c.approach!=='free')return null;
   }
@@ -406,7 +408,7 @@ function enrich(c,A,B,main,R,form,profile,scale,pool,random){
    if(['slides','mixed'].includes(art)&&same&&n.f>0&&prev.f>0&&Math.abs(df)>=1&&Math.abs(df)<=7&&(art==='slides'||last)){n.g=df>0?'/':'\\';n.from=prev.m;}
    if(art==='bends'&&n.s>=2&&n.f>=2&&(last||i===Math.floor(main.length/2))){const amount=mod(n.m-prev.m)<=2&&mod(n.m-prev.m)>0?mod(n.m-prev.m):1;if(amount<=2&&n.f-amount>=Math.max(1,c.minFret)){n.f-=amount;n.g='b'+amount;}}
   }
-  if(art==='ornate'&&!n.harmonic&&!n.g){const up=pool.filter(p=>p.s===n.s&&p.m>n.m&&p.m<=n.m+2&&(scale.has(mod(p.m))||context.has(mod(p.m)))).sort((a,b)=>a.m-b.m)[0],down=pool.filter(p=>p.s===n.s&&p.m<n.m&&p.m>=n.m-2&&p.f>0&&(scale.has(mod(p.m))||context.has(mod(p.m)))).sort((a,b)=>b.m-a.m)[0];
+  if(art==='ornate'&&!n.harmonic&&!n.g){const up=pool.filter(p=>p.s===n.s&&p.m>n.m&&p.m<=n.m+2&&(scale.has(mod(p.m))||(!c.strictScale&&context.has(mod(p.m))))).sort((a,b)=>a.m-b.m)[0],down=pool.filter(p=>p.s===n.s&&p.m<n.m&&p.m>=n.m-2&&p.f>0&&(scale.has(mod(p.m))||(!c.strictScale&&context.has(mod(p.m))))).sort((a,b)=>b.m-a.m)[0];
    if(R.durs[i]>=.55&&up&&!last&&random()<.35+orn*.5){n.g='tr';n.tm=up.m;n.tf=up.f}
    else if(down&&random()<.2+orn*.45){n.g='gr';n.gm=down.m;n.gf=down.f}}
   if(art==='vibrato'||(art==='bends'&&(last||R.durs[i]>.65)))n.vibrato=14;
@@ -476,14 +478,22 @@ function prepare(raw){
  const motif=parseMotif(c.motif,c.key,c.keyMode);if(motif.error)return{error:motif.error};c.seedNotes=motif.notes;if(c.seedNotes.length&&c.count<c.seedNotes.length+2)return{error:'Use at least '+(c.seedNotes.length+2)+' melody attacks so the seed has room to resolve.'};
  const mood=moods.find(m=>m.id===c.mood)||moods[0],profile=profiles.find(p=>p.id===c.artist)||profiles[0];
  const palette=c.palette==='auto'?(profile.palette||(c.tech==='bl'?'blues':c.tech==='pentseq'?(c.keyMode==='minor'?'minorPent':'majorPent'):c.keyMode)):c.palette;
- const scale=new Set((scaleSteps[palette]||scaleSteps[c.keyMode]||scaleSteps.major).map(d=>mod(c.key+d)));
+ /* 2 Dec 2026: a scale you pick yourself is the line's whole note set (built on the key, or on chord A or B); the line lands on a note of B inside it */
+ const named=c.palette!=='auto'&&!!scaleSteps[c.palette],sroot=named&&c.scaleRoot==='A'?A.r:named&&c.scaleRoot==='B'?B.r:c.key;c.strictScale=named&&c.scaleNotes!=='loose';c.scaleRootPc=sroot;
+ const scale=new Set((scaleSteps[palette]||scaleSteps[c.keyMode]||scaleSteps.major).map(d=>mod(sroot+d)));
  if(palette==='chord'){scale.clear();[...chordPcs(A),...chordPcs(B)].forEach(p=>scale.add(p))}
  const pool=notePool(c,c.tuning,c.tech),supportPool=notePool({...c,strings:'all'},c.tuning,c.tech);if(!pool.length)return{error:'No playable notes are available in this string / fret window.'};
  return{c,A,B,mood,profile,palette,scale,pool,supportPool};
 }
+/* scale note names a guitarist would write: one letter per note in 7-note scales, else the flats or sharps of its key */
+function spellScale(root,steps,context){const LET='CDEFGAB',NAT=[0,2,4,5,7,9,11],SH=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],FL=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+ const minorish=steps.includes(3)&&!steps.includes(4),flat=minorish?[5,10,3,8,1,6].includes(mod(root+3)):[5,10,3,8,1].includes(mod(root)),rn=(flat?FL:SH)[mod(root)],pcs=steps.map(d=>mod(root+d));
+ if(steps.length===7){const li=LET.indexOf(rn[0]),out=[];for(let i=0;i<7;i++){const L=(li+i)%7,diff=((pcs[i]-NAT[L])%12+18)%12-6;if(Math.abs(diff)>1){out.length=0;break}out.push(LET[L]+(diff===1?'♯':diff===-1?'♭':''))}if(out.length===7)return out}
+ return pcs.map((pc,i)=>i===0?rn:(flat?FL:SH)[pc])}
 function summarise(P,form,R,result,seed){const {c,A,B,mood,profile,palette}=P,formDef=forms.find(f=>f.id===form),melody=result.events.filter(e=>e.melodyIndex!=null),notes=melody.map(e=>e.notes.find(n=>n.role==='melody'));
  const target=notes.at(-1),start=notes[0],gaps=R.beats.slice(1).filter((b,i)=>b-R.beats[i]>.6).length;
- return{mood:mood.name,artist:profile.name,form:formDef?.name||form,formId:form,rhythm:R.feel,texture:result.texture,art:result.art,start:midiName(start.m,{key:c.key,mode:c.keyMode}),target:midiName(target.m,{key:c.key,mode:c.keyMode}),targetDegree:B.toneLabels?.[mod(target.m-B.r)]||degreeNames[mod(target.m-B.r)],land:R.land,pulse:R.pulse,palette,breaths:gaps,melodyCount:notes.length,seed,description:formDef?.description||'',pitchLine:notes.map(n=>n.m),rhythmLine:melody.map(e=>e.beat),config:{...c,variants:undefined,from:undefined,to:undefined,tuning:undefined}}}
+ const named=c.palette!=='auto'&&!!scaleSteps[c.palette];
+ return{scaleName:named?spellScale(c.scaleRootPc,scaleSteps[c.palette],{key:c.key,mode:c.keyMode})[0]+' '+((palettes.find(x=>x[0]===c.palette)||[,''])[1]).replace(/^Major scale$/,'major').replace(/^Natural minor$/,'natural minor').toLowerCase():'',scaleNotes:named?spellScale(c.scaleRootPc,scaleSteps[c.palette],{key:c.key,mode:c.keyMode}):[],scaleStrict:!!c.strictScale,scaleOpened:!!c.scaleOpened,mood:mood.name,artist:profile.name,form:formDef?.name||form,formId:form,rhythm:R.feel,texture:result.texture,art:result.art,start:midiName(start.m,{key:c.key,mode:c.keyMode}),target:midiName(target.m,{key:c.key,mode:c.keyMode}),targetDegree:B.toneLabels?.[mod(target.m-B.r)]||degreeNames[mod(target.m-B.r)],land:R.land,pulse:R.pulse,palette,breaths:gaps,melodyCount:notes.length,seed,description:formDef?.description||'',pitchLine:notes.map(n=>n.m),rhythmLine:melody.map(e=>e.beat),config:{...c,variants:undefined,from:undefined,to:undefined,tuning:undefined}}}
 /* Rebuild a phrase from an exact melody line and rhythm: used by the development tools (mirror, sequence, change one note...). */
 function realize(raw,line,R0,form0){
  const P=prepare(raw);if(P.error)return{error:P.error};const {c,A,B,profile,scale,pool,supportPool}=P;
@@ -496,7 +506,7 @@ function realize(raw,line,R0,form0){
 function world(raw){const P=prepare(raw);if(P.error)return{error:P.error};return{pitches:uniq(P.pool.map(n=>n.m)).sort((a,b)=>a-b),scale:[...P.scale],A:[...chordPcs(P.A)],B:[...chordPcs(P.B)],palette:P.palette}}
 function compose(raw){
  const P=prepare(raw);if(P.error)return{variants:[],error:P.error};
- const {c,A,B,mood,profile,palette,scale,pool,supportPool}=P;
+ const {c,A,B,mood,profile,palette,scale,pool,supportPool}=P;if(raw.__opened)c.scaleOpened=true;
  const formsUsed=c.form==='auto'?(c.seedNotes.length?['hook','answer','sequence']:TECH_FORMS[c.tech]||profile.forms||mood.forms).concat(openFeature(c)&&!c.seedNotes.length?['pedal','pedalhigh']:[]).filter((f,i,a)=>a.indexOf(f)===i):[c.form],variants=[],seen=new Set(),attempts=clamp(c.variants||48,8,96),seed=Number(c.seed)||1;
  let lastError='These targets and fretboard choices do not make a playable phrase. Try clearing the interior target or seed, choosing more time, or widening the fret window.';
  for(let v=0;v<attempts*2&&variants.length<Math.min(attempts,48);v++){
@@ -509,12 +519,13 @@ function compose(raw){
   result.events.forEach(e=>e.summary=undefined);result.events[0].summary=summary;
   variants.push({events:result.events,summary,cost:phrase.cost+pos.cost*.25});
  }
+ if(!variants.length&&c.strictScale&&!raw.__strictRetry)return compose({...raw,scaleNotes:'loose',__strictRetry:true,__opened:true});
  variants.sort((a,b)=>a.cost-b.cost);
  // Interleave contours and endings so Next explores ideas rather than tiny near-duplicates.
  const arranged=[],remaining=variants.slice();while(remaining.length){let ix=remaining.findIndex(v=>!arranged.length||v.summary.formId!==arranged.at(-1).summary.formId||v.summary.target!==arranged.at(-1).summary.target);if(ix<0)ix=0;arranged.push(remaining.splice(ix,1)[0])}
  return{variants:arranged,error:arranged.length?'':lastError,config:c};
 }
-root.GuitarLabComposer={compose,realize,world,timing:(raw,form)=>{const P=prepare(raw);if(P.error)return P;return timing(P.c,P.profile,P.mood,rngFor(Number(P.c.seed)||1),form||'answer')},normalise,defaults,scaleSteps,cells,moods,forms,techniques,profiles,palettes,rhythms,textures,presets,pcNames,midiName,degreeNames,rngFor,chordPcs,parseMotif};
+root.GuitarLabComposer={compose,realize,world,timing:(raw,form)=>{const P=prepare(raw);if(P.error)return P;return timing(P.c,P.profile,P.mood,rngFor(Number(P.c.seed)||1),form||'answer')},normalise,defaults,scaleSteps,cells,moods,forms,techniques,profiles,palettes,rhythms,textures,presets,pcNames,midiName,spellScale,degreeNames,rngFor,chordPcs,parseMotif};
 })(typeof window!=='undefined'?window:globalThis);
 
 /* Random musical directions, bounded by playing difficulty and checked by the composer. */
