@@ -89,7 +89,12 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-02c',date:'2 Dec 2026',title:'Fills: pick the scale',items:[
+s=s.replace(a,a+""" {v:'2026-12-02d',date:'2 Dec 2026',title:'Your riff in another key or mode',items:[
+  ['Key and mode','Riff Vault, Turn into now has a Key and mode tab: your riff moved to start on the 4 or the 5 (↻ for the other direction), in the relative key, and in the parallel key and the modes: Dorian, Mixolydian and Lydian for a major riff, Dorian, Phrygian and harmonic minor for a minor one.'],
+  ['It says what changes','Each card names the notes that change and why it feels different, for example F Mixolydian: 7 → ♭7 (E → E♭), the ending loses its pull home, so it feels loose and bluesy. A mode that would change nothing in your riff is left out.'],
+  ['Your approach notes stay','A quick note a half step below the next one, like your open E hammered onto F, stays as you play it in every mode, and chords change with the mode (C major becomes C minor in the parallel minor).'],
+  ['Tabs on a phone','The Turn into tabs no longer squeeze into each other on a phone: the row slides sideways and keeps the tab you are on in view.']]},
+"""+""" {v:'2026-12-02c',date:'2 Dec 2026',title:'Fills: pick the scale',items:[
   ['Scale for the line','Fills and connections, Targets and harmony now starts with Scale for the line: Major or minor pentatonic, the blues scales, major, natural minor, harmonic and melodic minor, the modes (Dorian, Mixolydian, Lydian, Phrygian, Locrian) and jazz colours (bebop, Lydian dominant, altered, whole tone, diminished). It used to be called Passing-note palette, further down.'],
   ['The whole line stays in it','Pick a scale and every note of the fill comes from it, including the note it lands on: a note of chord B that is in the scale. A line under the menu names the scale and its notes in your key, for example A minor pentatonic: A C D E G.'],
   ['Built on the key, chord A or chord B','Build the scale on the key, on the chord the fill starts from, or on the chord it lands on (A minor pentatonic over Am, then D minor pentatonic over D7, and so on). Choose Let the chords own notes in too if you want the chord tones as well.']]},

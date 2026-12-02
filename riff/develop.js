@@ -240,9 +240,45 @@ function secAABA(m,K,v){const {ev,L}=m,a=cadence(ev,L,K,tonic(K)).ev,B=bpart(m,K
  return {id:'sec-aaba',name:'A A B A',why:`Your riff, again with a new ending, a contrasting part made from it (${B.inv?'upside down, ':B.line?'the same line ':'your shapes '}on the ${B.on}, ending on the 5), then your riff coming home. ${bars(4*L,m)} bars, the shape of countless songs.`,ev:[...ev,...shift(e2,L),...shift(B.short,2*L),...shift(a,3*L)],len:4*L}}
 function secB(m,K,v){const B=bpart(m,K,v);return {id:'sec-b',name:'A B part from it',why:B.inv?`The same notes turned upside down, twice as slow and starting on the ${B.on}, ending on the 5 so your riff can come straight back. It contrasts but still belongs to the song.`:`${B.line?'Your line':'Your shapes'} moved to the ${B.on} and played twice as slow, ending on the 5 so your riff can come straight back. It contrasts but still belongs to the song.`,ev:B.long,len:2*m.L}}
 /* every option: its group, how many takes it has, and how to make take v */
+/* ---------- your riff in another key or mode (R7, v84) ---------- */
+Object.assign(SC,{dorian:[0,2,3,5,7,9,10],phrygian:[0,1,3,5,7,8,10],lydian:[0,2,4,6,7,9,11],mixolydian:[0,2,4,5,7,9,10],harmonic:[0,2,3,5,7,8,11]});
+const LETTERS='CDEFGAB',NATPC=[0,2,4,5,7,9,11],TONIC_NAME={major:['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'],minor:['C','C♯','D','E♭','E','F','F♯','G','G♯','A','B♭','B']};
+const MAJ_LIKE=md=>['major','lydian','mixolydian'].includes(md);
+/* a note's name in the key: one letter per step of the scale (C Mixolydian: B becomes B♭, not A♯) */
+function nameIn(p,K,i){const t=TONIC_NAME[MAJ_LIKE(K.mode)?'major':'minor'][mod(K.key)],li=LETTERS.indexOf(t[0]),L=(li+((i%7)+7)%7)%7,diff=((mod(p)-NATPC[L])%12+18)%12-6;return LETTERS[L]+(diff===1?'♯':diff===-1?'♭':diff===2?'𝄪':diff===-2?'𝄫':'')}
+/* every note of the key moves to the same step of the new mode; notes outside the key stay as you play them */
+function remode(m,K,to){const S=SC[K.mode],changed=new Map(),beat=4/m.ts[1];
+ /* a short note a half step below the next one (your E hammered onto F) is an approach note: it stays, in any mode; so does a note the new mode would push off the neck */
+ const approach=(e,k,p)=>{const nx=m.ev[k+1];return !!nx&&e.ps.length===1&&e.d<=beat/2+EPS&&nx.ps.some(q=>q-p===1)};
+ const ev=m.ev.map((e,k)=>({...e,ps:e.ps.map(p=>{const pc=mod(p-K.key),i=S.indexOf(pc);if(i<0||approach(e,k,p))return p;const np=p-pc+to[i];if(np<m.tune[0])return p;if(np!==p&&!changed.has(i))changed.set(i,{from:p,to:np,i});return np})}));
+ return {ev,changed:[...changed.values()].sort((a,b)=>a.i-b.i)}}
+const MODE_DEFS={major:[['mood-par','minor','minor (parallel)','Same home ({t}), minor colour: {ch}. Darker and more serious.'],
+  ['mood-dor','dorian','Dorian','Minor with a bright 6: {ch}. Soulful and cool rather than sad.'],
+  ['mood-mix','mixolydian','Mixolydian','Still major, but {ch}: the ending loses its pull home, so it feels loose and bluesy.'],
+  ['mood-lyd','lydian','Lydian','{ch}: bright and floating, a little dreamy.']],
+ minor:[['mood-par','major','major (parallel)','Same home ({t}), major colour: {ch}. Brighter and more open.'],
+  ['mood-dor','dorian','Dorian','{ch}: still minor, but hopeful and soulful.'],
+  ['mood-phr','phrygian','Phrygian','{ch}: darker, with a Spanish or metal edge.'],
+  ['mood-harm','harmonic','harmonic minor','{ch}: the 7 now leans hard into the 1, a dramatic, classical pull home.']]};
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+function modeGen(id){return (m,K)=>{const def=MODE_DEFS[K.mode==='minor'?'minor':'major'].find(x=>x[0]===id);if(!def)return null;const to=SC[def[1]],r=remode(m,K,to);if(!r.changed.length)return null;
+ const t=nameIn(K.key,K,0),ch=r.changed.slice(0,4).map(c=>`${DEGN[mod(c.from-K.key)]} → ${DEGN[mod(c.to-K.key)]} (${nameIn(c.from,K,c.i)} → ${nameIn(c.to,{key:K.key,mode:def[1]},c.i)})`).join(', ');
+ return {id,name:`${t} ${def[2]}`,why:cap(def[3].replace('{t}',t).replace('{ch}',ch)),ev:r.ev,K:{key:K.key,mode:def[1],steps:to.slice()}}}}
+/* the relative key: every note two steps of the scale lower (major → its 6) or higher (minor → its ♭3); same notes as your key, a new home */
+function moodRel(m,K){const minor=K.mode==='minor',k=minor?2:-2;
+ const ev=reg(m.ev.map(e=>({...e,ps:e.ps.map(p=>{const d=toD(p,K);return fromD(d.i+k,d.alt,K)})})),m);
+ const nk=mod(K.key+(minor?3:9)),md=minor?'major':'minor',nm=nameIn(nk,K,minor?2:5);
+ return {id:'mood-rel',name:`${nm} ${md} (relative)`,why:`Its home moves ${minor?'up to the ♭3':'down to the 6'} (${nm}). Every note moves ${minor?'up':'down'} two steps of your scale, so it uses the same notes as your key but now sounds ${minor?'major and brighter':'minor and darker'}.`,ev,K:{key:nk,mode:md,steps:SC[md].slice()}}}
+/* your riff moved to start on the 4 or the 5: the same shape somewhere else on the neck (↻: the other direction) */
+function moodMove(m,K,v,semi){const ways=[semi,semi-12].sort((a,b)=>Math.abs(a)-Math.abs(b)),order=v===1?[ways[1],ways[0]]:ways;
+ for(const sh of order){const ev=m.ev.map(e=>({...e,ps:e.ps.map(p=>p+sh)})),ps=ev.flatMap(e=>e.ps);if(Math.min(...ps)<m.tune[0]||Math.max(...ps)>m.tune[5]+17)continue;
+  const nk=mod(K.key+semi),deg=semi===5?'4':'5',nm=nameIn(nk,K,semi===5?3:4),dir=sh>0?(semi===5?'up a 4th':'up a 5th'):(semi===5?'down a 5th':'down a 4th');
+  return {id:'mood-'+deg,name:`Moved to the ${deg} (${nm})`,why:`Your riff starting on the ${deg} (${nm}), ${dir}: ${deg==='4'?'what it plays over the 4 chord, like the second line of a blues':'the lift before coming home, like the turnaround of a blues'}. Same shape, new place on the neck.`,ev,K:{key:nk,mode:K.mode,steps:SC[K.mode].slice()}}}
+ return null}
 const OPTS=[['answer','ans-home',HOME_TAKES.length,ansHome],['answer','ans-down',6,ansDown],['answer','ans-up',6,ansUp],['answer','ans-mirror',3,ansMirror],['answer','ans-short',SHORT_TAKES.length,ansShort],['answer','ans-tail',TAIL_TAKES.length,ansTail],['answer','ans-echo',ECHO_TAKES.length,ansEcho],
  ['vary','var-end',4,varEnd],['vary','var-push',3,varPush],['vary','var-rhythm',5,varRhythm],['vary','var-notes',4,varNotes],['vary','var-orn',3,varOrn],['vary','var-bones',3,varBones],['vary','var-step',4,varStep],['vary','var-slow',1,varSlow],['vary','var-oct',1,varOct],
- ['section','sec-period',HOME_TAKES.length,secPeriod],['section','sec-sentence',SENT_TAKES.length,secSentence],['section','sec-build',BUILD_TAKES.length,secBuild],['section','sec-aaba',4,secAABA],['section','sec-b',4,secB],['section','sec-gaps',2,secGaps]];
+ ['section','sec-period',HOME_TAKES.length,secPeriod],['section','sec-sentence',SENT_TAKES.length,secSentence],['section','sec-build',BUILD_TAKES.length,secBuild],['section','sec-aaba',4,secAABA],['section','sec-b',4,secB],['section','sec-gaps',2,secGaps],
+ ['mood','mood-4',2,(m,K,v)=>moodMove(m,K,v,5)],['mood','mood-5',2,(m,K,v)=>moodMove(m,K,v,7)],['mood','mood-rel',1,moodRel],['mood','mood-par',1,modeGen('mood-par')],['mood','mood-dor',1,modeGen('mood-dor')],['mood','mood-mix',1,modeGen('mood-mix')],['mood','mood-lyd',1,modeGen('mood-lyd')],['mood','mood-phr',1,modeGen('mood-phr')],['mood','mood-harm',1,modeGen('mood-harm')]];
 function answers(m,K){cadence.bq=m.bq;cadence.ts=m.ts;return OPTS.filter(o=>o[0]==='answer').map(o=>o[3](m,K,TK(m,o[1]))).filter(Boolean)}
 function variations(m,K){return OPTS.filter(o=>o[0]==='vary').map(o=>o[3](m,K,TK(m,o[1]==='var-oct'?'var-octup':o[1]))).filter(Boolean)}
 function sections(m,K){cadence.bq=m.bq;cadence.ts=m.ts;return OPTS.filter(o=>o[0]==='section').map(o=>o[3](m,K,TK(m,o[1]))).filter(Boolean)}
@@ -305,13 +341,13 @@ const sigOf=notes=>JSON.stringify(notes.map(q=>[q.s,q.f,+q.t.toFixed(3)]));
 /* every option once, at the take asked for in o.takes ({id: v}); a take that repeats your riff or another card moves on to the next take (v75) */
 function develop(c,o={}){const m=motif(c);if(!m)return null;const K=o.key!=null?{key:+o.key,mode:o.mode||m.K.mode}:m.K;m.takes=o.takes||{};cadence.bq=m.bq;cadence.ts=m.ts;
  const src=srcSig(c,m),seen=new Set(),items=[];
- for(const [g,id,n,gen] of OPTS){const v0=TK(m,id);for(let i=0;i<n;i++){const v=(v0+i)%n,x=gen(m,K,v);if(!x)continue;const notes=fret(x.ev,m,K);if(!notes.length)continue;const sig=sigOf(notes);
+ for(const [g,id,n,gen] of OPTS){const v0=TK(m,id);for(let i=0;i<n;i++){const v=(v0+i)%n,x=gen(m,K,v);if(!x)continue;const notes=fret(x.ev,m,x.K||K);if(!notes.length)continue;const sig=sigOf(notes);
    if(seen.has(g+sig)||(pSig(notes)===src&&g!=='section'))continue;seen.add(g+sig);const {ev,...rest}=x;items.push({...rest,group:g,len:x.len||m.L,includes:g==='section',notes,v,n,sig});break}}
  return {m,K,L:m.L,items}}
 /* all the different takes of one option, in order (for ↻ Another): each {…item, v, sig} */
 function takesOf(c,id,o={}){const m=motif(c);if(!m)return [];const K=o.key!=null?{key:+o.key,mode:o.mode||m.K.mode}:m.K;cadence.bq=m.bq;cadence.ts=m.ts;
  const ent=OPTS.find(x=>x[1]===id||(x[1]==='var-oct'&&/^var-oct/.test(id)));if(!ent)return [];const [g,,n,gen]=ent,src=srcSig(c,m),seen=new Set(),out=[];
- for(let v=0;v<n;v++){const x=gen(m,K,v);if(!x)continue;const notes=fret(x.ev,m,K);if(!notes.length)continue;const sig=sigOf(notes);if(seen.has(sig)||(pSig(notes)===src&&g!=='section'))continue;seen.add(sig);const {ev,...rest}=x;out.push({...rest,group:g,len:x.len||m.L,includes:g==='section',notes,v,n,sig})}
+ for(let v=0;v<n;v++){const x=gen(m,K,v);if(!x)continue;const notes=fret(x.ev,m,x.K||K);if(!notes.length)continue;const sig=sigOf(notes);if(seen.has(sig)||(pSig(notes)===src&&g!=='section'))continue;seen.add(sig);const {ev,...rest}=x;out.push({...rest,group:g,len:x.len||m.L,includes:g==='section',notes,v,n,sig})}
  return out}
 /* the riff + an item, as one creation (an answer or a variation goes after the riff; a section replaces it) */
 function build(c,item,o={}){const m=o.m||motif(c);if(!m||!item)return null;const off=item.includes?0:m.L;const mine=item.includes?[]:(c.notes||[]).map(n=>({...n,t:+(n.t-m.t0).toFixed(4)}));

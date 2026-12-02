@@ -50,7 +50,7 @@
 .rtMini.isOn{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 /* Answer it · Vary it · Build a section (v68) */
 .rtTabs{display:flex;gap:4px;border-bottom:1px solid var(--hair);overflow-x:auto;scrollbar-width:none}
-.rtTab{border:0;background:none;padding:9px 12px 8px;font-size:13px;font-weight:700;color:var(--ink-2);cursor:pointer;border-bottom:2.5px solid transparent;white-space:nowrap;margin-bottom:-1px}
+.rtTab{flex:0 0 auto;border:0;background:none;padding:9px 12px 8px;font-size:13px;font-weight:700;color:var(--ink-2);cursor:pointer;border-bottom:2.5px solid transparent;white-space:nowrap;margin-bottom:-1px}
 .rtTab.on{color:var(--accent);border-bottom-color:var(--accent)}
 .rtDevs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .rtDev{display:grid;gap:6px;align-content:start;border:1px solid var(--hair);border-radius:12px;background:var(--surface);padding:10px 12px}

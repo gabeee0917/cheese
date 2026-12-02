@@ -27,7 +27,8 @@ const R=await p.evaluate(()=>{const D=window.GuitarLabMotif,RT=window.GuitarLabR
    const topl=evs.map(e=>Math.max(...e.g.map(P)));let big=0;const lim=Math.max(9,riffLeap+2);for(let i=1;i<topl.length;i++){const seg=it.includes&&Math.abs(evs[i].t/m.L-Math.round(evs[i].t/m.L))<1e-6;/* a new phrase of a section may start anywhere */if(!seg&&Math.abs(topl[i]-topl[i-1])>lim)big++}if(big)iss.push(`${big} leap(s) bigger than any in the riff`);
    // key: notes outside the riff's own notes and the key
    const powUpper=n=>{const g=byT[n.t].map(P),lb=Math.min(...g);return g.length>=2&&g.every(p=>[0,7,12,19,24].includes(p-lb))&&P(n)>lb};/* a power chord's 5th is always a perfect 5th */
-   const out1=ns.filter(n=>!inKey(P(n))&&!riffPcs.has(mod(P(n)))&&!powUpper(n)).length;if(out1)iss.push(`${out1} note(s) outside key and riff`);
+   /* Key & mode ideas (v84) are checked against their own key or mode; a moved riff against its moved notes */const KK=it.K&&Array.isArray(it.K.steps)?it.K:null,inK=pc=>KK?KK.steps.includes(mod(pc-KK.key)):inKey(pc),rp=KK&&/^mood-[45]$/.test(it.id)?new Set([...riffPcs].map(pc=>mod(pc+KK.key-K.key))):riffPcs;
+   const out1=ns.filter(n=>!inK(P(n))&&!rp.has(mod(P(n)))&&!powUpper(n)).length;if(out1)iss.push(`${out1} note(s) outside key and riff`);
    // stacks kept: every event of the source with k notes should come out with k notes
    if(riffMaxStack>1&&it.group!=='vary'&&!['ans-short','ans-tail','ans-echo'].includes(it.id)){const maxOut=Math.max(...evs.map(e=>e.g.length));if(maxOut<Math.min(riffMaxStack,Math.max(3,riffMaxStack-1)))iss.push(`shapes thinned (${riffMaxStack}→${maxOut} notes)`)}
    // length and timing
@@ -41,7 +42,7 @@ const R=await p.evaluate(()=>{const D=window.GuitarLabMotif,RT=window.GuitarLabR
    if(wantHome){const pos=((lastT%m.bq)+m.bq)%m.bq;if(!strongAt(lastT)&&riffStrong2)iss.push(`home lands off the beat (beat ${(pos+1).toFixed(2)})`)}
    // techniques: joins (leg/sl) need the next note on the same string, a higher/lower fret
    let broken=0;ns.forEach(n=>{if(n.x&&(n.x.leg||n.x.sl)){const nx=ns.filter(q=>q.s===n.s&&q.t>n.t+1e-6).sort((a,b)=>a.t-b.t)[0];if(!nx||nx.f===n.f||nx.t-(n.t+n.d)>0.05)broken++}});if(broken)iss.push(`${broken} broken hammer/slide join(s)`);
-   if(c.tag==='chords'&&it.id!=='var-octup'){const hi=evs.filter(e=>e.g.length>=3&&Math.max(...e.g.map(n=>n.f))>5).length;if(hi)iss.push(`${hi} chord(s) out of open position`)}/* an open-position chord riff stays in open position (v76) */
+   if(c.tag==='chords'&&it.id!=='var-octup'&&!(it.group==='mood'&&!/^mood-[45]$/.test(it.id))){/* a new mode can need a chord with no open shape (C minor's A♭): moved riffs still stay open (v84) */const hi=evs.filter(e=>e.g.length>=3&&Math.max(...e.g.map(n=>n.f))>5).length;if(hi)iss.push(`${hi} chord(s) out of open position`)}/* an open-position chord riff stays in open position (v76) */
    {const isHit=n=>n.x&&(n.x.dead||n.x.perc||(n.x.harm&&n.x.harm!=='A'&&n.x.harm!=='P'));const rh=c.notes.filter(isHit).length,ih=nsAll.filter(isHit).length;const PART=['ans-short','ans-tail','ans-echo'];/* these use only a piece of the riff */
     if(rh&&!ih&&!['var-bones','var-octup','var-octdown',...PART].includes(it.id)&&it.name!=='Straight eighths')iss.push('dead notes / hits lost');
     const byTS={};nsAll.forEach(n=>{const k=n.s+'|'+n.t.toFixed(3);byTS[k]=(byTS[k]||0)+1});if(Object.values(byTS).some(x=>x>1))iss.push('a hit on top of a note');}/* v77 */
