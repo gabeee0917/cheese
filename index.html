@@ -1635,6 +1635,38 @@ html.glsOpen,html.glsOpen body{overflow:hidden}
 #lab .hpSwType .micro{flex:1 1 100%;margin:0;color:#a33}
 #lab .hpSwType .micro:empty{display:none}
 @media(max-width:700px){#lab .hpOwnRow .btn{flex:1 1 100%}#lab .hpSwType input{flex:1 1 140px}}
+/* Simple view (3 Dec 2026): fills by genre */
+#lab .sfViewBar{display:flex;align-items:center;gap:12px;margin:0 0 16px}
+#lab .sfViewSeg{display:inline-flex;max-width:100%}
+#lab .sfViewSeg button{display:grid;gap:1px;justify-items:center;padding:7px 18px;min-width:150px;line-height:1.25}
+#lab .sfViewSeg button b{font-size:13px}
+#lab .sfViewSeg button small{font-size:11px;font-weight:500;opacity:.8}
+#transLab.sfSimple :is(#mfOpenPos,.studioSide,#mfComposer,#mfChain,#mfBackToDirection){display:none!important}
+#transLab.sfSimple .studioLayout{grid-template-columns:minmax(0,1fr)!important}
+#transLab:not(.sfSimple) #sfPanel{display:none!important}
+#lab .sfPanel .sfHead h2{margin:2px 0 0}
+#lab .sfLead{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--ink-2);max-width:720px}
+#lab .sfGenres{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:16px 0}
+#lab .sfGenre{width:100%;min-height:50px}
+#lab .sfOpts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 14px;align-items:end}
+#lab .sfField{margin:0;min-width:0}
+#lab .sfField>span{display:block;margin-bottom:6px;font-size:11px;font-weight:700;color:var(--ink)}
+#lab .sfField select{width:100%}
+#lab .sfSeg button{min-height:38px}
+#lab .sfOpen{margin-top:0;align-self:stretch;align-items:center}
+#lab .sfActs{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#lab .sfToDetail{margin-left:auto}
+#lab .sfStory{margin-top:14px;border-left:3px solid var(--accent);background:var(--fill);border-radius:0 10px 10px 0;padding:10px 14px}
+#lab .sfStory p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink)}
+#lab .sfStory .sfStoryHead b{font-size:14px}
+#lab .sfStory .sfStoryLine{margin-top:3px}
+#lab .sfStory .sfStoryWhy,#lab .sfStory .sfHint{color:var(--ink-2)}
+#lab .sfStory .sfStoryWhy{margin-top:3px}
+#lab .sfStatus{margin:8px 0 0;min-height:18px}
+@media(max-width:700px){#lab .sfViewSeg{display:flex;width:100%}#lab .sfViewSeg button{flex:1;min-width:0;padding:7px 8px}#lab .sfGenres{grid-template-columns:repeat(2,minmax(0,1fr))}#lab .sfOpts{grid-template-columns:1fr}#lab .sfToDetail{margin-left:0}#lab .sfActs .btn{flex:1 1 auto}}
+/* on this page the Simple / Detailed switch above takes the place of Workspace detail (↺ Reset stays in the bar) */
+#lab #studio-content:has(#transLab.active) #legacy-detail-bar>:is(span,.segmented){display:none!important}
+#lab #transLab:not(.sfSimple) .adv:not([hidden]){display:revert!important}
 
 </style>
 <style data-source="assets/apps.css">
@@ -4387,6 +4419,8 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
   if(tension>.3&&i<N-2&&i%4===2)options=uniq([...options,...pitches.filter(m=>Math.abs(m-desired)<=2)]);
   if(c.seedNotes?.length&&i<c.seedNotes.length){const motif=c.seedNotes[i];options=options.filter(m=>m===start+(motif.iv-c.seedNotes[0].iv)+(motif.octave-c.seedNotes[0].octave))}
   if(c.feature!=='off'&&i===clamp(Math.round((N-1)*Number(c.featureAt)),1,N-2)){const pc=c.feature.startsWith('key:')?mod(c.key+keySteps[+c.feature.slice(4)]):mod(Number(c.feature.replace('pc:','')));options=(c.seedNotes?.length&&i<c.seedNotes.length?options:pitches).filter(m=>mod(m)===pc&&Math.abs(m-desired)<=12)}
+  // a chosen scale holds for the inner notes too (tension colours, guide tones, walk-ups and approach chords included) whenever an in-scale choice exists
+  if(c.strictScale&&i<N-1){const f=options.filter(inPal);if(f.length)options=f}
   if(!options.length)return null;
   options=options.sort((a,b)=>Math.abs(a-desired)-Math.abs(b-desired)).slice(0,14);
   let next=[];
@@ -4535,6 +4569,11 @@ function prepare(raw){
 function spellScale(root,steps,context){const LET='CDEFGAB',NAT=[0,2,4,5,7,9,11],SH=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],FL=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
  const minorish=steps.includes(3)&&!steps.includes(4),flat=minorish?[5,10,3,8,1,6].includes(mod(root+3)):[5,10,3,8,1].includes(mod(root)),rn=(flat?FL:SH)[mod(root)],pcs=steps.map(d=>mod(root+d));
  if(steps.length===7){const li=LET.indexOf(rn[0]),out=[];for(let i=0;i<7;i++){const L=(li+i)%7,diff=((pcs[i]-NAT[L])%12+18)%12-6;if(Math.abs(diff)>1){out.length=0;break}out.push(LET[L]+(diff===1?'♯':diff===-1?'♭':''))}if(out.length===7)return out}
+ // other sizes (pentatonics, blues, bebop, whole tone, diminished): each degree on its own letter where it reads naturally
+ // (the ♭3 and ♭5 of a blues scale, the ♯4 and ♯5 of whole tone); simple flats/sharps if that needs E♯, B♯, C♭ or F♭
+ {const li=LET.indexOf(rn[0]),off=d=>({0:0,1:1,2:1,3:2,4:2,5:3,6:steps.includes(5)&&steps.includes(7)?4:3,7:4,8:steps.includes(7)?5:4,9:5,10:6,11:6})[d],out=[];
+  for(let i=0;i<pcs.length;i++){const L=(li+off(mod(steps[i])))%7,diff=((pcs[i]-NAT[L])%12+18)%12-6;if(Math.abs(diff)>1){out.length=0;break}out.push(LET[L]+(diff===1?'♯':diff===-1?'♭':''))}
+  if(out.length===pcs.length&&!out.some(n=>/^(E♯|B♯|C♭|F♭)$/.test(n)))return out}
  return pcs.map((pc,i)=>i===0?rn:(flat?FL:SH)[pc])}
 function summarise(P,form,R,result,seed){const {c,A,B,mood,profile,palette}=P,formDef=forms.find(f=>f.id===form),melody=result.events.filter(e=>e.melodyIndex!=null),notes=melody.map(e=>e.notes.find(n=>n.role==='melody'));
  const target=notes.at(-1),start=notes[0],gaps=R.beats.slice(1).filter((b,i)=>b-R.beats[i]>.6).length;
@@ -4670,16 +4709,43 @@ const STYLES=[
  {id:'dark',name:'Dark & cinematic',moods:['dark','mysterious','cinematic','tense','lonely'],artists:['own','greenwood','gilmour','frisell'],tech:['voice','arpeggio','pedal','chromatic','campanella'],texture:['single','pedal','ringing','spread'],rhythm:['spacious','halftime','straight'],art:['legato','vibrato','picked'],palette:['harmonicMinor','auto','phrygian'],bpm:[56,86],keys:{minor:[4,9,2,11,0,7]},moves:['andal','minhome','minfour','minhero','phryg'],M:['maj','maj7','add9'],m:['min','madd9','m7'],D:['maj','7','7b9'],open:'allow',space:[50,85],tension:[25,70]},
  {id:'funk',name:'Funk groove',moods:['groovy','playful','restless'],artists:['rodgers','wong','prince','frusciante','lettieri'],tech:['rhythm','double','sixths','embellish'],texture:['single','thirds','sixths'],rhythm:['funk','sixteenths','syncopated'],art:['picked','slides'],palette:['dorian','minorPent','mixolydian'],bpm:[92,116],keys:{minor:[4,9,2,7]},moves:['dorian','minfour','minmixo'],M:['7','9','maj'],m:['m7','m9'],D:['7','9'],open:'allow',space:[20,50]},
  {id:'spanish',name:'Spanish colour',moods:['tense','dark','cinematic','mysterious'],artists:['paco','own'],tech:['voice','arpeggio','chromatic','fs'],texture:['single','fingerstyle'],rhythm:['straight','triplet','hemiola'],art:['picked','legato'],palette:['phrygianDominant','phrygian','harmonicMinor'],bpm:[84,130],keys:{minor:[4,9]},moves:['phryg','andal','minhome'],M:['maj','maj7'],m:['min','m7'],D:['maj','7'],open:'prefer',space:[25,60]}];
+/* ---------- Simple view (3 Dec 2026): genres ----------
+   Six more styles (shuffle blues, rock riffing, funk in major, gospel, pop, minor jazz), and GENRES: what the Simple view of
+   Fills & connections offers. Each genre is one or more styles (their moods, players, techniques, textures, rhythms, colours,
+   tempos, keys and chord moves are the genre's vocabulary) plus the scales that suit it, best first. */
+STYLES.push(
+ {id:'shuffle',name:'Shuffle blues',moods:['bluesy','groovy','playful','restless'],artists:['srv','albertKing','bb','ford','hendrix'],tech:['bl','bends','pentseq','slides','double'],texture:['single','single','thirds','sixths'],rhythm:['shuffle','triplet','swing'],art:['bends','vibrato','slides'],palette:['blues','minorPent','majorBlues'],bpm:[92,132],keys:{major:[4,9,7,0,2],minor:[9,4,2,7]},moves:['blues14','blues51','home','minfour','minhome','minmixo'],M:['7','9'],m:['m7','min'],D:['7','9'],open:'allow',space:[30,65],tension:[20,55],free:true},
+ {id:'rock',name:'Rock riffing',moods:['restless','urgent','triumphant','groovy'],artists:['hendrix','gilmour','frusciante','srv','beck','santana'],tech:['bends','pentseq','slides','double','fourths','legato','octaves'],texture:['single','single','octaves','fourths','thirds'],rhythm:['straight','push','syncopated','sixteenths','halftime'],art:['bends','vibrato','slides','picked'],palette:['minorPent','blues','majorPent','mixolydian'],bpm:[96,140],keys:{major:[4,9,2,7,0],minor:[4,9,2,7,11]},moves:['mixo','hero','away','lift','climb','minmixo','minhero','minfour','relmaj'],M:['5','maj','sus4','add9'],m:['5','min','m7'],D:['5','maj','7'],open:'allow',space:[20,55],tension:[15,50]},
+ {id:'funkmaj',name:'Funk in major',moods:['groovy','playful','uplifting'],artists:['rodgers','wong','prince','cropper','mayfield'],tech:['rhythm','double','sixths','embellish','slides','movingds'],texture:['single','thirds','sixths'],rhythm:['funk','sixteenths','syncopated','push'],art:['picked','slides'],palette:['majorPent','mixolydian','majorBlues'],bpm:[96,120],keys:{major:[4,9,2,7,0]},moves:['lift','mixo','twofive','blues14','climb'],M:['9','7','maj7','6','maj'],m:['m7','m9'],D:['9','7','13'],open:'allow',space:[20,50],free:true},
+ {id:'gospel',name:'Gospel',moods:['soulful','uplifting','warm','triumphant'],artists:['mayfield','sharkey','cropper','mayer'],tech:['sixths','chromatic','walkup','embellish','double','voice'],texture:['sixths','thirds','single'],rhythm:['pocket','triplet','swing','push'],art:['slides','legato'],palette:['majorBlues','majorPent','auto'],bpm:[66,96],keys:{major:[5,10,3,8,0,7]},moves:['amen','soulstep','home','twofive','circle','borrow','lift'],M:['maj7','6','maj9','add9','6/9','maj'],m:['m7','m9'],D:['7','9','13','7sus4'],open:'allow',space:[30,65],tension:[15,45]},
+ {id:'pop',name:'Pop melody',moods:['hopeful','uplifting','warm','nostalgic','bittersweet'],artists:['mayer','buckingham','knopfler','own'],tech:['voice','embellish','slides','legato','arpeggio','double'],texture:['single','single','thirds','sixths'],rhythm:['song','syncopated','push','straight'],art:['slides','legato','picked'],palette:['majorPent','auto','major'],bpm:[84,120],keys:{major:[0,7,2,9,4,5],minor:[9,4,2]},moves:['popdrop','lift','away','twin','climb','home','amen','relmaj','minhero','minmixo'],M:['maj','add9','sus2','maj7'],m:['min','m7'],D:['maj','sus4','7'],open:'allow',space:[35,70]},
+ {id:'jazzminor',name:'Minor jazz',moods:['bittersweet','mysterious','soulful','laidback'],artists:['wes','pass','green','martino','django','benson'],tech:['jz','chromatic','guidetone','octaves','voice','diminished'],texture:['single','octaves','shells'],rhythm:['swing','straight','triplet'],art:['picked','legato'],palette:['melodicMinor','harmonicMinor','chord','dorian'],approach:['enclose','below','step'],bpm:[96,160],keys:{minor:[9,2,7,0,5]},moves:['minhome','minfour','andal','relmaj'],M:['maj7','6'],m:['m7','m9','m6'],D:['7','7b9','9'],open:'avoid',space:[20,55],tension:[30,70]});
+const GENRES=[
+ {id:'blues',name:'Blues',sub:'bends, shuffle, the ♭7',styles:['blues','shuffle'],scales:['blues','minorPent','majorBlues','majorPent','mixolydian','dorian'],why:'call-and-response phrases, bends into the ♭3 and 5, the ♭7 everywhere'},
+ {id:'rock',name:'Rock',sub:'pentatonic, bends, power',styles:['rock','anthem'],scales:['minorPent','majorPent','blues','mixolydian','dorian','minor'],why:'pentatonic shapes, bends and big ♭7 → 1 and ♭6 → ♭7 moves'},
+ {id:'funk',name:'Funk',sub:'16ths, double-stops',styles:['funk','funkmaj'],scales:['dorian','minorPent','mixolydian','blues','majorPent'],why:'short clipped 16th hooks, double-stops and 9th chords'},
+ {id:'soul',name:'Soul & R&B',sub:'6ths, slides, pocket',styles:['soul'],scales:['majorPent','majorBlues','major','mixolydian','dorian'],why:'sliding 6ths and 3rds sitting in the pocket'},
+ {id:'neosoul',name:'Neo-soul',sub:'9ths, hammer-ons',styles:['neosoul'],scales:['dorian','majorPent','major','lydian','minorPent'],why:'lush 9ths, hammer-on ornaments and moving double-stops'},
+ {id:'gospel',name:'Gospel',sub:'6ths, walk-ups, amen',styles:['gospel'],scales:['majorBlues','majorPent','major','mixolydian'],why:'church 6ths, walk-ups and the 4 → 1 amen'},
+ {id:'jazz',name:'Jazz',sub:'2 → 5 → 1, swing',styles:['jazz','jazzminor'],scales:['bebopDominant','bebopMajor','chord','major','melodicMinor','altered','diminished'],why:'chord-tone lines with enclosures over 2 → 5 → 1'},
+ {id:'bossa',name:'Bossa nova',sub:'thumb and melody',styles:['bossa'],scales:['major','chord','lydian','dorian','melodicMinor'],why:'a thumb bass under a soft syncopated melody, 7ths and 9ths'},
+ {id:'folk',name:'Folk',sub:'fingerpicked, open strings',styles:['folk'],scales:['majorPent','major','minorPent','minor','mixolydian','dorian'],why:'fingerpicked lines with open strings ringing'},
+ {id:'country',name:'Country',sub:'twang, walk-ups',styles:['country'],scales:['majorPent','majorBlues','major','mixolydian'],why:'major-pentatonic twang, bass walk-ups and crosspicking'},
+ {id:'pop',name:'Pop',sub:'singing lines, hooks',styles:['pop'],scales:['majorPent','major','minorPent','minor'],why:'short singable hooks over the familiar pop moves'},
+ {id:'dreamy',name:'Dreamy',sub:'ringing, spacious',styles:['dream'],scales:['lydian','majorPent','major','hirajoshi','wholeTone'],why:'ringing strings, open colours and lots of space'},
+ {id:'cinematic',name:'Dark & cinematic',sub:'minor, tension',styles:['dark'],scales:['harmonicMinor','phrygian','minor','hirajoshi','diminished'],why:'minor-key tension, pedal notes and the ♭6 → 5 fall'},
+ {id:'spanish',name:'Spanish',sub:'♭2, flamenco colour',styles:['spanish'],scales:['phrygianDominant','phrygian','harmonicMinor'],why:'the ♭2 sliding home and the flamenco scale'}];
 function drawMusical(options={}){
- const level0=levels[options.level]||levels.medium,level=options.open==='feature'?{...level0,position:Math.min(level0.position,7)}:level0,R=MC.rngFor(options.seed||1),pick=a=>a[Math.floor(R()*a.length)],integer=(a,b)=>a+Math.floor(R()*(b-a+1)),range=a=>integer(a[0],a[1]);
+ const level0=levels[options.level]||levels.medium,level1=options.open==='feature'?{...level0,position:Math.min(level0.position,7)}:level0,level=options.levelOver?{...level1,...options.levelOver}:level1,R=MC.rngFor(options.seed||1),pick=a=>a[Math.floor(R()*a.length)],integer=(a,b)=>a+Math.floor(R()*(b-a+1)),range=a=>integer(a[0],a[1]);
  const catalog=options.chords||[],has=q=>catalog.some(c=>c.q===q),easy=options.level==='easy',T6=[40,45,50,55,59,64];
  const inter=(want,allowed)=>{const w=(want||[]).filter(x=>!allowed||allowed.includes(x));return w.length?w:null};
- const fits=STYLES.filter(x=>inter(x.rhythm,level.rhythm)&&(!level.tech||inter(x.tech,level.tech))),style=options.style?STYLES.find(x=>x.id===options.style)||pick(fits):pick(fits.length?fits:STYLES),modes=Object.keys(style.keys),keyMode=pick(modes),key=pick(style.keys[keyMode]);
+ const fits=STYLES.filter(x=>inter(x.rhythm,level.rhythm)&&(!level.tech||inter(x.tech,level.tech))),style=options.styleDef||(options.style?STYLES.find(x=>x.id===options.style)||pick(fits):pick(fits.length?fits:STYLES)),modes=Object.keys(style.keys),
+  keyMode=options.keyMode==='major'||options.keyMode==='minor'?options.keyMode:pick(modes),keyList=(options.keysOver&&options.keysOver[keyMode])||style.keys[keyMode]||[0,7,2,9,4],key=options.key!=null?mod(options.key):pick(keyList);
  const moveIds=style.moves.filter(id=>MOVES[id].mode===keyMode),move=MOVES[pick(moveIds.length?moveIds:Object.keys(MOVES).filter(id=>MOVES[id].mode===keyMode))];
  // qualities for each role, simpler when the level is easy
  const scale=new Set((keyMode==='minor'?[0,2,3,5,7,8,10,11]:[0,2,4,5,7,9,11]).map(i=>mod(key+i)));
  // colours (7ths, 9ths, 6ths) stay in the key; the triad itself may be borrowed when the move says so. Blues keeps its ♭7s.
- const inKey=(q,r)=>{if(style.id==='blues')return true;const c=catalog.find(x=>x.q===q);if(!c)return false;return c.intervals.filter(i=>![0,3,4,7].includes(mod(i))&&!(q==='sus2'&&mod(i)===2)&&!(q==='sus4'&&mod(i)===5)&&!(q==='7sus4'&&mod(i)===5)).every(i=>scale.has(mod(r+i)))};
+ const inKey=(q,r)=>{if(style.id==='blues'||style.free)return true;const c=catalog.find(x=>x.q===q);if(!c)return false;return c.intervals.filter(i=>![0,3,4,7].includes(mod(i))&&!(q==='sus2'&&mod(i)===2)&&!(q==='sus4'&&mod(i)===5)&&!(q==='7sus4'&&mod(i)===5)).every(i=>scale.has(mod(r+i)))};
  const roleQ=(role,r)=>{let l=(style[role]||['maj']).filter(has).filter(q=>r==null||inKey(q,r));if(easy)l=l.filter(q=>['maj','min','7','sus2','sus4','5','6'].includes(q));if(level.qualities)l=l.filter(q=>level.qualities.includes(q)||(q==='7'&&!easy));if(!l.length)l=[role==='m'?'min':role==='D'?(has('7')?'7':'maj'):'maj'].filter(has);return l};
  const shapesFor=(r,q)=>(options.getShapes?.(r,q)||[]).filter(sh=>sh.frets&&sh.frets.some(f=>f!==null)&&sh.frets.every(f=>f===null||(f>=0&&f<=level.position))&&(()=>{const st=sh.frets.filter(f=>f>0);return !st.length||Math.max(...st)-Math.min(...st)<=Math.max(...level.stretch)})());
  const pos=fr=>{const st=fr.filter(f=>f>0);return st.length?Math.min(...st):0},opens=fr=>fr.filter(f=>f===0).length;
@@ -4691,7 +4757,7 @@ function drawMusical(options={}){
  const mk=(r,q,sh)=>{const known=catalog.find(c=>c.q===q);return {r,q,custom:false,frets:sh.frets.slice(),label:spellIn(r,key,keyMode)+(SUF[q]??q),pcs:known?known.intervals.map(i=>mod(r+i)):[...new Set(sh.frets.flatMap((f,s)=>f===null?[]:[mod(T6[s]+f)]))]}};
  const from=mk(best.ra,best.qa,best.sa),to=mk(best.rb,best.qb,best.sb);
  const tech=pick(inter(style.tech,level.tech)||style.tech.filter(id=>MC.techniques.some(t=>t.id===id))),texture=pick(inter(style.texture,level.texture)||level.texture||['single']),rhythm=pick(inter(style.rhythm,level.rhythm)||level.rhythm||['song']),art=pick(inter(style.art,level.art)||level.art||['auto']);
- const palette=pick(inter(style.palette,level.palette)||['auto']),mood=pick(style.moods.filter(id=>MC.moods.some(m=>m.id===id))),artist=pick(style.artists.filter(id=>MC.profiles.some(p=>p.id===id)).concat(['own']));
+ const palSuits=p=>keyMode==='minor'?!['majorPent','majorBlues','major','lydian','mixolydian','bebopMajor','bebopDominant'].includes(p):!['minor','harmonicMinor','melodicMinor','phrygian','phrygianDominant','dorian','locrian'].includes(p),palList=(inter(style.palette,level.palette)||['auto']).filter(palSuits),palette=options.palette||pick(palList.length?palList:['auto']),mood=pick(style.moods.filter(id=>MC.moods.some(m=>m.id===id))),artist=pick(style.artists.filter(id=>MC.profiles.some(p=>p.id===id)).concat(['own']));
  const meter=rhythm==='bossa'||rhythm==='funk'||rhythm==='sixteenths'?'4':style.id==='folk'&&R()<.25?'3':'4',sub=rhythm==='triplet'?3:4;
  const bars=pick(Array.from({length:level.bars[1]-level.bars[0]+1},(_,i)=>i+level.bars[0]).filter(b=>b*Number(meter)*sub>=level.count[0]-1));
  const count=integer(level.count[0],Math.min(level.count[1],bars*Number(meter)*sub+1));
@@ -4705,7 +4771,7 @@ function drawMusical(options={}){
  return {level:options.level||'medium',settings,from,to,key,keyMode,keyValue:key+'|'+keyMode,bpm:range(bpmR),seed:integer(1,1e9),story};
 }
 function drawAny(options={}){if(options.wild)return draw(options);for(let k=0;k<8;k++){try{const m=drawMusical({...options,seed:(Number(options.seed)||1)+k*104729});if(m)return m}catch(e){}}return draw(options)}
-root.GuitarLabRandomizer={draw:drawAny,drawWild:draw,drawMusical,levels,styles:STYLES,moves:MOVES};
+root.GuitarLabRandomizer={draw:drawAny,drawWild:draw,drawMusical,levels,styles:STYLES,moves:MOVES,genres:GENRES,spellIn};
 })(typeof window!=='undefined'?window:globalThis);
 
 /* A generative harmonic vocabulary, rather than a catalogue claiming every song. */
@@ -5281,7 +5347,7 @@ function musicalSummary(events){return events.find(e=>e.summary)?.summary||(even
 function renderMusicalPhrase(){if(!mfReady)return;const summary=musicalSummary(ts.events),story=$('mfPhraseStory'),timeline=$('mfTimeline');story.replaceChildren();timeline.replaceChildren();
  for(const id of ['mfKeepMelody','mfNewEnding','mfSimplify'])$(id).disabled=!ts.events.length;document.querySelectorAll('.mfMoves button').forEach(b=>{b.disabled=!ts.events.length});$('mfUndoEdit').hidden=!mfEditUndo;
  if(!ts.events.length){story.textContent='Choose a direction above, then generate. A phrase can be simple and still say something.';$('mfNoteEditor').hidden=true;return}
- if(!ts.hidden&&summary){const tags=[...(summary.randomLevel&&MR.levels[summary.randomLevel]?[MR.levels[summary.randomLevel].name+' random fill']:[]),summary.mood,summary.form,summary.start+' → '+summary.target,summary.rhythm,summary.texture.replaceAll('_',' ')];for(const tag of tags){const s=document.createElement('span');s.textContent=tag;story.append(s)}const help=document.createElement('p');help.textContent=summary.description;story.append(help)}else if(ts.hidden)story.textContent='Listen for the idea, its reply and the point of arrival.';
+ if(!ts.hidden&&summary){const tags=[...(summary.genreTag?[summary.genreTag]:summary.randomLevel&&MR.levels[summary.randomLevel]?[MR.levels[summary.randomLevel].name+' random fill']:[]),summary.mood,summary.form,summary.start+' → '+summary.target,summary.rhythm,summary.texture.replaceAll('_',' ')];for(const tag of tags){const s=document.createElement('span');s.textContent=tag;story.append(s)}const help=document.createElement('p');help.textContent=summary.description;story.append(help)}else if(ts.hidden)story.textContent='Listen for the idea, its reply and the point of arrival.';
  if(!ts.hidden){const land=ts.events.at(-1).land??ts.events.at(-1).beat,first=ts.events[0].beat;let cursor=0;
   for(let i=0;i<ts.events.length;i++){const e=ts.events[i];if(e.beat-cursor>.18){const rest=document.createElement('span');rest.className='mfRest';rest.textContent='breath';rest.style.flexGrow=String(Math.max(.2,e.beat-cursor));timeline.append(rest)}const b=document.createElement('button');b.type='button';b.className='mfPhraseNote'+(i===mfEditIndex?' isEditing':'')+(e.section==='arrival'?' isArrival':'')+(e.section==='bass'?' isBass':'');const mel=e.notes.find(n=>n.role==='melody')||e.notes.at(-1);b.textContent=mel?MC.midiName(mel.m):'rest';b.style.flexGrow=String(Math.max(.25,e.duration));b.title='Attack '+(i+1)+' · '+e.purpose+' · beat '+(e.beat+1).toFixed(2);b.setAttribute('aria-label','Hear and edit attack '+(i+1)+', '+(mel?MC.midiName(mel.m):'rest'));b.addEventListener('click',()=>{stopPlayback();mfEditIndex=i;ts.active=i;audition(e.notes,'');renderPhrase()});timeline.append(b);cursor=Math.max(cursor,e.beat+Math.min(e.duration,(ts.events[i+1]?.beat??land+1)-e.beat))}
  }
@@ -6054,6 +6120,148 @@ function initFillExtras(){
 initMusicalStudio();initMusicalNotebook();initFillExtras();
 window.addEventListener('pagehide',stopPlayback);
 window.GuitarLabExplorer={enumerate,shapeInfo};
+/* ---------- Simple view (3 Dec 2026): pick a genre, get a fill ----------
+   Maddie: a simpler Fills & connections with genres (blues, rock …) whose fills come from that genre's vocabulary, endless
+   new ones, a few options (key, scale) — and the full detailed page one tap away. The Simple view writes its choices into the
+   detailed form (so Detailed always shows every setting behind the last fill) and composes with the same engine.
+   Settings live in guitarlab-fill-simple-v1 and guitarlab-fill-view (settings, not saved work). Runs inside legacy-4's module. */
+const SF_KEY='guitarlab-fill-simple-v1',SF_VIEW='guitarlab-fill-view';
+const SF_DEF={genre:'blues',key:'auto',scale:'genre',level:'medium',length:'medium',open:false};
+const SF_LEN={short:['Short','3–6 notes',{count:[3,6],bars:[1,1]}],medium:['Medium','6–10 notes',{count:[6,10],bars:[1,2]}],long:['Long','10–16 notes',{count:[10,16],bars:[2,3]}]};
+const SF_LEVELS={easy:['Easy','slower, single notes, simple chords'],medium:['Medium','some double-stops and colour chords'],hard:['Hard','faster, wider, more colour']};
+const SF_MAJ=[[0,'C'],[7,'G'],[2,'D'],[9,'A'],[4,'E'],[11,'B'],[5,'F'],[10,'B♭'],[3,'E♭'],[8,'A♭'],[1,'D♭'],[6,'F♯']];
+const SF_MIN=[[9,'A'],[4,'E'],[11,'B'],[6,'F♯'],[1,'C♯'],[2,'D'],[7,'G'],[0,'C'],[5,'F'],[10,'B♭'],[3,'E♭'],[8,'G♯']];
+let SF={...SF_DEF},sfView='simple',sfBusy=false,sfLast=null,sfCallout=null;
+try{const o=JSON.parse(localStorage.getItem(SF_KEY)||'null');if(o&&typeof o==='object')SF={...SF_DEF,...o}}catch(e){}
+try{const v=localStorage.getItem(SF_VIEW);if(v==='detailed'||v==='simple')sfView=v}catch(e){}
+const SF_OPEN=[[0,'maj',[null,3,2,0,1,0]],[7,'maj',[3,2,0,0,0,3]],[2,'maj',[null,null,0,2,3,2]],[9,'maj',[null,0,2,2,2,0]],[4,'maj',[0,2,2,1,0,0]],[5,'maj',[null,null,3,2,1,1]],[11,'min',[null,2,4,4,3,2]],
+ [9,'min',[null,0,2,2,1,0]],[4,'min',[0,2,2,0,0,0]],[2,'min',[null,null,0,2,3,1]],[6,'min',[2,4,4,2,2,2]],
+ [4,'7',[0,2,0,1,0,0]],[9,'7',[null,0,2,0,2,0]],[2,'7',[null,null,0,2,1,2]],[7,'7',[3,2,0,0,0,1]],[11,'7',[null,2,1,2,0,2]],[0,'7',[null,3,2,3,1,0]],
+ [9,'m7',[null,0,2,0,1,0]],[4,'m7',[0,2,2,0,3,0]],[2,'m7',[null,null,0,2,1,1]],[11,'m7',[null,2,0,2,0,2]],
+ [0,'maj7',[null,3,2,0,0,0]],[5,'maj7',[null,null,3,2,1,0]],[7,'maj7',[3,2,0,0,0,2]],[2,'maj7',[null,null,0,2,2,2]],[9,'maj7',[null,0,2,1,2,0]],[4,'maj7',[0,2,1,1,0,0]],
+ [0,'add9',[null,3,2,0,3,0]],[7,'add9',[3,0,0,2,0,3]],[2,'sus2',[null,null,0,2,3,0]],[9,'sus2',[null,0,2,2,0,0]],[4,'sus4',[0,2,2,2,0,0]],[9,'sus4',[null,0,2,2,3,0]],[2,'sus4',[null,null,0,2,3,3]],
+ [0,'6',[null,3,2,2,1,0]],[7,'6',[3,2,0,0,0,0]],[9,'6',[null,0,2,2,2,2]],[2,'6',[null,null,0,2,0,2]],[4,'6',[0,2,2,1,2,0]],[4,'9',[0,2,0,1,0,2]],
+ [4,'5',[0,2,2,null,null,null]],[9,'5',[null,0,2,2,null,null]],[2,'5',[null,null,0,2,3,null]],[7,'5',[3,null,0,0,null,null]]];
+function sfShapes(r,q,open){const lib=C.options(r,q,C.CHORDS[q])||[];if(!open)return lib;const mine=SF_OPEN.filter(x=>x[0]===r&&x[1]===q).map(x=>({frets:x[2].slice(),open:true}));return mine.concat(lib.filter(s=>!mine.some(m=>String(m.frets)===String(s.frets))))}
+function sfLoad(side,c){mfLoadEndpoint(side,c);const got=getTsChord(side);if(!got||String(got.frets)!==String(c.frets))mfLoadEndpoint(side,{...c,custom:true,label:c.label})}
+function sfSave(){try{localStorage.setItem(SF_KEY,JSON.stringify(SF))}catch(e){}}
+function sfGenre(id){const G=MR.genres||[];return G.find(g=>g.id===id)||null}
+function sfPalName(id){return ((MC.palettes.find(x=>x[0]===id)||[,id])[1])}
+function sfEl(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function sfSay(t){const s=$('sfStatus');if(s)s.textContent=t}
+
+function sfBuild(){
+ const tl=$('transLab');if(!tl||$('sfPanel'))return;const intro=tl.querySelector('.studioIntro'),main=tl.querySelector('.studioMain');if(!intro||!main)return;
+ // the switch between the two views, right under the page intro
+ const bar=sfEl('div','sfViewBar');bar.id='sfViewBar';
+ const seg=sfEl('div','segmented sfViewSeg');seg.setAttribute('role','group');seg.setAttribute('aria-label','How much of Fills & connections to show');
+ for(const [v,t,s2] of [['simple','Simple','pick a genre'],['detailed','Detailed','every option']]){const b=sfEl('button');b.type='button';b.dataset.sfView=v;const bb=sfEl('b',null,t),sm=sfEl('small',null,s2);b.append(bb,sm);b.addEventListener('click',()=>sfSetView(v,true));seg.append(b)}
+ bar.append(seg);intro.after(bar);
+ // the Simple panel, first in the main column
+ const P=sfEl('section','panel sfPanel');P.id='sfPanel';P.setAttribute('aria-label','Fills by genre');
+ P.innerHTML='<div class="sfHead"><div><p class="eyebrow">Simple</p><h2>Fills by genre</h2></div></div>'+
+  '<p class="sfLead">Tap a genre and you get a fill in that style. Press ✦ New fill again and you get a different one each time, with new chords, a new key and a new feel.</p>'+
+  '<div class="sfGenres" id="sfGenres" role="group" aria-label="Genre"></div>'+
+  '<div class="sfOpts" id="sfOpts"></div>'+
+  '<div class="sfActs"><button type="button" class="btn primary" id="sfNew">✦ New fill</button><button type="button" class="btn" id="sfPlay">▶ Play</button><button type="button" class="btn" id="sfStop">■ Stop</button><button type="button" class="btn sfToDetail" id="sfToDetail">Every setting behind it →</button></div>'+
+  '<div class="sfStory" id="sfStory" aria-live="polite"></div><p class="micro sfStatus" id="sfStatus" aria-live="polite"></p>';
+ main.prepend(P);
+ $('sfNew').addEventListener('click',()=>sfMake());
+ $('sfPlay').addEventListener('click',()=>{if(!ts.events||!ts.events.length){sfMake(true);return}$('tsPlay')?.click()});
+ $('sfStop').addEventListener('click',()=>$('tsStop')?.click());
+ $('sfToDetail').addEventListener('click',()=>{sfSetView('detailed',true);const c=$('mfComposer');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});$('tsGenerateStatus').textContent=sfLast?'Every setting behind your '+sfLast.genre.name.toLowerCase()+' fill is here. Change anything, then ✦ Generate fill.':'Every setting is here. Simple (top of the page) brings the genres back.'});
+ const callout=tl.querySelector('.studioIntro .studioCallout');if(callout)sfCallout={el:callout,detailed:callout.innerHTML};
+ sfRender();sfSetView(sfView,false);
+}
+function sfRender(){
+ const gbox=$('sfGenres'),obox=$('sfOpts');if(!gbox||!obox)return;gbox.replaceChildren();obox.replaceChildren();
+ const chip=(id,name,sub,title)=>{const b=sfEl('button','mfOpChip sfGenre'+(SF.genre===id?' on':''));b.type='button';b.dataset.genre=id;b.setAttribute('aria-pressed',String(SF.genre===id));if(title)b.title=title;b.append(sfEl('b',null,name),sfEl('small',null,sub));
+  b.addEventListener('click',()=>{SF.genre=id;sfSave();sfRender();sfMake()});return b};
+ for(const g of MR.genres||[])gbox.append(chip(g.id,g.name,g.sub,g.name+': '+g.why));
+ gbox.append(chip('surprise','Surprise me','any genre','A different genre every time'));
+ const G=sfGenre(SF.genre);
+ // Key
+ const field=(lab,el,cls)=>{const l=sfEl('label','field sfField'+(cls?' '+cls:''));l.append(sfEl('span',null,lab),el);return l};
+ const ks=document.createElement('select');ks.id='sfKey';
+ const og=(label,arr)=>{const g=document.createElement('optgroup');g.label=label;arr.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;g.append(o)});return g};
+ {const o=document.createElement('option');o.value='auto';o.textContent=G?'Usual '+G.name.toLowerCase()+' keys (changes)':'The genre’s usual keys (changes)';ks.append(o)}
+ ks.append(og('Major keys',SF_MAJ.map(([pc,n])=>[pc+'|major',n+' major'])),og('Minor keys',SF_MIN.map(([pc,n])=>[pc+'|minor',n+' minor'])));
+ ks.value=[...ks.options].some(o=>o.value===SF.key)?SF.key:'auto';ks.addEventListener('change',()=>{SF.key=ks.value;sfSave();sfRender();sfMake()});
+ // Scale: the genre's own (varies), then the scales that suit it, then the rest
+ const ss=document.createElement('select');ss.id='sfScale';
+ {const o=document.createElement('option');o.value='genre';o.textContent=G?'The '+G.name.toLowerCase()+' sound (changes)':'The genre’s own (changes)';ss.append(o)}
+ const km=SF.key==='auto'?'':SF.key.split('|')[1],fitsMode=id=>km==='minor'?!['majorPent','majorBlues','major','lydian','mixolydian','bebopMajor','bebopDominant'].includes(id):km==='major'?!['minor','harmonicMinor','melodicMinor','phrygian','phrygianDominant','dorian','locrian'].includes(id)||(G&&['blues','rock','funk'].includes(G.id)&&id==='dorian'):true;
+ const suits=G?G.scales.filter(id=>MC.palettes.some(p=>p[0]===id)&&fitsMode(id)):[];
+ if(suits.length)ss.append(og('Suits '+(G?G.name.toLowerCase():'it'),suits.map(id=>[id,sfPalName(id)])));
+ ss.append(og(suits.length?'Other scales':'Scales',MC.palettes.filter(p=>!suits.includes(p[0])&&p[0]!=='chromatic').map(p=>[p[0],p[1]])));
+ ss.value=[...ss.options].some(o=>o.value===SF.scale)?SF.scale:'genre';ss.addEventListener('change',()=>{SF.scale=ss.value;sfSave();sfMake()});
+ // How hard / How long: small segmented rows
+ const segRow=(lab,id,items,val,fn)=>{const w=sfEl('div','field sfField');w.append(sfEl('span',null,lab));const sg=sfEl('div','segmented sfSeg');sg.id=id;sg.setAttribute('role','group');sg.setAttribute('aria-label',lab);
+  for(const [v,t,tip] of items){const b=sfEl('button',v===val?'on':'',t);b.type='button';b.dataset.v=v;b.title=tip;b.setAttribute('aria-pressed',String(v===val));b.addEventListener('click',()=>fn(v));sg.append(b)}w.append(sg);return w};
+ const op=sfEl('label','mfOpenQuick sfOpen');const cb=document.createElement('input');cb.type='checkbox';cb.id='sfOpenPos';cb.checked=!!SF.open;const sp=sfEl('span');sp.append(sfEl('b',null,'Open position'),sfEl('small',null,'open chords, frets 0–4, open strings ring'));op.append(cb,sp);
+ cb.addEventListener('change',()=>{SF.open=cb.checked;sfSave();sfMake()});
+ obox.append(field('Key',ks),field('Scale',ss),
+  segRow('How hard','sfLevel',Object.entries(SF_LEVELS).map(([v,[t,tip]])=>[v,t,tip]),SF.level,v=>{SF.level=v;sfSave();sfRender();sfMake()}),
+  segRow('How long','sfLength',Object.entries(SF_LEN).map(([v,[t,tip]])=>[v,t,tip]),SF.length,v=>{SF.length=v;sfSave();sfRender();sfMake()}),op);
+ if(!sfLast)sfStoryEmpty();
+}
+function sfStoryEmpty(){const st=$('sfStory');if(!st)return;st.replaceChildren();const G=sfGenre(SF.genre);st.append(sfEl('p','sfHint',SF.genre==='surprise'?'Press ✦ New fill for a fill in any genre.':G?'Press ✦ New fill for a '+G.name.toLowerCase()+' fill: '+G.why+'.':'Tap a genre to hear a fill.'))}
+function sfSetView(v,save){sfView=v==='detailed'?'detailed':'simple';const tl=$('transLab');if(!tl)return;tl.classList.toggle('sfSimple',sfView==='simple');
+ document.querySelectorAll('#sfViewBar [data-sf-view]').forEach(b=>{const on=b.dataset.sfView===sfView;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+ if(sfCallout)sfCallout.el.innerHTML=sfView==='simple'?'<b>How to use it</b><ol><li>Tap a genre.</li><li>▶ Play it, then ✦ New fill for another.</li><li>Pick a key, scale or length if you want.</li><li>Detailed shows every setting behind it.</li></ol>':sfCallout.detailed;
+ if(save)try{localStorage.setItem(SF_VIEW,sfView)}catch(e){}}
+
+async function sfMake(play){
+ if(!mfReady||sfBusy)return;sfBusy=true;try{stopPlayback()}catch(e){}
+ const btn=$('sfNew'),G0=MR.genres||[];const genre=SF.genre==='surprise'?G0[Math.floor(Math.random()*G0.length)]:(sfGenre(SF.genre)||G0[0]);
+ if(btn){btn.disabled=true;btn.setAttribute('aria-busy','true')}sfSay('Writing a '+genre.name.toLowerCase()+' fill…');
+ try{
+  const chords=qPairs.filter(([q])=>!C.BASIC_Q||C.BASIC_Q.has(q)).map(([q])=>({q,label:C.LABELS[q],intervals:C.CHORDS[q].map(d=>mod(C.DEG[d]))}));
+  const [kp,km]=SF.key==='auto'?[null,null]:SF.key.split('|');
+  const len=(SF_LEN[SF.length]||SF_LEN.medium)[2],level=SF_LEVELS[SF.level]?SF.level:'medium';
+  // the genre's rhythms, techniques and touch stay whatever the level; the level sets tempo, reach, colour and note count
+  const levelOver={rhythm:undefined,tech:undefined,art:undefined,palette:undefined,count:len.count,bars:len.bars,...(SF.open?{position:4}:{})};
+  const keysOver=SF.open?{major:[0,7,2,9,4],minor:[9,4,2]}:null;
+  const all=genre.styles.map(id=>MR.styles.find(s=>s.id===id)).filter(Boolean),fit=km?all.filter(st=>st.keys[km]):all,pool=fit.length?fit:all;
+  let chosen=null,result=null;
+  for(let a=0;a<40;a++){
+   if(a%3===0)await new Promise(r=>setTimeout(r,0));
+   const styleDef=pool[Math.floor(Math.random()*pool.length)];
+   let cand=null;try{cand=MR.drawMusical({level,levelOver,styleDef,key:kp==null?null:+kp,keyMode:km||null,keysOver,palette:SF.scale==='genre'?null:SF.scale,open:SF.open?'feature':null,seed:Math.floor(Math.random()*4294967295)+1,chords,grips:mfGrips,getShapes:(r,q)=>sfShapes(r,q,SF.open)})}catch(e){cand=null}
+   if(!cand)continue;
+   Object.assign(cand.settings,{scaleRoot:'key',scaleNotes:'strict'},SF.open?{open:'feature',minFret:0,maxFret:4}:{});
+   // a scale you chose holds to the last note: land on any note of B in it when the genre's landing note is outside it
+   if(SF.scale!=='genre'&&MC.scaleSteps[SF.scale]&&/^iv:/.test(String(cand.settings.target))){const sp=new Set(MC.scaleSteps[SF.scale].map(d=>mod(cand.key+d)));if(!sp.has(mod(cand.to.r+(+String(cand.settings.target).slice(3)))))cand.settings.target='any'}
+   const config={...cand.settings,from:mfEndpoint(cand.from),to:mfEndpoint(cand.to),key:cand.key,keyMode:cand.keyMode,tuning:T.slice(),seed:cand.seed,variants:12};
+   const composed=MC.compose({...config,target:String(config.target).replace('col:','iv:')});
+   if(composed.variants.length){chosen=cand;result=composed;break}
+  }
+  if(!chosen&&SF.open&&kp!=null&&!(km==='minor'?[9,4,2]:[0,7,2,9,4]).includes(+kp)){sfLast=null;sfStoryEmpty();sfSay('Open position needs a key with open chords: C, G, D, A or E major, or A, E or D minor.');return}
+  if(!chosen){sfLast=null;sfStoryEmpty();sfSay(SF.open?'No open-position '+genre.name.toLowerCase()+' fill fits these settings. Try another key, or turn Open position off.':'No '+genre.name.toLowerCase()+' fill fits these settings this time. Press ✦ New fill again, or try another key or scale.');return}
+  triMode=false;try{localStorage.setItem('guitarlab-ts-grips','all')}catch(e){}
+  sfLoad('From',chosen.from);sfLoad('To',chosen.to);$('tsKey').value=chosen.keyValue;mfSeed=chosen.seed;
+  const settings=chosen.settings,keyLaunch=String(settings.launch).startsWith('key:');$('tsStartDeg').value=keyLaunch?settings.launch.slice(4):'auto';
+  mfApply({...settings,launch:keyLaunch?'key':settings.launch,bpm:chosen.bpm});$('mfPreset').value='';mfSig='';
+  result.variants.forEach(v=>{v.summary.randomLevel=level;v.summary.genreTag=genre.name+' · '+SF_LEVELS[level][0]});generateMusicalPhrase(1,result,true);
+  sfLast={genre,chosen,surprise:SF.genre==='surprise'};sfStory();
+  sfSay('Another idea → under the tab gives more over these chords. ✦ New fill starts somewhere new.');
+  if(play)setTimeout(()=>$('tsPlay')?.click(),60);
+ }catch(e){console.error('Simple fill:',e);sfSay('That fill could not be finished. Press ✦ New fill to try again.')}
+ finally{sfBusy=false;if(btn){btn.disabled=false;btn.removeAttribute('aria-busy')}}
+}
+function sfStory(){
+ const st=$('sfStory');if(!st||!sfLast)return;st.replaceChildren();const {genre,chosen}=sfLast,s=chosen.settings,story=chosen.story||{};
+ const tech=(MC.techniques.find(t=>t.id===s.tech)||{}).name||'',rh=((MC.rhythms.find(r=>r[0]===s.rhythm)||[,''])[1]).split(' · ')[0];
+ const notes=mfCurrent&&mfCurrent.scaleNotes,sc=mfCurrent&&mfCurrent.scaleName?mfCurrent.scaleName+(notes&&notes.length?' ('+[].concat(notes).join(' ')+')':''):s.palette==='chord'?'chord tones only':s.palette&&s.palette!=='auto'?sfPalName(s.palette).toLowerCase():'the notes of the key';
+ const head=sfEl('p','sfStoryHead');head.append(sfEl('b',null,(sfLast.surprise?'Surprise · ':'')+genre.name+' in '+story.key+': '+story.from+' → '+story.to));
+ const line=sfEl('p','sfStoryLine',[story.move+', '+story.why,'Scale: '+sc,[tech,rh].filter(Boolean).join(', '),chosen.bpm+' BPM'+(story.artist&&!/own/i.test(story.artist)?', after '+story.artist:'')].filter(Boolean).join(' · '));
+ const why=sfEl('p','sfStoryWhy',genre.name+': '+genre.why+'.');
+ st.append(head,line,why)}
+// ↺ Reset also puts the Simple choices back (the view you are in stays)
+{const R=window.GuitarLabResets&&window.GuitarLabResets.transLab;if(R&&typeof R.fn==='function'){const f0=R.fn;R.fn=function(){const out=f0.apply(this,arguments);SF={...SF_DEF};sfSave();sfLast=null;sfRender();return out}}}
+sfBuild();
+window.GuitarLabSimpleFills={events:()=>JSON.parse(JSON.stringify(ts.events||[])),current:()=>mfCurrent&&JSON.parse(JSON.stringify(mfCurrent)),make:sfMake,view:v=>{if(v)sfSetView(v,true);return sfView},state:()=>({...SF}),last:()=>sfLast&&{genre:sfLast.genre.id,story:sfLast.chosen.story,settings:{...sfLast.chosen.settings},bpm:sfLast.chosen.bpm}};
+
 })();
 
 </script>
@@ -12691,7 +12899,7 @@ const GUIDE=[
  ['search','Search the whole site',['The Search button at the top (or press / or Ctrl+K / Cmd+K) searches every page, every setting and button, the help guide, the glossary, practice ideas, fill techniques, backing-track genres and progressions.','Type a chord (Cmaj7, F#m7) to jump to its shapes, the map, fills or your library; two chords ("G7 to C") makes a fill between them; "blues in A" or "E minor" sets up a backing track, ear training or the map in that key; "120 bpm" sets the backing tempo.','Choosing a setting opens its page, switches to Full detail if needed, and highlights it. Arrow keys move, Enter opens, Esc closes.']],
  ['explorer','Find chord shapes (Voicing Finder)',['The chord tray beside the search keeps your exact shapes, slash bass included. ▶ Play the tray strums them in order, Smooth the voice leading re-voices each chord to move as little as possible (Undo restores yours), and Connect them with a melody writes one continuous fill through the whole tray.','Type the exact chord in the large search box: standard symbols such as D6add9/F# and plain language such as “D six add nine over F sharp” both work. Use Speak when your browser supports dictation.','For slash chords, the Bass note menu is enforced: every result really has that pitch as its lowest sounding note. A non-chord slash bass is explained separately as a pedal or bass color.','You can also build a request with the Chord root, Chord quality and Bass note / inversion menus. Open strings can be allowed, preferred, required or removed.','Each tile is a chord diagram; tap it to hear it and see it on the big neck below, with each note labelled by degree.','Show more shapes loads further tiles; the count shows how many were found. Tile labels show the actual lowest pitch, string count, open strings, fret stretch and extension colors.','In Full detail, “More fretboard filters” adds string set, voicing family (shell, triads, drop-2, rootless, spread), difficulty, maximum fret span, neck area, reference key and scale, CAGED zones and extra chord tones.','The inspection panel names every formula tone heard, every omission, and confirms the requested bass. Hear chord, name it and Save this voicing, or send it to Fills & connections.','In Full detail, “Find closest next voicing” picks a next chord and finds the grip with the least movement, then can open the pair in Fills & connections.']],
  ['voicings','My chord library',['Pick a Root and Quality to load its standard shape, then edit it string by string on the neck: tap a fret to place a finger, tap again or use the string controls to mute.','Name the shape and press Save as new voicing; Update this voicing changes a saved one. The standard shape can never be overwritten.','Play chord strums it. Open-string versions lists shapes that let open strings ring; tap one to load it into the editor.','Delete selected custom needs two clicks. Export backup and Import backup (Full detail) save or load your library as a file.']],
- ['transLab','Fills between chords (Fills & connections)',['Chords (next to Hear) and Chords under the line (in Connect a whole progression) play the chords as a fingerpicking or arpeggio pattern under your fill, below the melody and off its strings; the picking takes over the bass.','Another idea never runs out: when one batch of ideas is used up, the studio writes a new batch and only keeps lines you have not heard yet.','Develop this phrase has 16 moves: same melody new rhythm, new ending, strip ornaments, Mirror it, Reverse the middle, Move it up or down a step, Change one note, Fill in the leaps, Thin it out, Shift the rhythm, Up or Down an octave, Play it higher or lower on the neck and Add ornaments. Undo change goes back one step.','Loop phrase has an Each repeat setting: play it the same, change one note, develop it a little, or a brand-new idea every time round.','Connect a whole progression (below the composer): take the chord tray, the Progression generator or chords you type (Cmaj7 Am7 Dm9 G7(b9)) and write one continuous melody through all of them. Each fill starts where the last one landed; Keep one idea running through brings the opening shape back at every change. Work on this link opens one pair as A → B.','The composer has 24 moods, 34 phrase themes, 41 techniques, 53 guitarist influences, 20 rhythm feels, 21 passing-note palettes, 19 textures and 34 starting recipes, including spread triads, tenths, chord melody, banjo-style rolls, pedal-steel bends, guide-tone lines, chromatic walk-ups, sweep arpeggios and trills & grace notes.','Pick chord A and chord B (root, quality and voicing), then choose a style and press Generate a new fill.','All grips uses full shapes; Triad shapes lists every triad and inversion on each string set, and can auto-pick the closest B triad.','Techniques, single-note lines: Voice-leading, Chromatic, Hammer-ons & pull-offs, Slides, Bends, Arpeggios, Embellishments, Pedal tone. Double-stops: 3rds, 6ths, 4ths, Moving double-stops (hold one finger, hammer or pull with the other), Octaves, Triad inversions. Harmony and rhythm: Diminished, Secondary 5, Rhythmic motifs.',
+ ['transLab','Fills between chords (Fills & connections)',['The page opens in Simple: fills by genre. Tap blues, rock, funk, soul, neo-soul, gospel, jazz, bossa nova, folk, country, pop, dreamy, dark and cinematic, Spanish or Surprise me and you get a fill in that style; ✦ New fill gives a different one every time (new chords, key and feel from that genre), Another idea under the tab gives more over the same chords. Key, scale, how hard, how long and Open position are the only options. Detailed, at the top of the page, shows every option, set to whatever made your last fill.','Chords (next to Hear) and Chords under the line (in Connect a whole progression) play the chords as a fingerpicking or arpeggio pattern under your fill, below the melody and off its strings; the picking takes over the bass.','Another idea never runs out: when one batch of ideas is used up, the studio writes a new batch and only keeps lines you have not heard yet.','Develop this phrase has 16 moves: same melody new rhythm, new ending, strip ornaments, Mirror it, Reverse the middle, Move it up or down a step, Change one note, Fill in the leaps, Thin it out, Shift the rhythm, Up or Down an octave, Play it higher or lower on the neck and Add ornaments. Undo change goes back one step.','Loop phrase has an Each repeat setting: play it the same, change one note, develop it a little, or a brand-new idea every time round.','Connect a whole progression (below the composer): take the chord tray, the Progression generator or chords you type (Cmaj7 Am7 Dm9 G7(b9)) and write one continuous melody through all of them. Each fill starts where the last one landed; Keep one idea running through brings the opening shape back at every change. Work on this link opens one pair as A → B.','The composer has 24 moods, 34 phrase themes, 41 techniques, 53 guitarist influences, 20 rhythm feels, 21 passing-note palettes, 19 textures and 34 starting recipes, including spread triads, tenths, chord melody, banjo-style rolls, pedal-steel bends, guide-tone lines, chromatic walk-ups, sweep arpeggios and trills & grace notes.','Pick chord A and chord B (root, quality and voicing), then choose a style and press Generate a new fill.','All grips uses full shapes; Triad shapes lists every triad and inversion on each string set, and can auto-pick the closest B triad.','Techniques, single-note lines: Voice-leading, Chromatic, Hammer-ons & pull-offs, Slides, Bends, Arpeggios, Embellishments, Pedal tone. Double-stops: 3rds, 6ths, 4ths, Moving double-stops (hold one finger, hammer or pull with the other), Octaves, Triad inversions. Harmony and rhythm: Diminished, Secondary 5, Rhythmic motifs.',
 'Fills are searched, not random: for the chosen chords, technique and number of attacks, the site finds every unique musical fill (chord tones on the beats, steps over leaps, no stuttering repeated notes) and Generate steps through them in order, best first, so none repeats until you have heard them all. The status line says "Fill 3 of 90". ◀ Previous goes back one.',
 'Every fill ends on a chord tone of chord B, on the downbeat where chord B is strummed. Land on (next to Attacks) picks which one: Any chord tone, Root, 3, 5, 7 (if chord B has one) or the top note of grip B. For double-stops and triads every note of the last attack is a chord tone of B.',
 'Tab symbols: h7 hammer-on to fret 7, p5 pull-off to 5, /7 slide up to 7, \\5 slide down to 5, 7b9 bend fret 7 up to the pitch of fret 9, (9)r7 release the bend back to 7, (8) means keep holding that note. The Count row under the tab shows where each note falls (3& = the "and" of beat 3; 1 = chord B\'s downbeat).','Player styles: Fingerstyle melody (Cole Teeple, Tommy Emmanuel), Neo-soul double-stops (John Mayer, Hendrix, Isaiah Sharkey), Jazz lines (Wes, Joe Pass, Pat Martino), Blues phrasing (B.B. King, Stevie Ray Vaughan), Country 6ths (Chet Atkins, Merle Travis), Folk bass walk (James Taylor, Paul Simon).','Play latest phrase plays it; set Tempo and Speed (50 to 125%) to slow it down. Tap any tab column to hear just those notes.','The live fretboard shows the notes moving, as fret numbers, key degrees or pitch names; "Why this passage works" explains each note.','Challenge mode hides the tab so you learn it by ear; Save this phrase keeps it in the phrase notebook.','Attacks and Land on sit right under the technique buttons. In Full detail, "Phrase length & feel" sets melodic movement, rhythm feel (straight, syncopated, sixteenths, triplets), neck travel, key, starting degree and metronome; Copy ASCII tab copies the tab as text with the h/p/slide/bend symbols.']],
@@ -12942,7 +13150,7 @@ const el=(t,c,x)=>{const e=D.createElement(t);if(c)e.className=c;if(x!=null)e.te
 const C=W.GuitarLabCore;
 const PAGE={vault:'Riff Vault',earStudio:'Ear studio',keyChain:'Key Chain',theoryQuiz:'Theory Quizzer',progGen:'Progression generator',fretExplorer:'Fretboard Explorer',today:'Today',mastery:'Skill map',session:'Guided practice',fretboard:'Fretboard atlas',guide:'Field guide',notebook:'Notebook',progress:'Progress',settings:'Studio settings',overview:'Quick reference',practice:'Practice library',explorer:'Chord shapes',voicings:'My chord library',transLab:'Fills & connections',harmonic:'Harmony map',jam:'Live chord jam',harmonizer:'Melody harmonizer',backing:'Backing band',ear:'Ear training',rhythm:'Rhythm & singing'};
 const PDESC={earStudio:'Your ear trainer: degrees, chords and progressions by ear, a warm-up, naming notes cold, the Sing test, the Melody checker (sing degrees with no root, graded in cents), every interval and key, the soundboard and drone, stats and settings.',keyChain:'Progressions in scale degrees and three ways to modulate into a new key each time: pivot chords, 2–5–1s, truck driver, pedal point, borrowed and diminished pivots, with worked examples.',theoryQuiz:'Theory quiz (was Gooby Goober): notes, degrees, chords and intervals in every key at four difficulties plus custom, quick-fire, an answer checker, key explorer and stats.',progGen:'Random chord progressions in scale degrees from 28 harmonic families, with swaps, voice-led grips, a melody through the changes and the band.',vault:'Write tab for your own riffs and songs, add lyrics and comments, and hear it played back with hammer-ons, slides, bends and more.',fretExplorer:'Select notes and learn their intervals, chord roles, possible chord completions and compatible scales.',mastery:'Track guitar mastery through 153 skills, 612 practical milestones, focus priorities, review dates and a personal skill journal.',today:'Your daily practice dashboard and quick-start tools.',session:'A timed routine with clear instructions, key rotation and session logging.',fretboard:'Connect all twelve keys, modes, scale degrees and diatonic triads across the neck.',guide:'Practical lessons in harmony, ear training, rhythm and improvisation.',notebook:'Capture song ideas, practice reflections and musical discoveries.',progress:'Review real practice time, session history and your week.',settings:'Appearance, goals, fretboard tuning and backup or restore.',overview:'Start here: goals, quick drills, theory in 2 minutes and the glossary.',practice:'Over 160 practice ideas with steps, routines and a session planner.',explorer:'Every way to play any chord, with filters for strings, voicing type, difficulty and neck area.',voicings:'Edit chord shapes string by string and save your own voicings.',transLab:'Musical fills between two chords, in many techniques and player styles, with tab.',harmonic:'A map of every useful next chord, with lessons, a progression builder and drills.',jam:'Strum a chord into the mic and get a musical next chord.',harmonizer:'Put chords under a melody, with the melody on top of every grip.',backing:'A real band in any genre and key: drums, bass, guitar and keys.',ear:'Hear melodies and chord moves and name them by degree.',rhythm:'Strum grid and vocal rhythm to build timing and singing-while-playing.'};
-const ALIAS={earStudio:'ear studio ear trainer ear artifact sing test melody checker sing degrees no root relative pitch intervals cents mic pitch warm-up warm up drone soundboard sounds stats',keyChain:'key chain keychain studio modulation modulate key change bridge pivot chord truck driver pedal point 2-5-1 next key',theoryQuiz:'theory quizzer quiz gooby goober key fluency degrees chords intervals keys explore modes caged difficulty god mode quick-fire stats',progGen:'progression generator random chords chord progression ideas degrees families swap substitute reharmonise pop loop doo-wop andalusian cliché neo-soul home',vault:'riff vault tab tablature write tab editor creations my songs my riffs compose composer songwriting lyrics comments hammer-on pull-off slide bend vibrato legato trove chest',fretExplorer:'fretboard explorer note inspector relationships combinations interval chords scale catalogue learn shape',mastery:'mastery skills checklist skill map roadmap branches progress fluency weak weakness journal review goals level up',today:'dashboard home daily',session:'routine timer guided session focus practice',fretboard:'scale atlas major minor modes diatonic triads degrees neck',guide:'learn knowledge lessons theory field guide',notebook:'journal notes ideas songwriting',progress:'history streak stats activity',settings:'dark light theme backup export import goals tuning left handed',overview:'home start begin theory primer glossary',practice:'practice library practice ideas routine routines plan session exercises drills workout',explorer:'chord shapes voicings voicing finder find chord shapes fretboard explorer caged grips inversions',voicings:'library my chords my chord library saved voicings custom save edit',transLab:'fills connections licks transition studio transition lines lead tab fills between chords',harmonic:'map harmony map harmonic map what chord next progression next chord circle of fifths harmony',jam:'mic microphone listen live jam chord jam songwriting',harmonizer:'harmonizer melody harmonizer harmonize a melody chord melody arrange reharmonize find my key which key detect key what key is my melody in',backing:'backing track backing tracks backing band band jam along drums bass play along metronome',ear:'ear training listening intervals degrees dictation',rhythm:'rhythm rhythm studio strumming singing timing grid pattern'};
+const ALIAS={earStudio:'ear studio ear trainer ear artifact sing test melody checker sing degrees no root relative pitch intervals cents mic pitch warm-up warm up drone soundboard sounds stats',keyChain:'key chain keychain studio modulation modulate key change bridge pivot chord truck driver pedal point 2-5-1 next key',theoryQuiz:'theory quizzer quiz gooby goober key fluency degrees chords intervals keys explore modes caged difficulty god mode quick-fire stats',progGen:'progression generator random chords chord progression ideas degrees families swap substitute reharmonise pop loop doo-wop andalusian cliché neo-soul home',vault:'riff vault tab tablature write tab editor creations my songs my riffs compose composer songwriting lyrics comments hammer-on pull-off slide bend vibrato legato trove chest',fretExplorer:'fretboard explorer note inspector relationships combinations interval chords scale catalogue learn shape',mastery:'mastery skills checklist skill map roadmap branches progress fluency weak weakness journal review goals level up',today:'dashboard home daily',session:'routine timer guided session focus practice',fretboard:'scale atlas major minor modes diatonic triads degrees neck',guide:'learn knowledge lessons theory field guide',notebook:'journal notes ideas songwriting',progress:'history streak stats activity',settings:'dark light theme backup export import goals tuning left handed',overview:'home start begin theory primer glossary',practice:'practice library practice ideas routine routines plan session exercises drills workout',explorer:'chord shapes voicings voicing finder find chord shapes fretboard explorer caged grips inversions',voicings:'library my chords my chord library saved voicings custom save edit',transLab:'fills connections licks transition studio transition lines lead tab fills between chords simple fills by genre blues rock funk soul gospel jazz bossa folk country pop dreamy cinematic spanish detailed',harmonic:'map harmony map harmonic map what chord next progression next chord circle of fifths harmony',jam:'mic microphone listen live jam chord jam songwriting',harmonizer:'harmonizer melody harmonizer harmonize a melody chord melody arrange reharmonize find my key which key detect key what key is my melody in',backing:'backing track backing tracks backing band band jam along drums bass play along metronome',ear:'ear training listening intervals degrees dictation',rhythm:'rhythm rhythm studio strumming singing timing grid pattern'};
 /* ---------- text matching ---------- */
 const norm=s=>String(s||'').toLowerCase().replace(/♭/g,'b').replace(/♯/g,'#').replace(/[–—→]/g,' ').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9#\-\s&/]/g,' ').replace(/\s+/g,' ').trim();
 const SYN={licks:['fill','lick','lead'],lick:['fill','lead'],solo:['solo','improvis','pentatonic'],strum:['strum','rhythm'],tempo:['tempo','bpm','speed'],bpm:['tempo','bpm'],metronome:['metronome','click'],click:['click','metronome'],save:['save','library','store'],delete:['delete','remove'],download:['export','download','wav'],export:['export','download','copy'],mic:['mic','listen'],microphone:['mic','listen'],volume:['volume','level'],sound:['sound','tone','kit'],voicing:['voicing','shape','grip'],grip:['grip','shape','voicing'],key:['key'],scale:['scale','mode'],dark:['dark','theme'],simple:['simple','detail'],advanced:['full detail','advanced'],speed:['speed','tempo'],slow:['speed','slow','tempo'],neo:['neo-soul','neo soul'],'251':['2-5-1','2 5 1'],caged:['caged'],capo:['capo','open strings'],gemini:['gemini','helper','key'],help:['help','helper'],tab:['tab'],swing:['swing'],reverb:['reverb'],fills:['fill'],theory:['theory','degree']};
@@ -16254,6 +16462,11 @@ scan();
 <script data-source="assets/whats-new.js">
 /* What's new — the daily upgrade log. Newest entry first. */
 window.GL_UPDATES=[
+ {v:'2026-12-03b',date:'3 Dec 2026',title:'Fills by genre: a Simple view',items:[
+  ['Simple or Detailed','Fills and connections now opens in Simple: pick a genre and you get a fill in that style. Detailed, at the top of the page, has every option it had before, set to whatever made your last fill.'],
+  ['14 genres','Blues, rock, funk, soul, neo-soul, gospel, jazz, bossa nova, folk, country, pop, dreamy, dark and cinematic, and Spanish, plus Surprise me. Each genre has its own chord moves, keys, scales, rhythms, techniques, players and tempos, so every New fill is a different idea in that style.'],
+  ['Only a few options','Key, scale (the ones that suit the genre come first), how hard, how long, and Open position (open chords, frets 0 to 4). Under it: Play, Another idea for more over the same chords, and the tab.'],
+  ['Scales hold','When you choose a scale, every note of the fill now stays in it, in Detailed too.']]},
  {v:'2026-12-03a',date:'3 Dec 2026',title:'Riff ideas, rechecked',items:[
   ['Muted notes follow their note','In every Turn into idea, a muted note that echoes the note before it now sits on that note string and fret wherever the note moves, so a funk riff keeps its scratch under your fingers instead of on another string.'],
   ['Harmonics change key with your riff','In Key and mode, natural harmonics move with the riff: the harmonic that sounds the new note, or one from the new key chord, so they never clash with the new key and never send your hand up the neck.'],
