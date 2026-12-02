@@ -118,8 +118,9 @@ function ansShort(m,K,v){const {ev,L}=m,o=pickV(SHORT_TAKES,v),beat=4/m.ts[1];
  let frag=ev.filter(e=>e.t<cut-EPS).map(e=>({...e,d:Math.min(e.d,cut-e.t),hits:(e.hits||[]).filter(h=>e.t+h.dt<cut-EPS)}));if(frag.length<1)frag=[{...ev[0],d:Math.min(ev[0].d,cut),hits:[]}];
  const fl=Math.max(beat,Math.ceil((Math.max(...frag.map(e=>e.t+e.d))-EPS)/beat)*beat);if(!(fl*2<L-EPS))return null;
  const T=nearestPc(top(frag.at(-1)),tonic(K),true),sg=m.ts[0]%2===0?m.bq/2:m.bq,ft=Math.ceil((fl*2-EPS)/sg)*sg,len=ft>L-EPS?ft+m.bq:L,fin={...frag[0],t:ft,d:len-ft,hits:[]};
- const again=o.k?seqOK(frag,o.k,K,m,[o.k*2]).ev:frag;const wd=o.k<0?'a step lower':o.k>0?'a step higher':'the same';
- return {id:'ans-short',len,name:'A short reply',why:`Your first ${frag.length>1?frag.length+' notes':'note'}, said twice (the second time ${wd}), then a long 1. Short and sure.`,ev:[...frag,...shift(again,fl),isChord(fin)?toGoal(fin,tonic(K),K):moveTop(fin,T,K)]}}
+ const sq=o.k?seqOK(frag,o.k,K,m,[o.k*2]):{k:0,ev:frag},again=sq.ev,kk=sq.k,wd=kk===-1?'a step lower':kk===1?'a step higher':kk===-2?'a 3rd lower':kk===2?'a 3rd higher':'the same';
+ /* the long 1 is the one nearest the note just before it, not the one nearest your fragment (v85: no 6th leap into it) */const T2=nearestPc(top(again.at(-1)),tonic(K),true);
+ return {id:'ans-short',len,name:'A short reply',why:`Your first ${frag.length>1?frag.length+' notes':'note'}, said twice (the second time ${wd}), then a long 1. Short and sure.`,ev:[...frag,...shift(again,fl),isChord(fin)?toGoal(fin,tonic(K),K):moveTop(fin,T2!=null?T2:T,K)]}}
 function tail(ev,K){return ev.slice(-3).map(e=>degOf(top(e),K)).join(' → ')}
 /* ---------- fragments and sequences (v79) ---------- */
 /* the riff's tail: its last few notes (2–4), from a beat line to the end */
@@ -246,11 +247,21 @@ const LETTERS='CDEFGAB',NATPC=[0,2,4,5,7,9,11],TONIC_NAME={major:['C','D♭','D'
 const MAJ_LIKE=md=>['major','lydian','mixolydian'].includes(md);
 /* a note's name in the key: one letter per step of the scale (C Mixolydian: B becomes B♭, not A♯) */
 function nameIn(p,K,i){const t=TONIC_NAME[MAJ_LIKE(K.mode)?'major':'minor'][mod(K.key)],li=LETTERS.indexOf(t[0]),L=(li+((i%7)+7)%7)%7,diff=((mod(p)-NATPC[L])%12+18)%12-6;return LETTERS[L]+(diff===1?'♯':diff===-1?'♭':diff===2?'𝄪':diff===-2?'𝄫':'')}
+/* natural harmonics follow a riff that changes key (v85): the natural harmonic that sounds the new note, else one an octave away, else the
+   nearest chime from the new key's own chord (1 3 5); harmonics stay harmonics, so nothing jumps up the neck */
+const HNODES=[[12,12],[7,19],[19,19],[5,24],[24,24],[4,28],[9,28],[16,28]],harmN=h=>!!(h&&h.x&&h.x.harm==='N');
+function hitPitch(h,tune){return tune[h.s]+((HNODES.find(([f])=>f===h.f)||[,12])[1])}
+function moveHits(e,fn,tune,fit){if(!e.hits||!e.hits.some(harmN))return e.hits;const used=new Set(e.hits.filter(h=>!harmN(h)).map(h=>h.s));
+ return e.hits.map(h=>{if(!harmN(h))return h;const p=hitPitch(h,tune),np=fn(p);if(np===p&&!used.has(h.s)){used.add(h.s);return h}
+  let best=null;for(let s=0;s<6;s++){if(used.has(s))continue;for(const [f,off] of HNODES){const q=tune[s]+off,exact=q===np,oct=mod(q)===mod(np);if(!exact&&!oct&&!(fit&&fit(mod(q))))continue;
+   const c=(exact?0:oct?2:5)+Math.abs(q-np)/12+Math.abs(s-h.s)*.3+(f===12?0:.2);if(!best||c<best.c)best={s,f,c}}}
+  if(!best)return null;used.add(best.s);return {...h,s:best.s,f:best.f}}).filter(Boolean)}
+const triadOf=(key,steps)=>{const set=new Set([0,2,4].map(i=>mod(key+steps[i])));return pc=>set.has(pc)};
 /* every note of the key moves to the same step of the new mode; notes outside the key stay as you play them */
 function remode(m,K,to){const S=SC[K.mode],changed=new Map(),beat=4/m.ts[1];
  /* a short note a half step below the next one (your E hammered onto F) is an approach note: it stays, in any mode; so does a note the new mode would push off the neck */
  const approach=(e,k,p)=>{const nx=m.ev[k+1];return !!nx&&e.ps.length===1&&e.d<=beat/2+EPS&&nx.ps.some(q=>q-p===1)};
- const ev=m.ev.map((e,k)=>({...e,ps:e.ps.map(p=>{const pc=mod(p-K.key),i=S.indexOf(pc);if(i<0||approach(e,k,p))return p;const np=p-pc+to[i];if(np<m.tune[0])return p;if(np!==p&&!changed.has(i))changed.set(i,{from:p,to:np,i});return np})}));
+ const ev=m.ev.map((e,k)=>({...e,ps:e.ps.map(p=>{const pc=mod(p-K.key),i=S.indexOf(pc);if(i<0||approach(e,k,p))return p;const np=p-pc+to[i];if(np<m.tune[0])return p;if(np!==p&&!changed.has(i))changed.set(i,{from:p,to:np,i});return np}),hits:moveHits(e,p=>{const pc=mod(p-K.key),i=S.indexOf(pc);return i<0?p:p-pc+to[i]},m.tune,triadOf(K.key,to))}));
  return {ev,changed:[...changed.values()].sort((a,b)=>a.i-b.i)}}
 const MODE_DEFS={major:[['mood-par','minor','minor (parallel)','Same home ({t}), minor colour: {ch}. Darker and more serious.'],
   ['mood-dor','dorian','Dorian','Minor with a bright 6: {ch}. Soulful and cool rather than sad.'],
@@ -266,12 +277,12 @@ function modeGen(id){return (m,K)=>{const def=MODE_DEFS[K.mode==='minor'?'minor'
  return {id,name:`${t} ${def[2]}`,why:cap(def[3].replace('{t}',t).replace('{ch}',ch)),ev:r.ev,K:{key:K.key,mode:def[1],steps:to.slice()}}}}
 /* the relative key: every note two steps of the scale lower (major → its 6) or higher (minor → its ♭3); same notes as your key, a new home */
 function moodRel(m,K){const minor=K.mode==='minor',k=minor?2:-2;
- const ev=reg(m.ev.map(e=>({...e,ps:e.ps.map(p=>{const d=toD(p,K);return fromD(d.i+k,d.alt,K)})})),m);
+ const ev=reg(m.ev.map(e=>({...e,ps:e.ps.map(p=>{const d=toD(p,K);return fromD(d.i+k,d.alt,K)}),hits:moveHits(e,p=>{const d=toD(p,K);return fromD(d.i+k,d.alt,K)},m.tune,triadOf(mod(K.key+(minor?3:9)),SC[minor?'major':'minor']))})),m);
  const nk=mod(K.key+(minor?3:9)),md=minor?'major':'minor',nm=nameIn(nk,K,minor?2:5);
  return {id:'mood-rel',name:`${nm} ${md} (relative)`,why:`Its home moves ${minor?'up to the ♭3':'down to the 6'} (${nm}). Every note moves ${minor?'up':'down'} two steps of your scale, so it uses the same notes as your key but now sounds ${minor?'major and brighter':'minor and darker'}.`,ev,K:{key:nk,mode:md,steps:SC[md].slice()}}}
 /* your riff moved to start on the 4 or the 5: the same shape somewhere else on the neck (↻: the other direction) */
 function moodMove(m,K,v,semi){const ways=[semi,semi-12].sort((a,b)=>Math.abs(a)-Math.abs(b)),order=v===1?[ways[1],ways[0]]:ways;
- for(const sh of order){const ev=m.ev.map(e=>({...e,ps:e.ps.map(p=>p+sh)})),ps=ev.flatMap(e=>e.ps);if(Math.min(...ps)<m.tune[0]||Math.max(...ps)>m.tune[5]+17)continue;
+ for(const sh of order){const ev=m.ev.map(e=>({...e,ps:e.ps.map(p=>p+sh),hits:moveHits(e,p=>p+sh,m.tune,triadOf(mod(K.key+semi),SC[K.mode]))})),ps=ev.flatMap(e=>e.ps);if(Math.min(...ps)<m.tune[0]||Math.max(...ps)>m.tune[5]+17)continue;
   const nk=mod(K.key+semi),deg=semi===5?'4':'5',nm=nameIn(nk,K,semi===5?3:4),dir=sh>0?(semi===5?'up a 4th':'up a 5th'):(semi===5?'down a 5th':'down a 4th');
   return {id:'mood-'+deg,name:`Moved to the ${deg} (${nm})`,why:`Your riff starting on the ${deg} (${nm}), ${dir}: ${deg==='4'?'what it plays over the 4 chord, like the second line of a blues':'the lift before coming home, like the turnaround of a blues'}. Same shape, new place on the neck.`,ev,K:{key:nk,mode:K.mode,steps:SC[K.mode].slice()}}}
  return null}
@@ -313,9 +324,11 @@ function fret(ev0,m,K){const tune=m.tune,out=[];let hand=null;
   else for(let s=0;s<6;s++){if(used.has(s))continue;const f=p-tune[s];if(f<0||f>19)continue;const c=Math.abs((f||hand)-hand)*.6+(ref?Math.abs(s-ref.s)*.5:0)+(f>12?(f-12)*.2:0)+(f===0?-.2:0)+(joinS.has(s)?-1.4:0);if(!best||c<best.c)best={s,f,c}}
   if(!best)return;used.add(best.s);put(e,best,p,ref)})});
  // the riff's dead notes, body hits and natural harmonics, back in their place (dead notes muted near where the hand is now) (v77)
- const pitched=out.slice();ev.forEach(e=>(e.hits||[]).forEach(h=>{const t=+(e.t+h.dt*(e.hs||1)).toFixed(4);if(t<-EPS)return;if(out.some(q=>q.s===h.s&&Math.abs(q.t-t)<.03))return;let f=h.f;
-  if(!h.x.harm&&pitched.length){const nb=pitched.reduce((a,q)=>Math.abs(q.t-t)<Math.abs(a.t-t)?q:a);const hf=pitched.filter(q=>Math.abs(q.t-nb.t)<.03&&q.f>0).map(q=>q.f);if(hf.length&&Math.abs(f-hf[0])>4)f=hf[0]}
-  out.push({s:h.s,f,t,d:+Math.max(.06,h.d*(e.hs||1)).toFixed(4),v:h.v||.8,x:{...h.x}})}));out.sort((a,b)=>a.t-b.t||a.s-b.s);
+ const pitched=out.slice();ev.forEach(e=>(e.hits||[]).forEach(h=>{const t=+(e.t+h.dt*(e.hs||1)).toFixed(4);if(t<-EPS)return;
+  /* a dead note on the string of the note it follows is that note muted: it goes where that note went (v85) */let hs=h.s,gf=null;if(h.x&&h.x.dead&&e.src&&e.src.length===1&&e.src[0].s===h.s){const own=pitched.filter(q=>Math.abs(q.t-e.t)<.03);if(own.length===1){hs=own[0].s;gf=own[0].f}}
+  if(out.some(q=>q.s===hs&&Math.abs(q.t-t)<.03))return;let f=gf!=null?gf:h.f;
+  if(!h.x.harm&&gf==null&&pitched.length){const nb=pitched.reduce((a,q)=>Math.abs(q.t-t)<Math.abs(a.t-t)?q:a);const hf=pitched.filter(q=>Math.abs(q.t-nb.t)<.03&&q.f>0).map(q=>q.f);if(hf.length&&Math.abs(f-hf[0])>4)f=hf[0]}
+  out.push({s:hs,f,t,d:+Math.max(.06,h.d*(e.hs||1)).toFixed(4),v:h.v||.8,x:{...h.x}})}));out.sort((a,b)=>a.t-b.t||a.s-b.s);
  // a hammer-on, pull-off or slide needs its next note on the same string, right after it, on another fret (slides: both fretted)
  out.forEach(n=>{if(!(n.x.leg||n.x.sl))return;const nx=out.filter(q=>q.s===n.s&&q.t>n.t+EPS).sort((a,b)=>a.t-b.t)[0];if(!nx||nx.f===n.f||nx.t-(n.t+n.d)>.06||(n.x.sl&&(nx.f===0||n.f===0))){delete n.x.leg;delete n.x.sl}});return out}
 /* ---------- public ---------- */

@@ -89,7 +89,11 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-02d',date:'2 Dec 2026',title:'Your riff in another key or mode',items:[
+s=s.replace(a,a+""" {v:'2026-12-03a',date:'3 Dec 2026',title:'Riff ideas, rechecked',items:[
+  ['Muted notes follow their note','In every Turn into idea, a muted note that echoes the note before it now sits on that note string and fret wherever the note moves, so a funk riff keeps its scratch under your fingers instead of on another string.'],
+  ['Harmonics change key with your riff','In Key and mode, natural harmonics move with the riff: the harmonic that sounds the new note, or one from the new key chord, so they never clash with the new key and never send your hand up the neck.'],
+  ['A short reply lands closer','A short reply now lands on the 1 nearest the note just before it (no leap of a 6th into it), and says exactly how far its second time moved: a step or a 3rd.']]},
+"""+""" {v:'2026-12-02d',date:'2 Dec 2026',title:'Your riff in another key or mode',items:[
   ['Key and mode','Riff Vault, Turn into now has a Key and mode tab: your riff moved to start on the 4 or the 5 (↻ for the other direction), in the relative key, and in the parallel key and the modes: Dorian, Mixolydian and Lydian for a major riff, Dorian, Phrygian and harmonic minor for a minor one.'],
   ['It says what changes','Each card names the notes that change and why it feels different, for example F Mixolydian: 7 → ♭7 (E → E♭), the ending loses its pull home, so it feels loose and bluesy. A mode that would change nothing in your riff is left out.'],
   ['Your approach notes stay','A quick note a half step below the next one, like your open E hammered onto F, stays as you play it in every mode, and chords change with the mode (C major becomes C minor in the parallel minor).'],
