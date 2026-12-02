@@ -5,6 +5,8 @@ const SHOT=(process.env.GL_SHOTS||require('os').tmpdir())+'/';
 (async()=>{const b=await chromium.launch();const errs=[];
 for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){
 const ctx=await b.newContext({viewport:{width:w,height:h}});const p=await ctx.newPage();
+// since 3 Dec the page opens in Simple (fills by genre); this test is about the Detailed view
+await p.addInitScript(()=>{try{if(!localStorage.getItem('guitarlab-fill-view'))localStorage.setItem('guitarlab-fill-view','detailed')}catch(e){}});
 p.on('pageerror',e=>errs.push(nm+' PAGEERR '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/file:|net::/.test(m.text()))errs.push(nm+' console '+m.text().slice(0,160))});
 await p.goto('file://'+process.cwd()+'/current.html');await p.waitForTimeout(1500);const H=(f,a)=>p.evaluate(f,a);
 await H(()=>document.querySelector('#lab nav button[data-tab=transLab]').click());await p.waitForTimeout(800);

@@ -14,7 +14,7 @@ Guitar Lab is Maddie's guitar practice and songwriting site. Three of us work on
 | Riff Vault (write, record, edit, play riffs) | `vault/` |
 | Riff Vault ✦ Turn into… (answers, variations, sections) | `riff/develop.js` (idea engine), `riff/riff-tools.js` (panel, analysis), `riff/corpus.js` (test riffs) |
 | Chord shapes, chord-name search, the 76 chord types | `chords/` (on top of the core in `pre-vault.html`) |
-| Find chord shapes, Fills between chords | `port/legacy-4.js`, `port/fill-composer.js`, `port/progressions.js` |
+| Find chord shapes, Fills between chords (Simple view by genre and Detailed) | `port/legacy-4.js`, `port/fill-composer.js`, `port/simple-fills.js`, `port/progressions.js` |
 | Melody harmonizer, backing band, song flow, practice | `harm/` |
 | What's new entries | `harm/inject.py`: copy the newest `{v:'YYYY-MM-DDx',…}` entry. No apostrophes in the text. |
 | Fingerpick it | `pick/` |

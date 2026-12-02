@@ -89,7 +89,12 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-03a',date:'3 Dec 2026',title:'Riff ideas, rechecked',items:[
+s=s.replace(a,a+""" {v:'2026-12-03b',date:'3 Dec 2026',title:'Fills by genre: a Simple view',items:[
+  ['Simple or Detailed','Fills and connections now opens in Simple: pick a genre and you get a fill in that style. Detailed, at the top of the page, has every option it had before, set to whatever made your last fill.'],
+  ['14 genres','Blues, rock, funk, soul, neo-soul, gospel, jazz, bossa nova, folk, country, pop, dreamy, dark and cinematic, and Spanish, plus Surprise me. Each genre has its own chord moves, keys, scales, rhythms, techniques, players and tempos, so every New fill is a different idea in that style.'],
+  ['Only a few options','Key, scale (the ones that suit the genre come first), how hard, how long, and Open position (open chords, frets 0 to 4). Under it: Play, Another idea for more over the same chords, and the tab.'],
+  ['Scales hold','When you choose a scale, every note of the fill now stays in it, in Detailed too.']]},
+"""+""" {v:'2026-12-03a',date:'3 Dec 2026',title:'Riff ideas, rechecked',items:[
   ['Muted notes follow their note','In every Turn into idea, a muted note that echoes the note before it now sits on that note string and fret wherever the note moves, so a funk riff keeps its scratch under your fingers instead of on another string.'],
   ['Harmonics change key with your riff','In Key and mode, natural harmonics move with the riff: the harmonic that sounds the new note, or one from the new key chord, so they never clash with the new key and never send your hand up the neck.'],
   ['A short reply lands closer','A short reply now lands on the 1 nearest the note just before it (no leap of a 6th into it), and says exactly how far its second time moved: a step or a 3rd.']]},

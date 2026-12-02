@@ -341,6 +341,8 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
   if(tension>.3&&i<N-2&&i%4===2)options=uniq([...options,...pitches.filter(m=>Math.abs(m-desired)<=2)]);
   if(c.seedNotes?.length&&i<c.seedNotes.length){const motif=c.seedNotes[i];options=options.filter(m=>m===start+(motif.iv-c.seedNotes[0].iv)+(motif.octave-c.seedNotes[0].octave))}
   if(c.feature!=='off'&&i===clamp(Math.round((N-1)*Number(c.featureAt)),1,N-2)){const pc=c.feature.startsWith('key:')?mod(c.key+keySteps[+c.feature.slice(4)]):mod(Number(c.feature.replace('pc:','')));options=(c.seedNotes?.length&&i<c.seedNotes.length?options:pitches).filter(m=>mod(m)===pc&&Math.abs(m-desired)<=12)}
+  // a chosen scale holds for the inner notes too (tension colours, guide tones, walk-ups and approach chords included) whenever an in-scale choice exists
+  if(c.strictScale&&i<N-1){const f=options.filter(inPal);if(f.length)options=f}
   if(!options.length)return null;
   options=options.sort((a,b)=>Math.abs(a-desired)-Math.abs(b-desired)).slice(0,14);
   let next=[];
@@ -489,6 +491,11 @@ function prepare(raw){
 function spellScale(root,steps,context){const LET='CDEFGAB',NAT=[0,2,4,5,7,9,11],SH=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],FL=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
  const minorish=steps.includes(3)&&!steps.includes(4),flat=minorish?[5,10,3,8,1,6].includes(mod(root+3)):[5,10,3,8,1].includes(mod(root)),rn=(flat?FL:SH)[mod(root)],pcs=steps.map(d=>mod(root+d));
  if(steps.length===7){const li=LET.indexOf(rn[0]),out=[];for(let i=0;i<7;i++){const L=(li+i)%7,diff=((pcs[i]-NAT[L])%12+18)%12-6;if(Math.abs(diff)>1){out.length=0;break}out.push(LET[L]+(diff===1?'♯':diff===-1?'♭':''))}if(out.length===7)return out}
+ // other sizes (pentatonics, blues, bebop, whole tone, diminished): each degree on its own letter where it reads naturally
+ // (the ♭3 and ♭5 of a blues scale, the ♯4 and ♯5 of whole tone); simple flats/sharps if that needs E♯, B♯, C♭ or F♭
+ {const li=LET.indexOf(rn[0]),off=d=>({0:0,1:1,2:1,3:2,4:2,5:3,6:steps.includes(5)&&steps.includes(7)?4:3,7:4,8:steps.includes(7)?5:4,9:5,10:6,11:6})[d],out=[];
+  for(let i=0;i<pcs.length;i++){const L=(li+off(mod(steps[i])))%7,diff=((pcs[i]-NAT[L])%12+18)%12-6;if(Math.abs(diff)>1){out.length=0;break}out.push(LET[L]+(diff===1?'♯':diff===-1?'♭':''))}
+  if(out.length===pcs.length&&!out.some(n=>/^(E♯|B♯|C♭|F♭)$/.test(n)))return out}
  return pcs.map((pc,i)=>i===0?rn:(flat?FL:SH)[pc])}
 function summarise(P,form,R,result,seed){const {c,A,B,mood,profile,palette}=P,formDef=forms.find(f=>f.id===form),melody=result.events.filter(e=>e.melodyIndex!=null),notes=melody.map(e=>e.notes.find(n=>n.role==='melody'));
  const target=notes.at(-1),start=notes[0],gaps=R.beats.slice(1).filter((b,i)=>b-R.beats[i]>.6).length;
@@ -624,16 +631,43 @@ const STYLES=[
  {id:'dark',name:'Dark & cinematic',moods:['dark','mysterious','cinematic','tense','lonely'],artists:['own','greenwood','gilmour','frisell'],tech:['voice','arpeggio','pedal','chromatic','campanella'],texture:['single','pedal','ringing','spread'],rhythm:['spacious','halftime','straight'],art:['legato','vibrato','picked'],palette:['harmonicMinor','auto','phrygian'],bpm:[56,86],keys:{minor:[4,9,2,11,0,7]},moves:['andal','minhome','minfour','minhero','phryg'],M:['maj','maj7','add9'],m:['min','madd9','m7'],D:['maj','7','7b9'],open:'allow',space:[50,85],tension:[25,70]},
  {id:'funk',name:'Funk groove',moods:['groovy','playful','restless'],artists:['rodgers','wong','prince','frusciante','lettieri'],tech:['rhythm','double','sixths','embellish'],texture:['single','thirds','sixths'],rhythm:['funk','sixteenths','syncopated'],art:['picked','slides'],palette:['dorian','minorPent','mixolydian'],bpm:[92,116],keys:{minor:[4,9,2,7]},moves:['dorian','minfour','minmixo'],M:['7','9','maj'],m:['m7','m9'],D:['7','9'],open:'allow',space:[20,50]},
  {id:'spanish',name:'Spanish colour',moods:['tense','dark','cinematic','mysterious'],artists:['paco','own'],tech:['voice','arpeggio','chromatic','fs'],texture:['single','fingerstyle'],rhythm:['straight','triplet','hemiola'],art:['picked','legato'],palette:['phrygianDominant','phrygian','harmonicMinor'],bpm:[84,130],keys:{minor:[4,9]},moves:['phryg','andal','minhome'],M:['maj','maj7'],m:['min','m7'],D:['maj','7'],open:'prefer',space:[25,60]}];
+/* ---------- Simple view (3 Dec 2026): genres ----------
+   Six more styles (shuffle blues, rock riffing, funk in major, gospel, pop, minor jazz), and GENRES: what the Simple view of
+   Fills & connections offers. Each genre is one or more styles (their moods, players, techniques, textures, rhythms, colours,
+   tempos, keys and chord moves are the genre's vocabulary) plus the scales that suit it, best first. */
+STYLES.push(
+ {id:'shuffle',name:'Shuffle blues',moods:['bluesy','groovy','playful','restless'],artists:['srv','albertKing','bb','ford','hendrix'],tech:['bl','bends','pentseq','slides','double'],texture:['single','single','thirds','sixths'],rhythm:['shuffle','triplet','swing'],art:['bends','vibrato','slides'],palette:['blues','minorPent','majorBlues'],bpm:[92,132],keys:{major:[4,9,7,0,2],minor:[9,4,2,7]},moves:['blues14','blues51','home','minfour','minhome','minmixo'],M:['7','9'],m:['m7','min'],D:['7','9'],open:'allow',space:[30,65],tension:[20,55],free:true},
+ {id:'rock',name:'Rock riffing',moods:['restless','urgent','triumphant','groovy'],artists:['hendrix','gilmour','frusciante','srv','beck','santana'],tech:['bends','pentseq','slides','double','fourths','legato','octaves'],texture:['single','single','octaves','fourths','thirds'],rhythm:['straight','push','syncopated','sixteenths','halftime'],art:['bends','vibrato','slides','picked'],palette:['minorPent','blues','majorPent','mixolydian'],bpm:[96,140],keys:{major:[4,9,2,7,0],minor:[4,9,2,7,11]},moves:['mixo','hero','away','lift','climb','minmixo','minhero','minfour','relmaj'],M:['5','maj','sus4','add9'],m:['5','min','m7'],D:['5','maj','7'],open:'allow',space:[20,55],tension:[15,50]},
+ {id:'funkmaj',name:'Funk in major',moods:['groovy','playful','uplifting'],artists:['rodgers','wong','prince','cropper','mayfield'],tech:['rhythm','double','sixths','embellish','slides','movingds'],texture:['single','thirds','sixths'],rhythm:['funk','sixteenths','syncopated','push'],art:['picked','slides'],palette:['majorPent','mixolydian','majorBlues'],bpm:[96,120],keys:{major:[4,9,2,7,0]},moves:['lift','mixo','twofive','blues14','climb'],M:['9','7','maj7','6','maj'],m:['m7','m9'],D:['9','7','13'],open:'allow',space:[20,50],free:true},
+ {id:'gospel',name:'Gospel',moods:['soulful','uplifting','warm','triumphant'],artists:['mayfield','sharkey','cropper','mayer'],tech:['sixths','chromatic','walkup','embellish','double','voice'],texture:['sixths','thirds','single'],rhythm:['pocket','triplet','swing','push'],art:['slides','legato'],palette:['majorBlues','majorPent','auto'],bpm:[66,96],keys:{major:[5,10,3,8,0,7]},moves:['amen','soulstep','home','twofive','circle','borrow','lift'],M:['maj7','6','maj9','add9','6/9','maj'],m:['m7','m9'],D:['7','9','13','7sus4'],open:'allow',space:[30,65],tension:[15,45]},
+ {id:'pop',name:'Pop melody',moods:['hopeful','uplifting','warm','nostalgic','bittersweet'],artists:['mayer','buckingham','knopfler','own'],tech:['voice','embellish','slides','legato','arpeggio','double'],texture:['single','single','thirds','sixths'],rhythm:['song','syncopated','push','straight'],art:['slides','legato','picked'],palette:['majorPent','auto','major'],bpm:[84,120],keys:{major:[0,7,2,9,4,5],minor:[9,4,2]},moves:['popdrop','lift','away','twin','climb','home','amen','relmaj','minhero','minmixo'],M:['maj','add9','sus2','maj7'],m:['min','m7'],D:['maj','sus4','7'],open:'allow',space:[35,70]},
+ {id:'jazzminor',name:'Minor jazz',moods:['bittersweet','mysterious','soulful','laidback'],artists:['wes','pass','green','martino','django','benson'],tech:['jz','chromatic','guidetone','octaves','voice','diminished'],texture:['single','octaves','shells'],rhythm:['swing','straight','triplet'],art:['picked','legato'],palette:['melodicMinor','harmonicMinor','chord','dorian'],approach:['enclose','below','step'],bpm:[96,160],keys:{minor:[9,2,7,0,5]},moves:['minhome','minfour','andal','relmaj'],M:['maj7','6'],m:['m7','m9','m6'],D:['7','7b9','9'],open:'avoid',space:[20,55],tension:[30,70]});
+const GENRES=[
+ {id:'blues',name:'Blues',sub:'bends, shuffle, the ♭7',styles:['blues','shuffle'],scales:['blues','minorPent','majorBlues','majorPent','mixolydian','dorian'],why:'call-and-response phrases, bends into the ♭3 and 5, the ♭7 everywhere'},
+ {id:'rock',name:'Rock',sub:'pentatonic, bends, power',styles:['rock','anthem'],scales:['minorPent','majorPent','blues','mixolydian','dorian','minor'],why:'pentatonic shapes, bends and big ♭7 → 1 and ♭6 → ♭7 moves'},
+ {id:'funk',name:'Funk',sub:'16ths, double-stops',styles:['funk','funkmaj'],scales:['dorian','minorPent','mixolydian','blues','majorPent'],why:'short clipped 16th hooks, double-stops and 9th chords'},
+ {id:'soul',name:'Soul & R&B',sub:'6ths, slides, pocket',styles:['soul'],scales:['majorPent','majorBlues','major','mixolydian','dorian'],why:'sliding 6ths and 3rds sitting in the pocket'},
+ {id:'neosoul',name:'Neo-soul',sub:'9ths, hammer-ons',styles:['neosoul'],scales:['dorian','majorPent','major','lydian','minorPent'],why:'lush 9ths, hammer-on ornaments and moving double-stops'},
+ {id:'gospel',name:'Gospel',sub:'6ths, walk-ups, amen',styles:['gospel'],scales:['majorBlues','majorPent','major','mixolydian'],why:'church 6ths, walk-ups and the 4 → 1 amen'},
+ {id:'jazz',name:'Jazz',sub:'2 → 5 → 1, swing',styles:['jazz','jazzminor'],scales:['bebopDominant','bebopMajor','chord','major','melodicMinor','altered','diminished'],why:'chord-tone lines with enclosures over 2 → 5 → 1'},
+ {id:'bossa',name:'Bossa nova',sub:'thumb and melody',styles:['bossa'],scales:['major','chord','lydian','dorian','melodicMinor'],why:'a thumb bass under a soft syncopated melody, 7ths and 9ths'},
+ {id:'folk',name:'Folk',sub:'fingerpicked, open strings',styles:['folk'],scales:['majorPent','major','minorPent','minor','mixolydian','dorian'],why:'fingerpicked lines with open strings ringing'},
+ {id:'country',name:'Country',sub:'twang, walk-ups',styles:['country'],scales:['majorPent','majorBlues','major','mixolydian'],why:'major-pentatonic twang, bass walk-ups and crosspicking'},
+ {id:'pop',name:'Pop',sub:'singing lines, hooks',styles:['pop'],scales:['majorPent','major','minorPent','minor'],why:'short singable hooks over the familiar pop moves'},
+ {id:'dreamy',name:'Dreamy',sub:'ringing, spacious',styles:['dream'],scales:['lydian','majorPent','major','hirajoshi','wholeTone'],why:'ringing strings, open colours and lots of space'},
+ {id:'cinematic',name:'Dark & cinematic',sub:'minor, tension',styles:['dark'],scales:['harmonicMinor','phrygian','minor','hirajoshi','diminished'],why:'minor-key tension, pedal notes and the ♭6 → 5 fall'},
+ {id:'spanish',name:'Spanish',sub:'♭2, flamenco colour',styles:['spanish'],scales:['phrygianDominant','phrygian','harmonicMinor'],why:'the ♭2 sliding home and the flamenco scale'}];
 function drawMusical(options={}){
- const level0=levels[options.level]||levels.medium,level=options.open==='feature'?{...level0,position:Math.min(level0.position,7)}:level0,R=MC.rngFor(options.seed||1),pick=a=>a[Math.floor(R()*a.length)],integer=(a,b)=>a+Math.floor(R()*(b-a+1)),range=a=>integer(a[0],a[1]);
+ const level0=levels[options.level]||levels.medium,level1=options.open==='feature'?{...level0,position:Math.min(level0.position,7)}:level0,level=options.levelOver?{...level1,...options.levelOver}:level1,R=MC.rngFor(options.seed||1),pick=a=>a[Math.floor(R()*a.length)],integer=(a,b)=>a+Math.floor(R()*(b-a+1)),range=a=>integer(a[0],a[1]);
  const catalog=options.chords||[],has=q=>catalog.some(c=>c.q===q),easy=options.level==='easy',T6=[40,45,50,55,59,64];
  const inter=(want,allowed)=>{const w=(want||[]).filter(x=>!allowed||allowed.includes(x));return w.length?w:null};
- const fits=STYLES.filter(x=>inter(x.rhythm,level.rhythm)&&(!level.tech||inter(x.tech,level.tech))),style=options.style?STYLES.find(x=>x.id===options.style)||pick(fits):pick(fits.length?fits:STYLES),modes=Object.keys(style.keys),keyMode=pick(modes),key=pick(style.keys[keyMode]);
+ const fits=STYLES.filter(x=>inter(x.rhythm,level.rhythm)&&(!level.tech||inter(x.tech,level.tech))),style=options.styleDef||(options.style?STYLES.find(x=>x.id===options.style)||pick(fits):pick(fits.length?fits:STYLES)),modes=Object.keys(style.keys),
+  keyMode=options.keyMode==='major'||options.keyMode==='minor'?options.keyMode:pick(modes),keyList=(options.keysOver&&options.keysOver[keyMode])||style.keys[keyMode]||[0,7,2,9,4],key=options.key!=null?mod(options.key):pick(keyList);
  const moveIds=style.moves.filter(id=>MOVES[id].mode===keyMode),move=MOVES[pick(moveIds.length?moveIds:Object.keys(MOVES).filter(id=>MOVES[id].mode===keyMode))];
  // qualities for each role, simpler when the level is easy
  const scale=new Set((keyMode==='minor'?[0,2,3,5,7,8,10,11]:[0,2,4,5,7,9,11]).map(i=>mod(key+i)));
  // colours (7ths, 9ths, 6ths) stay in the key; the triad itself may be borrowed when the move says so. Blues keeps its ♭7s.
- const inKey=(q,r)=>{if(style.id==='blues')return true;const c=catalog.find(x=>x.q===q);if(!c)return false;return c.intervals.filter(i=>![0,3,4,7].includes(mod(i))&&!(q==='sus2'&&mod(i)===2)&&!(q==='sus4'&&mod(i)===5)&&!(q==='7sus4'&&mod(i)===5)).every(i=>scale.has(mod(r+i)))};
+ const inKey=(q,r)=>{if(style.id==='blues'||style.free)return true;const c=catalog.find(x=>x.q===q);if(!c)return false;return c.intervals.filter(i=>![0,3,4,7].includes(mod(i))&&!(q==='sus2'&&mod(i)===2)&&!(q==='sus4'&&mod(i)===5)&&!(q==='7sus4'&&mod(i)===5)).every(i=>scale.has(mod(r+i)))};
  const roleQ=(role,r)=>{let l=(style[role]||['maj']).filter(has).filter(q=>r==null||inKey(q,r));if(easy)l=l.filter(q=>['maj','min','7','sus2','sus4','5','6'].includes(q));if(level.qualities)l=l.filter(q=>level.qualities.includes(q)||(q==='7'&&!easy));if(!l.length)l=[role==='m'?'min':role==='D'?(has('7')?'7':'maj'):'maj'].filter(has);return l};
  const shapesFor=(r,q)=>(options.getShapes?.(r,q)||[]).filter(sh=>sh.frets&&sh.frets.some(f=>f!==null)&&sh.frets.every(f=>f===null||(f>=0&&f<=level.position))&&(()=>{const st=sh.frets.filter(f=>f>0);return !st.length||Math.max(...st)-Math.min(...st)<=Math.max(...level.stretch)})());
  const pos=fr=>{const st=fr.filter(f=>f>0);return st.length?Math.min(...st):0},opens=fr=>fr.filter(f=>f===0).length;
@@ -645,7 +679,7 @@ function drawMusical(options={}){
  const mk=(r,q,sh)=>{const known=catalog.find(c=>c.q===q);return {r,q,custom:false,frets:sh.frets.slice(),label:spellIn(r,key,keyMode)+(SUF[q]??q),pcs:known?known.intervals.map(i=>mod(r+i)):[...new Set(sh.frets.flatMap((f,s)=>f===null?[]:[mod(T6[s]+f)]))]}};
  const from=mk(best.ra,best.qa,best.sa),to=mk(best.rb,best.qb,best.sb);
  const tech=pick(inter(style.tech,level.tech)||style.tech.filter(id=>MC.techniques.some(t=>t.id===id))),texture=pick(inter(style.texture,level.texture)||level.texture||['single']),rhythm=pick(inter(style.rhythm,level.rhythm)||level.rhythm||['song']),art=pick(inter(style.art,level.art)||level.art||['auto']);
- const palette=pick(inter(style.palette,level.palette)||['auto']),mood=pick(style.moods.filter(id=>MC.moods.some(m=>m.id===id))),artist=pick(style.artists.filter(id=>MC.profiles.some(p=>p.id===id)).concat(['own']));
+ const palSuits=p=>keyMode==='minor'?!['majorPent','majorBlues','major','lydian','mixolydian','bebopMajor','bebopDominant'].includes(p):!['minor','harmonicMinor','melodicMinor','phrygian','phrygianDominant','dorian','locrian'].includes(p),palList=(inter(style.palette,level.palette)||['auto']).filter(palSuits),palette=options.palette||pick(palList.length?palList:['auto']),mood=pick(style.moods.filter(id=>MC.moods.some(m=>m.id===id))),artist=pick(style.artists.filter(id=>MC.profiles.some(p=>p.id===id)).concat(['own']));
  const meter=rhythm==='bossa'||rhythm==='funk'||rhythm==='sixteenths'?'4':style.id==='folk'&&R()<.25?'3':'4',sub=rhythm==='triplet'?3:4;
  const bars=pick(Array.from({length:level.bars[1]-level.bars[0]+1},(_,i)=>i+level.bars[0]).filter(b=>b*Number(meter)*sub>=level.count[0]-1));
  const count=integer(level.count[0],Math.min(level.count[1],bars*Number(meter)*sub+1));
@@ -659,7 +693,7 @@ function drawMusical(options={}){
  return {level:options.level||'medium',settings,from,to,key,keyMode,keyValue:key+'|'+keyMode,bpm:range(bpmR),seed:integer(1,1e9),story};
 }
 function drawAny(options={}){if(options.wild)return draw(options);for(let k=0;k<8;k++){try{const m=drawMusical({...options,seed:(Number(options.seed)||1)+k*104729});if(m)return m}catch(e){}}return draw(options)}
-root.GuitarLabRandomizer={draw:drawAny,drawWild:draw,drawMusical,levels,styles:STYLES,moves:MOVES};
+root.GuitarLabRandomizer={draw:drawAny,drawWild:draw,drawMusical,levels,styles:STYLES,moves:MOVES,genres:GENRES,spellIn};
 })(typeof window!=='undefined'?window:globalThis);
 
 /* A generative harmonic vocabulary, rather than a catalogue claiming every song. */

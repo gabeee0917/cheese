@@ -383,3 +383,35 @@
 #lab .hpSwType .micro{flex:1 1 100%;margin:0;color:#a33}
 #lab .hpSwType .micro:empty{display:none}
 @media(max-width:700px){#lab .hpOwnRow .btn{flex:1 1 100%}#lab .hpSwType input{flex:1 1 140px}}
+/* Simple view (3 Dec 2026): fills by genre */
+#lab .sfViewBar{display:flex;align-items:center;gap:12px;margin:0 0 16px}
+#lab .sfViewSeg{display:inline-flex;max-width:100%}
+#lab .sfViewSeg button{display:grid;gap:1px;justify-items:center;padding:7px 18px;min-width:150px;line-height:1.25}
+#lab .sfViewSeg button b{font-size:13px}
+#lab .sfViewSeg button small{font-size:11px;font-weight:500;opacity:.8}
+#transLab.sfSimple :is(#mfOpenPos,.studioSide,#mfComposer,#mfChain,#mfBackToDirection){display:none!important}
+#transLab.sfSimple .studioLayout{grid-template-columns:minmax(0,1fr)!important}
+#transLab:not(.sfSimple) #sfPanel{display:none!important}
+#lab .sfPanel .sfHead h2{margin:2px 0 0}
+#lab .sfLead{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--ink-2);max-width:720px}
+#lab .sfGenres{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:16px 0}
+#lab .sfGenre{width:100%;min-height:50px}
+#lab .sfOpts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 14px;align-items:end}
+#lab .sfField{margin:0;min-width:0}
+#lab .sfField>span{display:block;margin-bottom:6px;font-size:11px;font-weight:700;color:var(--ink)}
+#lab .sfField select{width:100%}
+#lab .sfSeg button{min-height:38px}
+#lab .sfOpen{margin-top:0;align-self:stretch;align-items:center}
+#lab .sfActs{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#lab .sfToDetail{margin-left:auto}
+#lab .sfStory{margin-top:14px;border-left:3px solid var(--accent);background:var(--fill);border-radius:0 10px 10px 0;padding:10px 14px}
+#lab .sfStory p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink)}
+#lab .sfStory .sfStoryHead b{font-size:14px}
+#lab .sfStory .sfStoryLine{margin-top:3px}
+#lab .sfStory .sfStoryWhy,#lab .sfStory .sfHint{color:var(--ink-2)}
+#lab .sfStory .sfStoryWhy{margin-top:3px}
+#lab .sfStatus{margin:8px 0 0;min-height:18px}
+@media(max-width:700px){#lab .sfViewSeg{display:flex;width:100%}#lab .sfViewSeg button{flex:1;min-width:0;padding:7px 8px}#lab .sfGenres{grid-template-columns:repeat(2,minmax(0,1fr))}#lab .sfOpts{grid-template-columns:1fr}#lab .sfToDetail{margin-left:0}#lab .sfActs .btn{flex:1 1 auto}}
+/* on this page the Simple / Detailed switch above takes the place of Workspace detail (↺ Reset stays in the bar) */
+#lab #studio-content:has(#transLab.active) #legacy-detail-bar>:is(span,.segmented){display:none!important}
+#lab #transLab:not(.sfSimple) .adv:not([hidden]){display:revert!important}

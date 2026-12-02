@@ -27,7 +27,10 @@ rep('<style data-source="assets/studio.css">','<style data-source="assets/fill-s
 
 # 4 composer + merged chord shapes / fills module
 a='<script data-source="assets/legacy-4.js">';i=s.find(a);assert i>0;j=s.find('</script>',i)
-s=s[:i]+'<script data-source="assets/fill-composer.js">\n'+rd('fill-composer.js')+'\n</script>\n'+a+'\n'+rd('legacy-4.js')+'\n'+s[j:]
+# 3 Dec 2026: the Simple view (fills by genre) runs inside legacy-4's module, after everything else in it
+leg=rd('legacy-4.js');k=leg.rfind('})();');assert k>0
+leg=leg[:k]+rd('simple-fills.js')+'\n'+leg[k:]
+s=s[:i]+'<script data-source="assets/fill-composer.js">\n'+rd('fill-composer.js')+'\n</script>\n'+a+'\n'+leg+'\n'+s[j:]
 
 # 5 progression generator script (after site search)
 gen=rd('progressions.js')
@@ -51,5 +54,8 @@ rep("const ALIAS={vault:","const ALIAS={progGen:'progression generator random ch
 rep("['tsGenerate','tsPrev','tsChallenge','tsGenerateStatus']);","['tsGenerate','tsPrev','tsChallenge','tsGenerateStatus'].filter(id=>{const e=document.getElementById(id);return e&&e.closest('.studioSide')}));")
 rep('<li>Pick chord A and chord B.</li><li>Choose a style or technique.</li><li>Press Generate and listen.</li><li>Play it from the tab.</li>','<li>Pick chord A and chord B.</li><li>Pick a mood, or a starting idea.</li><li>Press ✦ Generate fill and listen.</li><li>Another idea → for more, or develop the one you like.</li>')
 
+# 10 (3 Dec 2026) Simple view: help guide and search know it
+rep("['transLab','Fills between chords (Fills & connections)',['","['transLab','Fills between chords (Fills & connections)',['The page opens in Simple: fills by genre. Tap blues, rock, funk, soul, neo-soul, gospel, jazz, bossa nova, folk, country, pop, dreamy, dark and cinematic, Spanish or Surprise me and you get a fill in that style; ✦ New fill gives a different one every time (new chords, key and feel from that genre), Another idea under the tab gives more over the same chords. Key, scale, how hard, how long and Open position are the only options. Detailed, at the top of the page, shows every option, set to whatever made your last fill.','")
+rep("transLab:'fills connections licks transition studio transition lines lead tab fills between chords'","transLab:'fills connections licks transition studio transition lines lead tab fills between chords simple fills by genre blues rock funk soul gospel jazz bossa folk country pop dreamy cinematic spanish detailed'")
 open(p,'w',encoding='utf-8').write(s)
 print('port ok',len(s))

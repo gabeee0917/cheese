@@ -1,3 +1,3 @@
 cd "$(dirname "$0")"
-for t in ds1 ch1 bk1 bz1 sc1 hn1 rk1 tk1 md1 mn1 wo1 rv1 rs1 dv2 dv3 rz1 rf2 op1 pk1 pk2 sf3 sf2 pg4 pg3 sf1 ap1 pw1 pg2 hz24 hz25 port1 fontui hz23 hz22 hz21 hz20 hz19 hz18 hz17 hz16 hz15 hz14 hz13 hz12 hz11 hz10 hz9 hz8 hz7 hz6 hz5 hz4 hz3 hz2 hz1 tour tv5 neon13 fontchk; do echo "== $t"; timeout 600 node $t.js 2>&1 | grep -Ev '^PASS' | grep -iE 'fail|error|err |PAGEERR|console|SYSTEM|fonts used|elements checked|over|true|false|DATA SAFETY' | head -14; done
+for t in ds1 ch1 bk1 bz1 sc1 hn1 rk1 tk1 md1 mn1 wo1 rv1 rs1 dv2 dv3 rz1 rf2 op1 sm1 pk1 pk2 sf3 sf2 pg4 pg3 sf1 ap1 pw1 pg2 hz24 hz25 port1 fontui hz23 hz22 hz21 hz20 hz19 hz18 hz17 hz16 hz15 hz14 hz13 hz12 hz11 hz10 hz9 hz8 hz7 hz6 hz5 hz4 hz3 hz2 hz1 tour tv5 neon13 fontchk; do echo "== $t"; timeout 600 node $t.js 2>&1 | grep -Ev '^PASS' | grep -iE 'fail|error|err |PAGEERR|console|SYSTEM|fonts used|elements checked|over|true|false|DATA SAFETY' | head -14; done
 echo FIN
