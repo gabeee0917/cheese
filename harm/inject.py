@@ -89,7 +89,12 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-03b',date:'3 Dec 2026',title:'Fills by genre: a Simple view',items:[
+s=s.replace(a,a+""" {v:'2026-12-03c',date:'3 Dec 2026',title:'Fills by genre sound more like the genre',items:[
+  ['Blues and rock bend','Blues fills now bend into a note most of the time (about 8 in 10, it was about 1 in 10), and rock more often too. A bend goes up into a note a half or whole step above the one before, the way blues players do it.'],
+  ['Fingerpicked genres get their thumb','On Medium and Hard, folk, country, bossa nova and Spanish fills use their own fingerpicked textures, with a bass note from the thumb under the melody. Country can bend like a pedal steel.'],
+  ['The best example first','Of the ideas made for each fill, the one that sounds most like the genre comes first: a bend in blues, a ♭2 in Spanish, a thumb bass in bossa nova, open strings in folk. Another idea goes on through the rest.'],
+  ['Keep it','☆ Keep it in the Simple panel puts the fill in your phrase notebook, named for its genre, key and chords.']]},
+"""+""" {v:'2026-12-03b',date:'3 Dec 2026',title:'Fills by genre: a Simple view',items:[
   ['Simple or Detailed','Fills and connections now opens in Simple: pick a genre and you get a fill in that style. Detailed, at the top of the page, has every option it had before, set to whatever made your last fill.'],
   ['14 genres','Blues, rock, funk, soul, neo-soul, gospel, jazz, bossa nova, folk, country, pop, dreamy, dark and cinematic, and Spanish, plus Surprise me. Each genre has its own chord moves, keys, scales, rhythms, techniques, players and tempos, so every New fill is a different idea in that style.'],
   ['Only a few options','Key, scale (the ones that suit the genre come first), how hard, how long, and Open position (open chords, frets 0 to 4). Under it: Play, Another idea for more over the same chords, and the tab.'],

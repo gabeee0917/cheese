@@ -41,12 +41,13 @@ function sfBuild(){
   '<p class="sfLead">Tap a genre and you get a fill in that style. Press ✦ New fill again and you get a different one each time, with new chords, a new key and a new feel.</p>'+
   '<div class="sfGenres" id="sfGenres" role="group" aria-label="Genre"></div>'+
   '<div class="sfOpts" id="sfOpts"></div>'+
-  '<div class="sfActs"><button type="button" class="btn primary" id="sfNew">✦ New fill</button><button type="button" class="btn" id="sfPlay">▶ Play</button><button type="button" class="btn" id="sfStop">■ Stop</button><button type="button" class="btn sfToDetail" id="sfToDetail">Every setting behind it →</button></div>'+
+  '<div class="sfActs"><button type="button" class="btn primary" id="sfNew">✦ New fill</button><button type="button" class="btn" id="sfPlay">▶ Play</button><button type="button" class="btn" id="sfStop">■ Stop</button><button type="button" class="btn" id="sfKeep" title="Keep this fill in your phrase notebook (below)">☆ Keep it</button><button type="button" class="btn sfToDetail" id="sfToDetail">Every setting behind it →</button></div>'+
   '<div class="sfStory" id="sfStory" aria-live="polite"></div><p class="micro sfStatus" id="sfStatus" aria-live="polite"></p>';
  main.prepend(P);
  $('sfNew').addEventListener('click',()=>sfMake());
  $('sfPlay').addEventListener('click',()=>{if(!ts.events||!ts.events.length){sfMake(true);return}$('tsPlay')?.click()});
  $('sfStop').addEventListener('click',()=>$('tsStop')?.click());
+ $('sfKeep').addEventListener('click',sfKeep);
  $('sfToDetail').addEventListener('click',()=>{sfSetView('detailed',true);const c=$('mfComposer');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});$('tsGenerateStatus').textContent=sfLast?'Every setting behind your '+sfLast.genre.name.toLowerCase()+' fill is here. Change anything, then ✦ Generate fill.':'Every setting is here. Simple (top of the page) brings the genres back.'});
  const callout=tl.querySelector('.studioIntro .studioCallout');if(callout)sfCallout={el:callout,detailed:callout.innerHTML};
  sfRender();sfSetView(sfView,false);
@@ -98,7 +99,7 @@ async function sfMake(play){
   const [kp,km]=SF.key==='auto'?[null,null]:SF.key.split('|');
   const len=(SF_LEN[SF.length]||SF_LEN.medium)[2],level=SF_LEVELS[SF.level]?SF.level:'medium';
   // the genre's rhythms, techniques and touch stay whatever the level; the level sets tempo, reach, colour and note count
-  const levelOver={rhythm:undefined,tech:undefined,art:undefined,palette:undefined,count:len.count,bars:len.bars,...(SF.open?{position:4}:{})};
+  const levelOver={rhythm:undefined,tech:undefined,art:undefined,palette:undefined,...(level==='easy'?{}:{texture:undefined}),count:len.count,bars:len.bars,...(SF.open?{position:4}:{})};
   const keysOver=SF.open?{major:[0,7,2,9,4],minor:[9,4,2]}:null;
   const all=genre.styles.map(id=>MR.styles.find(s=>s.id===id)).filter(Boolean),fit=km?all.filter(st=>st.keys[km]):all,pool=fit.length?fit:all;
   let chosen=null,result=null;
@@ -120,6 +121,7 @@ async function sfMake(play){
   sfLoad('From',chosen.from);sfLoad('To',chosen.to);$('tsKey').value=chosen.keyValue;mfSeed=chosen.seed;
   const settings=chosen.settings,keyLaunch=String(settings.launch).startsWith('key:');$('tsStartDeg').value=keyLaunch?settings.launch.slice(4):'auto';
   mfApply({...settings,launch:keyLaunch?'key':settings.launch,bpm:chosen.bpm});$('mfPreset').value='';mfSig='';
+  {const c0=chosen,dia=c0.keyMode==='minor'?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],sig=v=>sfSignature(genre.id,v.events,c0.key,c0.keyMode,dia);result.variants.forEach((v,i)=>{v._sig=sig(v);v._i=i});result.variants.sort((a,b)=>b._sig-a._sig||a._i-b._i)}
   result.variants.forEach(v=>{v.summary.randomLevel=level;v.summary.genreTag=genre.name+' · '+SF_LEVELS[level][0]});generateMusicalPhrase(1,result,true);
   sfLast={genre,chosen,surprise:SF.genre==='surprise'};sfStory();
   sfSay('Another idea → under the tab gives more over these chords. ✦ New fill starts somewhere new.');
@@ -127,6 +129,14 @@ async function sfMake(play){
  }catch(e){console.error('Simple fill:',e);sfSay('That fill could not be finished. Press ✦ New fill to try again.')}
  finally{sfBusy=false;if(btn){btn.disabled=false;btn.removeAttribute('aria-busy')}}
 }
+// what makes a fill sound like its genre, as a score (only used to put the best example first)
+function sfSignature(g,events,key,mode,dia){const mel=events.map(e=>(e.notes||[]).find(n=>n.role==='melody')).filter(Boolean),iv=n=>mod(n.m-key),has=f=>mel.some(f);
+ const bend=has(n=>n.g&&n.g[0]==='b'),ds=events.some(e=>(e.notes||[]).filter(n=>n.role!=='bass').length>=2),bass=events.some(e=>(e.notes||[]).some(n=>n.role==='bass')),opens=mel.filter(n=>n.f===0).length,
+  legato=has(n=>n.g&&/^[hp\/\\]$/.test(n.g)),outside=has(n=>!dia.includes(iv(n))),blue=has(n=>(mode==='minor'?[6,10]:[3,10]).includes(iv(n))),short=events.filter(e=>e.duration<=.3).length>=events.length/2;
+ return ({blues:2*bend+blue,rock:2*bend+blue*.5,funk:short+ds,soul:ds+legato,neosoul:ds+legato,gospel:ds+legato,jazz:outside+legato*.5,bossa:bass+(outside?.3:0),folk:(opens>=2)+bass,country:(opens>=1)+bend*.6+legato*.5,pop:legato,dreamy:(opens>=1)+ds*.5,cinematic:has(n=>iv(n)===8)+bass*.5,spanish:2*has(n=>iv(n)===1)+legato*.5})[g]||0}
+function sfKeep(){if(!ts.events||!ts.events.length){sfSay('Make a fill first, then ☆ Keep it.');return}const nm=$('mfPhraseName'),btn=$('tsSavePhrase');if(!btn){sfSay('The phrase notebook is not available here.');return}
+ const L=sfLast&&sfLast.chosen.story,name=L?(sfLast.genre.name+' in '+L.key+': '+L.from+' → '+L.to):'';const had=nm?nm.value:'';if(nm&&!had.trim()&&name)nm.value=name;btn.click();if(nm&&!had.trim())nm.value='';
+ sfSay('Kept in your phrase notebook below'+(name?' as “'+name+'”':'')+'. It stays in this browser and in your backups.')}
 function sfStory(){
  const st=$('sfStory');if(!st||!sfLast)return;st.replaceChildren();const {genre,chosen}=sfLast,s=chosen.settings,story=chosen.story||{};
  const tech=(MC.techniques.find(t=>t.id===s.tech)||{}).name||'',rh=((MC.rhythms.find(r=>r[0]===s.rhythm)||[,''])[1]).split(' · ')[0];
