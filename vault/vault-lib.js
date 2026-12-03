@@ -3,7 +3,7 @@
 const barQ=c=>c.ts[0]*4/c.ts[1];
 const beatQ=c=>4/c.ts[1];
 const msPerQ=c=>60000/c.bpm;
-const songEndQ=c=>c.notes.reduce((m,n)=>Math.max(m,n.t+n.d),0);
+const songEndQ=c=>(c.perc||[]).reduce((m,h)=>Math.max(m,h.t+.25),c.notes.reduce((m,n)=>Math.max(m,n.t+n.d),0));
 const totalQ=c=>Math.max(c.bars*barQ(c),songEndQ(c));
 function fmtTime(ms){const neg=ms<0;ms=Math.abs(ms);const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60,r=Math.round(ms%1000);return (neg?'−':'')+m+':'+String(s).padStart(2,'0')+'.'+String(r).padStart(3,'0')}
 function posLabel(c,q){const bq=barQ(c),bt=beatQ(c),bar=Math.floor(q/bq+EPS),rem=q-bar*bq,beat=rem/bt;return `Bar ${bar+1} · beat ${(beat+1).toFixed(Math.abs(beat-Math.round(beat))<.005?0:2)}`}

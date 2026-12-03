@@ -20,7 +20,7 @@ function onKey(e){const c=V.c;if(!c||E.editing)return;const tag=(e.target.tagNam
   if(mod){const t=targets();if(t.length)commit(c=>t.forEach(n=>{n.f=clamp(n.f+dir,0,30)}))}
   else if(e.shiftKey&&E.sel.size)commit(c=>selNotes().forEach(n=>{const ns=clamp(n.s+dir,0,5);if(ns===n.s)return;const nf=c.tuning[n.s]+n.f-c.tuning[ns];if(nf>=0&&nf<=30){n.s=ns;n.f=nf}}),'Moved to the next string, same pitch.');
   else{E.cur.s=clamp(E.cur.s+dir,0,5);E.typeBuf='';const n=c.notes.find(n=>n.s===E.cur.s&&Math.abs(n.t-E.cur.t)<1e-4);E.sel=n?new Set([n.id]):new Set();render();renderPanel()}}
- else if(k==='Delete'||k==='Backspace'){if(E.item){const it=E.item;E.item=null;commit(c=>{if(it.type==='mark')c.marks=c.marks.filter(m=>m.id!==it.id);else c.comments=c.comments.filter(m=>m.id!==it.id)},'Removed.')}else{const t=targets();if(t.length){const ids=new Set(t.map(n=>n.id));commit(c=>{c.notes=c.notes.filter(n=>!ids.has(n.id))},`Deleted ${t.length} note${t.length>1?'s':''}.`)}}}
+ else if(k==='Delete'||k==='Backspace'){if(E.item){const it=E.item;E.item=null;commit(c=>{if(it.type==='mark')c.marks=c.marks.filter(m=>m.id!==it.id);else if(it.type==='perc')c.perc=(c.perc||[]).filter(h=>h.id!==it.id);else c.comments=c.comments.filter(m=>m.id!==it.id)},'Removed.')}else{const t=targets();if(t.length){const ids=new Set(t.map(n=>n.id));commit(c=>{c.notes=c.notes.filter(n=>!ids.has(n.id))},`Deleted ${t.length} note${t.length>1?'s':''}.`)}}}
  else if(k==='Escape'){E.sel.clear();E.item=null;render();renderPanel()}
  else if(k==='Home'){E.cur.t=0;ensureVisible(0);render()}
  else if(k==='End'){E.cur.t=snapT(c,songEndQ(c));ensureVisible(E.cur.t);render()}
@@ -59,6 +59,7 @@ function renderPanel(){const box=$('rvPanel'),a=D.activeElement,fid=box&&a&&a.ta
 function renderPanel_(){const box=$('rvPanel'),c=V.c;if(!box||!c)return;rvSyncDesel();D.querySelectorAll('#rvEd [data-panel]').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.panel===E.panel));if(b.dataset.panel==='comments')b.textContent=`Comments${c.comments.length?' ('+c.comments.length+')':''}`});renderPalette();
  if(E.panel==='comments')return panelComments(box);if(E.panel==='keys')return panelKeys(box);
  const s=selNotes();if(E.item&&E.item.type==='mark'){const m=c.marks.find(x=>x.id===E.item.id);if(m)return panelMark(box,m)}
+ if(E.item&&E.item.type==='perc'){const h=(c.perc||[]).find(x=>x.id===E.item.id);if(h)return panelPerc(box,h)}
  if(!s.length)return panelCursor(box);if(s.length===1)return panelNote(box,s[0]);return panelMulti(box,s)}
 const fretPad=(cur)=>`<div class="rv-fretpad" role="group" aria-label="Fret">${Array.from({length:25},(_,i)=>`<button type="button" data-fp="${i}" class="${cur===i?'on':''}">${i}</button>`).join('')}</div>`;
 function panelCursor(box){const c=V.c,m=c.tuning[E.cur.s]+c.capo;box.innerHTML=`<div class="rv-pn"><p class="rv-kick">Cursor</p><h3>String ${6-E.cur.s} (${pc(c.tuning[E.cur.s])}) · ${posLabel(c,E.cur.t)}</h3><p class="rv-muted">${fmtTime(E.cur.t*msPerQ(c))}</p>
@@ -133,6 +134,18 @@ function putChord(c,m,frets,rhy,bass){const d=chordSpan(c,m),t=m.t,tab=withBass(
  c.notes=c.notes.filter(n=>!(n.t>=t-EPS&&n.t<t+d-EPS));const add=chordNotes(c,tab,t,d,rhy);c.notes.push(...add);return add}
 function spanLabel(c,a,b){const bq=barQ(c),A=a/bq,B=b/bq;if(Math.abs(A-Math.round(A))<.005&&Math.abs(B-Math.round(B))<.005){const x=Math.round(A)+1,y=Math.round(B);return y<=x?`Bar ${x}`:`Bars ${x}–${y}`}return `${posLabel(c,a)} → ${posLabel(c,b).replace(/^Bar /,'bar ')}`}
 function sectionSpan(c,m){const nx=c.marks.filter(x=>x.lane==='section'&&x.t>m.t+EPS).sort((a,b)=>a.t-b.t)[0];let b=nx?nx.t:songEndQ(c);if(b<=m.t+EPS)b=m.t+barQ(c);return [m.t,b]}
+/* (4 Dec 2026) one percussion hit: its kind, how hard, copy it into every bar, delete */
+function panelPerc(box,h){const c=V.c,K=PERC_OF(h.k);
+ box.innerHTML=`<div class="rv-pn"><p class="rv-kick">Percussion</p><h3>${esc(K[1])}</h3><p class="rv-muted">${posLabel(c,h.t)} · ${fmtTime(h.t*msPerQ(c))}</p>
+  <div class="rv-pblock"><p class="rv-kick">Kind</p><div class="rv-btnrow rv-perckinds">${PERC_KINDS.map(p=>`<button type="button" class="s-btn ${p[0]===h.k?'primary':''}" data-perck="${p[0]}" title="${esc(p[3])}"><b>${p[2]}</b> ${esc(p[1])}</button>`).join('')}</div><p class="rv-tip">${esc(K[3])}</p></div>
+  <div class="rv-pblock"><label class="rv-f"><span>How hard</span><input type="range" id="rvPercV" min="0.2" max="1" step="0.05" value="${h.v}"></label>
+  <div class="rv-btnrow"><button type="button" class="s-btn" id="rvPercHear">▶ Hear</button><button type="button" class="s-btn" id="rvPercBars" title="Put the same hit at this spot in every bar that has music">Copy to every bar</button><button type="button" class="s-btn" id="rvPercDel">Delete</button></div>
+  <p class="rv-tip">Tap the Perc. row under the tab to add more; new hits use the kind you chose last. Drag a hit to move it.</p></div></div>`;
+ box.querySelectorAll('[data-perck]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.perck;E.percKind=k;commit(cc=>{const x=(cc.perc||[]).find(q=>q.id===h.id);if(x)x.k=k},`Now a ${PERC_OF(k)[1].toLowerCase()}.`);const x=(V.c.perc||[]).find(q=>q.id===h.id);if(x)hearPerc(x)}));
+ $('rvPercV').addEventListener('change',e=>{const v=+e.target.value;commit(cc=>{const x=(cc.perc||[]).find(q=>q.id===h.id);if(x)x.v=v})});
+ $('rvPercHear').addEventListener('click',()=>hearPerc(h));
+ $('rvPercDel').addEventListener('click',()=>{E.item=null;commit(cc=>{cc.perc=(cc.perc||[]).filter(q=>q.id!==h.id)},'Removed.')});
+ $('rvPercBars').addEventListener('click',()=>{const bq=barQ(c),off=h.t%bq;let n=0;commit(cc=>{const nb=Math.max(1,Math.ceil((songEndQ(cc)-EPS)/bq));for(let b=0;b<nb;b++){const t=b*bq+off;if(Math.abs(t-h.t)<EPS||(cc.perc||[]).some(q=>Math.abs(q.t-t)<EPS&&q.k===h.k))continue;cc.perc.push({id:'p'+uid(),t,k:h.k,v:h.v});n++}},'');status(n?`Copied it into ${n} more bar${n>1?'s':''}.`:'Every bar already has it.')})}
 function panelMark(box,m){const c=V.c,kind=LANE_LABEL[m.lane].replace(/s$/,'');let extra='';
  if(m.lane==='section'){const [a,b]=sectionSpan(c,m);extra=`<div class="rv-pblock"><p class="rv-kick">Practise this section</p><p class="rv-muted">${spanLabel(c,a,b)} · ${fmtTime((b-a)*msPerQ(c))}</p>
   <div class="rv-btnrow"><button type="button" class="s-btn primary" id="rvSecPlay">▶ Play section</button><button type="button" class="s-btn" id="rvSecLoop">⟲ Loop section</button></div><button type="button" class="s-btn rv-ramp" id="rvSecRamp">Build up speed <span>60% → 100%, a little faster each time round</span></button><p class="rv-tip">Runs until the next section name. Turn the loop off with the ⟲ Loop button above the tab.</p></div>`}

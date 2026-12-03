@@ -194,3 +194,11 @@
 .rv-ramp{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;width:100%;height:auto;padding:8px 12px}
 .rv-ramp span{font-size:11px;font-weight:500;color:var(--ink-2)}
 @media(max-width:620px){.rv-necksum{display:none}}
+/* (4 Dec 2026) Perc. row and index brush */
+.rv-perclane{fill:var(--fill);opacity:.55}
+.rv-ph{cursor:pointer}.rv-ph circle{fill:var(--surface);stroke:var(--ink-3,#888);stroke-width:1.3}.rv-ph text{font:800 10px system-ui,sans-serif;fill:var(--ink);text-anchor:middle;pointer-events:none}
+.rv-ph.slap circle{fill:var(--accent);stroke:var(--accent)}.rv-ph.slap text{fill:var(--accent-ink,#fff)}
+.rv-ph.knock circle{stroke-dasharray:2 2}
+.rv-ph.on circle{stroke:var(--gold,#d9ac6c);stroke-width:2.6}
+.rv-brush{stroke:var(--ink);stroke-width:1.6;stroke-dasharray:3 2}.rv-brushlab{font:italic 700 11px system-ui,sans-serif;fill:var(--ink);text-anchor:middle}
+.rv-perckinds .s-btn b{display:inline-block;min-width:1.1em;text-align:center}

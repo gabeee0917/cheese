@@ -89,7 +89,12 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-04b',date:'4 Dec 2026',title:'Deselect everything in one tap',items:[
+s=s.replace(a,a+""" {v:'2026-12-04c',date:'4 Dec 2026',title:'Fingerstyle percussion and index brushes in the Riff Vault',items:[
+  ['Perc. row','A new row sits under the tab. Tap it to add a thumb slap. Tap a hit to make it a palm hit or a body knock, set how hard it is, hear it, copy it to the same spot in every bar, or delete it. Drag a hit to move it.'],
+  ['Index brush','Techniques has a new Fingerstyle group. Select one note or a whole chord and press Index brush down or up. The notes roll quickly in that direction with a light nail click, and the tab shows an arrow marked i.'],
+  ['Percussive hit','The percussive hit on a string moved into the Fingerstyle group, so all your fingerstyle marks are in one place.'],
+  ['Text tab','Copied and saved text tabs show brushes above the strings and a P row for the hits, with a key at the bottom.']]},
+ {v:'2026-12-04b',date:'4 Dec 2026',title:'Deselect everything in one tap',items:[
   ['Riff Vault','A Deselect button sits next to Loop and Snap. It lights up when notes, a mark or a comment are selected, and one tap selects nothing. Esc still works too.'],
   ['Melody harmonizer','Deselect sits next to Undo and Redo, and More, Edit has Deselect all beside Select all.'],
   ['Fills and connections','Build my own grip has Clear all, which mutes every string. While the strings are all muted it turns into Bring it back.'],

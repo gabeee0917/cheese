@@ -33,11 +33,20 @@ function noiseHit(c,when,{f=1800,q=.9,type='bandpass',dur=.03,level=.35,bus}={})
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level,t+.002);g.gain.setTargetAtTime(0,t+.004,dur/3);s.connect(b).connect(g).connect(bus||busFor(c));s.start(t);s.stop(t+dur+.15);track(g,t+dur+.2)}
 function sineChime(when,freq,level,dur){const ctx=AU.ctx,o=ctx.createOscillator(),g=ctx.createGain(),t=Math.max(when,ctx.currentTime+.003);o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level,t+.004);g.gain.setTargetAtTime(0,t+.01,dur/3.2);o.connect(g).connect(AU.clean);o.start(t);o.stop(t+dur+.3);track(g,t+dur+.4)}
 const mtof=m=>440*Math.pow(2,(m-69)/12);
+/* (4 Dec 2026) fingerstyle percussion: thumb slap = a low thump with a little string rattle (kick), palm hit = a bright chunk (snare),
+   body knock = a short woody tone (woodblock) */
+function thump(c,when,f0,f1,dur,level){const ctx=AU.ctx,o=ctx.createOscillator(),g=ctx.createGain(),t=Math.max(when,ctx.currentTime+.003);o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur*.8);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level,t+.003);g.gain.setTargetAtTime(0,t+.006,dur/3.5);o.connect(g).connect(busFor(c));o.start(t);o.stop(t+dur+.25);track(g,t+dur+.3)}
+function percHit(c,when,h){const v=clamp(h.v||.85,.05,1);
+ if(h.k==='palm'){noiseHit(c,when,{f:1900,q:.7,dur:.11,level:.55*v});noiseHit(c,when,{type:'highpass',f:4200,q:.7,dur:.06,level:.28*v});noiseHit(c,when,{type:'lowpass',f:240,q:.8,dur:.05,level:.35*v});return}
+ if(h.k==='knock'){thump(c,when,240,170,.08,.55*v);noiseHit(c,when,{f:950,q:2.2,dur:.03,level:.22*v});return}
+ thump(c,when,105,48,.16,.85*v);noiseHit(c,when,{type:'lowpass',f:150,q:.8,dur:.12,level:.7*v});noiseHit(c,when,{f:330,q:1.3,dur:.06,level:.28*v});noiseHit(c,when,{type:'highpass',f:3000,q:.7,dur:.012,level:.1*v})}
+async function hearPerc(h){const c=V.c;if(!c||isPlaying())return;try{await audioReady()}catch(e){return}percHit(c,AU.ctx.currentTime+.02,h)}
 
 /* compile the song into pluck events. Legato chains (H/P, legato slides) become one voice. */
 function compile(c,from,to){const by=[[],[],[],[],[],[]];c.notes.forEach(n=>by[n.s].push(n));by.forEach(a=>a.sort((x,y)=>x.t-y.t));
  const strumOff=new Map(),groups=new Map();c.notes.forEach(n=>{const k=Math.round(n.t*1000);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(n)});
- groups.forEach(g=>{const st=g.map(n=>n.x&&n.x.strum).find(Boolean);if(!st||g.length<2)return;const order=[...g].sort((a,b)=>st==='up'||st==='arpD'?b.s-a.s:a.s-b.s),gap=st.startsWith('arp')?.075:.016;order.forEach((n,i)=>strumOff.set(n.id,i*gap))});
+ groups.forEach(g=>{const br=g.map(n=>n.x&&n.x.brush).find(Boolean);if(br&&g.length>1&&!g.some(n=>n.x&&n.x.strum)){[...g].sort((a,b)=>br==='u'?b.s-a.s:a.s-b.s).forEach((n,i)=>strumOff.set(n.id,i*.011));return}/* index brush: a quick soft roll */
+  const st=g.map(n=>n.x&&n.x.strum).find(Boolean);if(!st||g.length<2)return;const order=[...g].sort((a,b)=>st==='up'||st==='arpD'?b.s-a.s:a.s-b.s),gap=st.startsWith('arp')?.075:.016;order.forEach((n,i)=>strumOff.set(n.id,i*gap))});
  const ev=[];
  for(let s=0;s<6;s++){const a=by[s];let i=0;while(i<a.length){const n=a[i],chain=[n];let j=i;const link=x=>x.x&&(x.x.leg||x.x.sl==='legato')&&!x.x.dead&&!x.x.harm&&!x.x.trem;while(j+1<a.length&&link(a[j])){chain.push(a[j+1]);j++}
    const nextPick=a[j+1];i=j+1;if(n.t<from-1e-6||n.t>=to-1e-9)continue;
@@ -46,9 +55,10 @@ function compile(c,from,to){const by=[[],[],[],[],[],[]];c.notes.forEach(n=>by[n
 function clickEvents(c,from,to){const out=[],bt=beatQ(c),bq=barQ(c);for(let q=Math.ceil(from/bt-1e-6)*bt;q<to-1e-9;q+=bt)out.push({t:q,click:true,accent:Math.abs(q/bq-Math.round(q/bq))<1e-6});return out}
 /* schedule one compiled event. T(q) maps song quarter-notes to audio time; cap = latest end (loop edge). */
 function vClick(at,accent){return W.GuitarLabMetroClick?W.GuitarLabMetroClick(at,accent?'accent':'beat'):C.tick(at,accent)}
-function playEvent(c,ev,T,cap,spq){if(ev.click){vClick(T(ev.t),ev.accent);return}
+function playEvent(c,ev,T,cap,spq){if(ev.click){vClick(T(ev.t),ev.accent);return}if(ev.perc){percHit(c,T(ev.t),ev.perc);return}
  const n0=ev.chain[0],x0=n0.x||{},tune=c.tuning[ev.s]+c.capo,P=n=>tune+n.f,off=ev.off;let st=T(n0.t)+off;
- const accMul=x0.acc===2?1.6:x0.acc?1.32:1,vel0=clamp(n0.v*(x0.ghost?.35:1)*accMul*(x0.pick==='u'?.92:1)*(x0.tap||x0.hfn?.8:1)*(x0.slap?1.15:1)*(x0.pop?1.25:1),.03,1.6);
+ const accMul=x0.acc===2?1.6:x0.acc?1.32:1,vel0=clamp(n0.v*(x0.ghost?.35:1)*accMul*(x0.pick==='u'?.92:1)*(x0.tap||x0.hfn?.8:1)*(x0.slap?1.15:1)*(x0.pop?1.25:1)*(x0.brush?.82:1),.03,1.6);
+ if(x0.brush)noiseHit(c,st,{type:'highpass',f:3600,q:.7,dur:.014,level:.07*vel0});/* the fingernail on the string */
  const lastN=ev.chain[ev.chain.length-1],lx=lastN.x||{};let endQ=lastN.t+(lx.stac?lastN.d*.45:lastN.d);let end=lx.lr?Math.min(T(ev.choke===Infinity?endQ+8:ev.choke),T(endQ)+6):T(endQ);
  if(ev.choke!==Infinity)end=Math.min(end,T(ev.choke)+.012);end=Math.min(end,cap);if(x0.pm)end=Math.min(end,st+Math.max(.09,Math.min(.24,(T(n0.t+n0.d)-st))));
  /* rake: muted clicks across neighbouring strings first */
@@ -100,7 +110,7 @@ async function startPlay(o){o=o&&typeof o==='object'&&!('type' in o)?o:{};const 
  const P=AU.P={on:true,c,from,to,loop,spq,base,len:(to-from)*spq,ev:compileAll(c,from,to),idx:0,iter:0,speed,ramp:loop&&o.ramp?o.ramp:null};
  P.timer=setInterval(()=>schedTick(P),35);schedTick(P);if(btn){btn.textContent='■ Stop';btn.setAttribute('aria-label','Stop (Space)')}
  const ph=$('rvPlayhead');if(ph)ph.hidden=false;cancelAnimationFrame(E.raf);const frame=()=>{if(!P.on)return;drawPlayhead(P);E.raf=requestAnimationFrame(frame)};E.raf=requestAnimationFrame(frame)}
-function compileAll(c,from,to){const ev=compile(c,from,to);if(E.click)ev.push(...clickEvents(c,from,to));ev.sort((a,b)=>a.t-b.t||(a.off||0)-(b.off||0));return ev}
+function compileAll(c,from,to){const ev=compile(c,from,to);if(E.click)ev.push(...clickEvents(c,from,to));(c.perc||[]).forEach(h=>{if(h.t>=from-1e-6&&h.t<to-1e-9)ev.push({t:h.t,off:0,perc:h})});ev.sort((a,b)=>a.t-b.t||(a.off||0)-(b.off||0));return ev}
 function schedTick(P){if(!P.on)return;const ctx=AU.ctx,now=ctx.currentTime,horizon=now+.35;
  for(;;){if(P.idx>=P.ev.length){if(P.loop){if(P.base+P.len<horizon){P.prev={base:P.base,spq:P.spq};P.base+=P.len;P.iter++;P.idx=0;if(P.ramp&&P.speed<P.ramp.end-1e-9){P.speed=Math.min(P.ramp.end,Math.round((P.speed+P.ramp.step)*1000)/1000);P.spq=60/(P.c.bpm*P.speed);P.len=(P.to-P.from)*P.spq}P.ev=compileAll(P.c,P.from,P.to);if(!P.ev.length)break;continue}}break}
   const e=P.ev[P.idx],when=P.base+(e.t-P.from)*P.spq;if(when>horizon)break;const base=P.base,T=q=>base+(q-P.from)*P.spq;try{playEvent(P.c,e,T,P.loop?base+P.len:Infinity,P.spq)}catch(err){console.warn('Riff Vault playback',err)}P.idx++}

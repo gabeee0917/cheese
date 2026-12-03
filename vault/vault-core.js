@@ -51,8 +51,7 @@ const TECH=[
   {k:'acc',v:2,label:'Heavy accent',short:'^',desc:'Played much harder.'},
   {k:'stac',label:'Staccato',short:'•',key:'.',desc:'Cut short.'},
   {k:'lr',label:'Let ring',short:'l.r.',key:'l',desc:'Let it sustain until that string is played again.'},
-  {k:'swell',label:'Volume swell',short:'<',desc:'Fade the note in (volume knob or pedal).'},
-  {k:'perc',label:'Percussive hit',short:'✱',desc:'Slap the body or strings for a drum-like hit (no pitch).'}]},
+  {k:'swell',label:'Volume swell',short:'<',desc:'Fade the note in (volume knob or pedal).'}]},
  {g:'harm',name:'Harmonics',items:[
   {k:'harm',v:'N',label:'Natural harmonic',short:'<12>',key:'n',desc:'Touch the string lightly over the fret wire. Rings out at 12, 7, 5, 4 and 3.'},
   {k:'harm',v:'A',label:'Artificial harmonic',short:'A.H.',desc:'Fret the note and touch 12 frets higher with the picking hand.'},
@@ -68,8 +67,15 @@ const TECH=[
   {k:'strum',v:'arpU',label:'Arpeggio up',short:'arp ↑',desc:'Roll the chord slowly from low to high.'},
   {k:'strum',v:'arpD',label:'Arpeggio down',short:'arp ↓',desc:'Roll the chord slowly from high to low.'},
   {k:'slap',label:'Slap',short:'S',desc:'Thumb slap: bright and punchy.'},
-  {k:'pop',label:'Pop',short:'P',desc:'Pull the string so it snaps against the frets.'}]}
+  {k:'pop',label:'Pop',short:'P',desc:'Pull the string so it snaps against the frets.'}]},
+ {g:'finger',name:'Fingerstyle',items:[
+  {k:'brush',v:'d',label:'Index brush down',short:'i↓',key:'i',desc:'Flick the back of your index fingernail down across the selected notes (low string to high): a quick, soft strum. Select one note, a few, or a whole chord.'},
+  {k:'brush',v:'u',label:'Index brush up',short:'i↑',desc:'Brush the index fingertip up across the selected notes (high string to low).'},
+  {k:'perc',label:'Percussive hit',short:'✱',desc:'Slap the strings of these notes for a drum-like hit (no pitch). (It used to live under Mutes & feel.) For thumb slaps and knocks on their own, tap the Perc. row under the tab.'}]}
 ];
+/* (4 Dec 2026, Maddie) the percussion row under the tab: hits that belong to no string */
+const PERC_KINDS=[['slap','Thumb slap','T','The side of your thumb slaps the low strings: the kick drum of fingerstyle.'],['palm','Palm hit','X','Your fingers or palm slap the strings: a snare-like chunk.'],['knock','Body knock','K','A knuckle or fingertip knocks on the body: a woodblock.']];
+const PERC_OF=k=>PERC_KINDS.find(p=>p[0]===k)||PERC_KINDS[0];
 const TECH_FLAT=TECH.flatMap(g=>g.items.map(t=>({...t,g:g.g})));
 const BEND_AMTS=[[1,'½'],[2,'full'],[3,'1½'],[4,'2'],[0.5,'¼']];
 const bendLabel=a=>(BEND_AMTS.find(b=>Math.abs(b[0]-a)<.01)||[0,a/2+''])[1];
@@ -88,9 +94,10 @@ function sanitize(c){if(!c||typeof c!=='object')return null;const o=blank({name:
  o.marks=(Array.isArray(c.marks)?c.marks:[]).filter(m=>m&&['section','chord','lyric'].includes(m.lane)).map(m=>({id:String(m.id||'m'+uid()).slice(0,24),lane:m.lane,t:Math.max(0,+m.t||0),text:String(m.text||'').slice(0,200)}));
  o.comments=(Array.isArray(c.comments)?c.comments:[]).filter(Boolean).map(m=>({id:String(m.id||'c'+uid()).slice(0,24),t0:Math.max(0,+m.t0||0),t1:Math.max(0,+m.t1||0),text:String(m.text||'').slice(0,4000),color:/^#[0-9a-f]{6}$/i.test(m.color)?m.color:'#FFC857',created:+m.created||Date.now()}));
  o.comments.forEach(m=>{if(m.t1<m.t0)[m.t0,m.t1]=[m.t1,m.t0]});
+ o.perc=(Array.isArray(c.perc)?c.perc:[]).filter(h=>h&&typeof h==='object').map(h=>({id:String(h.id||'p'+uid()).slice(0,24),t:Math.max(0,+h.t||0),k:PERC_KINDS.some(p=>p[0]===h.k)?h.k:'slap',v:clamp(+h.v||.85,.05,1)})).slice(0,20000);
  const v=c.view&&typeof c.view==='object'?c.view:{};o.view={zoom:clamp(+v.zoom||120,16,900),snap:[1,.5,1/3,.25,1/6,.125,1/12,.0625,0].some(x=>Math.abs(x-(+v.snap))<1e-6)?+v.snap:.25,scroll:Math.max(0,+v.scroll||0)};
  return o}
-function blank(o={}){return {id:'rv'+uid(),name:o.name||'Untitled idea',created:Date.now(),updated:Date.now(),bpm:o.bpm||90,ts:o.ts||[4,4],tuning:o.tuning||[40,45,50,55,59,64],tuningName:o.tuningName||'Standard',capo:o.capo||0,tone:o.tone||'clean',bars:o.bars||8,notes:[],marks:[],comments:[],view:{zoom:120,snap:.25,scroll:0}}}
+function blank(o={}){return {id:'rv'+uid(),name:o.name||'Untitled idea',created:Date.now(),updated:Date.now(),bpm:o.bpm||90,ts:o.ts||[4,4],tuning:o.tuning||[40,45,50,55,59,64],tuningName:o.tuningName||'Standard',capo:o.capo||0,tone:o.tone||'clean',bars:o.bars||8,notes:[],marks:[],comments:[],perc:[],view:{zoom:120,snap:.25,scroll:0}}}
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&Array.isArray(v.items))store={version:1,items:v.items.map(sanitize).filter(Boolean)}}catch(e){store={version:1,items:[]}}}
 let saveT=0,saveMsg=()=>{};
 function persistNow(){try{localStorage.setItem(KEY,JSON.stringify(store));saveMsg('Saved')}catch(e){saveMsg('Could not save — browser storage may be full')}}

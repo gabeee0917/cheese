@@ -1,7 +1,7 @@
 
 /* ---------- editor ---------- */
 const GEO={PAD:18,LEFT:62,RULER:26,LANE:24,LANES:['section','chord','lyric','comment'],FXA:142,FXB:160,TOP:194,SP:26};
-GEO.LB=GEO.RULER+GEO.LANE*4;GEO.X0=GEO.LEFT+GEO.PAD;GEO.BOT=GEO.TOP+5*GEO.SP;GEO.PICK=GEO.BOT+26;GEO.H=GEO.PICK+14;
+GEO.LB=GEO.RULER+GEO.LANE*4;GEO.X0=GEO.LEFT+GEO.PAD;GEO.BOT=GEO.TOP+5*GEO.SP;GEO.PICK=GEO.BOT+26;GEO.PERC=GEO.PICK+26;GEO.H=GEO.PERC+18;/* Perc. row (4 Dec 2026) under the picking marks */
 const LANE_LABEL={section:'Sections',chord:'Chords',lyric:'Lyrics',comment:'Comments'};
 const COMMENT_COLORS=['#FFC857','#7FD1FF','#FF8FA3','#9BE89B','#C3A6FF'];
 const SNAPS=[[1,'♩  1/4'],[.5,'♪  1/8'],[1/3,'1/8 triplet'],[.25,'1/16'],[1/6,'1/16 triplet'],[.125,'1/32'],[1/12,'1/32 triplet'],[.0625,'1/64'],[0,'Off · free timing (ms)']];
@@ -148,6 +148,7 @@ function render(){const c=V.c,sc=$('rvScroll'),svg=$('rvSvg');if(!c||!sc||!svg)r
  const X=t=>GEO.X0+t*z-sx,t0=Math.max(0,(sx-GEO.X0)/z-1),t1=(sx+vw-GEO.X0)/z+1,bq=barQ(c),bt=beatQ(c),g=snapQ(c),I=index(c),o=[];
  const yL=i=>GEO.RULER+i*GEO.LANE;
  o.push(`<rect class="rv-bg" x="0" y="0" width="${vw}" height="${GEO.H}"/>`);
+ o.push(`<rect class="rv-lane rv-perclane" x="${GEO.LEFT}" y="${GEO.PERC-12}" width="${vw}" height="24"/>`);
  for(let i=0;i<4;i++)o.push(`<rect class="rv-lane ${i%2?'odd':''}" x="${GEO.LEFT}" y="${yL(i)}" width="${vw}" height="${GEO.LANE}"/>`);
  /* loop range */
  if(E.loop){const a=X(E.loop[0]),b=X(E.loop[1]);o.push(`<rect class="rv-loopband ${E.loopOn?'on':''}" x="${a}" y="0" width="${Math.max(1,b-a)}" height="${GEO.H}"/><rect class="rv-loopruler ${E.loopOn?'on':''}" x="${a}" y="2" width="${Math.max(1,b-a)}" height="${GEO.RULER-6}" rx="4"/>`)}
@@ -179,6 +180,8 @@ function render(){const c=V.c,sc=$('rvScroll'),svg=$('rvSvg');if(!c||!sc||!svg)r
  drawTech(c,vis,X,o,I);
  /* notes */
  vis.forEach(n=>{const x=X(n.t),y=yS(n.s),w=boxW(n),on=E.sel.has(n.id),x2=n.x||{};o.push(`<g class="rv-n ${on?'sel':''} ${x2.ghost?'ghost':''} ${x2.dead?'dead':''}"><rect x="${x-w/2}" y="${y-9.5}" width="${w}" height="19" rx="4"/><text x="${x}" y="${y+4.5}">${esc(fretLabel(n))}</text></g>`)});
+ /* percussion hits */
+ (c.perc||[]).forEach(h=>{if(h.t<t0-1||h.t>t1)return;const x=X(h.t),y=GEO.PERC,on=E.item&&E.item.type==='perc'&&E.item.id===h.id,K=PERC_OF(h.k);o.push(`<g class="rv-ph ${h.k} ${on?'on':''}"><title>${K[1]} · ${posLabel(c,h.t)}</title><circle cx="${x}" cy="${y}" r="9"/><text x="${x}" y="${y+4}">${K[2]}</text></g>`)});
  /* cursor */
  {const x=X(E.cur.t),y=yS(E.cur.s);o.push(`<line class="rv-curline" x1="${x}" x2="${x}" y1="${GEO.LB}" y2="${GEO.BOT+8}"/><rect class="rv-cur" x="${x-11}" y="${y-12}" width="22" height="24" rx="5"/>`)}
  /* marquee */
@@ -189,6 +192,7 @@ function render(){const c=V.c,sc=$('rvScroll'),svg=$('rvSvg');if(!c||!sc||!svg)r
  o.push(`<text class="rv-lanelab" x="8" y="17">Bar</text>`);GEO.LANES.forEach((l,i)=>o.push(`<text class="rv-lanelab" x="8" y="${yL(i)+GEO.LANE/2+4}">${LANE_LABEL[l]}</text>`));
  for(let s=0;s<6;s++){const m=c.tuning[s]+c.capo;o.push(`<text class="rv-strlab" x="${GEO.LEFT-10}" y="${yS(s)+4}">${pc(c.tuning[s])}</text><text class="rv-strnum" x="10" y="${yS(s)+4}">${6-s}</text>`)}
  if(c.capo)o.push(`<text class="rv-lanelab" x="8" y="${GEO.PICK+4}">Capo ${c.capo}</text>`);
+ o.push(`<text class="rv-lanelab" x="8" y="${GEO.PERC+4}"><title>Percussion: tap to add thumb slaps, palm hits and knocks</title>Perc.</text>`);
  svg.innerHTML=o.join('');updatePos()}
 
 function drawTech(c,vis,X,o,I){const yNote=n=>yS(n.s),fxA=GEO.FXA,fxB=GEO.FXB;
@@ -197,6 +201,8 @@ function drawTech(c,vis,X,o,I){const yNote=n=>yS(n.s),fxA=GEO.FXA,fxB=GEO.FXB;
   arr.forEach(n=>{if(run&&n.t<=run[1]+beatQ(c)+EPS)run[1]=Math.max(run[1],n.t+n.d);else{flush();run=[n.t,n.t+n.d]}});flush()}
  /* chord-group strum marks */
  const groups=new Map();c.notes.forEach(n=>{if(!n.x||!n.x.strum)return;const k=Math.round(n.t*1000);if(!groups.has(k))groups.set(k,{t:n.t,v:n.x.strum,ss:[]});groups.get(k).ss.push(n.s)});
+ {const bg=new Map();c.notes.forEach(n=>{if(!n.x||!n.x.brush)return;const k=Math.round(n.t*1000);if(!bg.has(k))bg.set(k,{t:n.t,v:n.x.brush,ss:[]});bg.get(k).ss.push(n.s)});
+  bg.forEach(gp=>{const x=X(gp.t)-(groups.has(Math.round(gp.t*1000))?24:14),lo=Math.min(...gp.ss),hi=Math.max(...gp.ss),y1=yS(hi)-8,y2=yS(lo)+8,up=gp.v==='u';o.push(`<line class="rv-brush" x1="${x}" x2="${x}" y1="${y1}" y2="${y2}"/><path class="rv-strumhead" d="${up?`M${x-4} ${y1+5} L${x} ${y1-2} L${x+4} ${y1+5}`:`M${x-4} ${y2-5} L${x} ${y2+2} L${x+4} ${y2-5}`}"/><text class="rv-brushlab" x="${x}" y="${up?y2+11:y1-4}">i</text>`)})}
  groups.forEach(gp=>{const x=X(gp.t)-14,lo=Math.min(...gp.ss),hi=Math.max(...gp.ss),y1=yS(hi)-8,y2=yS(lo)+8;const arp=gp.v.startsWith('arp');let d=`M${x} ${y1}`;for(let y=y1;y<y2;y+=6)d+=` q ${arp?-4:0} 3 0 6`;o.push(`<path class="rv-strum" d="${d}"/>`);const up=gp.v==='up'||gp.v==='arpD';o.push(`<path class="rv-strumhead" d="${up?`M${x-4} ${y1+5} L${x} ${y1-2} L${x+4} ${y1+5}`:`M${x-4} ${y2-5} L${x} ${y2+2} L${x+4} ${y2-5}`}"/>`)});
  vis.forEach(n=>{const x2=n.x||{};if(!Object.keys(x2).length)return;const x=X(n.t),y=yNote(n),w=boxW(n),nx=I.next.get(n.id),xr=x+w/2,xl=x-w/2,xe=X(n.t+n.d);
   /* legato to next */
@@ -227,14 +233,18 @@ function drawTech(c,vis,X,o,I){const yNote=n=>yS(n.s),fxA=GEO.FXA,fxB=GEO.FXB;
 
 /* ---------- hit testing & pointer ---------- */
 function ptr(e){const svg=$('rvSvg'),r=svg.getBoundingClientRect(),c=V.c,sc=$('rvScroll');const px=e.clientX-r.left,py=e.clientY-r.top;return {px,py,cx:px+sc.scrollLeft,t:(px-GEO.X0+sc.scrollLeft)/c.view.zoom}}
-function region(py){if(py<GEO.RULER)return {r:'ruler'};if(py<GEO.LB)return {r:'lane',lane:GEO.LANES[Math.floor((py-GEO.RULER)/GEO.LANE)]};return {r:'staff',s:clamp(Math.round(5-(py-GEO.TOP)/GEO.SP),0,5)}}
+function region(py){if(py<GEO.RULER)return {r:'ruler'};if(py>=GEO.PERC-13)return {r:'perc'};if(py<GEO.LB)return {r:'lane',lane:GEO.LANES[Math.floor((py-GEO.RULER)/GEO.LANE)]};return {r:'staff',s:clamp(Math.round(5-(py-GEO.TOP)/GEO.SP),0,5)}}
 function noteAt(p){const c=V.c,z=c.view.zoom,sc=$('rvScroll');let best=null,bd=1e9;for(const n of c.notes){const x=GEO.X0+n.t*z-sc.scrollLeft,y=yS(n.s),w=boxW(n);const dx=Math.abs(p.px-x),dy=Math.abs(p.py-y);if(dx<=w/2+2&&dy<=11){const d=dx+dy;if(d<bd){bd=d;best=n}}}return best}
 function tailAt(p){const c=V.c,z=c.view.zoom,sc=$('rvScroll');for(const n of c.notes){if(!E.sel.has(n.id))continue;const x=GEO.X0+n.t*z-sc.scrollLeft,xe=Math.max(GEO.X0+(n.t+n.d)*z-sc.scrollLeft,x+boxW(n)/2+4),y=yS(n.s);if(Math.abs(p.px-xe)<=6&&Math.abs(p.py-y)<=9)return n}return null}
+function percAt(p){const c=V.c,z=c.view.zoom,sc=$('rvScroll');let best=null,bd=10;for(const h of c.perc||[]){const d=Math.abs(GEO.X0+h.t*z-sc.scrollLeft-p.px);if(d<bd){bd=d;best=h}}return best}
 function markAt(p,lane){const c=V.c,z=c.view.zoom,sc=$('rvScroll');if(lane==='comment'){return c.comments.find(m=>{const a=GEO.X0+m.t0*z-sc.scrollLeft,b=Math.max(a+16,GEO.X0+m.t1*z-sc.scrollLeft);return p.px>=a-2&&p.px<=b+2})||null}
  const sorted=c.marks.filter(m=>m.lane===lane).sort((a,b)=>a.t-b.t);for(let i=sorted.length-1;i>=0;i--){const m=sorted[i],a=GEO.X0+m.t*z-sc.scrollLeft;if(p.px>=a-2&&p.px<=a+Math.max(24,(m.text||'…').length*6.6+14))return m}return null}
 function onDown(e){const c=V.c;if(!c)return;if(E.editing)finishInline(true);const p=ptr(e),R=region(p.py);const nowT=performance.now(),L=E.lastDown;E.lastDown={t:nowT,x:p.px,y:p.py};if(L&&nowT-L.t<380&&Math.abs(L.x-p.px)<6&&Math.abs(L.y-p.py)<6){E.lastDown=null;E.drag=null;e.preventDefault();onDbl(e);return}if(p.px<GEO.LEFT){if(R.r==='staff')hearOpen(R.s);return}
  $('rvScroll').focus({preventScroll:true});e.currentTarget.setPointerCapture(e.pointerId);
  if(R.r==='ruler'){const t=snapT(c,p.t);E.drag={type:'loop',a:t,b:t,moved:false};return}
+ /* Perc. row: tap a hit to select (drag to move), tap empty space to add one of the last kind you used */
+ if(R.r==='perc'){const h=percAt(p);E.sel.clear();if(h){E.item={type:'perc',id:h.id};E.percKind=h.k;E.drag={type:'item',m:h,t0:p.t,orig:h.t,moved:false,snap:snapshot(c)};render();renderPanel();hearPerc(h);return}
+  const t=snapT(c,p.t),k=E.percKind||'slap';let nh=null;commit(cc=>{nh={id:'p'+uid(),t,k,v:.85};(cc.perc=cc.perc||[]).push(nh)},`Added a ${PERC_OF(k)[1].toLowerCase()} at ${posLabel(c,t)}. Tap it to change the kind, Delete removes it.`);if(nh){E.item={type:'perc',id:nh.id};render();renderPanel();hearPerc(nh)}return}
  if(R.r==='lane'){const m=markAt(p,R.lane);if(m){E.item={type:R.lane==='comment'?'comment':'mark',id:m.id};E.sel.clear();if(R.lane==='comment'){E.panel='comments';const edge=edgeOf(m,p);E.drag={type:edge?'cedge':'item',m,edge,t0:p.t,orig:R.lane==='comment'?[m.t0,m.t1]:m.t,moved:false,snap:snapshot(c)}}else E.drag={type:'item',m,t0:p.t,orig:m.t,moved:false,snap:snapshot(c)};render();renderPanel();return}
   E.item=null;if(R.lane==='comment'){const t=snapT(c,p.t);E.drag={type:'newcomment',a:t,b:t,moved:false}}render();renderPanel();return}
  E.item=null;const tn=tailAt(p);if(tn){E.drag={type:'resize',n:tn,orig:new Map(selNotes().map(n=>[n.id,n.d])),t0:p.t,moved:false,snap:snapshot(c)};return}

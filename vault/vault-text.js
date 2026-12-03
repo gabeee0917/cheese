@@ -7,19 +7,22 @@ function noteToken(c,n,I){const x=n.x||{};let t=x.dead?'x':String(n.f);if(x.harm
  const nx=I.next.get(n.id);if(nx&&x.leg)t+=nx.f>n.f?'h':nx.f<n.f?'p':'h';if(nx&&x.sl)t+=nx.f>=n.f?'/':'\\';if(x.slout)t+=x.slout==='down'?'\\':'/';return t}
 function toText(c){const I=index(c),bq=barQ(c),res=.25,cols=Math.max(1,Math.round(bq/res)),bars=Math.ceil(Math.max(totalQ(c),bq)/bq-EPS),names=[5,4,3,2,1,0].map(s=>pc(c.tuning[s]).replace('♯','#').replace('♭','b'));
  const pad=Math.max(...names.map(n=>n.length));const head=[`${c.name}`,`Tempo ♩=${c.bpm} · ${c.ts[0]}/${c.ts[1]} · Tuning: ${c.tuningName} (${c.tuning.map(pc).join(' ')})${c.capo?` · Capo ${c.capo}`:''}`,`Written in Guitar Lab · Riff Vault`,''];
- const cell=[];for(let b=0;b<bars;b++){const tok=Array.from({length:6},()=>Array(cols).fill(''));const top={section:Array(cols).fill(''),chord:Array(cols).fill(''),lyric:Array(cols).fill(''),pm:Array(cols).fill(false)};
-  c.notes.forEach(n=>{const q=n.t-b*bq;if(q<-1e-6||q>=bq-1e-6)return;const ci=clamp(Math.round(q/res),0,cols-1);tok[n.s][ci]=noteToken(c,n,I);if(n.x&&n.x.pm)top.pm[ci]=true});
+ const cell=[];for(let b=0;b<bars;b++){const tok=Array.from({length:6},()=>Array(cols).fill(''));const top={section:Array(cols).fill(''),chord:Array(cols).fill(''),lyric:Array(cols).fill(''),pm:Array(cols).fill(false),perc:Array(cols).fill(''),br:Array(cols).fill('')};
+  (c.perc||[]).forEach(h=>{const q=h.t-b*bq;if(q<-1e-6||q>=bq-1e-6)return;const ci=clamp(Math.round(q/res),0,cols-1);top.perc[ci]=PERC_OF(h.k)[2]});
+  c.notes.forEach(n=>{const q=n.t-b*bq;if(q<-1e-6||q>=bq-1e-6)return;const ci=clamp(Math.round(q/res),0,cols-1);tok[n.s][ci]=noteToken(c,n,I);if(n.x&&n.x.pm)top.pm[ci]=true;if(n.x&&n.x.brush)top.br[ci]=n.x.brush==='u'?'i↑':'i↓'});
   c.marks.forEach(m=>{const q=m.t-b*bq;if(q<-1e-6||q>=bq-1e-6)return;const ci=clamp(Math.round(q/res),0,cols-1);top[m.lane][ci]=(top[m.lane][ci]?top[m.lane][ci]+' ':'')+m.text});
   const w=Array(cols).fill(2);for(let ci=0;ci<cols;ci++){for(let s=0;s<6;s++)w[ci]=Math.max(w[ci],tok[s][ci].length+1)}cell.push({tok,top,w})}
  const lines=[...head],perLine=Math.max(1,Math.floor(96/(cell[0]?cell[0].w.reduce((a,b)=>a+b,0)+1:20)));
  for(let b0=0;b0<cell.length;b0+=perLine){const chunk=cell.slice(b0,b0+perLine);const row=(fn)=>chunk.map(cb=>cb.w.map((w,ci)=>fn(cb,ci,w)).join('')).join(' ');
   const lane=(k)=>{const r=' '.repeat(pad+1)+chunk.map(cb=>{let s='',carry='';cb.w.forEach((w,ci)=>{const txt=cb.top[k][ci];if(txt){carry=txt}const take=carry.slice(0,w);s+=take.padEnd(w,' ');carry=carry.slice(w)});return s}).join(' ');return r.trim()?r:null};
   const sec=lane('section'),ch=lane('chord'),pm=chunk.some(cb=>cb.top.pm.some(Boolean))?' '.repeat(pad+1)+row((cb,ci,w)=>cb.top.pm[ci]?'PM'.padEnd(w,'-'):' '.repeat(w)):null;
-  lines.push(`Bars ${b0+1}–${b0+chunk.length}`);if(sec)lines.push(sec);if(ch)lines.push(ch);if(pm)lines.push(pm);
+  const br=chunk.some(cb=>cb.top.br.some(Boolean))?' '.repeat(pad+1)+row((cb,ci,w)=>cb.top.br[ci]?cb.top.br[ci].padEnd(w,' '):' '.repeat(w)):null;
+  lines.push(`Bars ${b0+1}–${b0+chunk.length}`);if(sec)lines.push(sec);if(ch)lines.push(ch);if(pm)lines.push(pm);if(br)lines.push(br);
   [5,4,3,2,1,0].forEach((s,i)=>lines.push(names[i].padEnd(pad,' ')+'|'+chunk.map(cb=>cb.w.map((w,ci)=>{const t=cb.tok[s][ci];return t?(t+'-'.repeat(w)).slice(0,w):'-'.repeat(w)}).join('')).join('|')+'|'));
+  if(chunk.some(cb=>cb.top.perc.some(Boolean)))lines.push('P'.padEnd(pad+1,' ')+row((cb,ci,w)=>cb.top.perc[ci]?cb.top.perc[ci].padEnd(w,' '):' '.repeat(w)));
   const ly=lane('lyric');if(ly)lines.push(ly);lines.push('')}
  if(c.comments.length){lines.push('Comments');[...c.comments].sort((a,b)=>a.t0-b.t0).forEach(m=>lines.push(`- ${posLabel(c,m.t0)} → ${posLabel(c,m.t1)}: ${m.text.replace(/\n+/g,' ')}`));lines.push('')}
- lines.push('Key: h hammer-on · p pull-off · / \\ slide · b bend (to fret) · r release · pb pre-bend · ~ vibrato · x dead note · (n) ghost · <n> natural harmonic · * other harmonic · t tap · tr trill · PM palm mute');return lines.join('\n')}
+ lines.push('Key: h hammer-on · p pull-off · / \\ slide · b bend (to fret) · r release · pb pre-bend · ~ vibrato · x dead note · (n) ghost · <n> natural harmonic · * other harmonic · t tap · tr trill · PM palm mute'+(c.notes.some(n=>n.x&&n.x.brush)?' · i↓ i↑ index brush down / up':'')+((c.perc||[]).length?' · P row (percussion): T thumb slap, X palm hit, K body knock':''));return lines.join('\n')}
 function slug(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'creation'}
 async function exportAs(kind){const c=V.c;if(!c)return;if(kind==='copy'){const t=toText(c);try{await navigator.clipboard.writeText(t);toast('Tab copied as text.')}catch(e){download(slug(c.name)+'-tab.txt',t,'text/plain');toast('Clipboard blocked — saved a .txt instead.')}return}
  if(kind==='txt')return download(slug(c.name)+'-tab.txt',toText(c),'text/plain');
