@@ -3994,19 +3994,25 @@ const riffNotes=m=>m.ev.flatMap(e=>(e.src||[]).map(n=>({s:n.s,f:n.f,t:+n.t.toFix
 /* put each voice note on a string that is free while it sounds, within 4 frets of what the hand holds (open strings always fit);
    side: 'above' / 'below' = higher or lower string than the riff note it goes with; open: only the open string */
 function placeVoice(base,voice,tune){const out=[];
- for(const n of voice){const all=base.concat(out),now=all.filter(q=>q.t<n.t+.02&&q.t+q.d>n.t+.02),held=now.filter(q=>q.f>0).map(q=>q.f),with_=base.find(q=>Math.abs(q.t-n.t)<.02);let best=null;
+ for(const n of voice){const all=base.concat(out),now=all.filter(q=>q.t<n.t+.02&&q.t+q.d>n.t+.02),held=now.filter(q=>q.f>0).map(q=>q.f),at=base.filter(q=>Math.abs(q.t-n.t)<.02).sort((a,b)=>a.s-b.s),with_=at.length?(n.side==='above'?at[at.length-1]:at[0]):null;let best=null;const lf=all.filter(q=>q.f>0&&q.t<=n.t+.02).sort((a,b)=>b.t-a.t)[0]||base.filter(q=>q.f>0).sort((a,b)=>a.t-b.t)[0],lastF=lf?lf.f:null;
   for(const p of n.ps||[n.p])for(let s=0;s<6;s++){const f=p-tune[s];if(f<0||f>19||(n.open&&f!==0))continue;if(n.side&&with_&&(n.side==='above'?s<=with_.s:s>=with_.s))continue;
    /* the string must be free for the whole note: cut it short before the next note on that string, but never below a quarter beat */
    if(all.some(q=>q.s===s&&q.t<n.t+.02&&q.t+q.d>n.t+.02))continue;const nx=all.filter(q=>q.s===s&&q.t>n.t+.02).sort((a,b)=>a.t-b.t)[0];let d=Math.min(n.d,nx?nx.t-n.t:n.d);
    /* a fretted note can only ring while the hand stays within reach: it stops before the riff moves more than 4 frets away */
    if(f>0){const far=all.filter(q=>q.t>n.t+.02&&q.t<n.t+d-.02&&q.f>0&&Math.abs(q.f-f)>4).sort((a,b)=>a.t-b.t)[0];if(far)d=far.t-n.t}if(d<.24)continue;
-   const fr=held.concat(f>0?[f]:[]),span=fr.length?Math.max(...fr)-Math.min(...fr):0;if(span>4)continue;
-   const c=span*.5+(f===0?-.4:0)+(n.lowS?s*.5:0)+(with_?Math.abs(s-with_.s)*.4:0)+(f>12?(f-12)*.3:0);if(!best||c<best.c)best={s,f,d,c}}
+   const fr=held.concat(f>0?[f]:[]),span=fr.length?Math.max(...fr)-Math.min(...fr):0;if(span>4)continue;if(f>0&&lastF!=null&&Math.abs(f-lastF)>5)continue;/* (v89) never send the hand more than 5 frets from where it just was */
+   /* (v89) stay near where the hand last was (the last fretted note before this one), so the new voice does not make it jump */
+   const c=(n.ps?n.ps.indexOf(p)*(n.side==='above'?4:.6):0)+span*.5+(f===0?-.4:0)+(n.lowS?s*.5:0)+(with_?Math.abs(s-with_.s)*.4:0)+(f>12?(f-12)*.3:0)+(f>0&&lastF!=null?Math.abs(f-lastF)*.25:0);if(!best||c<best.c)best={s,f,d,c}}
   if(best)out.push({s:best.s,f:best.f,t:+n.t.toFixed(4),d:+best.d.toFixed(4),v:+(n.v||.7).toFixed(3),x:{...(n.x||{})}})}return out}
 const PART_HARM=[[2,'A harmony in 3rds','a 3rd above','above'],[-5,'Sweet 6ths below','a 6th below','below'],[-2,'A harmony a 3rd below','a 3rd below','below'],[-9,'Wide 10ths under it','a 10th below (a 3rd plus an octave)','below']];
 function partHarm(m,K,v){if(!isLine(m)||m.ev.some(e=>e.ps.length>1))return null;const [k,name,lab,side]=PART_HARM[v%PART_HARM.length],base=riffNotes(m),voice=[];
- m.ev.forEach(e=>{if(e.d<.24)return;const p=e.ps[0],h=dia(p,k,K),iv=Math.abs(h-p)%12;if(![3,4,8,9].includes(iv))return;const src=(e.src||[])[0]||{},x={};['pm','lr','stac','acc','ghost'].forEach(q=>{if(src.x&&src.x[q])x[q]=src.x[q]});voice.push({t:e.t,d:e.d,p:h,v:(src.v||.8)*.82,x,side})});
- const add=placeVoice(base,voice,m.tune);if(add.length<2||add.length<voice.length*.5)return null;const kn=K.mode==='minor'?'minor':'major';
+ /* (v89) a bent note stays single (one string of a double-stop bent is another technique); a note your riff reaches by a hammer-on,
+    pull-off or slide gets its harmony only if the harmony can slide or hammer along on its own string, like sliding 3rds */
+ const LEG=x=>x&&(x.leg||x.sl),into=new Set();m.ev.forEach((e,i)=>{const sx=((e.src||[])[0]||{}).x;if(LEG(sx)&&m.ev[i+1])into.add(i+1)});
+ m.ev.forEach((e,i)=>{if(e.d<.24)return;const src=(e.src||[])[0]||{};if(src.x&&(src.x.bend||src.x.pb||src.x.br))return;const p=e.ps[0],h=dia(p,k,K),iv=Math.abs(h-p)%12;if(![3,4,8,9].includes(iv))return;const x={};['pm','lr','stac','acc','ghost'].forEach(q=>{if(src.x&&src.x[q])x[q]=src.x[q]});voice.push({t:e.t,d:e.d,p:h,v:(src.v||.8)*.82,x,side,i,leg:LEG(src.x)?{leg:src.x.leg,sl:src.x.sl}:null})});
+ let add=placeVoice(base,voice,m.tune);
+ {const at=new Map(voice.map(v=>[+v.t.toFixed(4),v]));add=add.filter(a=>{const v=at.get(a.t);if(!v||!into.has(v.i))return true;const prev=voice.find(q=>q.i===v.i-1),pa=prev&&add.find(b=>b.t===+prev.t.toFixed(4));if(!pa||pa.s!==a.s||pa.f===a.f)return false;
+   if(prev.leg){if(prev.leg.leg)pa.x.leg=prev.leg.leg;if(prev.leg.sl)pa.x.sl=prev.leg.sl}return true})}if(add.length<2||add.length<voice.length*.5)return null;const kn=K.mode==='minor'?'minor':'major';
  return {id:'part-harm',name,notes:base.concat(add).sort((a,b)=>a.t-b.t||a.s-b.s),ev:m.ev,why:`${add.length} of your notes get a second note ${lab}, taken from the ${KN(K)} ${kn} scale, so some intervals are major and some minor, the way two guitars harmonise a line. One hand plays both as double-stops; fast notes stay single.`}}
 /* the chords your riff implies (or the ones on your tab), bar by bar, for the bass and the reason text */
 function partChords(m,K){const R=W.GuitarLabRiff;if(!R||!m.an)return null;let f=null;try{f=R.fit(m.an,'yours',{key:K.key,mode:K.mode})}catch(e){}if(!f||!f.chords||!f.chords.length)try{f=R.fit(m.an,'simple',{key:K.key,mode:K.mode})}catch(e){f=null}return f&&f.chords&&f.chords.length?f:null}
@@ -4014,7 +4020,9 @@ const PART_BASS=[['roots on the downbeat','the root of each chord on beat 1'],['
 function partBass(m,K,v){if(m.ev.some(e=>e.ps.length>=3))return null;const lowR=Math.min(...m.ev.flatMap(e=>e.ps));if(lowR<52)return null;const f=partChords(m,K);if(!f)return null;
  const base=riffNotes(m),voice=[],tk=v%PART_BASS.length,lowAt=t=>{const now=base.filter(q=>q.t<t+.02&&q.t+q.d>t+.02),nx=base.filter(q=>q.t>=t-.02&&q.t<t+1);return Math.min(...now.concat(nx).map(q=>m.tune[q.s]+q.f),99)};
  f.chords.filter(ch=>ch.t<m.L-EPS).forEach(ch=>{const fifth=(ch.ivs||[0,4,7]).includes(7)?7:(ch.ivs||[]).includes(6)?6:7,step=tk===2?1:tk===1?m.bq/2:m.bq;const tEnd=Math.min(m.L,ch.t+ch.len);
-  for(let t=ch.t,i=0;t<tEnd-EPS;t+=step,i++){if(tk===1&&m.ts[0]%2!==0&&i>0)break;const pc=mod(ch.r+(i%2?fifth:0)),top=lowAt(t)-5,ps=[];for(let p=40;p<=55;p++)if(mod(p)===pc&&p<=top)ps.push(p);if(!ps.length)continue;
+  for(let t=ch.t,i=0;t<tEnd-EPS;t+=step,i++){if(tk===1&&m.ts[0]%2!==0&&i>0)break;const d0=Math.min(step,tEnd-t),near=new Set(base.filter(q=>q.t<t+d0-.02&&q.t+q.d>t+.02&&!(q.x&&(q.x.dead||q.x.perc))).map(q=>mod(m.tune[q.s]+q.f))),rubs=pc=>near.has(mod(pc+1))||near.has(mod(pc-1));
+   /* (v89) never a semitone against a riff note sounding with it: the 5th becomes the root, a root that rubs is left out */
+   let pc=mod(ch.r+(i%2?fifth:0));if(rubs(pc))pc=mod(ch.r);if(rubs(pc))continue;const top=lowAt(t)-5,ps=[];for(let p=40;p<=55;p++)if(mod(p)===pc&&p<=top)ps.push(p);if(!ps.length)continue;
    ps.sort((a,b)=>([40,45,50].includes(b)?1:0)-([40,45,50].includes(a)?1:0)||a-b);voice.push({t,d:Math.min(step,tEnd-t),ps,v:.72,lowS:true,x:tk===2?{pm:true}:{}})}});
  const add=placeVoice(base,voice,m.tune);if(add.length<2||add.length<voice.length*.6)return null;const labs=f.chords.filter(ch=>ch.t<m.L-EPS).map(ch=>ch.label),degs=f.chords.filter(ch=>ch.t<m.L-EPS).map(ch=>DEGN[mod(ch.r-K.key)]);
  return {id:'part-bass',name:'A bass line under it',notes:base.concat(add).sort((a,b)=>a.t-b.t||a.s-b.s),ev:m.ev,why:`The chords your riff ${f.flavour==='yours'?'names':'implies'} (${labs.join(' | ')}, on ${degs.join(' ')}) give your thumb ${PART_BASS[tk][1]}, low under the riff, so one guitar sounds like two.`}}
@@ -4024,11 +4032,32 @@ function partDrone(m,K,v){if(m.ev.some(e=>e.ps.length>=3))return null;const tune
  const o=opts[0],[lab,stepOf,x]=PART_DRONE[v%PART_DRONE.length],step=stepOf(m),base=riffNotes(m),voice=[];for(let t=0;t<m.L-EPS;t+=step)voice.push({t,d:step,p:o.p,v:.62,open:true,x:{...x}});
  const add=placeVoice(base,voice,tune);if(add.length<2||add.length<voice.length*.5)return null;
  return {id:'part-drone',name:'A drone under it',notes:base.concat(add).sort((a,b)=>a.t-b.t||a.s-b.s),ev:m.ev,why:`Your open ${nameIn(o.p,K,o.deg===0?0:4)} string (the ${o.deg===0?'1':'5'} of ${KN(K)}) ${lab} under the riff: a pedal every note of the key sits over, so the riff sounds bigger and older, like folk and drone rock. Where your riff needs that string, the drone waits.`}}
+/* (v89) a melody on top: for riffs that live low (bass lines, chord shapes, chugs), a slow singing line on the free high strings,
+   in one register just above the riff. A slow line: every half bar it steps to the nearest other note of the chord under it
+   (your own chord shapes first, otherwise the chords the riff implies), keeping a note the next chord shares. The 3rd of each
+   chord: one long note per chord, the note that makes it major or minor (riffs with at least two chords). */
+const PART_TOP=[['a slow line','a note of the chord under it every half bar, stepping to the nearest other chord note and holding the notes two chords share'],['the 3rd of each chord','the 3rd of each chord held under it, the note that makes it major or minor']];
+function partTop(m,K,v){/* harmonics ring high too: they count as the riff's top */const hiR=Math.max(...m.ev.flatMap(e=>e.ps.concat((e.hits||[]).filter(h=>h.x&&h.x.harm).map(h=>{try{return hitPitch(h,m.tune)}catch(_){return 0}})).filter(p=>p>0)));if(hiR>64)return null;const f=partChords(m,K),tk=v%PART_TOP.length,base=riffNotes(m),voice=[],half=m.ts[0]%2===0?m.bq/2:m.bq;
+ const lo=Math.max(hiR,55)+3,hiW=Math.min(lo+12,81),times=new Set();m.ev.forEach(e=>{if(new Set(e.ps.map(mod)).size>=3)times.add(+e.t.toFixed(4))});if(f)f.chords.forEach(c=>{if(c.t<m.L-EPS)times.add(+c.t.toFixed(4))});if(tk===0)for(let t=0;t<m.L-EPS;t+=half)times.add(+t.toFixed(4));
+ const T=[...times].sort((a,b)=>a-b).filter((t,i,a)=>!i||t-a[i-1]>.24);let prev=null,pk='',dir=1,nChords=0;
+ T.forEach((t,i)=>{const e=m.ev.find(q=>Math.abs(q.t-t)<.02&&new Set(q.ps.map(mod)).size>=3),fc=f&&f.chords.find(c=>c.t<=t+.02&&t<c.t+c.len-.02),pcs=e?[...new Set(e.ps.map(mod))]:fc?fc.pcs.map(mod):null;if(!pcs)return;
+  const key=[...pcs].sort().join(','),changed=key!==pk,root=e?mod(Math.min(...e.ps)):mod(fc.r),third=[3,4].map(k=>mod(root+k)).find(pc=>pcs.includes(pc)),d=(T[i+1]!=null?T[i+1]:m.L)-t,cand=[];if(changed)nChords++;
+  /* only notes the hand can reach from where the riff has it (an open string, or within 4 frets on a string above the riff) */
+  const fq=base.filter(q=>q.f>0).sort((a,b)=>Math.abs(a.t-t)-Math.abs(b.t-t))[0],hf=fq?fq.f:2,topS=Math.max(-1,...base.filter(q=>q.t<t+.5&&q.t+q.d>t+.02).map(q=>q.s)),reach=p=>m.tune.some((o,s)=>s>topS&&(p-o===0||(p-o>0&&Math.abs(p-o-hf)<=4)));
+  for(let p=lo;p<=hiW;p++)if(pcs.includes(mod(p))&&reach(p))cand.push(p);if(!cand.length)return;const L=voice[voice.length-1];let pick;
+  if(tk===1){if(!changed&&L){L.d+=d;pk=key;return}const th=cand.filter(p=>mod(p)===third),list=th.length?th:cand;pick=list.sort((a,b)=>(prev==null?Math.abs(a-(lo+5)):Math.abs(a-prev))-(prev==null?Math.abs(b-(lo+5)):Math.abs(b-prev)))[0]}
+  else if(prev!=null&&changed&&pcs.includes(mod(prev))&&cand.includes(prev)){if(L){L.d+=d;pk=key;return}pick=prev}
+  else{const others=cand.filter(p=>p!==prev);if(prev==null)pick=cand.sort((a,b)=>Math.abs(a-(lo+5))-Math.abs(b-(lo+5)))[0];
+   else{let way=others.filter(p=>(p-prev)*dir>0).sort((a,b)=>Math.abs(a-prev)-Math.abs(b-prev));if(!way.length){dir=-dir;way=others.filter(p=>(p-prev)*dir>0).sort((a,b)=>Math.abs(a-prev)-Math.abs(b-prev))}pick=way[0]!=null?way[0]:others[0];if(pick==null)pick=prev;if(Math.abs(pick-prev)>4)dir=-dir}}
+  const alt=cand.filter(p=>p!==pick).sort((a,b)=>Math.abs(a-pick)-Math.abs(b-pick)).slice(0,2);voice.push({t,d,ps:[pick,...alt],v:.72,side:'above',x:{}});prev=pick;pk=key});
+ if(tk===1&&nChords<2)return null;const add=placeVoice(base,voice,m.tune);if(tk===0&&new Set(add.map(a=>m.tune[a.s]+a.f)).size<2)return null;/* a line that never moves is not a melody */if(add.length<2&&!(tk===1&&add.length>=2)||add.length<voice.length*.6)return null;
+ const labs=f?f.chords.filter(c=>c.t<m.L-EPS).map(c=>c.label).join(' | '):'';
+ return {id:'part-top',name:'A melody on top',notes:base.concat(add).sort((a,b)=>a.t-b.t||a.s-b.s),ev:m.ev,why:`Your riff sits low, so the high strings are free for ${PART_TOP[tk][0]}: ${PART_TOP[tk][1]}${labs?' (over '+labs+')':''}. Picked with your fingers above the riff, it is a second voice that sings while the riff moves.`}}
 const OPTS=[['answer','ans-home',HOME_TAKES.length,ansHome],['answer','ans-down',6,ansDown],['answer','ans-up',6,ansUp],['answer','ans-mirror',3,ansMirror],['answer','ans-short',SHORT_TAKES.length,ansShort],['answer','ans-tail',TAIL_TAKES.length,ansTail],['answer','ans-echo',ECHO_TAKES.length,ansEcho],
  ['vary','var-end',4,varEnd],['vary','var-push',3,varPush],['vary','var-rhythm',5,varRhythm],['vary','var-notes',4,varNotes],['vary','var-orn',3,varOrn],['vary','var-bones',3,varBones],['vary','var-step',4,varStep],['vary','var-slow',1,varSlow],['vary','var-oct',1,varOct],
  ['section','sec-period',HOME_TAKES.length,secPeriod],['section','sec-sentence',SENT_TAKES.length,secSentence],['section','sec-build',BUILD_TAKES.length,secBuild],['section','sec-aaba',4,secAABA],['section','sec-b',4,secB],['section','sec-gaps',2,secGaps],
  ['mood','mood-4',2,(m,K,v)=>moodMove(m,K,v,5)],['mood','mood-5',2,(m,K,v)=>moodMove(m,K,v,7)],['mood','mood-rel',1,moodRel],['mood','mood-par',1,modeGen('mood-par')],['mood','mood-dor',1,modeGen('mood-dor')],['mood','mood-mix',1,modeGen('mood-mix')],['mood','mood-lyd',1,modeGen('mood-lyd')],['mood','mood-phr',1,modeGen('mood-phr')],['mood','mood-harm',1,modeGen('mood-harm')],
- ['part','part-harm',PART_HARM.length,partHarm],['part','part-bass',PART_BASS.length,partBass],['part','part-drone',PART_DRONE.length,partDrone]];
+ ['part','part-harm',PART_HARM.length,partHarm],['part','part-bass',PART_BASS.length,partBass],['part','part-drone',PART_DRONE.length,partDrone],['part','part-top',PART_TOP.length,partTop]];
 function answers(m,K){cadence.bq=m.bq;cadence.ts=m.ts;return OPTS.filter(o=>o[0]==='answer').map(o=>o[3](m,K,TK(m,o[1]))).filter(Boolean)}
 function variations(m,K){return OPTS.filter(o=>o[0]==='vary').map(o=>o[3](m,K,TK(m,o[1]==='var-oct'?'var-octup':o[1]))).filter(Boolean)}
 function sections(m,K){cadence.bq=m.bq;cadence.ts=m.ts;return OPTS.filter(o=>o[0]==='section').map(o=>o[3](m,K,TK(m,o[1]))).filter(Boolean)}
@@ -16515,6 +16544,10 @@ scan();
 <script data-source="assets/whats-new.js">
 /* What's new — the daily upgrade log. Newest entry first. */
 window.GL_UPDATES=[
+ {v:'2026-12-04a',date:'4 Dec 2026',title:'Add a part, rechecked: a melody on top',items:[
+  ['A melody on top','Riffs that sit low (bass lines, chord shapes like your F spread riff, chugs) now get a slow singing line on the free high strings: a note of the chord under it every half bar, holding the notes two chords share, or the 3rd of each chord. It always stays above the riff and near your hand.'],
+  ['Sliding 3rds','When your riff slides or hammers into a note, its harmony now slides or hammers along on its own string, like sliding 3rds. A bent note stays single.'],
+  ['No rubs, no jumps','The bass never plays a half step against a riff note, and no added note sends your hand more than 5 frets from where it just was.']]},
  {v:'2026-12-03d',date:'3 Dec 2026',title:'Riff Vault: add a part to your riff',items:[
   ['Add a part','Turn into has a new tab, Add a part: a second voice your guitar plays with your riff, on the same tab. Your riff stays exactly as you play it; the new voice goes on free strings, only where your hand can reach it.'],
   ['Harmony','A harmony in 3rds, sweet 6ths below, a 3rd below or wide 10ths, taken from the key, played as double-stops. Fast notes stay single.'],
