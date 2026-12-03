@@ -89,7 +89,12 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-03c',date:'3 Dec 2026',title:'Fills by genre sound more like the genre',items:[
+s=s.replace(a,a+""" {v:'2026-12-03d',date:'3 Dec 2026',title:'Riff Vault: add a part to your riff',items:[
+  ['Add a part','Turn into has a new tab, Add a part: a second voice your guitar plays with your riff, on the same tab. Your riff stays exactly as you play it; the new voice goes on free strings, only where your hand can reach it.'],
+  ['Harmony','A harmony in 3rds, sweet 6ths below, a 3rd below or wide 10ths, taken from the key, played as double-stops. Fast notes stay single.'],
+  ['Bass and drone','A bass line under it: the chords your riff implies give your thumb the root on beat 1, root and 5th, or an alternating thumb. A drone under it: your open low string on the 1 or 5, held, pulsing in 8ths or on every beat.'],
+  ['Together','Play plays your riff and the new voice together. Add to my riff puts the voice on your tab (Undo takes it back), or Save as a new riff keeps both as a new riff.']]},
+"""+""" {v:'2026-12-03c',date:'3 Dec 2026',title:'Fills by genre sound more like the genre',items:[
   ['Blues and rock bend','Blues fills now bend into a note most of the time (about 8 in 10, it was about 1 in 10), and rock more often too. A bend goes up into a note a half or whole step above the one before, the way blues players do it.'],
   ['Fingerpicked genres get their thumb','On Medium and Hard, folk, country, bossa nova and Spanish fills use their own fingerpicked textures, with a bass note from the thumb under the melody. Country can bend like a pedal steel.'],
   ['The best example first','Of the ideas made for each fill, the one that sounds most like the genre comes first: a bend in blues, a ♭2 in Spanish, a thumb bass in bossa nova, open strings in folk. Another idea goes on through the rest.'],
