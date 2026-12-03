@@ -89,7 +89,11 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-03d',date:'3 Dec 2026',title:'Riff Vault: add a part to your riff',items:[
+s=s.replace(a,a+""" {v:'2026-12-04a',date:'4 Dec 2026',title:'Add a part, rechecked: a melody on top',items:[
+  ['A melody on top','Riffs that sit low (bass lines, chord shapes like your F spread riff, chugs) now get a slow singing line on the free high strings: a note of the chord under it every half bar, holding the notes two chords share, or the 3rd of each chord. It always stays above the riff and near your hand.'],
+  ['Sliding 3rds','When your riff slides or hammers into a note, its harmony now slides or hammers along on its own string, like sliding 3rds. A bent note stays single.'],
+  ['No rubs, no jumps','The bass never plays a half step against a riff note, and no added note sends your hand more than 5 frets from where it just was.']]},
+"""+""" {v:'2026-12-03d',date:'3 Dec 2026',title:'Riff Vault: add a part to your riff',items:[
   ['Add a part','Turn into has a new tab, Add a part: a second voice your guitar plays with your riff, on the same tab. Your riff stays exactly as you play it; the new voice goes on free strings, only where your hand can reach it.'],
   ['Harmony','A harmony in 3rds, sweet 6ths below, a 3rd below or wide 10ths, taken from the key, played as double-stops. Fast notes stay single.'],
   ['Bass and drone','A bass line under it: the chords your riff implies give your thumb the root on beat 1, root and 5th, or an alternating thumb. A drone under it: your open low string on the 1 or 5, held, pulsing in 8ths or on every beat.'],
