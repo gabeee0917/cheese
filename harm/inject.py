@@ -89,7 +89,13 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-04a',date:'4 Dec 2026',title:'Add a part, rechecked: a melody on top',items:[
+s=s.replace(a,a+""" {v:'2026-12-04b',date:'4 Dec 2026',title:'Deselect everything in one tap',items:[
+  ['Riff Vault','A Deselect button sits next to Loop and Snap. It lights up when notes, a mark or a comment are selected, and one tap selects nothing. Esc still works too.'],
+  ['Melody harmonizer','Deselect sits next to Undo and Redo, and More, Edit has Deselect all beside Select all.'],
+  ['Fills and connections','Build my own grip has Clear all, which mutes every string. While the strings are all muted it turns into Bring it back.'],
+  ['Progression generator','The Shape editor has Clear the neck. Nothing changes until you press Use this shape.'],
+  ['Already there','Fretboard Explorer has Clear notes and My chord library has Mute all strings.']]},
+"""+""" {v:'2026-12-04a',date:'4 Dec 2026',title:'Add a part, rechecked: a melody on top',items:[
   ['A melody on top','Riffs that sit low (bass lines, chord shapes like your F spread riff, chugs) now get a slow singing line on the free high strings: a note of the chord under it every half bar, holding the notes two chords share, or the 3rd of each chord. It always stays above the riff and near your hand.'],
   ['Sliding 3rds','When your riff slides or hammers into a note, its harmony now slides or hammers along on its own string, like sliding 3rds. A bent note stays single.'],
   ['No rubs, no jumps','The bass never plays a half step against a riff note, and no added note sends your hand more than 5 frets from where it just was.']]},

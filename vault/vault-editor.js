@@ -54,6 +54,7 @@ function buildEditor(){const c=V.c,root=V.root;
   <span class="rv-pos" id="rvPos">Bar 1 · beat 1 · 0:00.000</span>
   <label class="rv-f rv-inline-f"><span>Speed</span><select id="rvSpeed">${[.25,.5,.6,.75,.85,1,1.1,1.25,1.5].map(v=>`<option value="${v}" ${v===1?'selected':''}>${Math.round(v*100)}%</option>`).join('')}</select></label>
   <label class="rv-chk"><input type="checkbox" id="rvCount"> Count-in</label><label class="rv-chk"><input type="checkbox" id="rvClick"> Click</label><label class="rv-chk"><input type="checkbox" id="rvFollow" checked> Follow</label>
+  <button type="button" class="s-btn rv-small" id="rvDesel" disabled title="Deselect everything: notes, marks and comments (Esc)">✕ Deselect</button>
   <span class="rv-divider" aria-hidden="true"></span><label class="rv-f rv-inline-f"><span>Snap</span><select id="rvSnap">${SNAPS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></label>
   <div class="rv-zoom" role="group" aria-label="Zoom"><button type="button" class="rv-step" id="rvZOut" aria-label="Zoom out">−</button><input type="range" id="rvZoom" min="0" max="1000" aria-label="Zoom"><button type="button" class="rv-step" id="rvZIn" aria-label="Zoom in">+</button><button type="button" class="s-btn rv-small" id="rvZFit">Fit song</button></div></div>
  <details class="rv-techd" id="rvTechD"><summary><span>Techniques</span><span class="rv-techsum" id="rvTechSum"></span></summary><div class="rv-paltabs" role="tablist" aria-label="Technique groups">${TECH.map(g=>`<button type="button" role="tab" data-pal="${g.g}" aria-selected="${E.pal===g.g}">${g.name}</button>`).join('')}</div>
@@ -101,6 +102,7 @@ $('rvDel').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.arm
  $('rvLoop').addEventListener('click',()=>{const c=V.c;if(!E.loopOn&&!E.loop){const s=selNotes();if(s.length){const a=Math.min(...s.map(n=>n.t)),b=Math.max(...s.map(n=>n.t+n.d)),bq=barQ(c);E.loop=[Math.floor(a/bq+EPS)*bq,Math.ceil(b/bq-EPS)*bq]}else{const bq=barQ(c),bar=Math.floor(E.cur.t/bq+EPS);E.loop=[bar*bq,(bar+1)*bq]}}E.loopOn=!E.loopOn;syncHeader();render();if(isPlaying()){stopPlay();startPlay()}});
  $('rvSpeed').addEventListener('change',e=>{E.speed=+e.target.value;if(isPlaying()){stopPlay();startPlay()}});
  $('rvCount').addEventListener('change',e=>{E.countIn=e.target.checked});$('rvClick').addEventListener('change',e=>{E.click=e.target.checked});$('rvFollow').addEventListener('change',e=>{E.follow=e.target.checked});
+ $('rvDesel').addEventListener('click',()=>{rvDeselect();$('rvScroll')?.focus({preventScroll:true})});
  $('rvSnap').addEventListener('change',e=>{V.c.view.snap=+e.target.value;persist();render();status(+e.target.value?`Snapping to ${SNAPS.find(s=>Math.abs(s[0]-(+e.target.value))<1e-6)[1].trim()}.`:'Free timing: notes go exactly where you put them, to the millisecond. Use Alt + ← / → to nudge 1 ms.')});
  $('rvZoom').addEventListener('input',e=>setZoom(ZMIN*Math.pow(ZMAX/ZMIN,(+e.target.value)/1000)));
  $('rvZIn').addEventListener('click',()=>setZoom(V.c.view.zoom*1.4));$('rvZOut').addEventListener('click',()=>setZoom(V.c.view.zoom/1.4));
@@ -138,7 +140,10 @@ function neckDown(e){const c=V.c,svg=$('rvNeck');if(!c||!svg)return;e.preventDef
  const s=clamp(5-Math.round((p.y-T)/SG),0,5),pf=p.x<L?0:clamp(Math.floor((p.x-L)/FW)+1,1,hi),f=pf-c.capo;if(f<0){status(`That fret is behind the capo (fret ${c.capo}).`);return}
  const sel=selNotes();if(sel.length===1&&!isPlaying()){const n=sel[0];commit(cc=>{const nn=cc.notes.find(x=>x.id===n.id);if(nn){nn.s=s;nn.f=f}},`Moved to string ${6-s}, fret ${f}.`);const nn=V.c.notes.find(x=>x.id===n.id);if(nn)hearNote(nn,true);E.cur.s=s;renderPanel();return}
  E.cur.s=s;addNoteAt(s,E.cur.t,f);E.cur.t=snapT(c,E.cur.t+stepQ(c));render();renderPanel()}
-function render(){const c=V.c,sc=$('rvScroll'),svg=$('rvSvg');if(!c||!sc||!svg)return;renderNeck();const em=$('rvEmpty');if(em)em.hidden=c.notes.length>0;const vw=Math.max(200,sc.clientWidth),z=c.view.zoom,sx=sc.scrollLeft,tot=totalQ(c),tw=GEO.X0+(tot+barQ(c))*z+60;
+/* (4 Dec 2026, Maddie) ✕ Deselect: a visible way to select nothing; on whenever notes, a mark or a comment are selected */
+function rvSyncDesel(){const b=$('rvDesel');if(!b)return;const n=E.sel.size,on=n>0||!!E.item;b.disabled=!on;b.textContent=n>1?'✕ Deselect all':'✕ Deselect'}
+function rvDeselect(){if(!E.sel.size&&!E.item)return;const n=E.sel.size;E.sel.clear();E.item=null;render();renderPanel();status(n>1?`Deselected ${n} notes.`:'Nothing selected.')}
+function render(){const c=V.c,sc=$('rvScroll'),svg=$('rvSvg');if(!c||!sc||!svg)return;rvSyncDesel();renderNeck();const em=$('rvEmpty');if(em)em.hidden=c.notes.length>0;const vw=Math.max(200,sc.clientWidth),z=c.view.zoom,sx=sc.scrollLeft,tot=totalQ(c),tw=GEO.X0+(tot+barQ(c))*z+60;
  $('rvSpacer').style.width=Math.max(0,tw-vw)+'px';svg.setAttribute('width',vw);svg.setAttribute('viewBox',`0 0 ${vw} ${GEO.H}`);
  const X=t=>GEO.X0+t*z-sx,t0=Math.max(0,(sx-GEO.X0)/z-1),t1=(sx+vw-GEO.X0)/z+1,bq=barQ(c),bt=beatQ(c),g=snapQ(c),I=index(c),o=[];
  const yL=i=>GEO.RULER+i*GEO.LANE;

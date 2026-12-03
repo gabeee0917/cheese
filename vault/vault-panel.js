@@ -56,7 +56,7 @@ function renderPalette(){const box=$('rvPalette');if(!box)return;const grp=TECH.
 
 /* ---------- side panel ---------- */
 function renderPanel(){const box=$('rvPanel'),a=D.activeElement,fid=box&&a&&a.tagName==='BUTTON'&&a.id&&box.contains(a)?a.id:null;renderPanel_();if(fid){const el=$(fid);if(el&&el!==D.activeElement)el.focus({preventScroll:true})}}
-function renderPanel_(){const box=$('rvPanel'),c=V.c;if(!box||!c)return;D.querySelectorAll('#rvEd [data-panel]').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.panel===E.panel));if(b.dataset.panel==='comments')b.textContent=`Comments${c.comments.length?' ('+c.comments.length+')':''}`});renderPalette();
+function renderPanel_(){const box=$('rvPanel'),c=V.c;if(!box||!c)return;rvSyncDesel();D.querySelectorAll('#rvEd [data-panel]').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.panel===E.panel));if(b.dataset.panel==='comments')b.textContent=`Comments${c.comments.length?' ('+c.comments.length+')':''}`});renderPalette();
  if(E.panel==='comments')return panelComments(box);if(E.panel==='keys')return panelKeys(box);
  const s=selNotes();if(E.item&&E.item.type==='mark'){const m=c.marks.find(x=>x.id===E.item.id);if(m)return panelMark(box,m)}
  if(!s.length)return panelCursor(box);if(s.length===1)return panelNote(box,s[0]);return panelMulti(box,s)}
