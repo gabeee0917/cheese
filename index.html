@@ -15690,6 +15690,14 @@ W.GuitarLabSearch?.rebuild();
 .rv-ramp{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;width:100%;height:auto;padding:8px 12px}
 .rv-ramp span{font-size:11px;font-weight:500;color:var(--ink-2)}
 @media(max-width:620px){.rv-necksum{display:none}}
+/* (4 Dec 2026) Perc. row and index brush */
+.rv-perclane{fill:var(--fill);opacity:.55}
+.rv-ph{cursor:pointer}.rv-ph circle{fill:var(--surface);stroke:var(--ink-3,#888);stroke-width:1.3}.rv-ph text{font:800 10px GLHelvetica,GLSymbols,GLSymbols2,Helvetica,Arial,sans-serif;fill:var(--ink);text-anchor:middle;pointer-events:none}
+.rv-ph.slap circle{fill:var(--accent);stroke:var(--accent)}.rv-ph.slap text{fill:var(--accent-ink,#fff)}
+.rv-ph.knock circle{stroke-dasharray:2 2}
+.rv-ph.on circle{stroke:var(--gold,#d9ac6c);stroke-width:2.6}
+.rv-brush{stroke:var(--ink);stroke-width:1.6;stroke-dasharray:3 2}.rv-brushlab{font:italic 700 11px GLHelvetica,GLSymbols,GLSymbols2,Helvetica,Arial,sans-serif;fill:var(--ink);text-anchor:middle}
+.rv-perckinds .s-btn b{display:inline-block;min-width:1.1em;text-align:center}
 
 </style>
 <script data-source="assets/riff-vault.js">
@@ -15746,8 +15754,7 @@ const TECH=[
   {k:'acc',v:2,label:'Heavy accent',short:'^',desc:'Played much harder.'},
   {k:'stac',label:'Staccato',short:'•',key:'.',desc:'Cut short.'},
   {k:'lr',label:'Let ring',short:'l.r.',key:'l',desc:'Let it sustain until that string is played again.'},
-  {k:'swell',label:'Volume swell',short:'<',desc:'Fade the note in (volume knob or pedal).'},
-  {k:'perc',label:'Percussive hit',short:'✱',desc:'Slap the body or strings for a drum-like hit (no pitch).'}]},
+  {k:'swell',label:'Volume swell',short:'<',desc:'Fade the note in (volume knob or pedal).'}]},
  {g:'harm',name:'Harmonics',items:[
   {k:'harm',v:'N',label:'Natural harmonic',short:'<12>',key:'n',desc:'Touch the string lightly over the fret wire. Rings out at 12, 7, 5, 4 and 3.'},
   {k:'harm',v:'A',label:'Artificial harmonic',short:'A.H.',desc:'Fret the note and touch 12 frets higher with the picking hand.'},
@@ -15763,8 +15770,15 @@ const TECH=[
   {k:'strum',v:'arpU',label:'Arpeggio up',short:'arp ↑',desc:'Roll the chord slowly from low to high.'},
   {k:'strum',v:'arpD',label:'Arpeggio down',short:'arp ↓',desc:'Roll the chord slowly from high to low.'},
   {k:'slap',label:'Slap',short:'S',desc:'Thumb slap: bright and punchy.'},
-  {k:'pop',label:'Pop',short:'P',desc:'Pull the string so it snaps against the frets.'}]}
+  {k:'pop',label:'Pop',short:'P',desc:'Pull the string so it snaps against the frets.'}]},
+ {g:'finger',name:'Fingerstyle',items:[
+  {k:'brush',v:'d',label:'Index brush down',short:'i↓',key:'i',desc:'Flick the back of your index fingernail down across the selected notes (low string to high): a quick, soft strum. Select one note, a few, or a whole chord.'},
+  {k:'brush',v:'u',label:'Index brush up',short:'i↑',desc:'Brush the index fingertip up across the selected notes (high string to low).'},
+  {k:'perc',label:'Percussive hit',short:'✱',desc:'Slap the strings of these notes for a drum-like hit (no pitch). (It used to live under Mutes & feel.) For thumb slaps and knocks on their own, tap the Perc. row under the tab.'}]}
 ];
+/* (4 Dec 2026, Maddie) the percussion row under the tab: hits that belong to no string */
+const PERC_KINDS=[['slap','Thumb slap','T','The side of your thumb slaps the low strings: the kick drum of fingerstyle.'],['palm','Palm hit','X','Your fingers or palm slap the strings: a snare-like chunk.'],['knock','Body knock','K','A knuckle or fingertip knocks on the body: a woodblock.']];
+const PERC_OF=k=>PERC_KINDS.find(p=>p[0]===k)||PERC_KINDS[0];
 const TECH_FLAT=TECH.flatMap(g=>g.items.map(t=>({...t,g:g.g})));
 const BEND_AMTS=[[1,'½'],[2,'full'],[3,'1½'],[4,'2'],[0.5,'¼']];
 const bendLabel=a=>(BEND_AMTS.find(b=>Math.abs(b[0]-a)<.01)||[0,a/2+''])[1];
@@ -15783,9 +15797,10 @@ function sanitize(c){if(!c||typeof c!=='object')return null;const o=blank({name:
  o.marks=(Array.isArray(c.marks)?c.marks:[]).filter(m=>m&&['section','chord','lyric'].includes(m.lane)).map(m=>({id:String(m.id||'m'+uid()).slice(0,24),lane:m.lane,t:Math.max(0,+m.t||0),text:String(m.text||'').slice(0,200)}));
  o.comments=(Array.isArray(c.comments)?c.comments:[]).filter(Boolean).map(m=>({id:String(m.id||'c'+uid()).slice(0,24),t0:Math.max(0,+m.t0||0),t1:Math.max(0,+m.t1||0),text:String(m.text||'').slice(0,4000),color:/^#[0-9a-f]{6}$/i.test(m.color)?m.color:'#FFC857',created:+m.created||Date.now()}));
  o.comments.forEach(m=>{if(m.t1<m.t0)[m.t0,m.t1]=[m.t1,m.t0]});
+ o.perc=(Array.isArray(c.perc)?c.perc:[]).filter(h=>h&&typeof h==='object').map(h=>({id:String(h.id||'p'+uid()).slice(0,24),t:Math.max(0,+h.t||0),k:PERC_KINDS.some(p=>p[0]===h.k)?h.k:'slap',v:clamp(+h.v||.85,.05,1)})).slice(0,20000);
  const v=c.view&&typeof c.view==='object'?c.view:{};o.view={zoom:clamp(+v.zoom||120,16,900),snap:[1,.5,1/3,.25,1/6,.125,1/12,.0625,0].some(x=>Math.abs(x-(+v.snap))<1e-6)?+v.snap:.25,scroll:Math.max(0,+v.scroll||0)};
  return o}
-function blank(o={}){return {id:'rv'+uid(),name:o.name||'Untitled idea',created:Date.now(),updated:Date.now(),bpm:o.bpm||90,ts:o.ts||[4,4],tuning:o.tuning||[40,45,50,55,59,64],tuningName:o.tuningName||'Standard',capo:o.capo||0,tone:o.tone||'clean',bars:o.bars||8,notes:[],marks:[],comments:[],view:{zoom:120,snap:.25,scroll:0}}}
+function blank(o={}){return {id:'rv'+uid(),name:o.name||'Untitled idea',created:Date.now(),updated:Date.now(),bpm:o.bpm||90,ts:o.ts||[4,4],tuning:o.tuning||[40,45,50,55,59,64],tuningName:o.tuningName||'Standard',capo:o.capo||0,tone:o.tone||'clean',bars:o.bars||8,notes:[],marks:[],comments:[],perc:[],view:{zoom:120,snap:.25,scroll:0}}}
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&Array.isArray(v.items))store={version:1,items:v.items.map(sanitize).filter(Boolean)}}catch(e){store={version:1,items:[]}}}
 let saveT=0,saveMsg=()=>{};
 function persistNow(){try{localStorage.setItem(KEY,JSON.stringify(store));saveMsg('Saved')}catch(e){saveMsg('Could not save — browser storage may be full')}}
@@ -15799,7 +15814,7 @@ const V={view:'library',c:null,root:null,confirmDel:null,filter:''};
 const barQ=c=>c.ts[0]*4/c.ts[1];
 const beatQ=c=>4/c.ts[1];
 const msPerQ=c=>60000/c.bpm;
-const songEndQ=c=>c.notes.reduce((m,n)=>Math.max(m,n.t+n.d),0);
+const songEndQ=c=>(c.perc||[]).reduce((m,h)=>Math.max(m,h.t+.25),c.notes.reduce((m,n)=>Math.max(m,n.t+n.d),0));
 const totalQ=c=>Math.max(c.bars*barQ(c),songEndQ(c));
 function fmtTime(ms){const neg=ms<0;ms=Math.abs(ms);const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60,r=Math.round(ms%1000);return (neg?'−':'')+m+':'+String(s).padStart(2,'0')+'.'+String(r).padStart(3,'0')}
 function posLabel(c,q){const bq=barQ(c),bt=beatQ(c),bar=Math.floor(q/bq+EPS),rem=q-bar*bq,beat=rem/bt;return `Bar ${bar+1} · beat ${(beat+1).toFixed(Math.abs(beat-Math.round(beat))<.005?0:2)}`}
@@ -15856,7 +15871,7 @@ async function importFile(file){if(!file)return;try{const txt=await file.text(),
 
 /* ---------- editor ---------- */
 const GEO={PAD:18,LEFT:62,RULER:26,LANE:24,LANES:['section','chord','lyric','comment'],FXA:142,FXB:160,TOP:194,SP:26};
-GEO.LB=GEO.RULER+GEO.LANE*4;GEO.X0=GEO.LEFT+GEO.PAD;GEO.BOT=GEO.TOP+5*GEO.SP;GEO.PICK=GEO.BOT+26;GEO.H=GEO.PICK+14;
+GEO.LB=GEO.RULER+GEO.LANE*4;GEO.X0=GEO.LEFT+GEO.PAD;GEO.BOT=GEO.TOP+5*GEO.SP;GEO.PICK=GEO.BOT+26;GEO.PERC=GEO.PICK+26;GEO.H=GEO.PERC+18;/* Perc. row (4 Dec 2026) under the picking marks */
 const LANE_LABEL={section:'Sections',chord:'Chords',lyric:'Lyrics',comment:'Comments'};
 const COMMENT_COLORS=['#FFC857','#7FD1FF','#FF8FA3','#9BE89B','#C3A6FF'];
 const SNAPS=[[1,'♩  1/4'],[.5,'♪  1/8'],[1/3,'1/8 triplet'],[.25,'1/16'],[1/6,'1/16 triplet'],[.125,'1/32'],[1/12,'1/32 triplet'],[.0625,'1/64'],[0,'Off · free timing (ms)']];
@@ -16003,6 +16018,7 @@ function render(){const c=V.c,sc=$('rvScroll'),svg=$('rvSvg');if(!c||!sc||!svg)r
  const X=t=>GEO.X0+t*z-sx,t0=Math.max(0,(sx-GEO.X0)/z-1),t1=(sx+vw-GEO.X0)/z+1,bq=barQ(c),bt=beatQ(c),g=snapQ(c),I=index(c),o=[];
  const yL=i=>GEO.RULER+i*GEO.LANE;
  o.push(`<rect class="rv-bg" x="0" y="0" width="${vw}" height="${GEO.H}"/>`);
+ o.push(`<rect class="rv-lane rv-perclane" x="${GEO.LEFT}" y="${GEO.PERC-12}" width="${vw}" height="24"/>`);
  for(let i=0;i<4;i++)o.push(`<rect class="rv-lane ${i%2?'odd':''}" x="${GEO.LEFT}" y="${yL(i)}" width="${vw}" height="${GEO.LANE}"/>`);
  /* loop range */
  if(E.loop){const a=X(E.loop[0]),b=X(E.loop[1]);o.push(`<rect class="rv-loopband ${E.loopOn?'on':''}" x="${a}" y="0" width="${Math.max(1,b-a)}" height="${GEO.H}"/><rect class="rv-loopruler ${E.loopOn?'on':''}" x="${a}" y="2" width="${Math.max(1,b-a)}" height="${GEO.RULER-6}" rx="4"/>`)}
@@ -16034,6 +16050,8 @@ function render(){const c=V.c,sc=$('rvScroll'),svg=$('rvSvg');if(!c||!sc||!svg)r
  drawTech(c,vis,X,o,I);
  /* notes */
  vis.forEach(n=>{const x=X(n.t),y=yS(n.s),w=boxW(n),on=E.sel.has(n.id),x2=n.x||{};o.push(`<g class="rv-n ${on?'sel':''} ${x2.ghost?'ghost':''} ${x2.dead?'dead':''}"><rect x="${x-w/2}" y="${y-9.5}" width="${w}" height="19" rx="4"/><text x="${x}" y="${y+4.5}">${esc(fretLabel(n))}</text></g>`)});
+ /* percussion hits */
+ (c.perc||[]).forEach(h=>{if(h.t<t0-1||h.t>t1)return;const x=X(h.t),y=GEO.PERC,on=E.item&&E.item.type==='perc'&&E.item.id===h.id,K=PERC_OF(h.k);o.push(`<g class="rv-ph ${h.k} ${on?'on':''}"><title>${K[1]} · ${posLabel(c,h.t)}</title><circle cx="${x}" cy="${y}" r="9"/><text x="${x}" y="${y+4}">${K[2]}</text></g>`)});
  /* cursor */
  {const x=X(E.cur.t),y=yS(E.cur.s);o.push(`<line class="rv-curline" x1="${x}" x2="${x}" y1="${GEO.LB}" y2="${GEO.BOT+8}"/><rect class="rv-cur" x="${x-11}" y="${y-12}" width="22" height="24" rx="5"/>`)}
  /* marquee */
@@ -16044,6 +16062,7 @@ function render(){const c=V.c,sc=$('rvScroll'),svg=$('rvSvg');if(!c||!sc||!svg)r
  o.push(`<text class="rv-lanelab" x="8" y="17">Bar</text>`);GEO.LANES.forEach((l,i)=>o.push(`<text class="rv-lanelab" x="8" y="${yL(i)+GEO.LANE/2+4}">${LANE_LABEL[l]}</text>`));
  for(let s=0;s<6;s++){const m=c.tuning[s]+c.capo;o.push(`<text class="rv-strlab" x="${GEO.LEFT-10}" y="${yS(s)+4}">${pc(c.tuning[s])}</text><text class="rv-strnum" x="10" y="${yS(s)+4}">${6-s}</text>`)}
  if(c.capo)o.push(`<text class="rv-lanelab" x="8" y="${GEO.PICK+4}">Capo ${c.capo}</text>`);
+ o.push(`<text class="rv-lanelab" x="8" y="${GEO.PERC+4}"><title>Percussion: tap to add thumb slaps, palm hits and knocks</title>Perc.</text>`);
  svg.innerHTML=o.join('');updatePos()}
 
 function drawTech(c,vis,X,o,I){const yNote=n=>yS(n.s),fxA=GEO.FXA,fxB=GEO.FXB;
@@ -16052,6 +16071,8 @@ function drawTech(c,vis,X,o,I){const yNote=n=>yS(n.s),fxA=GEO.FXA,fxB=GEO.FXB;
   arr.forEach(n=>{if(run&&n.t<=run[1]+beatQ(c)+EPS)run[1]=Math.max(run[1],n.t+n.d);else{flush();run=[n.t,n.t+n.d]}});flush()}
  /* chord-group strum marks */
  const groups=new Map();c.notes.forEach(n=>{if(!n.x||!n.x.strum)return;const k=Math.round(n.t*1000);if(!groups.has(k))groups.set(k,{t:n.t,v:n.x.strum,ss:[]});groups.get(k).ss.push(n.s)});
+ {const bg=new Map();c.notes.forEach(n=>{if(!n.x||!n.x.brush)return;const k=Math.round(n.t*1000);if(!bg.has(k))bg.set(k,{t:n.t,v:n.x.brush,ss:[]});bg.get(k).ss.push(n.s)});
+  bg.forEach(gp=>{const x=X(gp.t)-(groups.has(Math.round(gp.t*1000))?24:14),lo=Math.min(...gp.ss),hi=Math.max(...gp.ss),y1=yS(hi)-8,y2=yS(lo)+8,up=gp.v==='u';o.push(`<line class="rv-brush" x1="${x}" x2="${x}" y1="${y1}" y2="${y2}"/><path class="rv-strumhead" d="${up?`M${x-4} ${y1+5} L${x} ${y1-2} L${x+4} ${y1+5}`:`M${x-4} ${y2-5} L${x} ${y2+2} L${x+4} ${y2-5}`}"/><text class="rv-brushlab" x="${x}" y="${up?y2+11:y1-4}">i</text>`)})}
  groups.forEach(gp=>{const x=X(gp.t)-14,lo=Math.min(...gp.ss),hi=Math.max(...gp.ss),y1=yS(hi)-8,y2=yS(lo)+8;const arp=gp.v.startsWith('arp');let d=`M${x} ${y1}`;for(let y=y1;y<y2;y+=6)d+=` q ${arp?-4:0} 3 0 6`;o.push(`<path class="rv-strum" d="${d}"/>`);const up=gp.v==='up'||gp.v==='arpD';o.push(`<path class="rv-strumhead" d="${up?`M${x-4} ${y1+5} L${x} ${y1-2} L${x+4} ${y1+5}`:`M${x-4} ${y2-5} L${x} ${y2+2} L${x+4} ${y2-5}`}"/>`)});
  vis.forEach(n=>{const x2=n.x||{};if(!Object.keys(x2).length)return;const x=X(n.t),y=yNote(n),w=boxW(n),nx=I.next.get(n.id),xr=x+w/2,xl=x-w/2,xe=X(n.t+n.d);
   /* legato to next */
@@ -16082,14 +16103,18 @@ function drawTech(c,vis,X,o,I){const yNote=n=>yS(n.s),fxA=GEO.FXA,fxB=GEO.FXB;
 
 /* ---------- hit testing & pointer ---------- */
 function ptr(e){const svg=$('rvSvg'),r=svg.getBoundingClientRect(),c=V.c,sc=$('rvScroll');const px=e.clientX-r.left,py=e.clientY-r.top;return {px,py,cx:px+sc.scrollLeft,t:(px-GEO.X0+sc.scrollLeft)/c.view.zoom}}
-function region(py){if(py<GEO.RULER)return {r:'ruler'};if(py<GEO.LB)return {r:'lane',lane:GEO.LANES[Math.floor((py-GEO.RULER)/GEO.LANE)]};return {r:'staff',s:clamp(Math.round(5-(py-GEO.TOP)/GEO.SP),0,5)}}
+function region(py){if(py<GEO.RULER)return {r:'ruler'};if(py>=GEO.PERC-13)return {r:'perc'};if(py<GEO.LB)return {r:'lane',lane:GEO.LANES[Math.floor((py-GEO.RULER)/GEO.LANE)]};return {r:'staff',s:clamp(Math.round(5-(py-GEO.TOP)/GEO.SP),0,5)}}
 function noteAt(p){const c=V.c,z=c.view.zoom,sc=$('rvScroll');let best=null,bd=1e9;for(const n of c.notes){const x=GEO.X0+n.t*z-sc.scrollLeft,y=yS(n.s),w=boxW(n);const dx=Math.abs(p.px-x),dy=Math.abs(p.py-y);if(dx<=w/2+2&&dy<=11){const d=dx+dy;if(d<bd){bd=d;best=n}}}return best}
 function tailAt(p){const c=V.c,z=c.view.zoom,sc=$('rvScroll');for(const n of c.notes){if(!E.sel.has(n.id))continue;const x=GEO.X0+n.t*z-sc.scrollLeft,xe=Math.max(GEO.X0+(n.t+n.d)*z-sc.scrollLeft,x+boxW(n)/2+4),y=yS(n.s);if(Math.abs(p.px-xe)<=6&&Math.abs(p.py-y)<=9)return n}return null}
+function percAt(p){const c=V.c,z=c.view.zoom,sc=$('rvScroll');let best=null,bd=10;for(const h of c.perc||[]){const d=Math.abs(GEO.X0+h.t*z-sc.scrollLeft-p.px);if(d<bd){bd=d;best=h}}return best}
 function markAt(p,lane){const c=V.c,z=c.view.zoom,sc=$('rvScroll');if(lane==='comment'){return c.comments.find(m=>{const a=GEO.X0+m.t0*z-sc.scrollLeft,b=Math.max(a+16,GEO.X0+m.t1*z-sc.scrollLeft);return p.px>=a-2&&p.px<=b+2})||null}
  const sorted=c.marks.filter(m=>m.lane===lane).sort((a,b)=>a.t-b.t);for(let i=sorted.length-1;i>=0;i--){const m=sorted[i],a=GEO.X0+m.t*z-sc.scrollLeft;if(p.px>=a-2&&p.px<=a+Math.max(24,(m.text||'…').length*6.6+14))return m}return null}
 function onDown(e){const c=V.c;if(!c)return;if(E.editing)finishInline(true);const p=ptr(e),R=region(p.py);const nowT=performance.now(),L=E.lastDown;E.lastDown={t:nowT,x:p.px,y:p.py};if(L&&nowT-L.t<380&&Math.abs(L.x-p.px)<6&&Math.abs(L.y-p.py)<6){E.lastDown=null;E.drag=null;e.preventDefault();onDbl(e);return}if(p.px<GEO.LEFT){if(R.r==='staff')hearOpen(R.s);return}
  $('rvScroll').focus({preventScroll:true});e.currentTarget.setPointerCapture(e.pointerId);
  if(R.r==='ruler'){const t=snapT(c,p.t);E.drag={type:'loop',a:t,b:t,moved:false};return}
+ /* Perc. row: tap a hit to select (drag to move), tap empty space to add one of the last kind you used */
+ if(R.r==='perc'){const h=percAt(p);E.sel.clear();if(h){E.item={type:'perc',id:h.id};E.percKind=h.k;E.drag={type:'item',m:h,t0:p.t,orig:h.t,moved:false,snap:snapshot(c)};render();renderPanel();hearPerc(h);return}
+  const t=snapT(c,p.t),k=E.percKind||'slap';let nh=null;commit(cc=>{nh={id:'p'+uid(),t,k,v:.85};(cc.perc=cc.perc||[]).push(nh)},`Added a ${PERC_OF(k)[1].toLowerCase()} at ${posLabel(c,t)}. Tap it to change the kind, Delete removes it.`);if(nh){E.item={type:'perc',id:nh.id};render();renderPanel();hearPerc(nh)}return}
  if(R.r==='lane'){const m=markAt(p,R.lane);if(m){E.item={type:R.lane==='comment'?'comment':'mark',id:m.id};E.sel.clear();if(R.lane==='comment'){E.panel='comments';const edge=edgeOf(m,p);E.drag={type:edge?'cedge':'item',m,edge,t0:p.t,orig:R.lane==='comment'?[m.t0,m.t1]:m.t,moved:false,snap:snapshot(c)}}else E.drag={type:'item',m,t0:p.t,orig:m.t,moved:false,snap:snapshot(c)};render();renderPanel();return}
   E.item=null;if(R.lane==='comment'){const t=snapT(c,p.t);E.drag={type:'newcomment',a:t,b:t,moved:false}}render();renderPanel();return}
  E.item=null;const tn=tailAt(p);if(tn){E.drag={type:'resize',n:tn,orig:new Map(selNotes().map(n=>[n.id,n.d])),t0:p.t,moved:false,snap:snapshot(c)};return}
@@ -16155,7 +16180,7 @@ function onKey(e){const c=V.c;if(!c||E.editing)return;const tag=(e.target.tagNam
   if(mod){const t=targets();if(t.length)commit(c=>t.forEach(n=>{n.f=clamp(n.f+dir,0,30)}))}
   else if(e.shiftKey&&E.sel.size)commit(c=>selNotes().forEach(n=>{const ns=clamp(n.s+dir,0,5);if(ns===n.s)return;const nf=c.tuning[n.s]+n.f-c.tuning[ns];if(nf>=0&&nf<=30){n.s=ns;n.f=nf}}),'Moved to the next string, same pitch.');
   else{E.cur.s=clamp(E.cur.s+dir,0,5);E.typeBuf='';const n=c.notes.find(n=>n.s===E.cur.s&&Math.abs(n.t-E.cur.t)<1e-4);E.sel=n?new Set([n.id]):new Set();render();renderPanel()}}
- else if(k==='Delete'||k==='Backspace'){if(E.item){const it=E.item;E.item=null;commit(c=>{if(it.type==='mark')c.marks=c.marks.filter(m=>m.id!==it.id);else c.comments=c.comments.filter(m=>m.id!==it.id)},'Removed.')}else{const t=targets();if(t.length){const ids=new Set(t.map(n=>n.id));commit(c=>{c.notes=c.notes.filter(n=>!ids.has(n.id))},`Deleted ${t.length} note${t.length>1?'s':''}.`)}}}
+ else if(k==='Delete'||k==='Backspace'){if(E.item){const it=E.item;E.item=null;commit(c=>{if(it.type==='mark')c.marks=c.marks.filter(m=>m.id!==it.id);else if(it.type==='perc')c.perc=(c.perc||[]).filter(h=>h.id!==it.id);else c.comments=c.comments.filter(m=>m.id!==it.id)},'Removed.')}else{const t=targets();if(t.length){const ids=new Set(t.map(n=>n.id));commit(c=>{c.notes=c.notes.filter(n=>!ids.has(n.id))},`Deleted ${t.length} note${t.length>1?'s':''}.`)}}}
  else if(k==='Escape'){E.sel.clear();E.item=null;render();renderPanel()}
  else if(k==='Home'){E.cur.t=0;ensureVisible(0);render()}
  else if(k==='End'){E.cur.t=snapT(c,songEndQ(c));ensureVisible(E.cur.t);render()}
@@ -16194,6 +16219,7 @@ function renderPanel(){const box=$('rvPanel'),a=D.activeElement,fid=box&&a&&a.ta
 function renderPanel_(){const box=$('rvPanel'),c=V.c;if(!box||!c)return;rvSyncDesel();D.querySelectorAll('#rvEd [data-panel]').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.panel===E.panel));if(b.dataset.panel==='comments')b.textContent=`Comments${c.comments.length?' ('+c.comments.length+')':''}`});renderPalette();
  if(E.panel==='comments')return panelComments(box);if(E.panel==='keys')return panelKeys(box);
  const s=selNotes();if(E.item&&E.item.type==='mark'){const m=c.marks.find(x=>x.id===E.item.id);if(m)return panelMark(box,m)}
+ if(E.item&&E.item.type==='perc'){const h=(c.perc||[]).find(x=>x.id===E.item.id);if(h)return panelPerc(box,h)}
  if(!s.length)return panelCursor(box);if(s.length===1)return panelNote(box,s[0]);return panelMulti(box,s)}
 const fretPad=(cur)=>`<div class="rv-fretpad" role="group" aria-label="Fret">${Array.from({length:25},(_,i)=>`<button type="button" data-fp="${i}" class="${cur===i?'on':''}">${i}</button>`).join('')}</div>`;
 function panelCursor(box){const c=V.c,m=c.tuning[E.cur.s]+c.capo;box.innerHTML=`<div class="rv-pn"><p class="rv-kick">Cursor</p><h3>String ${6-E.cur.s} (${pc(c.tuning[E.cur.s])}) · ${posLabel(c,E.cur.t)}</h3><p class="rv-muted">${fmtTime(E.cur.t*msPerQ(c))}</p>
@@ -16268,6 +16294,18 @@ function putChord(c,m,frets,rhy,bass){const d=chordSpan(c,m),t=m.t,tab=withBass(
  c.notes=c.notes.filter(n=>!(n.t>=t-EPS&&n.t<t+d-EPS));const add=chordNotes(c,tab,t,d,rhy);c.notes.push(...add);return add}
 function spanLabel(c,a,b){const bq=barQ(c),A=a/bq,B=b/bq;if(Math.abs(A-Math.round(A))<.005&&Math.abs(B-Math.round(B))<.005){const x=Math.round(A)+1,y=Math.round(B);return y<=x?`Bar ${x}`:`Bars ${x}–${y}`}return `${posLabel(c,a)} → ${posLabel(c,b).replace(/^Bar /,'bar ')}`}
 function sectionSpan(c,m){const nx=c.marks.filter(x=>x.lane==='section'&&x.t>m.t+EPS).sort((a,b)=>a.t-b.t)[0];let b=nx?nx.t:songEndQ(c);if(b<=m.t+EPS)b=m.t+barQ(c);return [m.t,b]}
+/* (4 Dec 2026) one percussion hit: its kind, how hard, copy it into every bar, delete */
+function panelPerc(box,h){const c=V.c,K=PERC_OF(h.k);
+ box.innerHTML=`<div class="rv-pn"><p class="rv-kick">Percussion</p><h3>${esc(K[1])}</h3><p class="rv-muted">${posLabel(c,h.t)} · ${fmtTime(h.t*msPerQ(c))}</p>
+  <div class="rv-pblock"><p class="rv-kick">Kind</p><div class="rv-btnrow rv-perckinds">${PERC_KINDS.map(p=>`<button type="button" class="s-btn ${p[0]===h.k?'primary':''}" data-perck="${p[0]}" title="${esc(p[3])}"><b>${p[2]}</b> ${esc(p[1])}</button>`).join('')}</div><p class="rv-tip">${esc(K[3])}</p></div>
+  <div class="rv-pblock"><label class="rv-f"><span>How hard</span><input type="range" id="rvPercV" min="0.2" max="1" step="0.05" value="${h.v}"></label>
+  <div class="rv-btnrow"><button type="button" class="s-btn" id="rvPercHear">▶ Hear</button><button type="button" class="s-btn" id="rvPercBars" title="Put the same hit at this spot in every bar that has music">Copy to every bar</button><button type="button" class="s-btn" id="rvPercDel">Delete</button></div>
+  <p class="rv-tip">Tap the Perc. row under the tab to add more; new hits use the kind you chose last. Drag a hit to move it.</p></div></div>`;
+ box.querySelectorAll('[data-perck]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.perck;E.percKind=k;commit(cc=>{const x=(cc.perc||[]).find(q=>q.id===h.id);if(x)x.k=k},`Now a ${PERC_OF(k)[1].toLowerCase()}.`);const x=(V.c.perc||[]).find(q=>q.id===h.id);if(x)hearPerc(x)}));
+ $('rvPercV').addEventListener('change',e=>{const v=+e.target.value;commit(cc=>{const x=(cc.perc||[]).find(q=>q.id===h.id);if(x)x.v=v})});
+ $('rvPercHear').addEventListener('click',()=>hearPerc(h));
+ $('rvPercDel').addEventListener('click',()=>{E.item=null;commit(cc=>{cc.perc=(cc.perc||[]).filter(q=>q.id!==h.id)},'Removed.')});
+ $('rvPercBars').addEventListener('click',()=>{const bq=barQ(c),off=h.t%bq;let n=0;commit(cc=>{const nb=Math.max(1,Math.ceil((songEndQ(cc)-EPS)/bq));for(let b=0;b<nb;b++){const t=b*bq+off;if(Math.abs(t-h.t)<EPS||(cc.perc||[]).some(q=>Math.abs(q.t-t)<EPS&&q.k===h.k))continue;cc.perc.push({id:'p'+uid(),t,k:h.k,v:h.v});n++}},'');status(n?`Copied it into ${n} more bar${n>1?'s':''}.`:'Every bar already has it.')})}
 function panelMark(box,m){const c=V.c,kind=LANE_LABEL[m.lane].replace(/s$/,'');let extra='';
  if(m.lane==='section'){const [a,b]=sectionSpan(c,m);extra=`<div class="rv-pblock"><p class="rv-kick">Practise this section</p><p class="rv-muted">${spanLabel(c,a,b)} · ${fmtTime((b-a)*msPerQ(c))}</p>
   <div class="rv-btnrow"><button type="button" class="s-btn primary" id="rvSecPlay">▶ Play section</button><button type="button" class="s-btn" id="rvSecLoop">⟲ Loop section</button></div><button type="button" class="s-btn rv-ramp" id="rvSecRamp">Build up speed <span>60% → 100%, a little faster each time round</span></button><p class="rv-tip">Runs until the next section name. Turn the loop off with the ⟲ Loop button above the tab.</p></div>`}
@@ -16343,11 +16381,20 @@ function noiseHit(c,when,{f=1800,q=.9,type='bandpass',dur=.03,level=.35,bus}={})
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level,t+.002);g.gain.setTargetAtTime(0,t+.004,dur/3);s.connect(b).connect(g).connect(bus||busFor(c));s.start(t);s.stop(t+dur+.15);track(g,t+dur+.2)}
 function sineChime(when,freq,level,dur){const ctx=AU.ctx,o=ctx.createOscillator(),g=ctx.createGain(),t=Math.max(when,ctx.currentTime+.003);o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level,t+.004);g.gain.setTargetAtTime(0,t+.01,dur/3.2);o.connect(g).connect(AU.clean);o.start(t);o.stop(t+dur+.3);track(g,t+dur+.4)}
 const mtof=m=>440*Math.pow(2,(m-69)/12);
+/* (4 Dec 2026) fingerstyle percussion: thumb slap = a low thump with a little string rattle (kick), palm hit = a bright chunk (snare),
+   body knock = a short woody tone (woodblock) */
+function thump(c,when,f0,f1,dur,level){const ctx=AU.ctx,o=ctx.createOscillator(),g=ctx.createGain(),t=Math.max(when,ctx.currentTime+.003);o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur*.8);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level,t+.003);g.gain.setTargetAtTime(0,t+.006,dur/3.5);o.connect(g).connect(busFor(c));o.start(t);o.stop(t+dur+.25);track(g,t+dur+.3)}
+function percHit(c,when,h){const v=clamp(h.v||.85,.05,1);
+ if(h.k==='palm'){noiseHit(c,when,{f:1900,q:.7,dur:.11,level:.55*v});noiseHit(c,when,{type:'highpass',f:4200,q:.7,dur:.06,level:.28*v});noiseHit(c,when,{type:'lowpass',f:240,q:.8,dur:.05,level:.35*v});return}
+ if(h.k==='knock'){thump(c,when,240,170,.08,.55*v);noiseHit(c,when,{f:950,q:2.2,dur:.03,level:.22*v});return}
+ thump(c,when,105,48,.16,.85*v);noiseHit(c,when,{type:'lowpass',f:150,q:.8,dur:.12,level:.7*v});noiseHit(c,when,{f:330,q:1.3,dur:.06,level:.28*v});noiseHit(c,when,{type:'highpass',f:3000,q:.7,dur:.012,level:.1*v})}
+async function hearPerc(h){const c=V.c;if(!c||isPlaying())return;try{await audioReady()}catch(e){return}percHit(c,AU.ctx.currentTime+.02,h)}
 
 /* compile the song into pluck events. Legato chains (H/P, legato slides) become one voice. */
 function compile(c,from,to){const by=[[],[],[],[],[],[]];c.notes.forEach(n=>by[n.s].push(n));by.forEach(a=>a.sort((x,y)=>x.t-y.t));
  const strumOff=new Map(),groups=new Map();c.notes.forEach(n=>{const k=Math.round(n.t*1000);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(n)});
- groups.forEach(g=>{const st=g.map(n=>n.x&&n.x.strum).find(Boolean);if(!st||g.length<2)return;const order=[...g].sort((a,b)=>st==='up'||st==='arpD'?b.s-a.s:a.s-b.s),gap=st.startsWith('arp')?.075:.016;order.forEach((n,i)=>strumOff.set(n.id,i*gap))});
+ groups.forEach(g=>{const br=g.map(n=>n.x&&n.x.brush).find(Boolean);if(br&&g.length>1&&!g.some(n=>n.x&&n.x.strum)){[...g].sort((a,b)=>br==='u'?b.s-a.s:a.s-b.s).forEach((n,i)=>strumOff.set(n.id,i*.011));return}/* index brush: a quick soft roll */
+  const st=g.map(n=>n.x&&n.x.strum).find(Boolean);if(!st||g.length<2)return;const order=[...g].sort((a,b)=>st==='up'||st==='arpD'?b.s-a.s:a.s-b.s),gap=st.startsWith('arp')?.075:.016;order.forEach((n,i)=>strumOff.set(n.id,i*gap))});
  const ev=[];
  for(let s=0;s<6;s++){const a=by[s];let i=0;while(i<a.length){const n=a[i],chain=[n];let j=i;const link=x=>x.x&&(x.x.leg||x.x.sl==='legato')&&!x.x.dead&&!x.x.harm&&!x.x.trem;while(j+1<a.length&&link(a[j])){chain.push(a[j+1]);j++}
    const nextPick=a[j+1];i=j+1;if(n.t<from-1e-6||n.t>=to-1e-9)continue;
@@ -16356,9 +16403,10 @@ function compile(c,from,to){const by=[[],[],[],[],[],[]];c.notes.forEach(n=>by[n
 function clickEvents(c,from,to){const out=[],bt=beatQ(c),bq=barQ(c);for(let q=Math.ceil(from/bt-1e-6)*bt;q<to-1e-9;q+=bt)out.push({t:q,click:true,accent:Math.abs(q/bq-Math.round(q/bq))<1e-6});return out}
 /* schedule one compiled event. T(q) maps song quarter-notes to audio time; cap = latest end (loop edge). */
 function vClick(at,accent){return W.GuitarLabMetroClick?W.GuitarLabMetroClick(at,accent?'accent':'beat'):C.tick(at,accent)}
-function playEvent(c,ev,T,cap,spq){if(ev.click){vClick(T(ev.t),ev.accent);return}
+function playEvent(c,ev,T,cap,spq){if(ev.click){vClick(T(ev.t),ev.accent);return}if(ev.perc){percHit(c,T(ev.t),ev.perc);return}
  const n0=ev.chain[0],x0=n0.x||{},tune=c.tuning[ev.s]+c.capo,P=n=>tune+n.f,off=ev.off;let st=T(n0.t)+off;
- const accMul=x0.acc===2?1.6:x0.acc?1.32:1,vel0=clamp(n0.v*(x0.ghost?.35:1)*accMul*(x0.pick==='u'?.92:1)*(x0.tap||x0.hfn?.8:1)*(x0.slap?1.15:1)*(x0.pop?1.25:1),.03,1.6);
+ const accMul=x0.acc===2?1.6:x0.acc?1.32:1,vel0=clamp(n0.v*(x0.ghost?.35:1)*accMul*(x0.pick==='u'?.92:1)*(x0.tap||x0.hfn?.8:1)*(x0.slap?1.15:1)*(x0.pop?1.25:1)*(x0.brush?.82:1),.03,1.6);
+ if(x0.brush)noiseHit(c,st,{type:'highpass',f:3600,q:.7,dur:.014,level:.07*vel0});/* the fingernail on the string */
  const lastN=ev.chain[ev.chain.length-1],lx=lastN.x||{};let endQ=lastN.t+(lx.stac?lastN.d*.45:lastN.d);let end=lx.lr?Math.min(T(ev.choke===Infinity?endQ+8:ev.choke),T(endQ)+6):T(endQ);
  if(ev.choke!==Infinity)end=Math.min(end,T(ev.choke)+.012);end=Math.min(end,cap);if(x0.pm)end=Math.min(end,st+Math.max(.09,Math.min(.24,(T(n0.t+n0.d)-st))));
  /* rake: muted clicks across neighbouring strings first */
@@ -16410,7 +16458,7 @@ async function startPlay(o){o=o&&typeof o==='object'&&!('type' in o)?o:{};const 
  const P=AU.P={on:true,c,from,to,loop,spq,base,len:(to-from)*spq,ev:compileAll(c,from,to),idx:0,iter:0,speed,ramp:loop&&o.ramp?o.ramp:null};
  P.timer=setInterval(()=>schedTick(P),35);schedTick(P);if(btn){btn.textContent='■ Stop';btn.setAttribute('aria-label','Stop (Space)')}
  const ph=$('rvPlayhead');if(ph)ph.hidden=false;cancelAnimationFrame(E.raf);const frame=()=>{if(!P.on)return;drawPlayhead(P);E.raf=requestAnimationFrame(frame)};E.raf=requestAnimationFrame(frame)}
-function compileAll(c,from,to){const ev=compile(c,from,to);if(E.click)ev.push(...clickEvents(c,from,to));ev.sort((a,b)=>a.t-b.t||(a.off||0)-(b.off||0));return ev}
+function compileAll(c,from,to){const ev=compile(c,from,to);if(E.click)ev.push(...clickEvents(c,from,to));(c.perc||[]).forEach(h=>{if(h.t>=from-1e-6&&h.t<to-1e-9)ev.push({t:h.t,off:0,perc:h})});ev.sort((a,b)=>a.t-b.t||(a.off||0)-(b.off||0));return ev}
 function schedTick(P){if(!P.on)return;const ctx=AU.ctx,now=ctx.currentTime,horizon=now+.35;
  for(;;){if(P.idx>=P.ev.length){if(P.loop){if(P.base+P.len<horizon){P.prev={base:P.base,spq:P.spq};P.base+=P.len;P.iter++;P.idx=0;if(P.ramp&&P.speed<P.ramp.end-1e-9){P.speed=Math.min(P.ramp.end,Math.round((P.speed+P.ramp.step)*1000)/1000);P.spq=60/(P.c.bpm*P.speed);P.len=(P.to-P.from)*P.spq}P.ev=compileAll(P.c,P.from,P.to);if(!P.ev.length)break;continue}}break}
   const e=P.ev[P.idx],when=P.base+(e.t-P.from)*P.spq;if(when>horizon)break;const base=P.base,T=q=>base+(q-P.from)*P.spq;try{playEvent(P.c,e,T,P.loop?base+P.len:Infinity,P.spq)}catch(err){console.warn('Riff Vault playback',err)}P.idx++}
@@ -16437,19 +16485,22 @@ function noteToken(c,n,I){const x=n.x||{};let t=x.dead?'x':String(n.f);if(x.harm
  const nx=I.next.get(n.id);if(nx&&x.leg)t+=nx.f>n.f?'h':nx.f<n.f?'p':'h';if(nx&&x.sl)t+=nx.f>=n.f?'/':'\\';if(x.slout)t+=x.slout==='down'?'\\':'/';return t}
 function toText(c){const I=index(c),bq=barQ(c),res=.25,cols=Math.max(1,Math.round(bq/res)),bars=Math.ceil(Math.max(totalQ(c),bq)/bq-EPS),names=[5,4,3,2,1,0].map(s=>pc(c.tuning[s]).replace('♯','#').replace('♭','b'));
  const pad=Math.max(...names.map(n=>n.length));const head=[`${c.name}`,`Tempo ♩=${c.bpm} · ${c.ts[0]}/${c.ts[1]} · Tuning: ${c.tuningName} (${c.tuning.map(pc).join(' ')})${c.capo?` · Capo ${c.capo}`:''}`,`Written in Guitar Lab · Riff Vault`,''];
- const cell=[];for(let b=0;b<bars;b++){const tok=Array.from({length:6},()=>Array(cols).fill(''));const top={section:Array(cols).fill(''),chord:Array(cols).fill(''),lyric:Array(cols).fill(''),pm:Array(cols).fill(false)};
-  c.notes.forEach(n=>{const q=n.t-b*bq;if(q<-1e-6||q>=bq-1e-6)return;const ci=clamp(Math.round(q/res),0,cols-1);tok[n.s][ci]=noteToken(c,n,I);if(n.x&&n.x.pm)top.pm[ci]=true});
+ const cell=[];for(let b=0;b<bars;b++){const tok=Array.from({length:6},()=>Array(cols).fill(''));const top={section:Array(cols).fill(''),chord:Array(cols).fill(''),lyric:Array(cols).fill(''),pm:Array(cols).fill(false),perc:Array(cols).fill(''),br:Array(cols).fill('')};
+  (c.perc||[]).forEach(h=>{const q=h.t-b*bq;if(q<-1e-6||q>=bq-1e-6)return;const ci=clamp(Math.round(q/res),0,cols-1);top.perc[ci]=PERC_OF(h.k)[2]});
+  c.notes.forEach(n=>{const q=n.t-b*bq;if(q<-1e-6||q>=bq-1e-6)return;const ci=clamp(Math.round(q/res),0,cols-1);tok[n.s][ci]=noteToken(c,n,I);if(n.x&&n.x.pm)top.pm[ci]=true;if(n.x&&n.x.brush)top.br[ci]=n.x.brush==='u'?'i↑':'i↓'});
   c.marks.forEach(m=>{const q=m.t-b*bq;if(q<-1e-6||q>=bq-1e-6)return;const ci=clamp(Math.round(q/res),0,cols-1);top[m.lane][ci]=(top[m.lane][ci]?top[m.lane][ci]+' ':'')+m.text});
   const w=Array(cols).fill(2);for(let ci=0;ci<cols;ci++){for(let s=0;s<6;s++)w[ci]=Math.max(w[ci],tok[s][ci].length+1)}cell.push({tok,top,w})}
  const lines=[...head],perLine=Math.max(1,Math.floor(96/(cell[0]?cell[0].w.reduce((a,b)=>a+b,0)+1:20)));
  for(let b0=0;b0<cell.length;b0+=perLine){const chunk=cell.slice(b0,b0+perLine);const row=(fn)=>chunk.map(cb=>cb.w.map((w,ci)=>fn(cb,ci,w)).join('')).join(' ');
   const lane=(k)=>{const r=' '.repeat(pad+1)+chunk.map(cb=>{let s='',carry='';cb.w.forEach((w,ci)=>{const txt=cb.top[k][ci];if(txt){carry=txt}const take=carry.slice(0,w);s+=take.padEnd(w,' ');carry=carry.slice(w)});return s}).join(' ');return r.trim()?r:null};
   const sec=lane('section'),ch=lane('chord'),pm=chunk.some(cb=>cb.top.pm.some(Boolean))?' '.repeat(pad+1)+row((cb,ci,w)=>cb.top.pm[ci]?'PM'.padEnd(w,'-'):' '.repeat(w)):null;
-  lines.push(`Bars ${b0+1}–${b0+chunk.length}`);if(sec)lines.push(sec);if(ch)lines.push(ch);if(pm)lines.push(pm);
+  const br=chunk.some(cb=>cb.top.br.some(Boolean))?' '.repeat(pad+1)+row((cb,ci,w)=>cb.top.br[ci]?cb.top.br[ci].padEnd(w,' '):' '.repeat(w)):null;
+  lines.push(`Bars ${b0+1}–${b0+chunk.length}`);if(sec)lines.push(sec);if(ch)lines.push(ch);if(pm)lines.push(pm);if(br)lines.push(br);
   [5,4,3,2,1,0].forEach((s,i)=>lines.push(names[i].padEnd(pad,' ')+'|'+chunk.map(cb=>cb.w.map((w,ci)=>{const t=cb.tok[s][ci];return t?(t+'-'.repeat(w)).slice(0,w):'-'.repeat(w)}).join('')).join('|')+'|'));
+  if(chunk.some(cb=>cb.top.perc.some(Boolean)))lines.push('P'.padEnd(pad+1,' ')+row((cb,ci,w)=>cb.top.perc[ci]?cb.top.perc[ci].padEnd(w,' '):' '.repeat(w)));
   const ly=lane('lyric');if(ly)lines.push(ly);lines.push('')}
  if(c.comments.length){lines.push('Comments');[...c.comments].sort((a,b)=>a.t0-b.t0).forEach(m=>lines.push(`- ${posLabel(c,m.t0)} → ${posLabel(c,m.t1)}: ${m.text.replace(/\n+/g,' ')}`));lines.push('')}
- lines.push('Key: h hammer-on · p pull-off · / \\ slide · b bend (to fret) · r release · pb pre-bend · ~ vibrato · x dead note · (n) ghost · <n> natural harmonic · * other harmonic · t tap · tr trill · PM palm mute');return lines.join('\n')}
+ lines.push('Key: h hammer-on · p pull-off · / \\ slide · b bend (to fret) · r release · pb pre-bend · ~ vibrato · x dead note · (n) ghost · <n> natural harmonic · * other harmonic · t tap · tr trill · PM palm mute'+(c.notes.some(n=>n.x&&n.x.brush)?' · i↓ i↑ index brush down / up':'')+((c.perc||[]).length?' · P row (percussion): T thumb slap, X palm hit, K body knock':''));return lines.join('\n')}
 function slug(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'creation'}
 async function exportAs(kind){const c=V.c;if(!c)return;if(kind==='copy'){const t=toText(c);try{await navigator.clipboard.writeText(t);toast('Tab copied as text.')}catch(e){download(slug(c.name)+'-tab.txt',t,'text/plain');toast('Clipboard blocked — saved a .txt instead.')}return}
  if(kind==='txt')return download(slug(c.name)+'-tab.txt',toText(c),'text/plain');
@@ -16553,6 +16604,11 @@ scan();
 <script data-source="assets/whats-new.js">
 /* What's new — the daily upgrade log. Newest entry first. */
 window.GL_UPDATES=[
+ {v:'2026-12-04c',date:'4 Dec 2026',title:'Fingerstyle percussion and index brushes in the Riff Vault',items:[
+  ['Perc. row','A new row sits under the tab. Tap it to add a thumb slap. Tap a hit to make it a palm hit or a body knock, set how hard it is, hear it, copy it to the same spot in every bar, or delete it. Drag a hit to move it.'],
+  ['Index brush','Techniques has a new Fingerstyle group. Select one note or a whole chord and press Index brush down or up. The notes roll quickly in that direction with a light nail click, and the tab shows an arrow marked i.'],
+  ['Percussive hit','The percussive hit on a string moved into the Fingerstyle group, so all your fingerstyle marks are in one place.'],
+  ['Text tab','Copied and saved text tabs show brushes above the strings and a P row for the hits, with a key at the bottom.']]},
  {v:'2026-12-04b',date:'4 Dec 2026',title:'Deselect everything in one tap',items:[
   ['Riff Vault','A Deselect button sits next to Loop and Snap. It lights up when notes, a mark or a comment are selected, and one tap selects nothing. Esc still works too.'],
   ['Melody harmonizer','Deselect sits next to Undo and Redo, and More, Edit has Deselect all beside Select all.'],
