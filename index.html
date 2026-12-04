@@ -3739,7 +3739,7 @@ function moveTop(e,p,K){if(isPow(e)){const b=Math.min(...e.ps);return {...e,ps:e
 const seq=(ev,k,K)=>ev.map(e=>{if(isPow(e)){const b=Math.min(...e.ps),nb=dia(b,k,K);return {...e,ps:e.ps.map(q=>q-b+nb)}}return {...e,ps:e.ps.map(p=>dia(p,k,K))}});
 /* a chord (3+ notes, not a power chord) lands as a chord: its bass goes to the goal and the shape moves with it, so "home" is the home chord, not a top note (v76) */
 const isChord=e=>!!e&&e.ps.length>=3&&!isPow(e);
-function toGoal(e,goalPcs,K,dir){if(isChord(e)){const b=Math.min(...e.ps),T=nearDir(b,goalPcs,dir||0),k=dstep(b,T,K);return {...e,ps:e.ps.map(p=>dia(p,k,K))}}return moveTop(e,nearDir(top(e),goalPcs,dir||0),K)}
+function toGoal(e,goalPcs,K,dir){if(isChord(e)){/* the chord's root goes to the goal (its bass when it is in root position), so an upside-down triad lands on the real 1 chord (v92) */const c=chordOf(e.ps),lo=Math.min(...e.ps),rp=c?e.ps.filter(p=>mod(p)===c.r):[],b=rp.length?Math.min(...rp):lo,T=nearDir(b,goalPcs,dir||0),k=dstep(b,T,K);return {...e,ps:e.ps.map(p=>dia(p,k,K))}}return moveTop(e,nearDir(top(e),goalPcs,dir||0),K)}
 /* does a passage spell a tritone on its strong or long notes (a diminished sound a plain sequence can fall into)? */
 function tt(ev,m){const pcs=new Set();let dim=false;ev.forEach(e=>{if(!(strongAt(e.t,m.bq,m.ts)||e.d>=1-EPS))return;if(e.ps.length>2){const cp=new Set(e.ps.map(mod));if([...cp].some(a=>cp.has(mod(a+6))))dim=true;pcs.add(mod(top(e)))}else(isPow(e)?[top(e)]:e.ps).forEach(p=>pcs.add(mod(p)))});return dim||[...pcs].some(a=>pcs.has(mod(a+6)))}/* chords: a diminished chord on a strong beat; lines: a tritone between strong notes */
 /* a sequence by k scale steps, or the nearest other step if k lands on a diminished sound your riff doesn't have */
@@ -3752,14 +3752,14 @@ function holdLast(ev,L){if(!ev.length)return ev;const o=ev.slice(),l=o.at(-1),d=
 /* strong beats: the downbeat, and the middle of the bar in even meters (4/4, 2/4, 6/8, 12/8), not in 3/4 */
 const strongAt=(t,bq,ts)=>{const pos=((t%bq)+bq)%bq;return pos<EPS||pos>bq-EPS||(ts[0]%2===0&&Math.abs(pos-bq/2)<EPS)};
 /* land on a goal note on the last strong beat of the second half (notes after it make room), stepping into it, held to the end (v74) */
-function land(ev,L,K,goalPcs,m){if(!ev.length)return ev;let j=-1;ev.forEach((e,i)=>{if(e.t>=L/2-EPS&&strongAt(e.t,m.bq,m.ts))j=i});
+function land(ev,L,K,goalPcs,m,near){if(!ev.length)return ev;let j=-1;ev.forEach((e,i)=>{if(e.t>=L/2-EPS&&strongAt(e.t,m.bq,m.ts))j=i});
  const out=j>=1?ev.slice(0,j+1):ev.slice();const l=out.at(-1);if(isChord(l)){out[out.length-1]=toGoal(l,goalPcs,K);return holdLast(out,L)}
  /* the 1 just below or just above the last note: whichever keeps the last notes closest (v81: no more 7th leaps up into a leading note) */
  const p=top(l),lo=m&&m.tune?m.tune[0]:40,hi=m&&m.tune?m.tune[5]+19:83,cands=[...new Set([nearDir(p,goalPcs,-1),nearDir(p,goalPcs,1)])].filter(x=>x!=null&&x>=lo&&x<=hi);if(!cands.length)cands.push(nearestPc(p,goalPcs,true));
  /* and stays inside your riff's own range */const rTop=m&&m.ev&&m.ev.length?{lo:Math.min(...m.ev.map(top)),hi:Math.max(...m.ev.map(top))}:null;
  let best=null;for(const T of cands){const o=out.slice();o[o.length-1]=moveTop(l,T,K);
   if(o.length>=2&&!isChord(o.at(-2))&&Math.abs(dstep(top(o.at(-2)),T,K))>2)o[o.length-2]=moveTop(o.at(-2),dia(T,top(o.at(-2))>T?1:-1,K),K);
-  const tp=o.slice(-3).map(top);let c=Math.abs(T-p)*.3+(rTop?Math.max(0,T-rTop.hi)*.8+Math.max(0,rTop.lo-T)*.8:0);for(let i=1;i<tp.length;i++){const iv=Math.abs(tp[i]-tp[i-1]);c+=iv+Math.max(0,iv-7)*2}
+  const tp=o.slice(-3).map(top);let c=Math.abs(T-p)*.3+(rTop?Math.max(0,T-rTop.hi)*.8+Math.max(0,rTop.lo-T)*.8:0)+(near!=null?Math.max(0,Math.abs(T-near)-2)*.6:0);/* song parts (v92): land near where the next part starts */for(let i=1;i<tp.length;i++){const iv=Math.abs(tp[i]-tp[i-1]);c+=iv+Math.max(0,iv-7)*2}
   if(!best||c<best.c-EPS)best={c,o}}
  return holdLast(best.o,L)}
 /* a riff is a "line" when it moves one note (or a double-stop) at a time without bass-and-chord jumps; chord riffs aren't turned upside down (v74) */
@@ -4055,26 +4055,27 @@ function partTop(m,K,v){/* harmonics ring high too: they count as the riff's top
  return {id:'part-top',name:'A melody on top',notes:base.concat(add).sort((a,b)=>a.t-b.t||a.s-b.s),ev:m.ev,why:`Your riff sits low, so the high strings are free for ${PART_TOP[tk][0]}: ${PART_TOP[tk][1]}${labs?' (over '+labs+')':''}. Picked with your fingers above the riff, it is a second voice that sings while the riff moves.`}}
 /* ---------- song parts from one riff (R9, v91): an intro to put before it, a pre-chorus, a chorus, a bridge and an outro to put after it, and the whole song with your riff as the verse ---------- */
 const fiveOf=K=>[mod(K.key+SC[K.mode][4])];
+const verseAt=m=>top(m.ev[0]),chorusAt=(m,K)=>{const e=m.ev[0];return isChord(e)?top(e):top(seq([e],2,K)[0])};
 const nBars=(len,m)=>{const b=Math.max(1,Math.round(len/m.bq));return b+' bar'+(b>1?'s':'')};
 const soft=(ev,vm)=>ev.map(e=>({...e,vm}));
 const STEPW={0:'as it is',1:'a step higher',2:'a 3rd higher',3:'a 4th higher',4:'a 5th higher',5:'a 6th higher',7:'an octave higher'};
 const INTRO_TAKES=['twice','slow','high'];
 function songIntro(m,K,v){const {L}=m,kind=pickV(INTRO_TAKES,v),half=L/2,f=fitLen(m.ev,half);if(!f.length)return null;
- if(kind==='slow'){const aug=f.map(e=>({...e,t:e.t*2,d:e.d*2,hs:2})),out=land(aug,L,K,fiveOf(K),m).map((e,i,a)=>({...e,vm:.7+.3*i/Math.max(1,a.length-1)}));
+ if(kind==='slow'){const aug=f.map(e=>({...e,t:e.t*2,d:e.d*2,hs:2})),out=land(aug,L,K,fiveOf(K),m,verseAt(m)).map((e,i,a)=>({...e,vm:.7+.3*i/Math.max(1,a.length-1)}));
   return {id:'song-intro',name:'An intro',why:`The first half of your riff twice as slow, growing louder and ending on the 5, so your riff comes in like the answer. ${nBars(L,m)} to put before it.`,ev:out,len:L,before:true,phrase:L}}
  if(kind==='high'&&!isLine(m))return null;
  const n=clamp(Math.round(2*m.bq/half),2,4),len=n*half;let base=f;
  if(kind==='high'){const hi=Math.max(...f.flatMap(e=>e.ps));if(hi+12>m.tune[5]+15)return null;base=f.map(e=>({...e,ps:e.ps.map(p=>p+12),src:(e.src||[]).map(q=>({...q,p:-1}))}))}
- const out=[];for(let i=0;i<n;i++){let seg=base.map(e=>({...e}));if(i===n-1)seg=land(seg,half,K,fiveOf(K),m);out.push(...shift(soft(seg,.62+.38*i/(n-1)),i*half))}
+ const out=[];for(let i=0;i<n;i++){let seg=base.map(e=>({...e}));if(i===n-1)seg=land(seg,half,K,fiveOf(K),m,verseAt(m)+(kind==='high'?12:0));out.push(...shift(soft(seg,.62+.38*i/(n-1)),i*half))}
  return {id:'song-intro',name:'An intro',why:`The first half of your riff ${n===2?'twice':n+' times'}${kind==='high'?', an octave up,':''} getting louder, the last time ending on the 5, so your riff comes in like the answer. ${nBars(len,m)} to put before it.`,ev:out,len,before:true,phrase:half}}
 const PRE_TAKES=[[1,2],[2,4],[0,1]];
 function songPre(m,K,v){const {ev,L}=m,st=pickV(PRE_TAKES,v);
  const A=st[0]?seqOK(ev,st[0],K,m,[]):{k:0,ev:ev.map(e=>({...e}))},B=seqOK(ev,st[1],K,m,[st[1]+1]);
- let a=A.ev,b=land(B.ev,L,K,fiveOf(K),m);if(isLine(m)){const both=reg([...a,...shift(b,L)],m);a=both.filter(e=>e.t<L-EPS);b=shift(both.filter(e=>e.t>=L-EPS),-L)}
+ let a=A.ev,b=land(B.ev,L,K,fiveOf(K),m,chorusAt(m,K));if(isLine(m)){const both=reg([...a,...shift(b,L)],m);a=both.filter(e=>e.t<L-EPS);b=shift(both.filter(e=>e.t>=L-EPS),-L)}
  return {id:'song-pre',name:'A pre-chorus',why:`Your riff ${STEPW[A.k]||'moved'}, then ${STEPW[B.k]||'higher'}, the last time ending on the 5: it climbs and leaves you waiting, so the chorus lands. ${nBars(2*L,m)} to put after your riff.`,ev:[...soft(a,.85),...shift(b,L)],len:2*L,phrase:L}}
 const CHO_TAKES=[{k:2,long:true},{k:4,long:true},{k:3,long:true},{k:7,long:true},{k:2,long:false}];
 function bonesOf(ev,m,L){const beat=4/m.ts[1],k=ev.filter(e=>{const pos=e.t%m.bq;return pos<EPS||(m.ts[0]%2===0&&Math.abs(pos-m.bq/2)<EPS)||e.d>=beat-EPS});if(k.length<2||k.length>=ev.length)return null;return compact(k,m).map((e,i,a)=>({...e,d:(a[i+1]?a[i+1].t:L)-e.t,hits:[]}))}
-function songChorus(m,K,v){const {ev,L}=m;if(ev.some(isChord))return chordChorus(m,K,v);
+function songChorus(m,K,v){const {ev,L}=m;/* strummed chord riffs get a chord chorus; a line with a chord or two in it (like an F spread riff) is lifted like a line (v92) */if(ev.filter(isChord).length*2>=ev.length)return chordChorus(m,K,v);
  const o=pickV(CHO_TAKES,v);let k=o.k,up=seq(ev,k,K);if(!tt(ev,m)&&tt(up,m)&&k!==7){const alt=seq(ev,k+1,K);if(!tt(alt,m)){up=alt;k++}}
  if(Math.max(...up.map(top))>m.tune[5]+15)return null;let body=up;if(o.long){body=bonesOf(up,m,L);if(!body)return null}
  /* a chorus sits higher than your riff */const avg=x=>x.reduce((q,e)=>q+top(e),0)/x.length;if(avg(body)<avg(ev)+1)return null;
@@ -4082,13 +4083,14 @@ function songChorus(m,K,v){const {ev,L}=m;if(ev.some(isChord))return chordChorus
  return {id:'song-chorus',name:'A chorus',why:`Your riff ${STEPW[k]}${o.long?', only its main-beat notes, each held longer':', in its own rhythm'}, twice: the second time it lands on the 1. Higher and ${o.long?'broader':'brighter'} than the verse, so it lifts. ${nBars(2*L,m)} to put after your riff.`,ev:[...a,...shift(b,L)],len:2*L,phrase:L}}
 function chordChorus(m,K,v){const {ev,L}=m,beat=4/m.ts[1],kind=pickV(['beats','high'],v);
  if(kind==='high'){const t=triadsUp(m);if(!t)return null;const b=land(t.ev.map(e=>({...e})),L,K,tonic(K),m);
+  /* the last chord in root position, close to the one before it, so it sounds like home (v92) */const li=b.length-1,pv=b[li-1]?b[li-1].ps.slice().sort((x,y)=>y-x):b[li].ps,th=SC[K.mode][2];let bv=null;for(let base=50;base<=64;base++){if(mod(base)!==mod(K.key))continue;const v=[base+7,base+th,base],c=v.reduce((q,x,i)=>q+Math.abs(x-(pv[i]||x)),0);if(!bv||c<bv.c)bv={c,v}}if(bv)b[li]={...b[li],ps:bv.v,src:[],own:true};
   return {id:'song-chorus',name:'A chorus',why:`Your chords as small triads high on the neck, twice, the second time landing on the 1 chord: brighter and lighter than the verse. ${nBars(2*L,m)} to put after your riff.`,ev:[...t.ev,...shift(b,L)],len:2*L,phrase:L}}
  const out=[];ev.forEach(e=>{if(!isChord(e)||e.d<2*beat-EPS){out.push({...e});return}for(let t=0;t<e.d-EPS;t+=beat)out.push({...e,t:e.t+t,d:Math.min(beat,e.d-t),hits:t?[]:e.hits})});
  if(out.length===ev.length)return null;const b=land(out.map(e=>({...e})),L,K,tonic(K),m);
  return {id:'song-chorus',name:'A chorus',why:`Your chords struck on every beat instead of held, twice, the second time ending on the 1 chord: more drive than the verse. ${nBars(2*L,m)} to put after your riff.`,ev:[...out,...shift(b,L)],len:2*L,phrase:L}}
 const BRIDGE_TAKES=['rel','4','2'];
 function songBridge(m,K,v){const {ev,L}=m,kind=pickV(BRIDGE_TAKES,v),minor=K.mode==='minor',k=kind==='rel'?(minor?2:-2):kind==='4'?3:1;
- let moved=seq(ev,k,K);if(isLine(m))moved=reg(moved,m);const out=land(moved.map(e=>({...e,t:e.t*2,d:e.d*2,hs:2})),2*L,K,fiveOf(K),m);
+ let moved=seq(ev,k,K);if(isLine(m))moved=reg(moved,m);const out=land(moved.map(e=>({...e,t:e.t*2,d:e.d*2,hs:2})),2*L,K,fiveOf(K),m,chorusAt(m,K));
  const area=kind==='rel'?(minor?'the ♭3 (the relative major, so it turns brighter)':'the 6 (the relative minor, so it turns darker)'):kind==='4'?'the 4':'the 2';
  return {id:'song-bridge',name:'A bridge',why:`Your riff moved to ${area} and played twice as slow, ending on the 5 so the chorus can come back: somewhere new in the song that still belongs to it. ${nBars(2*L,m)}.`,ev:out,len:2*L,phrase:2*L}}
 /* the last note becomes the 1 chord, left ringing: your chord shape for chord riffs, a chord under the 1 for lines */
@@ -16684,6 +16686,10 @@ scan();
 <script data-source="assets/whats-new.js">
 /* What's new — the daily upgrade log. Newest entry first. */
 window.GL_UPDATES=[
+ {v:'2026-12-05a',date:'5 Dec 2026',title:'Song parts, rechecked',items:[
+  ['Choruses for riffs like the F spread one','A line with a chord or two in it now gets a real chorus: the whole riff lifted, your spread shape moved up with it and the hammer-on kept, landing on the 1. Before, it only held the same high chord four times.'],
+  ['Landing on the real 1 chord','When an idea ends on a chord that is upside down (a small triad high on the neck, for example), the chord itself now lands on the 1 chord, not a chord that only has the 1 in the bass. High-triad choruses end on the 1 chord in root position.'],
+  ['Parts lead into the next one','The intro, the pre-chorus and the bridge now pick the 5 they end on close to where the next part starts, so the joins in the whole song are smoother.']]},
  {v:'2026-12-04d',date:'4 Dec 2026',title:'Song parts from your riff',items:[
   ['Song parts','Riff Vault, Turn into, has a new Song parts tab: an intro, a pre-chorus, a chorus, a bridge and an outro, all grown from your riff, each with a reason and more takes on the circle arrow.'],
   ['Intro','The first half of your riff, getting louder and ending on the 5, so your riff comes in like the answer. Put before my riff puts it at the start and moves your riff, its marks and its percussion later; Undo takes it back.'],
