@@ -353,11 +353,76 @@ function partTop(m,K,v){/* harmonics ring high too: they count as the riff's top
  if(tk===1&&nChords<2)return null;const add=placeVoice(base,voice,m.tune);if(tk===0&&new Set(add.map(a=>m.tune[a.s]+a.f)).size<2)return null;/* a line that never moves is not a melody */if(add.length<2&&!(tk===1&&add.length>=2)||add.length<voice.length*.6)return null;
  const labs=f?f.chords.filter(c=>c.t<m.L-EPS).map(c=>c.label).join(' | '):'';
  return {id:'part-top',name:'A melody on top',notes:base.concat(add).sort((a,b)=>a.t-b.t||a.s-b.s),ev:m.ev,why:`Your riff sits low, so the high strings are free for ${PART_TOP[tk][0]}: ${PART_TOP[tk][1]}${labs?' (over '+labs+')':''}. Picked with your fingers above the riff, it is a second voice that sings while the riff moves.`}}
+/* ---------- song parts from one riff (R9, v91): an intro to put before it, a pre-chorus, a chorus, a bridge and an outro to put after it, and the whole song with your riff as the verse ---------- */
+const fiveOf=K=>[mod(K.key+SC[K.mode][4])];
+const nBars=(len,m)=>{const b=Math.max(1,Math.round(len/m.bq));return b+' bar'+(b>1?'s':'')};
+const soft=(ev,vm)=>ev.map(e=>({...e,vm}));
+const STEPW={0:'as it is',1:'a step higher',2:'a 3rd higher',3:'a 4th higher',4:'a 5th higher',5:'a 6th higher',7:'an octave higher'};
+const INTRO_TAKES=['twice','slow','high'];
+function songIntro(m,K,v){const {L}=m,kind=pickV(INTRO_TAKES,v),half=L/2,f=fitLen(m.ev,half);if(!f.length)return null;
+ if(kind==='slow'){const aug=f.map(e=>({...e,t:e.t*2,d:e.d*2,hs:2})),out=land(aug,L,K,fiveOf(K),m).map((e,i,a)=>({...e,vm:.7+.3*i/Math.max(1,a.length-1)}));
+  return {id:'song-intro',name:'An intro',why:`The first half of your riff twice as slow, growing louder and ending on the 5, so your riff comes in like the answer. ${nBars(L,m)} to put before it.`,ev:out,len:L,before:true,phrase:L}}
+ if(kind==='high'&&!isLine(m))return null;
+ const n=clamp(Math.round(2*m.bq/half),2,4),len=n*half;let base=f;
+ if(kind==='high'){const hi=Math.max(...f.flatMap(e=>e.ps));if(hi+12>m.tune[5]+15)return null;base=f.map(e=>({...e,ps:e.ps.map(p=>p+12),src:(e.src||[]).map(q=>({...q,p:-1}))}))}
+ const out=[];for(let i=0;i<n;i++){let seg=base.map(e=>({...e}));if(i===n-1)seg=land(seg,half,K,fiveOf(K),m);out.push(...shift(soft(seg,.62+.38*i/(n-1)),i*half))}
+ return {id:'song-intro',name:'An intro',why:`The first half of your riff ${n===2?'twice':n+' times'}${kind==='high'?', an octave up,':''} getting louder, the last time ending on the 5, so your riff comes in like the answer. ${nBars(len,m)} to put before it.`,ev:out,len,before:true,phrase:half}}
+const PRE_TAKES=[[1,2],[2,4],[0,1]];
+function songPre(m,K,v){const {ev,L}=m,st=pickV(PRE_TAKES,v);
+ const A=st[0]?seqOK(ev,st[0],K,m,[]):{k:0,ev:ev.map(e=>({...e}))},B=seqOK(ev,st[1],K,m,[st[1]+1]);
+ let a=A.ev,b=land(B.ev,L,K,fiveOf(K),m);if(isLine(m)){const both=reg([...a,...shift(b,L)],m);a=both.filter(e=>e.t<L-EPS);b=shift(both.filter(e=>e.t>=L-EPS),-L)}
+ return {id:'song-pre',name:'A pre-chorus',why:`Your riff ${STEPW[A.k]||'moved'}, then ${STEPW[B.k]||'higher'}, the last time ending on the 5: it climbs and leaves you waiting, so the chorus lands. ${nBars(2*L,m)} to put after your riff.`,ev:[...soft(a,.85),...shift(b,L)],len:2*L,phrase:L}}
+const CHO_TAKES=[{k:2,long:true},{k:4,long:true},{k:3,long:true},{k:7,long:true},{k:2,long:false}];
+function bonesOf(ev,m,L){const beat=4/m.ts[1],k=ev.filter(e=>{const pos=e.t%m.bq;return pos<EPS||(m.ts[0]%2===0&&Math.abs(pos-m.bq/2)<EPS)||e.d>=beat-EPS});if(k.length<2||k.length>=ev.length)return null;return compact(k,m).map((e,i,a)=>({...e,d:(a[i+1]?a[i+1].t:L)-e.t,hits:[]}))}
+function songChorus(m,K,v){const {ev,L}=m;if(ev.some(isChord))return chordChorus(m,K,v);
+ const o=pickV(CHO_TAKES,v);let k=o.k,up=seq(ev,k,K);if(!tt(ev,m)&&tt(up,m)&&k!==7){const alt=seq(ev,k+1,K);if(!tt(alt,m)){up=alt;k++}}
+ if(Math.max(...up.map(top))>m.tune[5]+15)return null;let body=up;if(o.long){body=bonesOf(up,m,L);if(!body)return null}
+ /* a chorus sits higher than your riff */const avg=x=>x.reduce((q,e)=>q+top(e),0)/x.length;if(avg(body)<avg(ev)+1)return null;
+ const a=body.map(e=>({...e})),b=land(body.map(e=>({...e})),L,K,tonic(K),m);
+ return {id:'song-chorus',name:'A chorus',why:`Your riff ${STEPW[k]}${o.long?', only its main-beat notes, each held longer':', in its own rhythm'}, twice: the second time it lands on the 1. Higher and ${o.long?'broader':'brighter'} than the verse, so it lifts. ${nBars(2*L,m)} to put after your riff.`,ev:[...a,...shift(b,L)],len:2*L,phrase:L}}
+function chordChorus(m,K,v){const {ev,L}=m,beat=4/m.ts[1],kind=pickV(['beats','high'],v);
+ if(kind==='high'){const t=triadsUp(m);if(!t)return null;const b=land(t.ev.map(e=>({...e})),L,K,tonic(K),m);
+  return {id:'song-chorus',name:'A chorus',why:`Your chords as small triads high on the neck, twice, the second time landing on the 1 chord: brighter and lighter than the verse. ${nBars(2*L,m)} to put after your riff.`,ev:[...t.ev,...shift(b,L)],len:2*L,phrase:L}}
+ const out=[];ev.forEach(e=>{if(!isChord(e)||e.d<2*beat-EPS){out.push({...e});return}for(let t=0;t<e.d-EPS;t+=beat)out.push({...e,t:e.t+t,d:Math.min(beat,e.d-t),hits:t?[]:e.hits})});
+ if(out.length===ev.length)return null;const b=land(out.map(e=>({...e})),L,K,tonic(K),m);
+ return {id:'song-chorus',name:'A chorus',why:`Your chords struck on every beat instead of held, twice, the second time ending on the 1 chord: more drive than the verse. ${nBars(2*L,m)} to put after your riff.`,ev:[...out,...shift(b,L)],len:2*L,phrase:L}}
+const BRIDGE_TAKES=['rel','4','2'];
+function songBridge(m,K,v){const {ev,L}=m,kind=pickV(BRIDGE_TAKES,v),minor=K.mode==='minor',k=kind==='rel'?(minor?2:-2):kind==='4'?3:1;
+ let moved=seq(ev,k,K);if(isLine(m))moved=reg(moved,m);const out=land(moved.map(e=>({...e,t:e.t*2,d:e.d*2,hs:2})),2*L,K,fiveOf(K),m);
+ const area=kind==='rel'?(minor?'the ♭3 (the relative major, so it turns brighter)':'the 6 (the relative minor, so it turns darker)'):kind==='4'?'the 4':'the 2';
+ return {id:'song-bridge',name:'A bridge',why:`Your riff moved to ${area} and played twice as slow, ending on the 5 so the chorus can come back: somewhere new in the song that still belongs to it. ${nBars(2*L,m)}.`,ev:out,len:2*L,phrase:2*L}}
+/* the last note becomes the 1 chord, left ringing: your chord shape for chord riffs, a chord under the 1 for lines */
+function finalChord(e,K,m){if(isChord(e))return {...e};const p=top(e),th=SC[K.mode][2],T=m.tune;
+ /* the 1 on top if a 1 3 5 1 shape fits under it, else the 1 in the bass with the chord above it; always the root at the bottom, a shape the hand can hold */
+ const cands=[[p,p-5,p-12+th,p-12],[p+12,p+7,p+th,p],[p+12+th,p+12,p+7,p],[p+7,p+th,p],[p,p-5,p-12],[p+7,p]].filter(ps=>ps.every(x=>x>=T[0]&&x<=T[5]+15));
+ for(const ps of cands){const sh=placeShape(ps,[],T,4,new Set());if(!sh||sh.length!==ps.length)continue;const fr=sh.map(o=>o.f).filter(f=>f>0);if(fr.length&&Math.max(...fr)-Math.min(...fr)>3)continue;return {...e,ps,src:[],own:true,hits:[]}}
+ return {...e,ps:[p+7,p],src:[],own:true,hits:[]}}
+const OUTRO_TAKES=['rit','slow','fade'];
+function songOutro(m,K,v){const {ev,L}=m,kind=pickV(OUTRO_TAKES,v),bq=m.bq;let body,why;
+ if(kind==='fade'){const tc=tailCell(m);if(!tc)return null;body=[];for(let r=0;r<3;r++){let seg=tc.cell.map(e=>({...e}));if(r===2)seg=land(seg,tc.len,K,tonic(K),m);body.push(...shift(soft(seg,[.85,.65,.48][r]),r*tc.len))}
+  if(isLine(m))body=reg(body,m);why=`The last ${tc.n} notes of your riff three times, softer each time, the last time landing on the 1 chord and ringing out: the song fades away.`}
+ else{const a=(cadence(ev,L,K,tonic(K))||{ev}).ev;
+  if(kind==='slow'){body=a.map(e=>({...e,t:e.t*2,d:e.d*2,hs:2}));why='Your riff coming home to the 1, twice as slow, ending on the 1 chord left ringing: the song winds down.'}
+  else{/* a ritardando: the second half slows down more and more */const h=L/2,f=t=>t<=h?t:t+1.2*(t-h)*(t-h)/L;body=a.map(e=>{const t=f(e.t),d=Math.max(.06,f(e.t+e.d)-t);return {...e,t,d,hs:d/Math.max(e.d,.06)}});why='Your riff coming home to the 1, slowing down through its second half, ending on the 1 chord left ringing.'}}
+ if(!body.length)return null;const li=body.length-1,t=body[li].t,len=Math.ceil((t+bq-EPS)/bq)*bq;body[li]={...finalChord(body[li],K,m),d:len-t};
+ return {id:'song-outro',name:'An outro',why:`${why} ${nBars(len,m)} to end on.`,ev:body,len,ring:t,phrase:kind==='fade'?tailCell(m).len:L}}
+const FORMS=[['Intro','Verse','Pre-chorus','Chorus','Verse','Pre-chorus','Chorus','Bridge','Chorus','Outro'],['Intro','Verse','Chorus','Verse','Chorus','Outro'],['Intro','Verse','Chorus','Verse','Chorus','Bridge','Chorus','Outro']];
+const SONG_ID={Intro:'song-intro','Pre-chorus':'song-pre',Chorus:'song-chorus',Bridge:'song-bridge',Outro:'song-outro'};
+function pieceOf(id,m,K){const ent=OPTS.find(o=>o[1]===id);if(!ent)return null;const n=ent[2],v0=TK(m,id);for(let i=0;i<n;i++){const x=ent[3](m,K,(v0+i)%n);if(x)return x}return null}
+function songAll(m,K,v){const {L}=m,form=pickV(FORMS,v),reps=L<=2*m.bq+EPS?2:1,mine=riffNotes(m);
+ /* each part is fretted on its own, exactly as on its card; every verse is your riff exactly as you play it */
+ const cache={},notes=[],marks=[],riffAt=[],cuts=[],used=new Set();let t=0;
+ for(const name of form){let pn,len,ph=L;if(name==='Verse'){pn=[];for(let i=0;i<reps;i++){riffAt.push(t+i*L);pn.push(...mine.map(n=>({...n,x:{...n.x},t:+(n.t+i*L).toFixed(4)})))}len=reps*L}
+  else{const id=SONG_ID[name];if(cache[id]===undefined){const x=pieceOf(id,m,K);cache[id]=x?{notes:x.notes||ringOut(fret(x.ev,m,x.K||K),x.ring),len:x.len||L,ph:x.phrase||L}:null}const p=cache[id];if(!p)continue;used.add(name);pn=p.notes;len=p.len;ph=p.ph}
+  marks.push({t,text:name});notes.push(...pn.map(n=>({...n,x:{...n.x},t:+(n.t+t).toFixed(4)})));for(let x=ph;x<len-EPS;x+=ph)cuts.push(+(t+x).toFixed(4));t+=len}
+ if(used.size<2)return null;
+ return {id:'song-all',name:'The whole song',why:`${marks.map(x=>x.text).join(' · ')}. Your riff is the verse${reps>1?' (played twice)':''}; every other part is the take on its card, so ↻ on a card changes it here too. ${nBars(t,m)}, with the parts marked on the tab.`,notes,len:t,includes:true,song:true,marks,riffAt,cuts}}
 const OPTS=[['answer','ans-home',HOME_TAKES.length,ansHome],['answer','ans-down',6,ansDown],['answer','ans-up',6,ansUp],['answer','ans-mirror',3,ansMirror],['answer','ans-short',SHORT_TAKES.length,ansShort],['answer','ans-tail',TAIL_TAKES.length,ansTail],['answer','ans-echo',ECHO_TAKES.length,ansEcho],
  ['vary','var-end',4,varEnd],['vary','var-push',3,varPush],['vary','var-rhythm',5,varRhythm],['vary','var-notes',4,varNotes],['vary','var-orn',3,varOrn],['vary','var-bones',3,varBones],['vary','var-step',4,varStep],['vary','var-slow',1,varSlow],['vary','var-oct',1,varOct],
  ['section','sec-period',HOME_TAKES.length,secPeriod],['section','sec-sentence',SENT_TAKES.length,secSentence],['section','sec-build',BUILD_TAKES.length,secBuild],['section','sec-aaba',4,secAABA],['section','sec-b',4,secB],['section','sec-gaps',2,secGaps],
  ['mood','mood-4',2,(m,K,v)=>moodMove(m,K,v,5)],['mood','mood-5',2,(m,K,v)=>moodMove(m,K,v,7)],['mood','mood-rel',1,moodRel],['mood','mood-par',1,modeGen('mood-par')],['mood','mood-dor',1,modeGen('mood-dor')],['mood','mood-mix',1,modeGen('mood-mix')],['mood','mood-lyd',1,modeGen('mood-lyd')],['mood','mood-phr',1,modeGen('mood-phr')],['mood','mood-harm',1,modeGen('mood-harm')],
- ['part','part-harm',PART_HARM.length,partHarm],['part','part-bass',PART_BASS.length,partBass],['part','part-drone',PART_DRONE.length,partDrone],['part','part-top',PART_TOP.length,partTop]];
+ ['part','part-harm',PART_HARM.length,partHarm],['part','part-bass',PART_BASS.length,partBass],['part','part-drone',PART_DRONE.length,partDrone],['part','part-top',PART_TOP.length,partTop],
+ ['song','song-intro',INTRO_TAKES.length,songIntro],['song','song-pre',PRE_TAKES.length,songPre],['song','song-chorus',CHO_TAKES.length,songChorus],['song','song-bridge',BRIDGE_TAKES.length,songBridge],['song','song-outro',OUTRO_TAKES.length,songOutro],['song','song-all',FORMS.length,songAll]];
 function answers(m,K){cadence.bq=m.bq;cadence.ts=m.ts;return OPTS.filter(o=>o[0]==='answer').map(o=>o[3](m,K,TK(m,o[1]))).filter(Boolean)}
 function variations(m,K){return OPTS.filter(o=>o[0]==='vary').map(o=>o[3](m,K,TK(m,o[1]==='var-oct'?'var-octup':o[1]))).filter(Boolean)}
 function sections(m,K){cadence.bq=m.bq;cadence.ts=m.ts;return OPTS.filter(o=>o[0]==='section').map(o=>o[3](m,K,TK(m,o[1]))).filter(Boolean)}
@@ -419,22 +484,32 @@ function motif(c){const E=eventsOf(c);if(!E)return null;const R=W.GuitarLabRiff,
 const srcSig=(c,m)=>JSON.stringify((c.notes||[]).filter(n=>!isHit(n)).map(n=>[n.s,n.f,+(n.t-m.t0).toFixed(3)]).sort());
 const pSig=notes=>JSON.stringify(notes.filter(q=>!isHit(q)).map(q=>[q.s,q.f,+q.t.toFixed(3)]).sort());
 const sigOf=notes=>JSON.stringify(notes.map(q=>[q.s,q.f,+q.t.toFixed(3)]));
+/* the last chord of an outro rings out, strummed (v91) */
+function ringOut(notes,t){if(t==null)return notes;notes.forEach(n=>{if(n.t>=t-1e-3&&!(n.x&&(n.x.dead||n.x.perc)))n.x={...n.x,lr:true,strum:'down'}});return notes}
 /* every option once, at the take asked for in o.takes ({id: v}); a take that repeats your riff or another card moves on to the next take (v75) */
 function develop(c,o={}){const m=motif(c);if(!m)return null;const K=o.key!=null?{key:+o.key,mode:o.mode||m.K.mode}:m.K;m.takes=o.takes||{};cadence.bq=m.bq;cadence.ts=m.ts;
  const src=srcSig(c,m),seen=new Set(),items=[];
- for(const [g,id,n,gen] of OPTS){const v0=TK(m,id);for(let i=0;i<n;i++){const v=(v0+i)%n,x=gen(m,K,v);if(!x)continue;const notes=x.notes||fret(x.ev,m,x.K||K);if(!notes.length)continue;const sig=sigOf(notes);
-   if(seen.has(g+sig)||(pSig(notes)===src&&g!=='section'))continue;seen.add(g+sig);const {ev,...rest}=x;items.push({...rest,group:g,len:x.len||m.L,includes:g==='section'||g==='part',part:g==='part',notes,v,n,sig});break}}
+ for(const [g,id,n,gen] of OPTS){const v0=TK(m,id);for(let i=0;i<n;i++){const v=(v0+i)%n,x=gen(m,K,v);if(!x)continue;const notes=x.notes||ringOut(fret(x.ev,m,x.K||K),x.ring);if(!notes.length)continue;const sig=sigOf(notes);
+   if(seen.has(g+sig)||(pSig(notes)===src&&g!=='section'))continue;seen.add(g+sig);const {ev,...rest}=x;items.push({...rest,group:g,len:x.len||m.L,includes:x.includes!=null?!!x.includes:g==='section'||g==='part',part:g==='part',notes,v,n,sig});break}}
  return {m,K,L:m.L,items}}
 /* all the different takes of one option, in order (for ↻ Another): each {…item, v, sig} */
-function takesOf(c,id,o={}){const m=motif(c);if(!m)return [];const K=o.key!=null?{key:+o.key,mode:o.mode||m.K.mode}:m.K;cadence.bq=m.bq;cadence.ts=m.ts;
+function takesOf(c,id,o={}){const m=motif(c);if(!m)return [];const K=o.key!=null?{key:+o.key,mode:o.mode||m.K.mode}:m.K;m.takes=o.takes||{};cadence.bq=m.bq;cadence.ts=m.ts;
  const ent=OPTS.find(x=>x[1]===id||(x[1]==='var-oct'&&/^var-oct/.test(id)));if(!ent)return [];const [g,,n,gen]=ent,src=srcSig(c,m),seen=new Set(),out=[];
- for(let v=0;v<n;v++){const x=gen(m,K,v);if(!x)continue;const notes=x.notes||fret(x.ev,m,x.K||K);if(!notes.length)continue;const sig=sigOf(notes);if(seen.has(sig)||(pSig(notes)===src&&g!=='section'))continue;seen.add(sig);const {ev,...rest}=x;out.push({...rest,group:g,len:x.len||m.L,includes:g==='section'||g==='part',part:g==='part',notes,v,n,sig})}
+ for(let v=0;v<n;v++){const x=gen(m,K,v);if(!x)continue;const notes=x.notes||ringOut(fret(x.ev,m,x.K||K),x.ring);if(!notes.length)continue;const sig=sigOf(notes);if(seen.has(sig)||(pSig(notes)===src&&g!=='section'))continue;seen.add(sig);const {ev,...rest}=x;out.push({...rest,group:g,len:x.len||m.L,includes:x.includes!=null?!!x.includes:g==='section'||g==='part',part:g==='part',notes,v,n,sig})}
  return out}
 /* the riff + an item, as one creation (an answer or a variation goes after the riff; a section replaces it) */
-function build(c,item,o={}){const m=o.m||motif(c);if(!m||!item)return null;const off=item.includes?0:m.L;const mine=item.includes?[]:(c.notes||[]).map(n=>({...n,t:+(n.t-m.t0).toFixed(4)}));
- const add=item.notes.map((n,k)=>({id:'d'+Date.now().toString(36)+k,s:n.s,f:n.f,t:+(n.t+off).toFixed(4),d:n.d,v:n.v,x:{...n.x}}));const total=off+item.len;
- const marks=(c.marks||[]).filter(mk=>mk.lane!=='chord'||item.includes===false||item.part).map(mk=>({...mk,t:+(mk.t-m.t0).toFixed(4)})).filter(mk=>mk.t<total);
- return {...JSON.parse(JSON.stringify(c)),id:undefined,name:String(o.name||`${c.name||'My riff'} · ${item.name.toLowerCase()}`).slice(0,80),notes:mine.concat(add),marks:marks.concat(item.includes?[{lane:'section',t:0,text:item.name}]:[{lane:'section',t:off,text:item.name}]),bars:Math.max(+c.bars||0,Math.round(total/m.bq))}}
+function build(c,item,o={}){const m=o.m||motif(c);if(!m||!item)return null;const alone=!!o.alone,before=!!item.before&&!alone,riffOff=before?item.len:0,off=alone||item.includes||before?0:m.L;
+ const mine=alone||item.includes?[]:(c.notes||[]).map(n=>({...n,t:+(n.t-m.t0+riffOff).toFixed(4)}));
+ const add=item.notes.map((n,k)=>({id:'d'+Date.now().toString(36)+k,s:n.s,f:n.f,t:+(n.t+off).toFixed(4),d:n.d,v:n.v,x:{...n.x}}));const total=alone?item.len:(item.includes?0:m.L)+item.len;
+ const own=(c.marks||[]).map(mk=>({...mk,t:+(mk.t-m.t0).toFixed(4)}));let marks;
+ if(alone)marks=[{lane:'section',t:0,text:item.name}];
+ /* the whole song (v91): its parts marked, your lyrics and chord names under every verse */
+ else if(item.song)marks=(item.marks||[]).map(x=>({lane:'section',t:+x.t.toFixed(4),text:x.text})).concat(...(item.riffAt||[]).map(at=>own.filter(mk=>mk.lane!=='section'&&mk.t>=-1e-4&&mk.t<m.L-1e-4).map(mk=>({...mk,id:undefined,t:+(mk.t+at).toFixed(4)}))));
+ else{marks=own.filter(mk=>mk.lane!=='chord'||item.includes===false||item.part).map(mk=>({...mk,t:+(mk.t+riffOff).toFixed(4)})).filter(mk=>mk.t<total);marks=marks.concat(item.includes?[{lane:'section',t:0,text:item.name}]:[{lane:'section',t:off,text:item.name}]);
+  if(before&&!own.some(mk=>mk.lane==='section'&&Math.abs(mk.t)<1e-3))marks.push({lane:'section',t:+riffOff.toFixed(4),text:'Your riff'})}
+ /* your percussion row goes where your riff goes */const rp=(c.perc||[]).map(h=>({...h,t:+(h.t-m.t0).toFixed(4)}));
+ const perc=alone?[]:item.song?[].concat(...(item.riffAt||[]).map((at,i)=>rp.filter(h=>h.t>=-1e-4&&h.t<m.L-1e-4).map(h=>({...h,id:h.id+'s'+i,t:+(h.t+at).toFixed(4)})))):rp.map(h=>({...h,t:+(h.t+riffOff).toFixed(4)}));
+ return {...JSON.parse(JSON.stringify(c)),id:undefined,name:String(o.name||`${c.name||'My riff'} · ${item.name.toLowerCase()}`).slice(0,80),notes:mine.concat(add),marks,perc,bars:Math.max(alone?0:+c.bars||0,Math.ceil(total/m.bq-1e-6))}}
 /* pitch-only version for the Melody harmonizer: ev [{t,len,m}] in its key */
 function developPitches(list,o){const K={key:mod(o.key),mode:o.mode==='minor'?'minor':'major'},bq=o.bar||4,ts=o.ts||[4,4];const ev=list.map(e=>({t:e.t,d:e.len,ps:[e.m],src:[{p:e.m,s:0,f:0,x:{}}]})).sort((a,b)=>a.t-b.t);if(ev.length<2)return [];
  const t0=ev[0].t;ev.forEach(e=>e.t-=t0);const last=Math.max(...ev.map(e=>e.t)),L=Math.max(1,Math.ceil((last+.01)/bq))*bq,m={ev,L,ts,bq,tune:STD,mean:ev.reduce((a,e)=>a+e.ps[0],0)/ev.length};cadence.bq=bq;cadence.ts=ts;

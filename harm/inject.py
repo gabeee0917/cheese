@@ -89,7 +89,13 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-04c',date:'4 Dec 2026',title:'Fingerstyle percussion and index brushes in the Riff Vault',items:[
+s=s.replace(a,a+""" {v:'2026-12-04d',date:'4 Dec 2026',title:'Song parts from your riff',items:[
+  ['Song parts','Riff Vault, Turn into, has a new Song parts tab: an intro, a pre-chorus, a chorus, a bridge and an outro, all grown from your riff, each with a reason and more takes on the circle arrow.'],
+  ['Intro','The first half of your riff, getting louder and ending on the 5, so your riff comes in like the answer. Put before my riff puts it at the start and moves your riff, its marks and its percussion later; Undo takes it back.'],
+  ['Pre-chorus and chorus','The pre-chorus climbs and stops on the 5. The chorus is your riff higher up with longer notes, landing on the 1. Chord riffs get your chords struck on every beat, or small triads high on the neck.'],
+  ['Bridge and outro','The bridge moves your riff to the 6 (or the relative major in a minor key), the 4 or the 2, twice as slow, ending on the 5. The outro slows down and ends on the 1 chord, strummed and left ringing.'],
+  ['The whole song','Intro, verse, pre-chorus, chorus, verse, chorus, bridge, chorus, outro, with your riff as every verse exactly as you play it. The circle arrow tries a shorter form. Save as a new song sketch keeps your riff as it is and saves the song with its parts marked on the tab.']]},
+ {v:'2026-12-04c',date:'4 Dec 2026',title:'Fingerstyle percussion and index brushes in the Riff Vault',items:[
   ['Perc. row','A new row sits under the tab. Tap it to add a thumb slap. Tap a hit to make it a palm hit or a body knock, set how hard it is, hear it, copy it to the same spot in every bar, or delete it. Drag a hit to move it.'],
   ['Index brush','Techniques has a new Fingerstyle group. Select one note or a whole chord and press Index brush down or up. The notes roll quickly in that direction with a light nail click, and the tab shows an arrow marked i.'],
   ['Percussive hit','The percussive hit on a string moved into the Fingerstyle group, so all your fingerstyle marks are in one place.'],
