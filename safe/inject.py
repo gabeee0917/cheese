@@ -46,7 +46,9 @@ function glMergeSaved(k,cur,inc){let a,b;try{a=JSON.parse(cur);b=JSON.parse(inc)
   'guitarlab-voicings-v1':()=>both(()=>{const o={...a};for(const [ck,l] of Object.entries(b))o[ck]=uni(a[ck]||[],l);return o}),
   'guitarlab-hz-versions':()=>list(v=>v&&v.name+'|'+v.at),
   'guitarlab-chord-types-v1':()=>both(()=>({...b,...a})),
-  'guitarlab-riff-kept-v1':()=>both(()=>{const o={...a};for(const [r,l] of Object.entries(b))o[r]=uni(Array.isArray(a[r])?a[r]:[],l,x=>x&&x.k);return o})};
+  'guitarlab-riff-kept-v1':()=>both(()=>{const o={...a};for(const [r,l] of Object.entries(b))o[r]=uni(Array.isArray(a[r])?a[r]:[],l,x=>x&&x.k);return o}),
+  /* Theory Quizzer: your own modes from the backup join the ones here (Dec 2026) */
+  'gooby.progress.v1':()=>both(()=>obj(b.settings)&&Array.isArray(b.settings.modes)&&b.settings.modes.length?{...a,settings:{...(obj(a.settings)?a.settings:{}),modes:uni(obj(a.settings)&&Array.isArray(a.settings.modes)?a.settings.modes:[],b.settings.modes)}}:a)};
  for(const k2 of ['guitarlab-hz-saves','guitarlab-fill-grips-v1','guitarlab-fill-recipes-v1','guitarlab-pro-phrases-v1','guitarlab-tunings'])R[k2]=()=>list();
  const f=R[k];if(!f)return null;const m=f();if(m==null)return null;const out=JSON.stringify(m);return out===cur?null:out}
 """

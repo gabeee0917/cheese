@@ -89,7 +89,12 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-05a',date:'5 Dec 2026',title:'Song parts, rechecked',items:[
+s=s.replace(a,a+""" {v:'2026-12-05b',date:'5 Dec 2026',title:'Theory Quizzer: your own modes',items:[
+  ['Make a mode','On the Quiz tab, + Make your own mode (under All, Intervals, Keys and Chords) opens Settings, My modes. Name it, start from Intervals, Keys, Chords, a preset or the drills you have on, then switch drills on or off group by group.'],
+  ['Its difficulty','A mode can keep its own difficulty (Easy, Medium, Hard, God or your Custom dials), or Any to use whatever you have picked.'],
+  ['Saved','Save mode keeps it with your quiz progress, so it is still there after reloading and goes into your full backup. Save and start goes straight to it.'],
+  ['Change or delete','Use, Edit and Delete sit next to each mode in Settings. Delete asks first, and Bring it back undoes it.']]},
+ {v:'2026-12-05a',date:'5 Dec 2026',title:'Song parts, rechecked',items:[
   ['Choruses for riffs like the F spread one','A line with a chord or two in it now gets a real chorus: the whole riff lifted, your spread shape moved up with it and the hammer-on kept, landing on the 1. Before, it only held the same high chord four times.'],
   ['Landing on the real 1 chord','When an idea ends on a chord that is upside down (a small triad high on the neck, for example), the chord itself now lands on the 1 chord, not a chord that only has the 1 in the bass. High-triad choruses end on the 1 chord in root position.'],
   ['Parts lead into the next one','The intro, the pre-chorus and the bridge now pick the 5 they end on close to where the next part starts, so the joins in the whole song are smoother.']]},

@@ -79,7 +79,21 @@ rep('        <div class="q-clock" id="qClock" hidden><i id="qClockFill"></i></di
     '        <div class="q-clock" id="qClock" hidden><i id="qClockFill"></i></div>\n      </div>\n      </div><div class="gl-col gl-b">\n      <div id="inputArea">')
 rep('      <div class="review" id="review" hidden></div>\n      </div>\n    </section>',
     '      <div class="review" id="review" hidden></div>\n      </div></div></div>\n    </section>')
-QUIZ = wrap('quiz', box['s'])
+# My modes (Dec 2026): your own sections beside All, Intervals, Keys and Chords, made and saved in Settings
+rep("    section: 'all',\n    cfams:", "    section: 'all',\n    modes: [],\n    cfams:")
+rep("  /* ---------- Views ---------- */", rd('quiz-modes.js') + "  /* ---------- Views ---------- */")
+rep("const curSection = () => SECTIONS[S.settings.section] || null;", "const curSection = () => SECTIONS[S.settings.section] || myModeSection();")
+rep("    const on = ids.filter(id => S.settings.drills[id]);\n    return on.length ? on : ids;", "    const on = sec.mine ? ids : ids.filter(id => S.settings.drills[id]);\n    return on.length ? on : ids;")
+rep("    box.append(seg);\n    if (S.settings.section !== 'chords') return;", "    box.append(seg);\n    box.append(myModesRow());\n    if (S.settings.section !== 'chords') return;")
+rep("    if (S.settings.section === id || !SECTION_IDS.includes(id)) return;\n    S.settings.section = id;\n",
+    "    if (S.settings.section === id || !isSectionId(id)) return;\n    S.settings.section = id;\n"
+    "    const mm = myMode();\n    if (mm && mm.level && mm.level !== S.settings.level) { S.settings.level = mm.level; buildKeyBag(); buildTypeBag(); renderLevelChip(); refreshCustom(); }\n")
+rep("    if (SECTION_IDS.includes(d.section)) s.section = d.section;",
+    "    s.modes = sanitizeModes(d.modes);\n    if (SECTION_IDS.includes(d.section) || (typeof d.section === 'string' && d.section.startsWith(MY) && s.modes.some(m => MY + m.id === d.section))) s.section = d.section;\n    const mm0 = s.modes.find(m => MY + m.id === s.section);\n    if (mm0 && mm0.level) s.level = mm0.level;")
+rep("    v.append(g0);\n    timerSettings(v);", "    v.append(g0);\n    myModesSettings(v);\n    timerSettings(v);")
+# your modes also show once your saved progress has loaded
+rep("    refreshCustom();\n  }\n  function touched() {", "    refreshCustom();\n    renderModeList();\n  }\n  function touched() {")
+QUIZ = wrap('quiz', box['s'], rd('quiz-modes.css'))
 
 # ---------- Key Chain ----------
 box, rep = patcher(rd('src/keychain.orig.html'))
@@ -164,7 +178,7 @@ rep("const ALIAS={progGen:", "const ALIAS={earStudio:'ear studio ear trainer ear
 rep("['overview','Home',['Home has a goal card for each tool;",
     "['earStudio','Ear studio',['Train asks degrees, chords, progressions and moves in a key, one run per key, with Chord and Note references you can tap any time, a keypad, out-loud answers and the AI checker.','Warm-up takes one key slowly with nothing counted; Pitch names a note cold, against the clock if you like.','Sing → Sing test: sing degrees against a root you can hear (► Root or the drone). Sing → Melody checker: random degrees such as 2 4 3 or 5 6 7 1 4 with no root played; the first note you hold sets the key, and every note after it is graded in cents, with each move (↑ m3, ↓ m2) marked in or out of tune. Options choose the degrees, how many notes, whether you hear the first note, how wide the leaps are and whether each note is judged from the one before or from your first note.','Sounds: every interval and key to tap through, and the Soundboard with its drone, chords, echo game, slides and saved tunes (export as MIDI).','Stats and Settings keep your progress and choices in this browser. The mic needs the site opened from GitHub Pages; inside the Claude app, Check without mic works.']],\n"
     "  ['keyChain','Key Chain',['A key and a progression in scale degrees (names optional). Next progression gives another in the same key; Back undoes.','Modulate to lists three keys with a way to get there: pivot chord, dominant approach, 2–5–1, truck driver, direct jump, plagal, sus, sequence, pedal point, common tone, chromatic slide, relative and parallel switches, plus colour and advanced moves (dominant chain, backdoor, borrowed pivot, tritone sub, deceptive turn, diminished, augmented, augmented 6th and Neapolitan pivots).','Show examples writes the bridge chords for these exact keys. Settings choose minor keys, chromatic chords, advanced moves and chord names; Progression styles skip whole styles.','Keys: Space or → next progression, 1 2 3 take a move, K a random one, S shuffle, E examples, ← back. Voice commands work where the browser allows the mic.']],\n"
-    "  ['theoryQuiz','Theory Quizzer',['Theory Quizzer is the key fluency quiz that was called Gooby Goober. Pick Easy, Medium, Hard, God mode or Custom; Quick-fire puts every question on a clock.','Sections: All, Intervals, Keys or Chords, and chord-type chips choose what comes up. Answer by tapping or typing, and use Working to jot your reasoning: the checker reads it.','Explore shows any key: signature, relative and parallel, every chord in the key, borrowed colours, secondary dominants, the neck, the CAGED chain, modes and common progressions.','Stats shows a heat map of your keys; Settings has the drills, presets, backup and her voice.']],\n"
+    "  ['theoryQuiz','Theory Quizzer',['Theory Quizzer is the key fluency quiz that was called Gooby Goober. Pick Easy, Medium, Hard, God mode or Custom; Quick-fire puts every question on a clock.','Sections: All, Intervals, Keys or Chords, or a mode of your own (make and save them in Settings, My modes), and chord-type chips choose what comes up. Answer by tapping or typing, and use Working to jot your reasoning: the checker reads it.','Explore shows any key: signature, relative and parallel, every chord in the key, borrowed colours, secondary dominants, the neck, the CAGED chain, modes and common progressions.','Stats shows a heat map of your keys; Settings has the drills, presets, backup and her voice.']],\n"
     "  ['overview','Home',['Home has a goal card for each tool;")
 
 # 5 practice library: the pages, the ideas, and opening a part of a tool from Set it up
