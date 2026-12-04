@@ -30,6 +30,9 @@ const {chromium}=require('playwright');let fails=0;const ok=(c,m)=>{console.log(
  ok(r.br5===r.brN,`bridges end on the 5, ready to go back (${r.br5}/${r.brN})`);
  ok(r.outChord===r.outN&&r.outRing===r.outN,`outros end on the 1 chord (${r.outChord}/${r.outN}), struck and left ringing (${r.outRing}/${r.outN})`);
  ok(r.allMarks===r.allN&&r.verseN>0&&r.verseKept===r.verseN,`the whole song marks its parts (${r.allMarks}/${r.allN}) and every verse is the riff exactly (${r.verseKept}/${r.verseN})`);
+ /* v92: a line with a chord or two in it (the F spread riff) gets a lifted line for its chorus, its spread shape moved up, not the same held chord over and over */
+ const hc=await p.evaluate(()=>{const c=GL_RIFF_CORPUS.find(x=>x.tag==='his'),r=GuitarLabMotif.develop(c),it=r.items.find(x=>x.id==='song-chorus'),T=r.m.tune,g={};it.notes.forEach(n=>{const k=n.t.toFixed(3);(g[k]=g[k]||[]).push(T[n.s]+n.f)});const ev=Object.values(g);return {n:ev.length,chords:ev.filter(x=>x.length>=3).length,singles:ev.filter(x=>x.length===1).length,shapes:new Set(ev.filter(x=>x.length>=3).map(x=>x.sort().join())).size,why:it.why}});
+ ok(hc.n>=10&&hc.chords>=2&&hc.singles>=6,`a riff like the F spread one: its chorus lifts the whole line, spread shape included (${hc.n} moments: ${hc.chords} chords, ${hc.singles} single notes) · ${hc.why.slice(0,60)}`);
  ok(!r.bad.length,'nothing off: '+[...new Set(r.bad)].slice(0,14).join(' | '));await p.close()}
 // 2 the panel
 for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newContext({viewport:{width:w,height:h}});const p=await ctx.newPage();

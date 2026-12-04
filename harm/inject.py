@@ -89,7 +89,11 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-04d',date:'4 Dec 2026',title:'Song parts from your riff',items:[
+s=s.replace(a,a+""" {v:'2026-12-05a',date:'5 Dec 2026',title:'Song parts, rechecked',items:[
+  ['Choruses for riffs like the F spread one','A line with a chord or two in it now gets a real chorus: the whole riff lifted, your spread shape moved up with it and the hammer-on kept, landing on the 1. Before, it only held the same high chord four times.'],
+  ['Landing on the real 1 chord','When an idea ends on a chord that is upside down (a small triad high on the neck, for example), the chord itself now lands on the 1 chord, not a chord that only has the 1 in the bass. High-triad choruses end on the 1 chord in root position.'],
+  ['Parts lead into the next one','The intro, the pre-chorus and the bridge now pick the 5 they end on close to where the next part starts, so the joins in the whole song are smoother.']]},
+ {v:'2026-12-04d',date:'4 Dec 2026',title:'Song parts from your riff',items:[
   ['Song parts','Riff Vault, Turn into, has a new Song parts tab: an intro, a pre-chorus, a chorus, a bridge and an outro, all grown from your riff, each with a reason and more takes on the circle arrow.'],
   ['Intro','The first half of your riff, getting louder and ending on the 5, so your riff comes in like the answer. Put before my riff puts it at the start and moves your riff, its marks and its percussion later; Undo takes it back.'],
   ['Pre-chorus and chorus','The pre-chorus climbs and stops on the 5. The chorus is your riff higher up with longer notes, landing on the 1. Chord riffs get your chords struck on every beat, or small triads high on the neck.'],
