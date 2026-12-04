@@ -73,8 +73,8 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
  await open(ids[1]);const msg=await H(()=>document.querySelector('#rvTurnHost .rtLead')?.textContent||'');
  ok((await cards()).length===0&&/already fills the strings/.test(msg),`${nm}: strummed chords → “${msg.slice(0,80)}…”`);
  await open(ids[2]);const hc=await cards();ok(hc.length===1&&hc[0].name==='A melody on top'&&/high strings are free/.test(hc[0].why),`${nm}: your F spread riff → ${hc.map(c=>c.name).join(' · ')}: “${(hc[0]||{}).why?.slice(0,90)}…”`);
- const tabsFit=await H(()=>{const t=[...document.querySelectorAll('#rvTurnHost .rtTab')];return t.length===6&&t.every(x=>x.scrollWidth<=x.clientWidth+1)});
- ok(tabsFit&&!await H(()=>document.documentElement.scrollWidth>innerWidth+1),`${nm}: six tabs, none squeezed, no sideways scroll`);
+ const tabsFit=await H(()=>{const t=[...document.querySelectorAll('#rvTurnHost .rtTab')];return t.length===7&&t.every(x=>x.scrollWidth<=x.clientWidth+1)});/* v91: + Song parts */
+ ok(tabsFit&&!await H(()=>document.documentElement.scrollWidth>innerWidth+1),`${nm}: seven tabs, none squeezed, no sideways scroll`);
  await open(ids[0]);await H(()=>document.querySelector('#rvTurnHost .rtTabs').scrollIntoView({block:'start'}));await p.waitForTimeout(200);await p.screenshot({path:OUT+'/pt1-'+nm+'.png'});await ctx.close()}
 ok(!errs.length,'no errors'+(errs.length?' · '+errs.slice(0,4).join(' | '):''));
 console.log(fails?'ERRORS: '+fails:'ERRORS: none');await b.close()})();
