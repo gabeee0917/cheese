@@ -89,7 +89,12 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-05b',date:'5 Dec 2026',title:'Theory Quizzer: your own modes',items:[
+s=s.replace(a,a+""" {v:'2026-12-05c',date:'5 Dec 2026',title:'A fill into the repeat',items:[
+  ['Fills where your riff loops','Riff Vault, Turn into, Build a section has A fill into the repeat: your riff twice, and the first time its last beat or two become a short lick that leads back into its first note, so the repeat is pulled in rather than just starting again.'],
+  ['Four kinds','A quick run up or down the scale, a line that comes from above and slips in from a half step below, or a climb through the 5 chord. The first one you see is the one that joins your last note most smoothly; the circle arrow tries the others.'],
+  ['Chord riffs','For strummed chords: the 5 of your first chord struck on the last beat (so the repeat lands like 5 to 1), or the bass walking up or down into it.'],
+  ['Under the hand','Each run is fingered in one place, near where your hand is and where your riff starts again. Use as my riff puts it on your tab; Undo takes it back.']]},
+ {v:'2026-12-05b',date:'5 Dec 2026',title:'Theory Quizzer: your own modes',items:[
   ['Make a mode','On the Quiz tab, + Make your own mode (under All, Intervals, Keys and Chords) opens Settings, My modes. Name it, start from Intervals, Keys, Chords, a preset or the drills you have on, then switch drills on or off group by group.'],
   ['Its difficulty','A mode can keep its own difficulty (Easy, Medium, Hard, God or your Custom dials), or Any to use whatever you have picked.'],
   ['Saved','Save mode keeps it with your quiz progress, so it is still there after reloading and goes into your full backup. Save and start goes straight to it.'],

@@ -29,7 +29,9 @@ const R=await p.evaluate(()=>{const D=window.GuitarLabMotif,RT=window.GuitarLabR
    // key: notes outside the riff's own notes and the key
    const powUpper=n=>{const g=byT[n.t].map(P),lb=Math.min(...g);return g.length>=2&&g.every(p=>[0,7,12,19,24].includes(p-lb))&&P(n)>lb};/* a power chord's 5th is always a perfect 5th */
    /* Key & mode ideas (v84) are checked against their own key or mode; a moved riff against its moved notes */const KK=it.K&&Array.isArray(it.K.steps)?it.K:null,inK=pc=>KK?KK.steps.includes(mod(pc-KK.key)):inKey(pc),rp=KK&&/^mood-[45]$/.test(it.id)?new Set([...riffPcs].map(pc=>mod(pc+KK.key-K.key))):riffPcs;
-   const out1=ns.filter(n=>!inK(P(n))&&!rp.has(mod(P(n)))&&!powUpper(n)).length;if(out1)iss.push(`${out1} note(s) outside key and riff`);
+   /* a short note that slides a half step into the very next note is an approach note (the fill's chromatic step, a minor key's leading tone), not a wrong note (v94) */
+   const approach=n=>{if(n.d>1.01)return false;const nx=ns.filter(q=>q.t>n.t+1e-3);if(!nx.length)return false;const t1=Math.min(...nx.map(q=>q.t));return nx.some(q=>Math.abs(q.t-t1)<1e-3&&Math.abs(P(q)-P(n))===1)};
+   const out1=ns.filter(n=>!inK(P(n))&&!rp.has(mod(P(n)))&&!powUpper(n)&&!approach(n)).length;if(out1)iss.push(`${out1} note(s) outside key and riff`);
    // stacks kept: every event of the source with k notes should come out with k notes
    if(riffMaxStack>1&&it.group!=='vary'&&!['ans-short','ans-tail','ans-echo'].includes(it.id)){const maxOut=Math.max(...evs.map(e=>e.g.length));if(maxOut<Math.min(riffMaxStack,Math.max(3,riffMaxStack-1)))iss.push(`shapes thinned (${riffMaxStack}→${maxOut} notes)`)}
    // length and timing
