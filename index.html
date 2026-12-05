@@ -3613,7 +3613,7 @@ function panel(host,o={}){let hearNew=true;try{hearNew=localStorage.getItem('gui
  /* ---- Answer it / Vary it / Build a section ---- */
  const TABW=()=>({answer:`Ideas to play right after your riff. ▶ plays ${S.hearNew?'just the idea':'your riff, then the idea'}.`,vary:`Your riff, changed a little. ▶ plays ${S.hearNew?'just the variation':'yours, then the variation'}.`,section:`Longer parts grown from your riff (it’s inside them). ▶ plays ${S.hearNew?'what comes after your riff':'the whole part'}.`,mood:`Your riff moved to another key or turned into another mode: each card says which notes change and why it feels different. ▶ plays ${S.hearNew?'just the new version':'yours, then the new version'}.`,part:`A second voice your guitar plays with the riff, on free strings next to it: a harmony, a thumb bass or an open-string drone. Your riff stays exactly as it is. ▶ plays them together.`,song:`The other parts of a song, made from your riff: an intro to put before it, then a pre-chorus, a chorus, a bridge and an outro to put after it. The whole song puts them together with your riff as the verse. ▶ plays ${S.hearNew?'just the new part':'it with your riff'}.`});
  /* ▶ can skip your riff: play only what each idea adds (sec-b has no riff in it, so it always plays whole) */
- const skipFrom=(item,m)=>!S.hearNew||item.id==='sec-b'||item.part||item.song||item.before?0:m.L;/* an intro goes before your riff; the whole song plays whole (v91) *//* a part plays with the riff, so ▶ always plays them together */
+ const skipFrom=(item,m)=>!S.hearNew||item.id==='sec-b'||item.id==='sec-fill'||item.part||item.song||item.before?0:m.L;/* the fill sits at the end of the first time through, so it plays whole (v94) *//* an intro goes before your riff; the whole song plays whole (v91) *//* a part plays with the riff, so ▶ always plays them together */
  function newPart(cr,from,total,m){if(!cr||!from)return cr;const E=1e-4,sh=t=>+(t-from).toFixed(4);return {...cr,notes:cr.notes.filter(n=>n.t>=from-E).map(n=>({...n,t:sh(n.t)})),marks:(cr.marks||[]).filter(mk=>mk.t>=from-E).map(mk=>({...mk,t:sh(mk.t)})),bars:Math.max(1,Math.round((total-from)/m.bq))}}
  function hearSeg(){const ll=el('div','rtField');ll.append(el('span',null,'▶ plays'));const seg=el('div','rtSeg');seg.setAttribute('role','group');seg.setAttribute('aria-label','What ▶ plays');
   [[true,'Just the new part','Skip your riff and hear only what each idea adds'],[false,'With my riff','Hear your riff first, then the idea (sections play whole)']].forEach(([v,t,ti])=>{const b=btn(t,'rtSegBtn'+(S.hearNew===v?' on':''),()=>{if(S.hearNew===v)return;stop();S.hearNew=v;try{localStorage.setItem('guitarlab-riff-hear',v?'new':'all')}catch(e){}draw();say(v?'▶ now plays just the new part.':'▶ now plays your riff first, then the idea.')},ti);b.setAttribute('aria-pressed',String(S.hearNew===v));b.dataset.rthear=v?'new':'all';seg.append(b)});ll.append(seg);return ll}
@@ -4119,11 +4119,52 @@ function songAll(m,K,v){const {L}=m,form=pickV(FORMS,v),reps=L<=2*m.bq+EPS?2:1,m
   marks.push({t,text:name});notes.push(...pn.map(n=>({...n,x:{...n.x},t:+(n.t+t).toFixed(4)})));for(let x=ph;x<len-EPS;x+=ph)cuts.push(+(t+x).toFixed(4));t+=len}
  if(used.size<2)return null;
  return {id:'song-all',name:'The whole song',why:`${marks.map(x=>x.text).join(' · ')}. Your riff is the verse${reps>1?' (played twice)':''}; every other part is the take on its card, so ↻ on a card changes it here too. ${nBars(t,m)}, with the parts marked on the tab.`,notes,len:t,includes:true,song:true,marks,riffAt,cuts}}
+/* ---------- a fill into the repeat (R10, v94): where your riff loops, its last beat or two become a short lick that leads back into its first note ---------- */
+const FILL_TAKES=['up','down','around','five'],WALK_TAKES=['five','walkup','walkdown'];
+function fillStart(m){const {ev,L}=m,comp=m.ts[1]===8&&m.ts[0]%3===0,unit=comp?1.5:4/m.ts[1],last=ev[ev.length-1];
+ /* keep at least one beat of the last note; the fill takes up to two beats before the riff starts again */
+ let fs=last.t<=L-2*unit+EPS?Math.max(last.t+unit,L-2*unit):L-unit;const g=unit/2;fs=Math.ceil(fs/g-1e-6)*g;
+ return fs>EPS&&fs<L-EPS?{fs,unit,comp}:null}
+function fillLine(m,K,kind,fs,comp){const {ev,L}=m,F=top(ev[0]),fl=L-fs,n=comp?Math.max(2,Math.min(6,Math.round(fl/.5))):4,du=fl/n,S=k=>dia(F,k,K);let ps;
+ if(kind==='up')ps=Array.from({length:n},(_,i)=>S(i-n));
+ else if(kind==='down')ps=Array.from({length:n},(_,i)=>S(n-i));
+ else if(kind==='around'){ps=Array.from({length:n},(_,i)=>S(n-1-i));ps[n-1]=F-1}
+ else{/* the notes of the 5 chord with its 7th, climbing into the first note; in a minor key its 3rd (a half step under the 1) only when the line lands on the 1 or the ♭3 */const lead=K.mode!=='minor'||[0,3].includes(mod(F-K.key)),five=[7,lead?11:10,2,5].map(x=>mod(K.key+x));const cand=[];for(let p=F-1;p>=F-16&&cand.length<n;p--)if(five.includes(mod(p)))cand.push(p);if(cand.length<n)return null;ps=cand.reverse()}
+ if(ps.some(p=>p<m.tune[0]||p>m.tune[5]+15))return null;
+ return ps.map((p,i)=>({t:+(fs+i*du).toFixed(4),d:+du.toFixed(4),ps:[p],src:[],hits:[]}))}
+/* chord riffs: the 5 of the first chord (a major chord a 5th above its root), struck on each beat of the fill, with the riff's own strum */
+function fillFive(m,K,st){const {ev,L}=m,c=chordOf(ev[0].ps);if(!c)return null;const r5=mod(c.r+7);let b=Math.min(...ev[0].ps);let p=b-((b-r5)%12+12)%12;if(p<m.tune[0])p+=12;if(p>m.tune[0]+12)p-=12;if(p<m.tune[0])p+=12;
+ const ps=[p+16,p+12,p+7,p],last=fitLen(ev,st.fs).filter(isChord).slice(-1)[0],src=last?(last.src||[]).map(q=>({...q,p:-1})):[],out=[];
+ for(let t=st.fs;t<L-EPS;t+=st.unit)out.push({t:+t.toFixed(4),d:+Math.min(st.unit,L-t).toFixed(4),ps:ps.slice(),src,hits:[]});return out}
+function fillWalk(m,K,kind,fs){const {ev,L}=m,T=Math.min(...ev[0].ps),fl=L-fs,n=Math.max(2,Math.round(fl/(4/m.ts[1]/2))),du=fl/Math.min(n,4),k=Math.min(n,4),S=x=>dia(T,x,K);
+ const ps=kind==='walkup'?Array.from({length:k},(_,i)=>S(i-k)):Array.from({length:k},(_,i)=>S(k-i));if(ps.some(p=>p<m.tune[0]))return null;
+ return ps.map((p,i)=>({t:+(fs+i*du).toFixed(4),d:+du.toFixed(4),ps:[p],src:[],hits:[]}))}
+function secFill(m,K,v){const {ev,L}=m,chords=ev.filter(isChord).length*2>=ev.length,st=fillStart(m);if(!st)return null;
+ /* the first take goes the way that joins your riff's last note most smoothly */const lastBefore=fitLen(ev,st.fs).slice(-1)[0],lp=lastBefore?(chords?Math.min(...lastBefore.ps):top(lastBefore)):null,F0=chords?Math.min(...ev[0].ps):top(ev[0]);
+ const order=chords?(lp!=null&&lp>F0?['five','walkdown','walkup']:['five','walkup','walkdown']):(lp!=null&&lp>F0?['down','around','up','five']:['up','five','around','down']),kind=pickV(order,v);
+ if(chords&&v>=WALK_TAKES.length)return null;
+ const fill=chords?(kind==='five'?fillFive(m,K,st):fillWalk(m,K,kind,st.fs)):fillLine(m,K,kind,st.fs,st.comp);if(!fill)return null;
+ const first=[...fitLen(ev,st.fs),...fill],beats=Math.round((L-st.fs)/(4/m.ts[1])),span=st.comp||beats===1?'its last beat becomes':`its last ${beats} beats become`;
+ const how0={up:'a quick run up the scale into its first note',down:'a quick run down the scale onto its first note',around:'a line that comes at its first note from above, then slips in from a half step below',five:'a climb through the notes of the 5 chord (with its 7th) into its first note',
+  walkup:'the bass walking up the scale into the first chord',chordfive:'the chord that leads into your first chord (its 5), struck on the beat, so the repeat lands like 5 → 1',walkdown:'the bass walking down the scale into the first chord'},how=how0[chords&&kind==='five'?'chordfive':kind];
+ const all=[...first,...shift(ev.map(e=>({...e})),L)],notes=fingerFill(fret(all,m,K),m,st.fs,L);
+ return {id:'sec-fill',name:'A fill into the repeat',why:`Your riff twice. The first time, ${span} ${how}, so the repeat is pulled in rather than just starting again.`,notes,len:2*L,fillAt:st.fs}}
+/* the fill is fingered as one small run in one place: near where your hand is just before it, ending near where your riff starts (v94) */
+function fingerFill(notes,m,fs,L){const T=m.tune,fill=notes.filter(n=>n.t>=fs-1e-6&&n.t<L-1e-6&&!(n.x&&(n.x.dead||n.x.perc))).sort((a,b)=>a.t-b.t);if(fill.length<2||fill.some((n,i)=>i&&Math.abs(n.t-fill[i-1].t)<1e-3))return notes;/* single-note runs only; a struck chord keeps its shape */
+ const avg=a=>{const f=a.filter(n=>!(n.x&&(n.x.harm||n.x.dead||n.x.perc))).map(n=>n.f).filter(f=>f>0);return f.length?f.reduce((x,y)=>x+y,0)/f.length:null};const bef=notes.filter(n=>n.t<fs-1e-6&&n.t>=fs-2.01),aft=notes.filter(n=>Math.abs(n.t-L)<1e-3);const from=avg(bef)??avg(notes.filter(n=>n.t<fs))??3,to=avg(aft)??from;
+ /* strings taken by other notes that start inside the fill (a note ringing from before may be cut) */const busy=t=>new Set(notes.filter(n=>!fill.includes(n)&&n.t>=fs-1e-6&&n.t<t+1e-6&&n.t+n.d>t+1e-3).map(n=>n.s));
+ const C=fill.map(n=>{const p=T[n.s]+n.f,b=busy(n.t),o=[];for(let s2=0;s2<6;s2++){const f=p-T[s2];if(f>=0&&f<=17&&!b.has(s2))o.push({s:s2,f})}return o.length?o:[{s:n.s,f:n.f}]});
+ const step=(a,b)=>(a.f&&b.f?Math.abs(a.f-b.f)*1.1+Math.max(0,Math.abs(a.f-b.f)-3)*2:.6)+Math.abs(a.s-b.s)*.15,hi=c=>Math.max(0,c.f-12)*.5;
+ /* every way to finger the run (a few strings per note): smooth steps, close to where the hand is and to where the riff starts, and the whole run within a small span */
+ const C2=C.map(o=>o.slice().sort((a,b)=>Math.abs((a.f||from)-from)-Math.abs((b.f||from)-from)).slice(0,4));let best=null;const pick=[];
+ const go=i=>{if(i===C2.length){let k=(pick[0].f?Math.abs(pick[0].f-from)*.7:(from>5?2:.3));for(let q=0;q<pick.length;q++){k+=hi(pick[q]);if(q)k+=step(pick[q-1],pick[q])}const l=pick[pick.length-1];k+=l.f?Math.abs(l.f-to)*.4:(to>5?1:.2);const fr=pick.map(c=>c.f).filter(f=>f>0);if(fr.length)k+=Math.max(0,Math.max(...fr)-Math.min(...fr)-3)*3;if(!best||k<best.k)best={k,p:pick.slice()};return}for(const c of C2[i]){pick[i]=c;go(i+1)}};go(0);
+ best.p.forEach((c,i)=>{fill[i].s=c.s;fill[i].f=c.f});return notes}
 const OPTS=[['answer','ans-home',HOME_TAKES.length,ansHome],['answer','ans-down',6,ansDown],['answer','ans-up',6,ansUp],['answer','ans-mirror',3,ansMirror],['answer','ans-short',SHORT_TAKES.length,ansShort],['answer','ans-tail',TAIL_TAKES.length,ansTail],['answer','ans-echo',ECHO_TAKES.length,ansEcho],
  ['vary','var-end',4,varEnd],['vary','var-push',3,varPush],['vary','var-rhythm',5,varRhythm],['vary','var-notes',4,varNotes],['vary','var-orn',3,varOrn],['vary','var-bones',3,varBones],['vary','var-step',4,varStep],['vary','var-slow',1,varSlow],['vary','var-oct',1,varOct],
  ['section','sec-period',HOME_TAKES.length,secPeriod],['section','sec-sentence',SENT_TAKES.length,secSentence],['section','sec-build',BUILD_TAKES.length,secBuild],['section','sec-aaba',4,secAABA],['section','sec-b',4,secB],['section','sec-gaps',2,secGaps],
  ['mood','mood-4',2,(m,K,v)=>moodMove(m,K,v,5)],['mood','mood-5',2,(m,K,v)=>moodMove(m,K,v,7)],['mood','mood-rel',1,moodRel],['mood','mood-par',1,modeGen('mood-par')],['mood','mood-dor',1,modeGen('mood-dor')],['mood','mood-mix',1,modeGen('mood-mix')],['mood','mood-lyd',1,modeGen('mood-lyd')],['mood','mood-phr',1,modeGen('mood-phr')],['mood','mood-harm',1,modeGen('mood-harm')],
  ['part','part-harm',PART_HARM.length,partHarm],['part','part-bass',PART_BASS.length,partBass],['part','part-drone',PART_DRONE.length,partDrone],['part','part-top',PART_TOP.length,partTop],
+ ['section','sec-fill',FILL_TAKES.length,secFill],
  ['song','song-intro',INTRO_TAKES.length,songIntro],['song','song-pre',PRE_TAKES.length,songPre],['song','song-chorus',CHO_TAKES.length,songChorus],['song','song-bridge',BRIDGE_TAKES.length,songBridge],['song','song-outro',OUTRO_TAKES.length,songOutro],['song','song-all',FORMS.length,songAll]];
 function answers(m,K){cadence.bq=m.bq;cadence.ts=m.ts;return OPTS.filter(o=>o[0]==='answer').map(o=>o[3](m,K,TK(m,o[1]))).filter(Boolean)}
 function variations(m,K){return OPTS.filter(o=>o[0]==='vary').map(o=>o[3](m,K,TK(m,o[1]==='var-oct'?'var-octup':o[1]))).filter(Boolean)}
@@ -16688,6 +16729,11 @@ scan();
 <script data-source="assets/whats-new.js">
 /* What's new — the daily upgrade log. Newest entry first. */
 window.GL_UPDATES=[
+ {v:'2026-12-05c',date:'5 Dec 2026',title:'A fill into the repeat',items:[
+  ['Fills where your riff loops','Riff Vault, Turn into, Build a section has A fill into the repeat: your riff twice, and the first time its last beat or two become a short lick that leads back into its first note, so the repeat is pulled in rather than just starting again.'],
+  ['Four kinds','A quick run up or down the scale, a line that comes from above and slips in from a half step below, or a climb through the 5 chord. The first one you see is the one that joins your last note most smoothly; the circle arrow tries the others.'],
+  ['Chord riffs','For strummed chords: the 5 of your first chord struck on the last beat (so the repeat lands like 5 to 1), or the bass walking up or down into it.'],
+  ['Under the hand','Each run is fingered in one place, near where your hand is and where your riff starts again. Use as my riff puts it on your tab; Undo takes it back.']]},
  {v:'2026-12-05b',date:'5 Dec 2026',title:'Theory Quizzer: your own modes',items:[
   ['Make a mode','On the Quiz tab, + Make your own mode (under All, Intervals, Keys and Chords) opens Settings, My modes. Name it, start from Intervals, Keys, Chords, a preset or the drills you have on, then switch drills on or off group by group.'],
   ['Its difficulty','A mode can keep its own difficulty (Easy, Medium, Hard, God or your Custom dials), or Any to use whatever you have picked.'],
