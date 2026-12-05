@@ -4060,14 +4060,15 @@ const nBars=(len,m)=>{const b=Math.max(1,Math.round(len/m.bq));return b+' bar'+(
 const soft=(ev,vm)=>ev.map(e=>({...e,vm}));
 const STEPW={0:'as it is',1:'a step higher',2:'a 3rd higher',3:'a 4th higher',4:'a 5th higher',5:'a 6th higher',7:'an octave higher'};
 const INTRO_TAKES=['twice','slow','high'];
-function songIntro(m,K,v){const {L}=m,kind=pickV(INTRO_TAKES,v),half=L/2,f=fitLen(m.ev,half);if(!f.length)return null;
- if(kind==='slow'){const aug=f.map(e=>({...e,t:e.t*2,d:e.d*2,hs:2})),out=land(aug,L,K,fiveOf(K),m,verseAt(m)).map((e,i,a)=>({...e,vm:.7+.3*i/Math.max(1,a.length-1)}));
-  return {id:'song-intro',name:'An intro',why:`The first half of your riff twice as slow, growing louder and ending on the 5, so your riff comes in like the answer. ${nBars(L,m)} to put before it.`,ev:out,len:L,before:true,phrase:L}}
+function songIntro(m,K,v){const {L}=m,kind=pickV(INTRO_TAKES,v),f0=fitLen(m.ev,L/2),whole=f0.length<3,half=whole?L:L/2,f=whole?m.ev.map(e=>({...e})):f0;if(!f.length)return null;/* a riff whose first half is nearly empty (a pickup and rests) gives the intro all of it (v95) */
+ const what=whole?'Your riff':'The first half of your riff';
+ if(kind==='slow'){const aug=f.map(e=>({...e,t:e.t*2,d:e.d*2,hs:2})),out=land(aug,2*half,K,fiveOf(K),m,verseAt(m)).map((e,i,a)=>({...e,vm:.7+.3*i/Math.max(1,a.length-1)}));
+  return {id:'song-intro',name:'An intro',why:`${what} twice as slow, growing louder and ending on the 5, so your riff comes in like the answer. ${nBars(2*half,m)} to put before it.`,ev:out,len:2*half,before:true,phrase:2*half}}
  if(kind==='high'&&!isLine(m))return null;
- const n=clamp(Math.round(2*m.bq/half),2,4),len=n*half;let base=f;
+ const n=whole?(L>=2*m.bq-EPS?1:2):clamp(Math.round(2*m.bq/half),2,4),len=n*half;let base=f;
  if(kind==='high'){const hi=Math.max(...f.flatMap(e=>e.ps));if(hi+12>m.tune[5]+15)return null;base=f.map(e=>({...e,ps:e.ps.map(p=>p+12),src:(e.src||[]).map(q=>({...q,p:-1}))}))}
- const out=[];for(let i=0;i<n;i++){let seg=base.map(e=>({...e}));if(i===n-1)seg=land(seg,half,K,fiveOf(K),m,verseAt(m)+(kind==='high'?12:0));out.push(...shift(soft(seg,.62+.38*i/(n-1)),i*half))}
- return {id:'song-intro',name:'An intro',why:`The first half of your riff ${n===2?'twice':n+' times'}${kind==='high'?', an octave up,':''} getting louder, the last time ending on the 5, so your riff comes in like the answer. ${nBars(len,m)} to put before it.`,ev:out,len,before:true,phrase:half}}
+ const out=[];for(let i=0;i<n;i++){let seg=base.map(e=>({...e}));if(i===n-1)seg=land(seg,half,K,fiveOf(K),m,verseAt(m)+(kind==='high'?12:0));out.push(...shift(soft(seg,n>1?.62+.38*i/(n-1):.7),i*half))}
+ return {id:'song-intro',name:'An intro',why:n===1?`${what}${kind==='high'?' an octave up,':''} played softly and ending on the 5, so it comes in again like the answer. ${nBars(len,m)} to put before it.`:`${what} ${n===2?'twice':n+' times'}${kind==='high'?', an octave up,':''} getting louder, the last time ending on the 5, so your riff comes in like the answer. ${nBars(len,m)} to put before it.`,ev:out,len,before:true,phrase:half}}
 const PRE_TAKES=[[1,2],[2,4],[0,1]];
 function songPre(m,K,v){const {ev,L}=m,st=pickV(PRE_TAKES,v);
  const A=st[0]?seqOK(ev,st[0],K,m,[]):{k:0,ev:ev.map(e=>({...e}))},B=seqOK(ev,st[1],K,m,[st[1]+1]);
@@ -4148,7 +4149,8 @@ function secFill(m,K,v){const {ev,L}=m,chords=ev.filter(isChord).length*2>=ev.le
  const how0={up:'a quick run up the scale into its first note',down:'a quick run down the scale onto its first note',around:'a line that comes at its first note from above, then slips in from a half step below',five:'a climb through the notes of the 5 chord (with its 7th) into its first note',
   walkup:'the bass walking up the scale into the first chord',chordfive:'the chord that leads into your first chord (its 5), struck on the beat, so the repeat lands like 5 → 1',walkdown:'the bass walking down the scale into the first chord'},how=how0[chords&&kind==='five'?'chordfive':kind];
  const all=[...first,...shift(ev.map(e=>({...e})),L)],notes=fingerFill(fret(all,m,K),m,st.fs,L);
- return {id:'sec-fill',name:'A fill into the repeat',why:`Your riff twice. The first time, ${span} ${how}, so the repeat is pulled in rather than just starting again.`,notes,len:2*L,fillAt:st.fs}}
+ const legato=notes.some(n=>n.t>=st.fs-1e-6&&n.t<L-1e-6&&n.x&&n.x.leg&&!ev.some(e=>(e.src||[]).some(q=>q.s===n.s&&q.f===n.f&&Math.abs(q.t-m.t0-n.t)<1e-3)));
+ return {id:'sec-fill',name:'A fill into the repeat',why:`Your riff twice. The first time, ${span} ${how}, so the repeat is pulled in rather than just starting again.${legato?' Notes on the same string are hammered on or pulled off, as you would play a quick run.':''}`,notes,len:2*L,fillAt:st.fs}}
 /* the fill is fingered as one small run in one place: near where your hand is just before it, ending near where your riff starts (v94) */
 function fingerFill(notes,m,fs,L){const T=m.tune,fill=notes.filter(n=>n.t>=fs-1e-6&&n.t<L-1e-6&&!(n.x&&(n.x.dead||n.x.perc))).sort((a,b)=>a.t-b.t);if(fill.length<2||fill.some((n,i)=>i&&Math.abs(n.t-fill[i-1].t)<1e-3))return notes;/* single-note runs only; a struck chord keeps its shape */
  const avg=a=>{const f=a.filter(n=>!(n.x&&(n.x.harm||n.x.dead||n.x.perc))).map(n=>n.f).filter(f=>f>0);return f.length?f.reduce((x,y)=>x+y,0)/f.length:null};const bef=notes.filter(n=>n.t<fs-1e-6&&n.t>=fs-2.01),aft=notes.filter(n=>Math.abs(n.t-L)<1e-3);const from=avg(bef)??avg(notes.filter(n=>n.t<fs))??3,to=avg(aft)??from;
@@ -4158,7 +4160,9 @@ function fingerFill(notes,m,fs,L){const T=m.tune,fill=notes.filter(n=>n.t>=fs-1e
  /* every way to finger the run (a few strings per note): smooth steps, close to where the hand is and to where the riff starts, and the whole run within a small span */
  const C2=C.map(o=>o.slice().sort((a,b)=>Math.abs((a.f||from)-from)-Math.abs((b.f||from)-from)).slice(0,4));let best=null;const pick=[];
  const go=i=>{if(i===C2.length){let k=(pick[0].f?Math.abs(pick[0].f-from)*.7:(from>5?2:.3));for(let q=0;q<pick.length;q++){k+=hi(pick[q]);if(q)k+=step(pick[q-1],pick[q])}const l=pick[pick.length-1];k+=l.f?Math.abs(l.f-to)*.4:(to>5?1:.2);const fr=pick.map(c=>c.f).filter(f=>f>0);if(fr.length)k+=Math.max(0,Math.max(...fr)-Math.min(...fr)-3)*3;if(!best||k<best.k)best={k,p:pick.slice()};return}for(const c of C2[i]){pick[i]=c;go(i+1)}};go(0);
- best.p.forEach((c,i)=>{fill[i].s=c.s;fill[i].f=c.f});return notes}
+ best.p.forEach((c,i)=>{fill[i].s=c.s;fill[i].f=c.f});
+ /* a guitarist plays a quick run legato: the next note on the same string, close by, is hammered on or pulled off (v95) */
+ fill.forEach((n,i)=>{const q=fill[i+1];if(q&&q.s===n.s&&q.f!==n.f&&Math.abs(q.f-n.f)<=4&&Math.abs(q.t-(n.t+n.d))<1e-3)n.x={...(n.x||{}),leg:true}});return notes}
 const OPTS=[['answer','ans-home',HOME_TAKES.length,ansHome],['answer','ans-down',6,ansDown],['answer','ans-up',6,ansUp],['answer','ans-mirror',3,ansMirror],['answer','ans-short',SHORT_TAKES.length,ansShort],['answer','ans-tail',TAIL_TAKES.length,ansTail],['answer','ans-echo',ECHO_TAKES.length,ansEcho],
  ['vary','var-end',4,varEnd],['vary','var-push',3,varPush],['vary','var-rhythm',5,varRhythm],['vary','var-notes',4,varNotes],['vary','var-orn',3,varOrn],['vary','var-bones',3,varBones],['vary','var-step',4,varStep],['vary','var-slow',1,varSlow],['vary','var-oct',1,varOct],
  ['section','sec-period',HOME_TAKES.length,secPeriod],['section','sec-sentence',SENT_TAKES.length,secSentence],['section','sec-build',BUILD_TAKES.length,secBuild],['section','sec-aaba',4,secAABA],['section','sec-b',4,secB],['section','sec-gaps',2,secGaps],
@@ -16729,6 +16733,9 @@ scan();
 <script data-source="assets/whats-new.js">
 /* What's new — the daily upgrade log. Newest entry first. */
 window.GL_UPDATES=[
+ {v:'2026-12-06a',date:'6 Dec 2026',title:'Fills played legato, fuller intros',items:[
+  ['Fills played legato','In A fill into the repeat, notes of the run that sit on the same string close together are now hammered on or pulled off, the way you would play a quick run, and drawn that way on the tab.'],
+  ['Intros for sparse riffs','A riff that is mostly a pickup and rests used to get an intro of one or two notes. Now the intro uses the whole riff, softly, ending on the 5.']]},
  {v:'2026-12-05c',date:'5 Dec 2026',title:'A fill into the repeat',items:[
   ['Fills where your riff loops','Riff Vault, Turn into, Build a section has A fill into the repeat: your riff twice, and the first time its last beat or two become a short lick that leads back into its first note, so the repeat is pulled in rather than just starting again.'],
   ['Four kinds','A quick run up or down the scale, a line that comes from above and slips in from a half step below, or a climb through the 5 chord. The first one you see is the one that joins your last note most smoothly; the circle arrow tries the others.'],
