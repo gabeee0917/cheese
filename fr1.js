@@ -3,7 +3,7 @@
 const {chromium}=require('playwright');let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};const OUT=(process.env.GL_SHOTS||require('os').tmpdir());
 (async()=>{const b=await chromium.launch();const errs=[];
 {const p=await b.newPage();p.on('pageerror',e=>errs.push('PAGEERR '+e.message));await p.goto('file://'+__dirname+'/current.html');await p.waitForTimeout(1500);await p.addScriptTag({path:__dirname+'/riff/corpus.js'});
- const r=await p.evaluate(()=>{const D=GuitarLabMotif,mod=x=>((x%12)+12)%12,res={riffs:0,have:0,takes:0,second:0,first:0,lead:0,leadN:0,five:0,fiveN:0,hand:0,join:0,why:0,bad:[]};
+ const r=await p.evaluate(()=>{const D=GuitarLabMotif,mod=x=>((x%12)+12)%12,res={legN:0,leg:0,legRuns:0,riffs:0,have:0,takes:0,second:0,first:0,lead:0,leadN:0,five:0,fiveN:0,hand:0,join:0,why:0,bad:[]};
   for(const c of GL_RIFF_CORPUS){const r=D.develop(c);if(!r)continue;res.riffs++;const m=r.m,L=r.L,T=m.tune,P=n=>T[n.s]+n.f,hit=n=>n.x&&(n.x.dead||n.x.perc||n.x.harm),t0=m.t0;
    const riff=(c.notes||[]).map(n=>({...n,t:+(n.t-t0).toFixed(3)})),key=n=>n.s+'|'+n.f+'|'+(+n.t).toFixed(3);
    const chordRiff=m.ev.filter(e=>e.ps.length>=3).length*2>=m.ev.length,firstEv=riff.filter(n=>!hit(n)&&Math.abs(n.t-Math.min(...riff.filter(q=>!hit(q)).map(q=>q.t)))<1e-3),F=Math.max(...firstEv.map(P));
@@ -15,6 +15,7 @@ const {chromium}=require('playwright');let fails=0;const ok=(c,m)=>{console.log(
     const fill=ns.filter(n=>n.t>=fa-1e-6&&n.t<L-1e-6&&!hit(n)).sort((a,b)=>a.t-b.t);
     if(fill.length&&fill.every(n=>Math.abs(n.t-fill[0].t)<1e-3)&&fill.length>=3){res.fiveN++;const pcs=new Set(fill.map(n=>mod(P(n)))),lo=Math.min(...fill.map(P)),fr=Math.min(...firstEv.map(P));if(mod(lo-fr)===7&&pcs.has(mod(lo+4)))res.five++;else res.bad.push(c.tag+' 5 chord '+[...pcs])}
     else{res.leadN++;const pw=firstEv.length===2&&[7,12].includes(Math.abs(P(firstEv[0])-P(firstEv[1]))),lastP=P(fill[fill.length-1]),target=chordRiff||pw?Math.min(...firstEv.map(P)):F,gap=Math.abs(lastP-target),climb=/climb through the notes of the 5 chord/.test(it.why);if(gap>=1&&gap<=(climb?4:2))res.lead++;else res.bad.push(c.tag+' v'+it.v+' ends '+lastP+' into '+target);
+     /* v95: legato inside the run, only where the next note is on the same string close by */fill.forEach((n,k)=>{if(n.x&&n.x.leg){res.legN++;const q=fill[k+1];if(q&&q.s===n.s&&q.f!==n.f&&Math.abs(q.f-n.f)<=4)res.leg++;else res.bad.push(c.tag+' v'+it.v+' a hammer-on to nowhere')}});if(fill.some(n=>n.x&&n.x.leg))res.legRuns++;
      const fr=fill.map(n=>n.f).filter(f=>f>0);if(!fr.length||Math.max(...fr)-Math.min(...fr)<=5)res.hand++;else res.bad.push(c.tag+' v'+it.v+' fill frets '+fr.join(','))}
     if(i===0&&!chordRiff){const before=riff.filter(n=>!hit(n)&&n.t<fa-1e-6),lt=Math.max(...before.map(n=>n.t)),lp=Math.max(...before.filter(n=>Math.abs(n.t-lt)<1e-3).map(P)),own=(()=>{const g={};riff.filter(n=>!hit(n)).forEach(n=>{g[n.t]=Math.max(g[n.t]||0,P(n))});const v=Object.keys(g).map(Number).sort((a,b)=>a-b).map(t=>g[t]);let mx=0;for(let k=1;k<v.length;k++)mx=Math.max(mx,Math.abs(v[k]-v[k-1]));return mx})();
      const dj=Math.abs(P(fill[0])-lp);if(dj<=Math.max(7,own)||dj%12===0)res.join++;else res.bad.push(c.tag+' first take jumps '+lp+' → '+P(fill[0]))}else if(i===0)res.join++})}
@@ -25,6 +26,7 @@ const {chromium}=require('playwright');let fails=0;const ok=(c,m)=>{console.log(
  ok(r.lead===r.leadN,`lines lead into the riff's first note by a step or a half step (a climb through the 5 chord by its nearest note) (${r.lead}/${r.leadN})`);
  ok(r.fiveN>0&&r.five===r.fiveN,`chord riffs: the 5 of the first chord, struck (${r.five}/${r.fiveN})`);
  ok(r.hand===r.leadN,`each run sits under the hand, 5 frets or less (${r.hand}/${r.leadN})`);
+ ok(r.legRuns>=r.leadN*.75&&r.leg===r.legN,`runs are played legato: ${r.legRuns} of ${r.leadN} runs hammer on or pull off, every one to the next note on the same string close by (${r.leg}/${r.legN})`);
  ok(r.join===r.riffs,`the first take starts near your riff's last note, or the same note an octave away (${r.join}/${r.riffs})`);
  ok(!r.bad.length,'nothing off'+(r.bad.length?': '+[...new Set(r.bad)].slice(0,8).join(' | '):''));await p.close()}
 for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newContext({viewport:{width:w,height:h}});const p=await ctx.newPage();

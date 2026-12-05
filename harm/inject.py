@@ -89,7 +89,10 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-05c',date:'5 Dec 2026',title:'A fill into the repeat',items:[
+s=s.replace(a,a+""" {v:'2026-12-06a',date:'6 Dec 2026',title:'Fills played legato, fuller intros',items:[
+  ['Fills played legato','In A fill into the repeat, notes of the run that sit on the same string close together are now hammered on or pulled off, the way you would play a quick run, and drawn that way on the tab.'],
+  ['Intros for sparse riffs','A riff that is mostly a pickup and rests used to get an intro of one or two notes. Now the intro uses the whole riff, softly, ending on the 5.']]},
+ {v:'2026-12-05c',date:'5 Dec 2026',title:'A fill into the repeat',items:[
   ['Fills where your riff loops','Riff Vault, Turn into, Build a section has A fill into the repeat: your riff twice, and the first time its last beat or two become a short lick that leads back into its first note, so the repeat is pulled in rather than just starting again.'],
   ['Four kinds','A quick run up or down the scale, a line that comes from above and slips in from a half step below, or a climb through the 5 chord. The first one you see is the one that joins your last note most smoothly; the circle arrow tries the others.'],
   ['Chord riffs','For strummed chords: the 5 of your first chord struck on the last beat (so the repeat lands like 5 to 1), or the bass walking up or down into it.'],

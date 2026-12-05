@@ -5,13 +5,13 @@ const {chromium}=require('playwright');let fails=0;const ok=(c,m)=>{console.log(
 (async()=>{const b=await chromium.launch();const errs=[];
 // 1 engine, every corpus riff
 {const p=await b.newPage();p.on('pageerror',e=>errs.push('PAGEERR '+e.message));await p.goto('file://'+__dirname+'/current.html');await p.waitForTimeout(1500);await p.addScriptTag({path:__dirname+'/riff/corpus.js'});
- const r=await p.evaluate(()=>{const D=GuitarLabMotif,mod=x=>((x%12)+12)%12,res={riffs:0,have:{},n:0,why:0,intro5:0,introN:0,pre5:0,preN:0,cho1:0,choN:0,choHi:0,choHiN:0,br5:0,brN:0,outN:0,outChord:0,outRing:0,allN:0,allMarks:0,verseKept:0,verseN:0,bad:[]};
+ const r=await p.evaluate(()=>{const D=GuitarLabMotif,mod=x=>((x%12)+12)%12,res={introFull:0,riffs:0,have:{},n:0,why:0,intro5:0,introN:0,pre5:0,preN:0,cho1:0,choN:0,choHi:0,choHiN:0,br5:0,brN:0,outN:0,outChord:0,outRing:0,allN:0,allMarks:0,verseKept:0,verseN:0,bad:[]};
   for(const c of GL_RIFF_CORPUS){const r=D.develop(c);if(!r)continue;res.riffs++;const m=r.m,K=r.K,T=m.tune,P=n=>T[n.s]+n.f,hit=n=>n.x&&(n.x.dead||n.x.perc||(n.x.harm&&n.x.harm!=='A'&&n.x.harm!=='P'));
    const riffTop=(()=>{const g={};(c.notes||[]).filter(n=>!hit(n)).forEach(n=>{const k=(n.t-m.t0).toFixed(3);g[k]=Math.max(g[k]||0,P(n))});return Object.values(g)})(),rMean=riffTop.reduce((a,b)=>a+b,0)/riffTop.length,isChordRiff=m.ev.some(e=>e.ps.length>=3);
    for(const id of ['song-intro','song-pre','song-chorus','song-bridge','song-outro','song-all'])for(const it of D.takesOf(c,id)){res.n++;res.have[id]=(res.have[id]||0)+1;if(/\w/.test(it.why)&&!/\b(I|II|IV|V|VI)\b|\b\dm\b/.test(it.why))res.why++;
     const ns=it.notes.filter(n=>!hit(n)),lastT=Math.max(...ns.map(n=>n.t)),last=ns.filter(n=>Math.abs(n.t-lastT)<.01),lo=Math.min(...last.map(P)),hi=Math.max(...last.map(P)),deg=x=>mod(x-K.key);
     /* where it ends: a line by its top note, a chord or power chord by its bass */const pw=last.length===2&&[7,12,19].includes(hi-lo),endDeg=last.length>=3||pw?deg(lo):deg(hi),five=mod(r.K.mode==='minor'?7:7);
-    if(id==='song-intro'){res.introN++;if(endDeg===7)res.intro5++;else res.bad.push(c.tag+' intro ends '+endDeg)}
+    if(id==='song-intro'){res.introN++;if(endDeg===7)res.intro5++;else res.bad.push(c.tag+' intro ends '+endDeg);/* v95: an intro has something in it, even for a riff that is mostly rests */if(new Set(ns.map(n=>n.t.toFixed(3))).size>=3)res.introFull++;else res.bad.push(c.tag+' intro v'+it.v+' only '+new Set(ns.map(n=>n.t.toFixed(3))).size+' notes')}
     if(id==='song-pre'){res.preN++;if(endDeg===7)res.pre5++;else res.bad.push(c.tag+' pre ends '+endDeg)}
     if(id==='song-chorus'){res.choN++;if(endDeg===0)res.cho1++;else res.bad.push(c.tag+' chorus ends '+endDeg);
      if(!isChordRiff){res.choHiN++;const g={};ns.forEach(n=>{const k=n.t.toFixed(3);g[k]=Math.max(g[k]||0,P(n))});const tp=Object.values(g),mean=tp.reduce((a,b)=>a+b,0)/tp.length;if(mean>rMean+1)res.choHi++;else res.bad.push(c.tag+' chorus not higher '+mean.toFixed(1)+' vs '+rMean.toFixed(1))}}
@@ -25,6 +25,7 @@ const {chromium}=require('playwright');let fails=0;const ok=(c,m)=>{console.log(
  const H=r.have;ok(r.riffs===14&&['song-intro','song-pre','song-chorus','song-bridge','song-outro','song-all'].every(id=>(H[id]||0)>=14),`corpus: song parts for all ${r.riffs} riffs (${Object.entries(H).map(([k,v])=>k.replace('song-','')+' '+v).join(', ')} takes)`);
  ok(r.why===r.n,`every take says why, in bare degrees (${r.why}/${r.n})`);
  ok(r.intro5===r.introN,`intros end on the 5, so the riff comes in like the answer (${r.intro5}/${r.introN})`);
+ ok(r.introFull===r.introN,`every intro has at least 3 notes, even for a riff that is mostly rests (${r.introFull}/${r.introN})`);
  ok(r.pre5===r.preN,`pre-choruses end on the 5 (${r.pre5}/${r.preN})`);
  ok(r.cho1===r.choN&&r.choHi===r.choHiN,`choruses land on the 1 (${r.cho1}/${r.choN}) and sit higher than the riff (${r.choHi}/${r.choHiN} line riffs)`);
  ok(r.br5===r.brN,`bridges end on the 5, ready to go back (${r.br5}/${r.brN})`);
