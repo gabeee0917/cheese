@@ -438,7 +438,7 @@ function enrich(c,A,B,main,R,form,profile,scale,pool,random){
   }
   // ...and an open string that is a chord tone rings under the melody, the way open-position players let them sound.
   let ringNote='';
-  if(openF&&notes.length===1&&!n.harmonic&&(i===0||last||n.f>0&&(Math.abs(R.beats[i]-Math.round(R.beats[i]))<.04&&random()<.55+orn*.35))){
+  if(openF&&c.ringUnder!==false&&notes.length===1&&!n.harmonic&&(i===0||last||n.f>0&&(Math.abs(R.beats[i]-Math.round(R.beats[i]))<.04&&random()<.55+orn*.35))){
    const ringCtx=last?Bpcs:context,nextS=main[i+1]?.s,floor=Math.min(...chordNotes(last||c.harmony==='anticipate'&&i>main.length*.65?B:A,c.tuning).map(x=>x.m)),cand=pool.filter(p=>p.f===0&&p.m>=floor&&!p.harmonic&&p.s!==n.s&&p.s!==nextS&&p.m<n.m&&ringCtx.has(mod(p.m))&&![1,11].includes(mod(n.m-p.m))&&n.m-p.m<=19)
     .sort((a,b)=>(Math.abs(n.s-a.s)===1?0:Math.abs(n.s-a.s)===2?.6:1.4)+(mod(a.m)===mod(n.m)?.9:0)-((Math.abs(n.s-b.s)===1?0:Math.abs(n.s-b.s)===2?.6:1.4)+(mod(b.m)===mod(n.m)?.9:0)));
    if(cand.length){const o=cand[0],until=main[i+2]?R.beats[i+2]-R.beats[i]:R.land-R.beats[i]+1;notes.unshift({...o,role:'harmony',ring:clamp(until,.75,3),openRing:true});ringNote='open '+OPEN_STR[o.s]+' rings under it ('+degreeNames[mod(o.m-r)]+')'}
@@ -681,7 +681,10 @@ function drawMusical(options={}){
  if(!best)return null;
  const mk=(r,q,sh)=>{const known=catalog.find(c=>c.q===q);return {r,q,custom:false,frets:sh.frets.slice(),label:spellIn(r,key,keyMode)+(SUF[q]??q),pcs:known?known.intervals.map(i=>mod(r+i)):[...new Set(sh.frets.flatMap((f,s)=>f===null?[]:[mod(T6[s]+f)]))]}};
  const from=mk(best.ra,best.qa,best.sa),to=mk(best.rb,best.qb,best.sb);
- const tech=pick(inter(style.tech,level.tech)||style.tech.filter(id=>MC.techniques.some(t=>t.id===id))),texture=pick(inter(style.texture,level.texture)||level.texture||['single']),rhythm=pick(inter(style.rhythm,level.rhythm)||level.rhythm||['song']),art=pick(inter(style.art,level.art)||level.art||['auto']);
+ /* notes at once (6 Dec 2026): 'single' keeps every fill a single-note line (fingerpicked styles keep their thumb bass), 'few' lets a double-stop texture through now and then, 'genre' plays the style as it is */
+ const stacks=options.stacks==='single'||options.stacks==='few'?options.stacks:'genre',DS_TECH=['tenths','spread','chordmelody','oblique','dyadslides','double','sixths','fourths','movingds','octaves','triads','shells','ns'],DS_TEX=['thirds','sixths','fourths','octaves','moving','triads','shells','tenths','spread','chordmelody','oblique'],BASS_TEX=['fingerstyle','alternating','pedal','counterpoint','basswalk'],thumb=['folk','country','bossa','spanish'].includes(style.id);
+ const keepDS=stacks==='genre'||(stacks==='few'&&R()<.3),lineTech=l=>keepDS?l:(l.filter(id=>!DS_TECH.includes(id)).length?l.filter(id=>!DS_TECH.includes(id)):['voice']),lineTex=l=>keepDS?l:(l.filter(x=>!DS_TEX.includes(x)&&(thumb||stacks==='genre'||!BASS_TEX.includes(x))).length?l.filter(x=>!DS_TEX.includes(x)&&(thumb||!BASS_TEX.includes(x))):['single']);
+ const tech=pick(lineTech(inter(style.tech,level.tech)||style.tech.filter(id=>MC.techniques.some(t=>t.id===id)))),texture=pick(lineTex(inter(style.texture,level.texture)||level.texture||['single'])),rhythm=pick(inter(style.rhythm,level.rhythm)||level.rhythm||['song']),art=pick(inter(style.art,level.art)||level.art||['auto']);
  const palSuits=p=>keyMode==='minor'?!['majorPent','majorBlues','major','lydian','mixolydian','bebopMajor','bebopDominant'].includes(p):!['minor','harmonicMinor','melodicMinor','phrygian','phrygianDominant','dorian','locrian'].includes(p),palList=(inter(style.palette,level.palette)||['auto']).filter(palSuits),palette=options.palette||pick(palList.length?palList:['auto']),mood=pick(style.moods.filter(id=>MC.moods.some(m=>m.id===id))),artist=pick(style.artists.filter(id=>MC.profiles.some(p=>p.id===id)).concat(['own']));
  const meter=rhythm==='bossa'||rhythm==='funk'||rhythm==='sixteenths'?'4':style.id==='folk'&&R()<.25?'3':'4',sub=rhythm==='triplet'?3:4;
  const bars=pick(Array.from({length:level.bars[1]-level.bars[0]+1},(_,i)=>i+level.bars[0]).filter(b=>b*Number(meter)*sub>=level.count[0]-1));
@@ -690,9 +693,9 @@ function drawMusical(options={}){
  const lo=(a,b)=>[Math.max(a[0],b[0]),Math.max(Math.max(a[0],b[0]),Math.min(a[1],b[1]))],bpmR=lo(style.bpm,level.bpm),tension=style.tension?lo(style.tension,level.tension):level.tension,space=lo(style.space,level.space);
  const toPcs=new Set(to.pcs),targets=move.target.filter(t=>toPcs.has(mod(to.r+(+t.slice(3)))));
  const open=options.open||style.open||'allow';
- const settings={mood,artist,form:'auto',tech,texture,palette,rhythm,art,count,bars,meter,space:range(space),tension:range(tension),ornament:range(level.ornament),variation:MC.defaults.variation,register:'auto',motion:pick(level.motion),
+ const settings={mood,artist:keepDS||!(MC.profiles.find(p=>p.id===artist)||{}).texture||!DS_TEX.includes((MC.profiles.find(p=>p.id===artist)||{}).texture)?artist:'own',ringUnder:keepDS,form:'auto',tech,texture,palette,rhythm,art,count,bars,meter,space:range(space),tension:range(tension),ornament:range(level.ornament),variation:MC.defaults.variation,register:'auto',motion:pick(level.motion),
   target:targets.length?pick(targets):'any',approach:pick(style.approach||['auto','auto','step']),launch:'auto',minFret,maxFret,strings:'all',open,stretch:pick(level.stretch),reach:pick(level.reach),placement:'auto',bassLevel:integer(25,65),touch:range(level.touch),motif:'',feature:'off',featureAt:'.5'};
- const story={style:style.name,styleId:style.id,move:move.name,why:move.why,key:KEYN[keyMode][key]+' '+keyMode,from:from.label,to:to.label,mood:(MC.moods.find(m=>m.id===mood)||{}).name||mood,artist:(MC.profiles.find(p=>p.id===artist)||{}).name||artist};
+ const story={style:style.name,styleId:style.id,move:move.name,why:move.why,key:KEYN[keyMode][key]+' '+keyMode,from:from.label,to:to.label,mood:(MC.moods.find(m=>m.id===mood)||{}).name||mood,artist:(MC.profiles.find(p=>p.id===settings.artist)||{}).name||settings.artist};
  return {level:options.level||'medium',settings,from,to,key,keyMode,keyValue:key+'|'+keyMode,bpm:range(bpmR),seed:integer(1,1e9),story};
 }
 function drawAny(options={}){if(options.wild)return draw(options);for(let k=0;k<8;k++){try{const m=drawMusical({...options,seed:(Number(options.seed)||1)+k*104729});if(m)return m}catch(e){}}return draw(options)}

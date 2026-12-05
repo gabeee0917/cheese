@@ -1,0 +1,42 @@
+// ds2 — 6 Dec 2026 (Maddie): fills lean on double-stops too much; he likes single-note lines. Notes at once: Single notes (default) /
+// A few double-stops / As the genre plays, in the Simple view and beside Randomize all in Detailed. Desktop + phone.
+const {chromium}=require('playwright');let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
+(async()=>{const b=await chromium.launch();const errs=[];
+for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newContext({viewport:{width:w,height:h}});const p=await ctx.newPage();
+ p.on('pageerror',e=>errs.push(nm+' PAGEERR '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/file:|net::/.test(m.text()))errs.push(nm+' console '+m.text().slice(0,160))});
+ await p.goto('file://'+__dirname+'/current.html');await p.waitForTimeout(1500);const H=(f,a)=>p.evaluate(f,a);
+ await H(()=>document.querySelector('#lab nav button[data-tab=transLab]').click());await p.waitForTimeout(1500);
+ const seg=await H(()=>[...document.querySelectorAll('#sfStacks button')].map(b=>b.textContent+(b.getAttribute('aria-pressed')==='true'?'*':'')));
+ ok(seg.join('|')==='Single notes*|A few double-stops|As the genre plays',`${nm}: Simple view, Notes at once: ${seg.join(' · ')}`);
+ // what one fill holds: two notes struck together that are not a thumb bass, and how the line moves
+ const stat=()=>H(()=>{const ev=window.GuitarLabSimpleFills.events(),mel=ev.map(e=>(e.notes||[]).find(n=>n.role==='melody')||(e.notes||[])[0]).filter(Boolean),ps=mel.map(n=>n.m);
+  return {ds:ev.some(e=>(e.notes||[]).filter(n=>n.role!=='bass').length>=2),bass:ev.some(e=>(e.notes||[]).some(n=>n.role==='bass')),pcs:new Set(ps.map(x=>x%12)).size,tech:mel.some(n=>n.g&&/^[hpb\/\\]/.test(n.g)),turns:ps.slice(2).filter((x,i)=>Math.sign(x-ps[i+1])&&Math.sign(ps[i+1]-ps[i])&&Math.sign(x-ps[i+1])!==Math.sign(ps[i+1]-ps[i])).length}});
+ const make=async g=>{await H(g=>document.querySelector(`.sfGenre[data-genre="${g}"]`).click(),g);await p.waitForTimeout(300);await H(()=>window.GuitarLabSimpleFills.make(false));return stat()};
+ const N=nm==='d'?4:2;
+ if(nm==='d'){const res={};let all=[];for(const g of ['soul','neosoul','gospel','jazz','funk','rock','blues','dreamy']){res[g]=[];for(let i=0;i<N;i++){const s=await make(g);res[g].push(s);all.push(s)}}
+  const dsN=all.filter(s=>s.ds).length;ok(dsN===0,`single notes: no double-stops in ${all.length} fills across soul, neo-soul, gospel, jazz, funk, rock, blues, dreamy (${dsN})`);
+  const pcs=all.reduce((a,s)=>a+s.pcs,0)/all.length,tech=all.filter(s=>s.tech).length,turns=all.filter(s=>s.turns>=1).length;
+  ok(pcs>=3.5&&tech>=all.length*.4&&turns>=all.length*.7,`and the lines still move: ${pcs.toFixed(1)} different notes on average, ${tech}/${all.length} with a hammer-on, slide or bend, ${turns}/${all.length} change direction`);
+  const folk=[];for(let i=0;i<N;i++)folk.push(await make('folk'));ok(folk.every(s=>!s.ds),`folk keeps its thumb bass under a single line (${folk.filter(s=>s.bass).length}/${N} with bass, 0 double-stops)`);
+  // As the genre plays brings them back
+  await H(()=>document.querySelector('#sfStacks [data-v="genre"]').click());await p.waitForTimeout(300);
+  const soul=[];for(let i=0;i<6;i++)soul.push(await make('soul'));ok(soul.filter(s=>s.ds).length>=2,`As the genre plays: soul uses double-stops again (${soul.filter(s=>s.ds).length}/6)`);
+  await H(()=>document.querySelector('#sfStacks [data-v="few"]').click());await p.waitForTimeout(300);
+  ok(await H(()=>JSON.parse(localStorage.getItem('guitarlab-fill-simple-v1')).stacks)==='few',`${nm}: the choice is saved (A few double-stops)`);
+  await p.reload();await p.waitForTimeout(1500);await H(()=>document.querySelector('#lab nav button[data-tab=transLab]').click());await p.waitForTimeout(1200);
+  ok(await H(()=>document.querySelector('#sfStacks [aria-pressed="true"]').textContent)==='A few double-stops',`${nm}: still chosen after reloading`);
+  // Detailed: the same choice beside Randomize all
+  await H(()=>document.querySelector('[data-sf-view="detailed"]').click());await p.waitForTimeout(500);
+  ok(await H(()=>document.querySelector('#mfStacks [aria-pressed="true"]')?.textContent)==='A few double-stops',`${nm}: Detailed shows the same choice beside Randomize all`);
+  await H(()=>document.querySelector('#mfStacks [data-stacks="single"]').click());await p.waitForTimeout(200);
+  ok(await H(()=>JSON.parse(localStorage.getItem('guitarlab-fill-simple-v1')).stacks)==='single'&&await H(()=>document.querySelector('#mfStacks [aria-pressed="true"]').textContent)==='Single notes',`${nm}: picking Single notes there changes it everywhere`);
+  let rds=0,rn=0;for(let i=0;i<8;i++){await H(()=>document.getElementById('mfRandomize').click());for(let k=0;k<40;k++){await p.waitForTimeout(150);if(!await H(()=>document.getElementById('mfRandomize').disabled))break}
+   const ev=await H(()=>window.GuitarLabSimpleFills.events());if(!ev.length)continue;rn++;if(ev.some(e=>(e.notes||[]).filter(n=>n.role!=='bass').length>=2))rds++}
+  ok(rn>=6&&rds===0,`Randomize all with Single notes: no double-stops in ${rn} fills (${rds})`);
+ } else {
+  const s=await make('soul');ok(!s.ds,`${nm}: a soul fill with Single notes has no double-stops`);
+ }
+ ok(!await H(()=>document.documentElement.scrollWidth>innerWidth+1),`${nm}: no sideways scroll`);
+ await ctx.close()}
+ok(!errs.length,'no errors'+(errs.length?' · '+errs.slice(0,4).join(' | '):''));
+console.log(fails?'ERRORS: '+fails:'ERRORS: none');await b.close()})();

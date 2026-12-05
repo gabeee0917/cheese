@@ -4,9 +4,12 @@
    detailed form (so Detailed always shows every setting behind the last fill) and composes with the same engine.
    Settings live in guitarlab-fill-simple-v1 and guitarlab-fill-view (settings, not saved work). Runs inside legacy-4's module. */
 const SF_KEY='guitarlab-fill-simple-v1',SF_VIEW='guitarlab-fill-view';
-const SF_DEF={genre:'blues',key:'auto',scale:'genre',level:'medium',length:'medium',open:false};
+const SF_DEF={genre:'blues',key:'auto',scale:'genre',level:'medium',length:'medium',open:false,stacks:'single'};
+/* Notes at once (6 Dec 2026, Maddie: too many double-stops; he likes single-note lines). Single-note lines is the default; Randomize all in Detailed follows it too. */
+const SF_STACKS={single:['Single notes','one note at a time: no double-stops (fingerpicked genres keep their thumb bass)'],few:['A few double-stops','mostly single notes, now and then two at once'],genre:['As the genre plays','double-stops wherever the genre uses them']};
+function sfStacks(){return SF_STACKS[SF.stacks]?SF.stacks:'single'}
 const SF_LEN={short:['Short','3–6 notes',{count:[3,6],bars:[1,1]}],medium:['Medium','6–10 notes',{count:[6,10],bars:[1,2]}],long:['Long','10–16 notes',{count:[10,16],bars:[2,3]}]};
-const SF_LEVELS={easy:['Easy','slower, single notes, simple chords'],medium:['Medium','some double-stops and colour chords'],hard:['Hard','faster, wider, more colour']};
+const SF_LEVELS={easy:['Easy','slower, simple chords'],medium:['Medium','more notes and colour chords'],hard:['Hard','faster, wider, more colour']};
 const SF_MAJ=[[0,'C'],[7,'G'],[2,'D'],[9,'A'],[4,'E'],[11,'B'],[5,'F'],[10,'B♭'],[3,'E♭'],[8,'A♭'],[1,'D♭'],[6,'F♯']];
 const SF_MIN=[[9,'A'],[4,'E'],[11,'B'],[6,'F♯'],[1,'C♯'],[2,'D'],[7,'G'],[0,'C'],[5,'F'],[10,'B♭'],[3,'E♭'],[8,'G♯']];
 let SF={...SF_DEF},sfView='simple',sfBusy=false,sfLast=null,sfCallout=null;
@@ -23,6 +26,10 @@ const SF_OPEN=[[0,'maj',[null,3,2,0,1,0]],[7,'maj',[3,2,0,0,0,3]],[2,'maj',[null
 function sfShapes(r,q,open){const lib=C.options(r,q,C.CHORDS[q])||[];if(!open)return lib;const mine=SF_OPEN.filter(x=>x[0]===r&&x[1]===q).map(x=>({frets:x[2].slice(),open:true}));return mine.concat(lib.filter(s=>!mine.some(m=>String(m.frets)===String(s.frets))))}
 function sfLoad(side,c){mfLoadEndpoint(side,c);const got=getTsChord(side);if(!got||String(got.frets)!==String(c.frets))mfLoadEndpoint(side,{...c,custom:true,label:c.label})}
 function sfSave(){try{localStorage.setItem(SF_KEY,JSON.stringify(SF))}catch(e){}}
+/* the same Notes at once choice next to Randomize all in Detailed */
+function mfSyncStacks(){const v=sfStacks();document.querySelectorAll('#mfStacks [data-stacks]').forEach(b=>{const on=b.dataset.stacks===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#mfStacks [data-stacks]');if(!b)return;SF.stacks=b.dataset.stacks;sfSave();mfSyncStacks();try{sfRender()}catch(x){}});
+setTimeout(mfSyncStacks,0);
 function sfGenre(id){const G=MR.genres||[];return G.find(g=>g.id===id)||null}
 function sfPalName(id){return ((MC.palettes.find(x=>x[0]===id)||[,id])[1])}
 function sfEl(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
@@ -81,7 +88,8 @@ function sfRender(){
  cb.addEventListener('change',()=>{SF.open=cb.checked;sfSave();sfMake()});
  obox.append(field('Key',ks),field('Scale',ss),
   segRow('How hard','sfLevel',Object.entries(SF_LEVELS).map(([v,[t,tip]])=>[v,t,tip]),SF.level,v=>{SF.level=v;sfSave();sfRender();sfMake()}),
-  segRow('How long','sfLength',Object.entries(SF_LEN).map(([v,[t,tip]])=>[v,t,tip]),SF.length,v=>{SF.length=v;sfSave();sfRender();sfMake()}),op);
+  segRow('How long','sfLength',Object.entries(SF_LEN).map(([v,[t,tip]])=>[v,t,tip]),SF.length,v=>{SF.length=v;sfSave();sfRender();sfMake()}),
+  segRow('Notes at once','sfStacks',Object.entries(SF_STACKS).map(([v,[t,tip]])=>[v,t,tip]),sfStacks(),v=>{SF.stacks=v;sfSave();sfRender();mfSyncStacks();sfMake()}),op);
  if(!sfLast)sfStoryEmpty();
 }
 function sfStoryEmpty(){const st=$('sfStory');if(!st)return;st.replaceChildren();const G=sfGenre(SF.genre);st.append(sfEl('p','sfHint',SF.genre==='surprise'?'Press ✦ New fill for a fill in any genre.':G?'Press ✦ New fill for a '+G.name.toLowerCase()+' fill: '+G.why+'.':'Tap a genre to hear a fill.'))}
@@ -106,7 +114,7 @@ async function sfMake(play){
   for(let a=0;a<40;a++){
    if(a%3===0)await new Promise(r=>setTimeout(r,0));
    const styleDef=pool[Math.floor(Math.random()*pool.length)];
-   let cand=null;try{cand=MR.drawMusical({level,levelOver,styleDef,key:kp==null?null:+kp,keyMode:km||null,keysOver,palette:SF.scale==='genre'?null:SF.scale,open:SF.open?'feature':null,seed:Math.floor(Math.random()*4294967295)+1,chords,grips:mfGrips,getShapes:(r,q)=>sfShapes(r,q,SF.open)})}catch(e){cand=null}
+   let cand=null;try{cand=MR.drawMusical({stacks:sfStacks(),level,levelOver,styleDef,key:kp==null?null:+kp,keyMode:km||null,keysOver,palette:SF.scale==='genre'?null:SF.scale,open:SF.open?'feature':null,seed:Math.floor(Math.random()*4294967295)+1,chords,grips:mfGrips,getShapes:(r,q)=>sfShapes(r,q,SF.open)})}catch(e){cand=null}
    if(!cand)continue;
    Object.assign(cand.settings,{scaleRoot:'key',scaleNotes:'strict'},SF.open?{open:'feature',minFret:0,maxFret:4}:{});
    // a scale you chose holds to the last note: land on any note of B in it when the genre's landing note is outside it
@@ -133,7 +141,12 @@ async function sfMake(play){
 function sfSignature(g,events,key,mode,dia){const mel=events.map(e=>(e.notes||[]).find(n=>n.role==='melody')).filter(Boolean),iv=n=>mod(n.m-key),has=f=>mel.some(f);
  const bend=has(n=>n.g&&n.g[0]==='b'),ds=events.some(e=>(e.notes||[]).filter(n=>n.role!=='bass').length>=2),bass=events.some(e=>(e.notes||[]).some(n=>n.role==='bass')),opens=mel.filter(n=>n.f===0).length,
   legato=has(n=>n.g&&/^[hp\/\\]$/.test(n.g)),outside=has(n=>!dia.includes(iv(n))),blue=has(n=>(mode==='minor'?[6,10]:[3,10]).includes(iv(n))),short=events.filter(e=>e.duration<=.3).length>=events.length/2;
- return ({blues:2*bend+blue,rock:2*bend+blue*.5,funk:short+ds,soul:ds+legato,neosoul:ds+legato,gospel:ds+legato,jazz:outside+legato*.5,bossa:bass+(outside?.3:0),folk:(opens>=2)+bass,country:(opens>=1)+bend*.6+legato*.5,pop:legato,dreamy:(opens>=1)+ds*.5,cinematic:has(n=>iv(n)===8)+bass*.5,spanish:2*has(n=>iv(n)===1)+legato*.5})[g]||0}
+ const genreScore=({blues:2*bend+blue,rock:2*bend+blue*.5,funk:short+ds,soul:ds+legato,neosoul:ds+legato,gospel:ds+legato,jazz:outside+legato*.5,bossa:bass+(outside?.3:0),folk:(opens>=2)+bass,country:(opens>=1)+bend*.6+legato*.5,pop:legato,dreamy:(opens>=1)+ds*.5,cinematic:has(n=>iv(n)===8)+bass*.5,spanish:2*has(n=>iv(n)===1)+legato*.5})[g]||0;
+ if(sfStacks()==='genre')return genreScore;
+ /* single-note lines (6 Dec 2026): an interesting line goes first: several different notes, changes of direction, a step and a leap, a slide / hammer-on / bend, more than one note length */
+ const ps=mel.map(n=>n.m),dirs=ps.slice(1).map((p,i)=>Math.sign(p-ps[i])).filter(Boolean),turns=dirs.slice(1).filter((d,i)=>d!==dirs[i]).length,ivs=ps.slice(1).map((p,i)=>Math.abs(p-ps[i]));
+ const lens=new Set(events.map(e=>Math.round((e.duration||0)*8))).size,interest=Math.min(1,new Set(ps.map(p=>p%12)).size/5)+Math.min(1,turns/2)+(ivs.some(x=>x>0&&x<=2)&&ivs.some(x=>x>=3)?.6:0)+(legato||bend?.6:0)+(lens>=2?.4:0)-(ps.length>=3&&ivs.filter(x=>x===0).length>ps.length/2?1:0);
+ return genreScore+interest}
 function sfKeep(){if(!ts.events||!ts.events.length){sfSay('Make a fill first, then ☆ Keep it.');return}const nm=$('mfPhraseName'),btn=$('tsSavePhrase');if(!btn){sfSay('The phrase notebook is not available here.');return}
  const L=sfLast&&sfLast.chosen.story,name=L?(sfLast.genre.name+' in '+L.key+': '+L.from+' → '+L.to):'';const had=nm?nm.value:'';if(nm&&!had.trim()&&name)nm.value=name;btn.click();if(nm&&!had.trim())nm.value='';
  sfSay('Kept in your phrase notebook below'+(name?' as “'+name+'”':'')+'. It stays in this browser and in your backups.')}

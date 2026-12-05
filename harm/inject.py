@@ -89,7 +89,11 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-06a',date:'6 Dec 2026',title:'Fills played legato, fuller intros',items:[
+s=s.replace(a,a+""" {v:'2026-12-06b',date:'6 Dec 2026',title:'Fills as single-note lines',items:[
+  ['Single notes by default','Fills and connections now play one note at a time. Soul, neo-soul, gospel and jazz fills used to stack two notes in most of their moments; now they are single lines that move by step and leap, change direction and use hammer-ons, slides and bends. Folk, country, bossa and Spanish keep a soft thumb bass under the line.'],
+  ['Notes at once','A new choice in the Simple view and beside Randomize all: Single notes, A few double-stops, or As the genre plays (the old sound). Your pick is remembered.'],
+  ['More interesting lines first','With Single notes, the fill that comes up first is the one with the most going on: more different notes, turns and slides.']]},
+ {v:'2026-12-06a',date:'6 Dec 2026',title:'Fills played legato, fuller intros',items:[
   ['Fills played legato','In A fill into the repeat, notes of the run that sit on the same string close together are now hammered on or pulled off, the way you would play a quick run, and drawn that way on the tab.'],
   ['Intros for sparse riffs','A riff that is mostly a pickup and rests used to get an intro of one or two notes. Now the intro uses the whole riff, softly, ending on the 5.']]},
  {v:'2026-12-05c',date:'5 Dec 2026',title:'A fill into the repeat',items:[
