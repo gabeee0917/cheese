@@ -93,6 +93,11 @@ s=s.replace(a,a+""" {v:'2026-12-07b',date:'7 Dec 2026',title:'Genre fills that d
   ['The technique it names is in it','Fills and connections, Simple view: when a fill is named for Slides, Hammer-ons and pull-offs or Bends, it now has one, in the best spot: a slide into a held or landing note, a hammer-on between quick notes, a bend up into the next step. Before, most fills named Slides had no slide.'],
   ['The scale it names holds its notes','A fill named for a scale now lands on a note of that scale, choosing another of the genre scales when the landing needs it (D Dorian instead of D minor pentatonic for a fill that lands on B over G).'],
   ['Passing notes named','Chromatic walk-ups and jazz passing notes outside the scale are now named in the line under the fill.']]},
+ {v:'2026-12-07-shared-writing',date:'7 Dec 2026',title:'Your writing tools together',items:[
+  ['Writing studio','Open Writing studio from the sidebar, or Develop in writing studio beside an open Riff Vault creation. It includes the additional call and response, exact-fret landings, written harmony, second voices, textures, audio alignment and version workbench.'],
+  ['Keep the take you choose','Play developments alone or with the source. Keep in shared Vault makes an editable copy in the main collection. Pin a lick before asking for more routes to the same fret.'],
+  ['Move saved work safely','Settings, Keep a copy, Restore backup accepts full backups from either edition. Different riffs sharing an ID become imported copies. Full backups include both workspaces and any archived conflicting values.']
+  ]},
  {v:'2026-12-07a',date:'7 Dec 2026',title:'A chain that flows',items:[
   ['Lead into each part','Riff Vault, Turn into, Your chain: tick Lead into each part and the last beat or two of every part becomes a short run into the first note of the next one, the way the fill into the repeat leads back into your riff. Chord parts get the 5 chord or a bass walk instead. The arrow on a part shows it leads in.'],
   ['Your parts stay yours','Everything before the lead-in plays exactly as on its card. A part that starts after a rest keeps its breath. Untick it to hear every part as it was. Save as a new riff keeps the lead-ins.']]},

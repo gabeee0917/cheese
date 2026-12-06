@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en" data-theme="light"><head>
+<script src="shared-data.js"></script>
+<script src="child.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f6f7f2"><meta name="description" content="Your personal guitar practice studio. Connect the fretboard, train your ear, explore harmony and track your musicianship through a detailed, personal skill map."><title>Guitar Lab — Your daily practice studio</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/legacy.css"><link rel="stylesheet" href="assets/studio.css"><link rel="stylesheet" href="assets/mastery.css"><link rel="stylesheet" href="assets/fret-explorer.css"><link rel="stylesheet" href="assets/fret-explorer-learning.css"><link rel="stylesheet" href="assets/backing-library.css"><link rel="stylesheet" href="assets/composer.css">
+<link rel="stylesheet" href="assets/riff-lab.css">
+<link rel="stylesheet" href="assets/whats-new.css">
+
+<link rel="stylesheet" href="assets/guitar-picking.css">
+<link rel="stylesheet" href="assets/vault-tools.css">
+<link rel="stylesheet" href="assets/riff-vault.css">
+<link rel="stylesheet" href="assets/embedded-tools.css">
+<link rel="stylesheet" href="assets/melody-harmonizer.css">
+<link rel="stylesheet" href="assets/circle-map.css">
+<link rel="stylesheet" href="assets/circle-game.css">
+<link rel="stylesheet" href="assets/circle-a11y.css">
+<link rel="stylesheet" href="assets/scroll-hints.css">
+<link rel="stylesheet" href="assets/vault-develop.css">
+<link rel="stylesheet" href="assets/vault-audio.css">
+</head><body><a class="skip-link" href="#studio-content">Skip to workspace</a><div class="wrap" id="lab">
+<header><div><div class="eyebrow">Practice workspace</div><h1>Guitar Lab<span style="color:var(--accent)">.</span></h1><p>Find the shape. Connect the chords. Hear the degrees.</p></div><div class="viewSwitch"><div class="segmented" role="group" aria-label="How much detail to show"><button type="button" data-view="simple" class="on" aria-pressed="true">Simple</button><button type="button" data-view="full" aria-pressed="false">Full detail</button></div><small id="viewNote" aria-live="polite"></small></div></header>
+<nav role="tablist" aria-label="Guitar Lab tools"><button role="tab" aria-selected="true" data-tab="overview">Home</button><button role="tab" aria-selected="false" data-tab="practice">Practice ideas</button><div class="navGroup" role="presentation">Chord shapes</div><button role="tab" data-tab="explorer" aria-selected="false">Find chord shapes</button><button role="tab" data-tab="voicings" aria-selected="false">My chord library</button><div class="navGroup" role="presentation">Connect chords</div><button role="tab" data-tab="transLab" aria-selected="false">Fills between chords</button><button role="tab" data-tab="harmonic" aria-selected="false">What chord next?</button><button role="tab" data-tab="jam" aria-selected="false">Chord jam (mic)</button><div class="navGroup" role="presentation">Write</div><button role="tab" data-tab="harmonizer" aria-selected="false">Harmonize a melody</button><div class="navGroup" role="presentation">Play along</div><button role="tab" data-tab="backing" aria-selected="false">Backing tracks</button><div class="navGroup" role="presentation">Train</div><button role="tab" data-tab="ear" aria-selected="false">Ear training</button><button role="tab" data-tab="rhythm" aria-selected="false">Rhythm &amp; singing</button></nav>
+<div class="tab active landingTab" id="overview" role="tabpanel" aria-label="Home">
+  <section class="homeHero">
+    <div class="homeCopy"><h2>What do you want to work on?</h2><p>Pick a goal below. Everything here uses scale degrees (1, 3, 5…), so whatever you learn works in every key. Words with a dotted underline explain themselves when you tap them.</p></div>
+    <div class="homeSide"><b>New to the theory side?</b><span>Two minutes, with sound, before you start.</span><button type="button" class="btn primary" data-open-primer>Theory in 2 minutes ↓</button></div>
+  </section>
+  <div class="goalGrid">
+    <button class="goalCard" data-go="explorer"><span class="lvl">Beginner friendly</span><b>Find chord shapes</b><span>Every way to play a chord, as easy chord diagrams. Tap one to hear it.</span></button>
+    <button class="goalCard" data-go="voicings"><span class="lvl">Beginner friendly</span><b>Build my chord library</b><span>Edit any shape string by string, name it and keep it.</span></button>
+    <button class="goalCard" data-go="ear"><span class="lvl">Beginner friendly</span><b>Train my ear</b><span>Name notes and chord moves by sound, then find them on the neck.</span></button>
+    <button class="goalCard" data-go="rhythm"><span class="lvl">Beginner friendly</span><b>Strum and sing in time</b><span>Loop a strum pattern and a vocal rhythm until they feel independent.</span></button>
+    <button class="goalCard" data-go="transLab"><span class="lvl mid">Some theory</span><b>Play fills between chords</b><span>Get a short lick that joins two chords, written as tab and explained.</span></button>
+    <button class="goalCard" data-go="harmonic"><span class="lvl mid">Some theory</span><b>Work out what chord comes next</b><span>See where a chord can go, why, and hear each move.</span></button>
+    <button class="goalCard" data-go="jam"><span class="lvl">Beginner friendly</span><b>Jam with the mic</b><span>Strum a chord, get a musical next chord, play it, repeat.</span></button>
+    <button class="goalCard" data-go="backing"><span class="lvl">Beginner friendly</span><b>Play over a backing track</b><span>Pick a genre, key and progression, then jam with drums, bass, guitar and keys.</span></button>
+    <button class="goalCard" data-go="harmonizer"><span class="lvl deep">Going deeper</span><b>Harmonize a melody</b><span>Put chords under a tune, with the melody on top of every grip.</span></button>
+  </div>
+  <div class="landingSectionHead"><div><span class="eyebrow">Quick drills</span><h3>Ten-minute practice ideas</h3></div><p>Each opens the right tool, already set up. <button type="button" class="linkish" data-go="practice">See all practice ideas →</button></p></div>
+  <div class="focusGrid">
+    <button class="focusCard" data-focus="fills"><b>Fills off a degree</b><span>Start a fill on a chosen note of the key and land on the next chord.</span><em>FILLS BETWEEN CHORDS →</em></button>
+    <button class="focusCard" data-focus="cycle"><b>2–5–1 round the circle</b><span>The most common chord move in every key, at a steady tempo.</span><em>WHAT CHORD NEXT →</em></button>
+    <button class="focusCard" data-focus="sus"><b>Sus chords in songs</b><span>Use sus chords as moves: vamps and soft landings.</span><em>WHAT CHORD NEXT →</em></button>
+    <button class="focusCard" data-focus="voice"><b>Sing over the strum</b><span>Keep a strum going while your voice does its own rhythm.</span><em>RHYTHM &amp; SINGING →</em></button>
+  </div>
+  <details class="primer" id="primer"><summary><span><b>Theory in 2 minutes</b><small>Degrees, chords and what each chord is for. Tap the buttons to hear each idea.</small></span></summary>
+   <div class="primerBody">
+    <div class="primerStep"><span class="pNum">1</span><div><h4>Notes have numbers</h4><p>In any key, the seven notes are numbered 1 to 7. 1 is home. In C major: C is 1, D is 2, E is 3 and so on. A ♭ (flat) means one fret lower: ♭3 is the "minor" 3.</p>
+     <div class="pDegs" role="group" aria-label="Hear each degree against 1"><button type="button" data-pdeg="1">1<small>C</small></button><button type="button" data-pdeg="2">2<small>D</small></button><button type="button" data-pdeg="3">3<small>E</small></button><button type="button" data-pdeg="4">4<small>F</small></button><button type="button" data-pdeg="5">5<small>G</small></button><button type="button" data-pdeg="6">6<small>A</small></button><button type="button" data-pdeg="7">7<small>B</small></button><button type="button" data-pdeg="8">8<small>C</small></button></div>
+     <button type="button" class="btn small" id="primerScale">▶ Play the whole scale</button></div></div>
+    <div class="primerStep"><span class="pNum">2</span><div><h4>Chords are stacked numbers</h4><p>Take a note, skip one, take the next: 1 + 3 + 5 is a <b>triad</b>, the basic chord. Built on 1 you get C major; built on 6 (A + C + E) you get A minor. Add the 7 for a richer sound.</p>
+     <div class="buttonRow"><button type="button" class="btn small" data-pchord="0|maj" data-say="C major: 1 + 3 + 5. Bright and settled.">▶ C (1 3 5)</button><button type="button" class="btn small" data-pchord="9|min" data-say="A minor: 6 + 1 + 3. Same notes nearby, darker mood.">▶ Am (6 1 3)</button><button type="button" class="btn small" data-pchord="0|maj7" data-say="Cmaj7: add the 7 for a soft, dreamy sound.">▶ Cmaj7 (+7)</button></div></div></div>
+    <div class="primerStep"><span class="pNum">3</span><div><h4>Every chord has a job</h4><p><b>Home</b> chords feel settled (1, 6). <b>Away</b> chords open things up (4, 2). <b>Tension</b> chords want to go home (5, 7). Most songs go home → away → tension → home.</p>
+     <button type="button" class="btn small" id="primerProg">▶ Hear 1 → 4 → 5 → 1 in C</button></div></div>
+    <div class="primerStep"><span class="pNum">4</span><div><h4>One chord, many shapes</h4><p>A <b>shape</b> (or voicing) is one way to play a chord on the neck. Same notes, different strings and frets: some easy, some colourful, some with ringing open strings.</p>
+     <button type="button" class="btn small" data-go="explorer">See every shape of a chord →</button></div></div>
+    <p class="status" id="primerStatus" aria-live="polite"></p>
+   </div></details>
+  <details class="primer" id="glossaryBox"><summary><span><b>Words used in Guitar Lab</b><small>Plain-English meanings for every term in the tools.</small></span></summary><div class="primerBody glossList" id="glossaryList"></div></details>
+</div>
+<div id="harmonic" role="tabpanel" class="tab studioTab hmTab">
+ <div class="studioIntro"><div><div class="eyebrow">Connect chords</div><h2>Harmony map</h2><p>Pick a chord and see where it can go next. Each line on the map is a move you can make, with a plain-language reason. Tap a chord to hear the move.</p></div><div class="studioCallout"><b>How to use it</b><ol><li>Set the key you're playing in.</li><li>Choose the chord you're on.</li><li>Tap chords on the map and listen.</li><li>Add the ones you like to a progression.</li></ol></div></div>
+ <div class="hmShell">
+   <aside class="panel hmControls">
+    <div class="stepHeading"><span class="stepNumber">01</span><div><b>Set the key</b><small>The key your song is in</small></div></div>
+    <div class="fields2"><label class="field"><span>Home key</span><select id="hmKey"></select></label><label class="field"><span>Major or minor</span><select id="hmMode"><option value="major">Major</option><option value="minor">Natural minor</option></select></label></div>
+    <div class="miniDetail" id="hmKeyExplanation"></div>
+    <div class="dividerLine"></div>
+    <div class="stepHeading"><span class="stepNumber">02</span><div><b>Choose your chord</b><small>The chord you're on right now</small></div></div>
+    <div class="fields2"><label class="field"><span>Chord root</span><select id="hmRoot"></select></label><label class="field"><span>Chord quality</span><select id="hmQuality"></select></label></div>
+    <div class="buttonRow"><button id="hmHome" class="btn small">⌂ Return to tonic</button><button id="hmBack" class="btn small" disabled>← Previous center</button></div>
+    <div class="dividerLine"></div>
+    <div class="stepHeading"><span class="stepNumber">03</span><div><b>Choose connections</b><small>Toggle the harmonic languages on the map</small></div></div>
+    <div class="hmFilters" id="hmFilters">
+      <label><input type="checkbox" value="diatonic" checked><span class="hmFilterMark hmDiatonic"></span><span><b>Inside the key</b><small>Chords from your home scale</small></span></label>
+      <label><input type="checkbox" value="dominant" checked><span class="hmFilterMark hmDominant"></span><span><b>Functional pull</b><small>Secondary 5, 2–5, leading-tone °7</small></span></label>
+      <label><input type="checkbox" value="borrowed" checked><span class="hmFilterMark hmBorrowed"></span><span><b>Borrowed color</b><small>Parallel-mode mixture</small></span></label>
+      <label><input type="checkbox" value="substitute" checked><span class="hmFilterMark hmSubstitute"></span><span><b>Substitutions</b><small>Tritone & chromatic approaches</small></span></label>
+      <label><input type="checkbox" value="sus" checked><span class="hmFilterMark hmSus"></span><span><b>Suspended colour</b><small>Sus vamps, 5sus → 1, 4 resolving to 3</small></span></label>
+      <label><input type="checkbox" value="shared"><span class="hmFilterMark hmShared"></span><span><b>Shared-tone neighbors</b><small>Common tones and gentle movement</small></span></label>
+    </div>
+    <div class="dividerLine"></div>
+    <div class="stepHeading"><span class="stepNumber">04</span><div><b>Adjust the view</b><small>Keep a complex map readable</small></div></div>
+    <label class="field"><span>Organize connections by</span><select id="hmLens"><option value="family">Relationship family</option><option value="gravity">Strongest resolutions first</option><option value="smooth">Smoothest pitch movement</option><option value="fifths">Root motion / circle of fifths</option></select></label>
+    <div class="fields2"><label class="field"><span>Visible connections</span><select id="hmLimit"><option value="8">8 · Simple</option><option value="14" selected>14 · Balanced</option><option value="20">20 · Detailed</option><option value="28">28 · All available</option></select></label><label class="field"><span>Chord vocabulary</span><select id="hmColor"><option value="triads">Triads</option><option value="seventh">Sevenths</option><option value="extended" selected>9ths & colour</option><option value="sixths">6ths & 13ths</option></select></label></div>
+    <div class="buttonRow"><button class="btn small" id="hmSaveView">☆ Bookmark map</button><button class="btn small" id="hmReset">Reset view</button></div>
+    <p class="micro" id="hmSaveMessage" aria-live="polite"></p>
+   </aside>
+   <main class="hmMain">
+    <section class="panel hmMapPanel">
+      <div class="panelTop"><div><span class="eyebrow">An interactive harmonic neighborhood</span><h2 id="hmMapTitle">The world around Cmaj9</h2></div><span class="statsPill" id="hmNodeCount">Loading</span></div>
+      <p class="hint" id="hmMapSubhead">Tap a chord to inspect its relationship. Double-click a chord or use “Make this the center” to explore its own network.</p>
+<div class="hmViewSwitch" role="group" aria-label="Harmony map view"><button id="hmViewCenter" type="button" aria-pressed="true" class="active"><span>01</span><b>Center connections</b><small>All roads around one chord</small></button><button id="hmViewPaths" type="button" aria-pressed="false"><span>02</span><b>Diatonic Pathways</b><small>Every chord can connect to every other chord</small></button><button id="hmViewNeon" type="button" aria-pressed="false"><span>03</span><b>Neon circle</b><small>All 12 keys, their 5 chords and leading chords at once</small></button></div><p class="hmViewHint" id="hmViewHint">Select any branch to explain its connection to the center.</p>
+      <div class="hmMapToolbar"><div class="hmKeyBadge" id="hmBadge">KEY C MAJOR</div><div class="hmMapButtons"><label class="hmAnnotModeLabel" for="hmAnnotMode">BRANCH LABELS <select id="hmAnnotMode" aria-label="Branch labels on diagram"><option value="focus" selected>Focused explanation</option><option value="all">Number every branch</option><option value="hide">Hide on-map labels</option></select></label><button class="btn small" id="hmZoomOut" aria-label="Zoom out">−</button><span id="hmZoomText">100%</span><button class="btn small" id="hmZoomIn" aria-label="Zoom in">+</button><button class="btn small" id="hmZoomReset">Fit</button><button class="btn small" id="hmExportSvg">↓ SVG</button></div></div>
+      <div class="hmNeonLayers" id="hmNeonLayers" role="group" aria-label="Rings shown on the neon circle"></div>
+      <div class="hmNeonWalk" id="hmNeonWalk" role="group" aria-label="Hear the circle"></div>
+      <div class="hmNeonWalk hmNeonBuild" id="hmNeonBuild" role="group" aria-label="Build a progression on the circle"></div>
+      <div class="hmCanvas" id="hmCanvas"><svg id="hmSvg" viewBox="0 0 860 610" role="group" aria-label="Interactive map of chords related to the central chord" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <section class="hmNeonPanel" id="hmNeonPanel" hidden aria-label="Neon circle controls and details">
+<div class="hmNeonControls"><label class="field"><span>Chord flavour</span><select id="hmNeonFlavour"><option value="triads" selected>Triads + dominant 7</option><option value="sevenths">Sevenths</option><option value="colour">9ths & colour</option><option value="sixths">6ths & 13ths</option></select></label><label class="field"><span>Extra ring</span><select id="hmNeonRing"><option value="none">None</option><option value="two">2 chords · 2–5–1 setups</option><option value="tri">Tritone subs · ♭2 → 1</option><option value="sus">5sus chords · 7sus4</option><option value="iv">Borrowed minor 4</option></select></label><label class="field"><span>Labels</span><select id="hmNeonLabels"><option value="names">Chord names</option><option value="degrees">Degrees from home key</option></select></label></div>
+<div class="hmNeonLegend"><span><i style="background:#FF5C8A"></i>Major keys (1)</span><span><i style="background:#4FC3F7"></i>Relative minors</span><span><i style="background:#FFD54F"></i>Dominants (5 → 1)</span><span><i style="background:#B388FF"></i>Leading-tone chords</span><span><i style="background:#69F0AE"></i>Extra ring</span></div>
+<div id="hmNeonInfo"></div>
+<div class="buttonRow" id="hmNeonActions" hidden><button class="btn primary" type="button" id="hmNeonPlay">▶ Hear it</button><button class="btn" type="button" id="hmNeonOnIt">↳ I’m on this chord</button><button class="btn" type="button" id="hmNeonCenter">Open in branches view</button><button class="btn" type="button" id="hmNeonAdd">+ Add to progression</button></div>
+<p class="micro" id="hmNeonStatus" aria-live="polite"></p>
+<div class="modBox"><div class="eyebrow" style="margin-top:20px">Modulation pathways</div><h3 style="margin-top:6px">Move from one key to another</h3><p class="hint">Pick two keys. Routes use a pivot chord that belongs to both, then the new key's 5 chord to confirm the change. Show any route on the circle above.</p>
+<div class="hmNeonControls"><label class="field"><span>From key</span><select id="modFrom"></select></label><label class="field"><span>To key</span><select id="modTo"></select></label><div class="buttonRow" style="align-self:end;margin:0"><button class="btn primary" id="modGo" type="button">Find routes</button></div></div><div id="modRoutes" class="modRoutes"></div></div>
+</section>
+<section class="hmPathPanel" id="hmPathPanel" hidden aria-label="Explore paths between diatonic chords">
+<div class="hmPathHeading"><div><span class="eyebrow">All seven chords, connected</span><h3>Choose any starting chord and any destination</h3></div><span class="hmPathCount">7 chords · 42 possible directed moves</span></div>
+<p class="hint">The thin lines show routes between chords that <b>fit the selected key</b>. A line means you can try that movement—not necessarily that it is a strong cadence. <b>Click a node</b> to choose your destination; <b>Shift-click</b> (or change the first dropdown) to choose the starting chord.</p>
+<div class="hmPathFields"><label class="field"><span>From · your starting chord</span><select id="hmPathFrom"></select></label><label class="field"><span>Optional bridge · two-step route</span><select id="hmPathVia"></select></label><label class="field"><span>To · where you're going</span><select id="hmPathTo"></select></label></div>
+<div class="hmPathButtons"><label class="hmPathAllToggle"><input type="checkbox" id="hmPathAllEdges"> Show all 21 undirected chord connections</label><button type="button" id="hmPathSuggest" class="btn small">✦ Suggest a useful bridge</button><button type="button" id="hmPathSwap" class="btn small">⇄ Reverse direction</button></div>
+<div class="hmPathAnalysis" aria-live="polite"><div class="hmPathStatus" id="hmPathStatus">Choose a path to investigate.</div><div class="hmPathStory" id="hmPathStory"></div><div class="hmPathSteps" id="hmPathSteps"></div></div>
+<div class="hmPathPractice"><span class="eyebrow">Put the theory on your guitar</span><h3>Choose the exact shapes you want to connect</h3><div class="hmPathFields two"><label class="field"><span>Starting grip</span><select id="hmPathGripFrom"></select></label><label class="field"><span>Destination grip</span><select id="hmPathGripTo"></select></label></div><div class="hmGrips" id="hmPathGrips"></div><div class="buttonRow"><button class="btn primary" type="button" id="hmPathPlay">▶ Hear this route</button><button class="btn" type="button" id="hmPathAdd">+ Add route to progression</button><button class="btn" type="button" id="hmPathTransition">Build a fill ↗</button><button class="btn" type="button" id="hmPathExplorer">Open in Explorer</button></div><p class="micro" id="hmPathAudioStatus" aria-live="polite"></p></div>
+</section>
+<div class="hmBranchNow" id="hmBranchNow" aria-live="polite"><div class="hmBranchNumber" id="hmBranchNumber">01</div><div class="hmBranchNowBody"><div class="hmBranchNowKicker">SELECTED CONNECTION · EACH LINE LEADS TO THE CENTER</div><strong id="hmBranchTitle">Choose a branch</strong><ul id="hmBranchBullets"></ul></div></div>
+      <div class="hmMapFoot"><span><i class="hmLineExample"></i> Harmonic relationship, <i class="hmLineExample dotted"></i> possible approach into the center</span><span>Pinch or Ctrl/⌘-scroll to zoom · double-tap to zoom in · drag empty space to pan</span></div>
+      <div class="hmLegend" id="hmLegend"></div>
+      <details class="hmBranchGuide"><summary><span><b>Every branch, explained</b><small id="hmBranchGuideCount">Choose any connection to highlight it on the map.</small></span><span class="hmGuideDisclosure">SHOW / HIDE</span></summary><div class="hmBranchCards" id="hmBranchCards"></div></details>
+      <details class="hmCompareWrap"><summary>Compare any two chords on the map</summary><section class="hmCompare"><div class="hmCompareHead"><div><span class="eyebrow">Extra: compare two branches</span><h3>What happens between two other chords?</h3></div><span class="hmTiny">These are separate from the center connections above.</span></div><div class="hmCompareControls"><label class="field"><span>First chord</span><select id="hmCompareA"></select></label><div class="hmCompareArrow">→</div><label class="field"><span>Second chord</span><select id="hmCompareB"></select></label></div><div id="hmCompareAnalysis" class="hmCompareAnalysis" aria-live="polite"></div></section></details>
+    </section>
+    <section class="panel" id="wnPanel"><div class="panelTop"><div><span class="eyebrow">Compare moves in context</span><h2>Where should I go next?</h2></div><span class="statsPill" id="wnKeyPill">—</span></div>
+     <p class="hint">Pick the chord you're on and a few places you could go. Related isn't the same as equally convincing: each move is judged from this chord, in this key.</p>
+     <div class="wnFrom"><label class="field"><span>Key</span><select id="wnKey"></select></label><label class="field"><span>You're on · root</span><select id="wnRoot"></select></label><label class="field"><span>Quality</span><select id="wnQual"></select></label><div class="buttonRow" style="margin:0"><button class="btn small" id="wnUseMap" type="button">Use the map's chord</button></div></div>
+     <div class="wnCands"><span class="eyebrow">Candidates (up to 6)</span><div id="wnChips" class="wnChips"></div><div class="wnAdd"><select id="wnAddRoot" aria-label="Candidate root"></select><select id="wnAddQual" aria-label="Candidate quality"></select><button class="btn small" id="wnAdd" type="button">+ Add</button><button class="btn small" id="wnSuggest" type="button">✦ Suggest a spread</button></div></div>
+     <div id="wnCards" class="wnCards"></div><p class="micro" id="wnStatus" aria-live="polite"></p></section>
+    <section class="panel" id="vlPanel"><div class="panelTop"><div><span class="eyebrow">Hear every voice move</span><h2>Voice-leading lab</h2></div><span class="statsPill" id="vlSummaryPill">—</span></div>
+     <p class="hint">Each line is one note moving to the next chord. Dark dots are guide tones (3rds and 7ths): they carry the sound of the change. Labels are degrees of each chord, so you can follow the voices without thinking in chord names.</p>
+     <div class="vlPick"><div><span class="eyebrow">From</span><div class="fields2"><label class="field"><span>Root</span><select id="vlARoot"></select></label><label class="field"><span>Quality</span><select id="vlAQual"></select></label></div><label class="field"><span>Grip</span><select id="vlAGrip"></select></label></div><div class="vlArrow" aria-hidden="true">→</div><div><span class="eyebrow">To</span><div class="fields2"><label class="field"><span>Root</span><select id="vlBRoot"></select></label><label class="field"><span>Quality</span><select id="vlBQual"></select></label></div><label class="field"><span>Grip</span><select id="vlBGrip"></select></label></div></div>
+     <div class="vlStage"><svg id="vlSvg" viewBox="0 0 860 300" role="img" aria-label="Voice-leading diagram: notes of the first chord on the left move to notes of the second chord on the right"></svg></div>
+     <label class="checkRow"><input type="checkbox" id="vlGuideOnly"> <span>Guide tones only: hear and see just the 3rds and 7ths</span></label><label class="checkRow"><input type="checkbox" id="vlResolve"> <span>If the second chord is a dominant, play where it resolves too</span></label>
+     <div class="buttonRow"><button class="btn primary" id="vlPlay" type="button">▶ Play A → B</button><button class="btn" id="vlVoices" type="button">Voice by voice</button><button class="btn" id="vlSwap" type="button">⇄ Swap</button><button class="btn" id="vlBest" type="button">Closest grip for B</button></div>
+     <div id="vlRows" class="vlRows"></div><p class="micro" id="vlStatus" aria-live="polite"></p></section>
+    <section class="hmDetailGrid">
+      <div class="panel hmConnectionPanel"><div class="panelTop"><div><span class="eyebrow">Connection microscope</span><h2 id="hmDetailTitle">Select a connected chord</h2></div><button class="btn small" id="hmPlayPair">▶ Hear A → B</button></div>
+       <div class="hmPair" id="hmPair"></div>
+       <div class="hmExplainer"><div class="hmLead" id="hmExplanation">Every connection has a different musical reason. Pick any chord in the map to see its function, pitch relationships, and suggested resolution.</div><div class="hmWhyGrid"><div><span class="eyebrow">Why it works</span><p id="hmWhy"></p></div><div><span class="eyebrow">What to listen for</span><p id="hmHear"></p></div></div></div>
+       <div class="hmNoteColumns"><div><span class="eyebrow">Chord formulas</span><div id="hmFormula"></div></div><div><span class="eyebrow">Common tones & motion</span><div id="hmMotion"></div></div></div>
+       <div class="hmGripPanel"><div class="hmGripTop"><b>Play it on guitar</b><span>Real saved or factory grips · E A D G B e</span></div><div class="hmGripControls"><label class="field"><span>Center grip</span><select id="hmFromGrip"></select></label><label class="field"><span>Related grip</span><select id="hmToGrip"></select></label></div><div id="hmGripDiagrams" class="hmGrips"></div><div id="hmGripAdvice" class="micro"></div></div>
+       <div class="buttonRow"><button id="hmCenterSelected" class="btn primary">Explore this chord →</button><button id="hmToExplorer" class="btn">Open in Voicing Finder</button><button id="hmToTransition" class="btn">Build a fill between these grips ↗</button><button id="hmAddRoute" class="btn">+ Add to progression</button><button id="hmToVL" class="btn" type="button">♫ Voice-leading lab</button></div><p class="micro" id="hmAudioStatus" aria-live="polite"></p>
+      </div>
+    </section>
+    <section class="panel hmRoutePanel"><div class="panelTop"><div><span class="eyebrow">Turn the map into music</span><h2>Progression path builder</h2></div><label class="hmTempoLabel">Tempo <output id="hmTempoValue">85 BPM</output><input id="hmTempo" type="range" min="45" max="180" value="85" step="5"></label></div><p class="hint">Build a sequence by picking nodes and pressing <b>Add to progression</b>, or begin with a guided example. Rearrange it, listen through acoustic samples, and send any two adjacent chords to Fills &amp; connections.</p><div class="hmRoutePresets"><button data-hmpreset="turnaround" class="btn small">1 – 6 – 2 – 5 – 1</button><button data-hmpreset="twofive" class="btn small">2 – 5 – 1</button><button data-hmpreset="borrowed" class="btn small">Borrowed minor 4</button><button data-hmpreset="minor" class="btn small">Minor 2 – 5 – 1</button><button data-hmpreset="susdom" class="btn small">2 – 5sus – 5 – 1</button><button data-hmpreset="susvamp" class="btn small">Sus vamp on 1</button></div><div id="hmRoute" class="hmRoute"></div><div class="buttonRow"><button id="hmPlayRoute" class="btn primary">▶ Play progression</button><button id="hmStopRoute" class="btn">Stop</button><button id="hmClearRoute" class="btn">Clear path</button><button id="hmDownloadRoute" class="btn">↓ Export progression</button></div><p class="micro" id="hmRouteStatus" aria-live="polite"></p>
+<details class="advancedSettings" id="cycleDrill" style="margin-top:18px"><summary><span>Cycle drill · take this progression round the circle of fifths<small>Uses the progression above (or 2–5–1 if it's empty). One key after another at a steady tempo.</small></span></summary>
+<div class="cycleBody"><div class="cycleFields"><label class="field"><span>Direction</span><select id="cyDir"><option value="7">Clockwise · C → G → D</option><option value="5">Anticlockwise · C → F → B♭</option></select></label><label class="field"><span>Bars per chord</span><select id="cyBars"><option value="1">1 bar</option><option value="2" selected>2 bars</option></select></label><label class="field"><span>Show</span><select id="cyShow"><option value="names">Chord names</option><option value="degrees">Degrees only · work it out</option></select></label></div>
+<label class="checkRow"><input type="checkbox" id="cyClick" checked> <span>Click on every beat</span></label>
+<div class="buttonRow"><button class="btn primary" id="cyStart">▶ Start cycle</button><button class="btn" id="cyStop">■ Stop</button></div>
+<div class="cycleNow" id="cyNow"><div class="cycleKey">KEY<b id="cyKey">—</b></div><div class="cycleChords" id="cyChords"><span>Press Start</span></div><div class="cycleNext">NEXT KEY<b id="cyNext">—</b></div></div>
+<p class="micro" id="cyStatus" aria-live="polite">Tempo comes from the slider above. The chord sounds on beat 1 of each bar.</p></div></details>
+</section>
+    <section class="hmBottomGrid"><div class="panel"><span class="eyebrow">Learn the language</span><h2 id="hmGuideTitle">Reading the map</h2><div id="hmLesson" class="hmLesson"></div><div class="buttonRow"><button class="btn small" id="hmGuidePrev">← Previous lesson</button><button class="btn small" id="hmGuideNext">Next lesson →</button></div></div><div class="panel"><span class="eyebrow">Pick up where you left off</span><h2>Saved harmonic worlds</h2><p class="hint">Bookmarks remember the home key, center chord, filters, and display preferences on this device.</p><div id="hmBookmarks" class="hmBookmarks"></div><div class="notice"><b>Practice tip:</b> Listen to a relationship before reading the explanation. Then play the two grips and write a short fill that lands on the destination's 3.</div></div></section>
+   </main>
+ </div>
+</div>
+
+<div id="practice" role="tabpanel" class="tab"><div class="studioIntro"><div><div class="eyebrow">Practice</div><h2>Practice ideas</h2><p><b id="prTotal">100+</b> ways to practice with every part of Guitar Lab, each with steps, a way to make it harder and a clear goal. Press <b>Set it up</b> and the tool opens ready, with the steps in a small card beside you.</p></div><div class="studioCallout"><b>How to use it</b><ol><li>Search, or filter by skill, tool, level and time.</li><li>Open an idea and press Set it up.</li><li>Mark it done when you have it; star the ones to repeat.</li><li>Not sure where to start? Plan a session or follow a routine.</li></ol></div></div>
+<div class="prTop"><div class="prBar"><div class="prSearchBox"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" id="prSearch" placeholder="Search ideas: neo-soul, barre, 2-5-1, timing…" aria-label="Search practice ideas" autocomplete="off" spellcheck="false"></div><button type="button" class="btn" id="prSurprise">Surprise me</button></div><div class="segmented" id="prSeg" role="group" aria-label="Practice views"><button type="button" data-seg="ideas" class="on" aria-pressed="true">All ideas</button><button type="button" data-seg="plan" aria-pressed="false">Plan a session</button><button type="button" data-seg="routines" aria-pressed="false">Routines</button><button type="button" data-seg="tools" aria-pressed="false">By tool</button></div></div>
+<div id="prPane_ideas"><div class="prFilters" id="prFilters"></div><p class="prCount" id="prCount" aria-live="polite"></p><div id="prList"></div></div>
+<div id="prPane_plan" hidden><p class="prPaneIntro">Say how long you have and what to focus on. It builds a balanced session: a warm-up, the main work, then playing it with the band, and favors ideas you have not done yet.</p><div class="prPlanForm"><label class="field"><span>Time</span><select id="prPlanMin"><option value="15">15 min</option><option value="20">20 min</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">60 min</option></select></label><label class="field"><span>Focus</span><select id="prPlanFocus"></select></label><label class="field"><span>Level</span><select id="prPlanLvl"><option value="any">Any</option><option value="1">Beginner</option><option value="2">Intermediate</option><option value="3">Advanced</option></select></label><button type="button" class="btn primary" id="prPlanGo">Build my session</button></div><div id="prPlanOut"></div></div>
+<div id="prPane_routines" hidden><p class="prPaneIntro">Ready-made plans that put ideas in a sensible order. Tap an idea to open it.</p><div id="prRoutineList"></div></div>
+<div id="prPane_tools" hidden><p class="prPaneIntro">What each page trains, and the ideas that use it.</p><div class="prToolGrid" id="prToolList"></div></div>
+</div>
+<div id="explorer" class="tab studioTab">
+  <div class="studioIntro"><div><div class="eyebrow">Chord shapes</div><h2>Chord shapes</h2><p>Find shapes across frets 0–24 that fit within four consecutive frets and four fretting fingers. Hear each inversion or build a voicing around an open string.</p></div><div class="studioCallout"><b>How to use it</b><ol><li>Type or speak a chord name.</li><li>Choose how demanding the grip may be.</li><li>Tap a shape to hear it.</li><li>See every note, omission and bass choice.</li></ol></div></div>
+  <section class="panel voicingFinder" aria-labelledby="exFinderTitle">
+    <div class="voicingFinderCopy"><span class="eyebrow">Find the chord in your head</span><h2 id="exFinderTitle">Name it. Guitar Lab maps it.</h2><p>Enter a symbol such as <b>D6add9/F#</b> or say “D six add nine over F sharp”. For an unusual chord, type its degrees, such as <b>C[1,3,5,#11]</b>.</p></div>
+    <form id="exSymbolForm" class="voicingFinderForm">
+      <label class="field"><span>Chord symbol or description</span><div class="exSymbolBar"><input type="text" id="exSymbol" value="Fmaj9" placeholder="Try D6add9/F#" autocomplete="off" spellcheck="false" aria-describedby="exSymbolStatus"><button type="button" class="btn exSpeak" id="exSpeak" title="Speak a chord name">🎙 <span>Speak</span></button><button type="submit" class="btn primary" id="exSymbolFind">Find voicings →</button></div></label>
+      <div class="exExamples" aria-label="Example chord searches"><span>Try</span><button type="button" data-chord-symbol="D6add9/F#">D6add9/F♯</button><button type="button" data-chord-symbol="Cmaj9/G">Cmaj9/G</button><button type="button" data-chord-symbol="Bb7#9">B♭7♯9</button><button type="button" data-chord-symbol="F#m11">F♯m11</button></div>
+      <p class="micro exSymbolStatus" id="exSymbolStatus" aria-live="polite">Ready for standard symbols, slash bass notes, and everyday chord language.</p>
+    </form>
+  </section>
+  <div class="studioLayout">
+    <aside class="panel studioSide">
+      <div class="stepHeading"><span class="stepNumber">01</span><div><b>Choose a chord</b><small>Root note and chord type</small></div></div>
+      <div class="fields2"><label class="field"><span>Chord root</span><select id="exRoot"></select></label><label class="field"><span>Chord quality</span><select id="exQuality"></select></label></div>
+      <label class="field"><span>Bass note / inversion</span><select id="exBass"><option value="any">Any bass / show all inversions</option></select></label>
+      <div class="fields2"><label class="field"><span>Reference key</span><select id="exKey"></select></label><label class="field"><span>Scale</span><select id="exScale"><option value="major">Major</option><option value="minor">Natural minor</option><option value="dorian">Dorian</option><option value="mixolydian">Mixolydian</option></select></label></div>
+      <label class="field"><span>Shape search</span><select id="exSearchMode"><option value="catalog">All shapes · full catalogue</option><option value="suggested">Suggested grips</option></select></label>
+      <label class="field"><span>Open strings</span><select id="exOpen"><option value="any">Allowed</option><option value="prefer">Prefer open shapes</option><option value="only">Require at least one open string</option><option value="unfretted">Only open strings · no fretted notes</option><option value="none">No open strings</option></select></label>
+      <div id="exCatalogFilters">
+        <div class="fields2">
+          <label class="field"><span>Chord tones</span><select id="exCatTones"><option value="full">Every chord tone</option><option value="partial">Include partial shapes · 2+ chord tones</option></select></label>
+          <label class="field"><span>Sounding strings</span><select id="exCatVoices"><option value="0">Any number</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+        </div>
+        <label class="field"><span>Fretting-hand reach</span><select id="exCatReach"><option value="4">Up to 4 consecutive frets</option><option value="3">Up to 3 consecutive frets</option><option value="2">Up to 2 consecutive frets</option><option value="1">One fret position</option></select></label>
+        <p class="micro">Four frets means 5–8, for example. Open strings add no stretch. Each shape fits four fretting fingers with barrés where needed.</p>
+        <details class="exCatStrings"><summary>Fret range and individual strings</summary>
+          <div class="fields2"><label class="field"><span>Lowest fretted position</span><select id="exCatLow"></select></label><label class="field"><span>Highest fretted position</span><select id="exCatHigh"></select></label></div>
+          <p class="micro">Open strings can ring alongside any fret range. Pin an open drone, mute a string, or choose a fret to find every shape that uses a note you already play.</p>
+          <div class="exStringLocks" id="exStringLocks"></div>
+        </details>
+      </div>
+      <div class="miniDetail" id="exTheory"></div>
+      <div class="dividerLine"></div>
+      <div class="stepHeading"><span class="stepNumber">02</span><div><b>Set your constraints</b><small>Find shapes your hand can actually use</small></div></div>
+      <div id="exSuggestedFilters" hidden>
+      <label class="field"><span>String set</span><select id="exStrings"><option value="all">Any connected strings</option><option value="top4">Top four · D G B e</option><option value="top3">Top three · G B e</option><option value="mid4">Middle four · A D G B</option><option value="low4">Low four · E A D G</option><option value="highest2">Top two · B e</option></select></label>
+      <div class="fields2"><label class="field"><span>Voicing family</span><select id="exFamily"><option value="any">All practical</option><option value="shell">Shell / guide tones</option><option value="triad">Triads</option><option value="drop2">Drop-2 (7th chords)</option><option value="rootless">Rootless colors</option><option value="spread">Spread voicings</option></select></label><label class="field"><span>Difficulty</span><select id="exDifficulty"><option value="easy">Easy</option><option value="intermediate" selected>Intermediate</option><option value="advanced">Advanced</option></select></label></div>
+      <div class="fields2"><label class="field"><span>Fretting-hand reach</span><select id="exSpan"><option value="1">Up to 2 consecutive frets</option><option value="2">Up to 3 consecutive frets</option><option value="3" selected>Up to 4 consecutive frets</option></select></label><label class="field"><span>Neck area</span><select id="exArea"><option value="all">Entire fretboard</option><option value="low">Open – fret 5</option><option value="mid">Frets 4 – 10</option><option value="high">Frets 8 – 17</option></select></label></div>
+      </div>
+      <div class="buttonRow"><button class="btn primary" id="exFind">Show shapes</button><button class="btn" id="exReset">Reset filters</button></div>
+      <p class="micro" id="exSearchStatus" aria-live="polite"></p>
+      <section class="exProgression" id="exProgression" aria-labelledby="exProgressionTitle">
+        <div class="exProgressionHead"><h3 id="exProgressionTitle">My progression</h3><span class="statsPill" id="exProgressionCount">0 chords</span></div>
+        <p class="exProgressionHint">Keep the exact shapes you choose. Tap a saved shape to bring it back.</p>
+        <button type="button" class="btn primary exProgressionAdd" id="exProgressionAdd" disabled>+ Add selected shape</button>
+        <p class="exProgressionEmpty" id="exProgressionEmpty">Choose a shape, then add it here. Your chords stay while you search for the next one.</p>
+        <ol class="exProgressionList" id="exProgressionList" aria-label="Chord progression" hidden></ol>
+        <div class="exProgressionTools"><button type="button" class="btn small" id="exProgressionUndo" hidden>Undo</button><button type="button" class="btn small" id="exProgressionClear" hidden>Clear progression</button></div>
+        <p id="exProgressionStatus" aria-live="polite">Saves automatically in this browser.</p>
+      </section>
+      <div class="dividerLine"></div>
+      <div class="stepHeading"><span class="stepNumber">03</span><div><b>Understand the shape</b><small>Switch the fretboard language</small></div></div>
+      <div class="segmented" role="group" aria-label="Fretboard display"><button type="button" data-exview="degrees" class="on">Degrees</button><button type="button" data-exview="notes">Notes</button><button type="button" data-exview="intervals">Key degrees</button></div>
+      <label class="checkRow"><input type="checkbox" id="exAllTones"> <span>Show available chord tones beyond this grip</span></label>
+      <label class="checkRow"><input type="checkbox" id="exCaged"> <span>Show approximate CAGED neck zones</span></label>
+      <div id="exTeaching" class="notice">Select a chord to discover its voicings.</div>
+    </aside>
+    <div class="studioMain">
+      <section class="panel"><div class="panelTop"><div><span class="eyebrow">Chord shapes</span><h2 id="exResultsTitle">Explore voicings</h2></div><span class="statsPill" id="exCount">—</span></div><div class="cardGrid" id="exResults"></div><div class="inlineNav"><button class="btn small" id="exMore">Show more shapes ↓</button><span class="micro" id="exFoundNote" aria-live="polite"></span></div><div class="exCatPages" id="exCatalogPages" aria-label="Shape pages"><button type="button" class="btn small" id="exCatPrev">Previous shapes</button><label>Page <input type="number" min="1" step="1" required value="1" id="exCatPage"></label><span id="exCatPages"></span><button type="button" class="btn small" id="exCatGo">Go to page</button><button type="button" class="btn small" id="exCatNext">Next shapes</button></div></section>
+      <section class="panel"><div class="panelTop"><div><span class="eyebrow">Inspect / Listen / Learn</span><h2 id="exChosenName">Choose a voicing</h2></div><button class="btn small" id="exPlayChord">▶ Hear chord</button></div><div id="exMainBoard" class="bigNeck"></div><div class="underBoard"><div class="voiceStats" id="exVoiceStats"></div><div class="notice" id="exVoicingInsight"></div></div><div class="fields2"><label class="field"><span>Name this variation</span><input type="text" id="exSaveName" maxlength="60" placeholder="My favorite Fmaj9 grip"></label><label class="field"><span>My saved shapes</span><select id="exSaved"><option value="">Select saved…</option></select></label></div><div class="buttonRow"><button class="btn primary" id="exSave">Save this voicing</button><button class="btn" id="exSend">Use as transition start →</button><button class="btn" id="exCompare">Find closest next voicing ↓</button></div><p class="micro" id="exSaveStatus" aria-live="polite"></p></section>
+      <section class="panel" id="exComparePanel"><div class="panelTop"><div><span class="eyebrow">Voice-leading microscope</span><h2>Where should these voices go?</h2></div><button class="btn small" id="exPlayConnection">▶ Hear A → B</button></div><p class="hint">Choose a destination. Guitar Lab searches for a comfortable target grip near your current shape, then explains what moves and what stays.</p><div class="compareSelectors"><label class="field"><span>Next root</span><select id="exTargetRoot"></select></label><label class="field"><span>Next quality</span><select id="exTargetQuality"></select></label><label class="field"><span>Search priority</span><select id="exPriority"><option value="motion">Minimal voice motion</option><option value="fingering">Easiest fingering</option><option value="color">Color tones / richness</option></select></label><button class="btn primary" id="exConnect">Find connection</button></div><div class="compareDuo"><div><b id="exFromText">From chord</b><div id="exBeforeBoard"></div></div><div><b id="exToText">To chord</b><div id="exAfterBoard"></div></div></div><div class="connectionAnalysis" id="exMovement"></div><div class="buttonRow"><button class="btn" id="exUsePair">Open this pair in Fills &amp; connections →</button><button class="btn" id="exPrevTarget">Another destination grip ↻</button></div></section>
+    </div>
+  </div>
+</div>
+<div id="transLab" class="tab studioTab">
+  <div class="studioIntro"><div><div class="eyebrow">Connect chords</div><h2>Fills &amp; connections</h2><p>Choose two chords and get a short melodic fill that joins them, written as tab with every note explained. Slow it down, learn it, then change one note to make it yours.</p></div><div class="studioCallout"><b>How to use it</b><ol><li>Pick chord A and chord B.</li><li>Pick a mood, or a starting idea.</li><li>Press ✦ Generate fill and listen.</li><li>Another idea → for more, or develop the one you like.</li></ol></div></div>
+  <div class="studioLayout">
+    <aside class="panel studioSide">
+      <div class="stepHeading"><span class="stepNumber">01</span><div><b>Pick the two chords</b><small>Chord A moves to chord B</small></div></div>
+      <div class="segmented" id="tsGripMode" role="group" aria-label="Which grips to choose from"><button type="button" data-gm="all" class="on">All grips</button><button type="button" data-gm="triads">Triad shapes</button></div>
+      <p class="eyebrow">FROM · CHORD A</p><div class="fields2"><label class="field"><span>Root</span><select id="tsFromRoot"></select></label><label class="field"><span>Quality</span><select id="tsFromQuality"></select></label></div><label class="field"><span>Voicing</span><select id="tsFromShape"></select></label><div class="smallShape" id="tsFromDiagram"></div><div class="triGrid" id="tsFromTri" hidden></div>
+      <div class="miniConnector">↓ moves toward</div>
+      <p class="eyebrow">TO · CHORD B</p><div class="fields2"><label class="field"><span>Root</span><select id="tsToRoot"></select></label><label class="field"><span>Quality</span><select id="tsToQuality"></select></label></div><label class="field"><span>Voicing</span><select id="tsToShape"></select></label><div class="smallShape" id="tsToDiagram"></div><div class="triGrid" id="tsToTri" hidden></div>
+      <label class="checkRow" id="tsMatchRow" hidden><input type="checkbox" id="tsMatch" checked> <span>Auto-pick the closest B triad on the same strings</span></label><p class="triNote" id="tsTriNote" hidden aria-live="polite"></p>
+      <div class="fields2" style="margin-top:14px"><label class="field"><span>Key for the fill</span><select id="tsKey"></select></label><label class="field"><span>Launch from degree</span><select id="tsStartDeg"><option value="auto">Any chord tone</option><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option><option value="4">5</option><option value="5">6</option><option value="6">7</option></select></label></div>
+      <p class="micro" id="tsKeyNote"></p>
+      <div class="dividerLine"></div>
+      <div class="stepHeading"><span class="stepNumber">02</span><div><b>Choose a style</b><small>How the fill should sound</small></div></div>
+      <div class="segmented" id="tsVocabMode" role="group" aria-label="Fill vocabulary type" style="margin-bottom:10px"><button type="button" data-vm="tech" class="on">Techniques</button><button type="button" data-vm="styles">Player styles</button></div>
+      <div class="techGrid styleGrid" id="tsStyles" hidden>
+        <button type="button" data-tech="fs"><b>Fingerstyle melody</b><small>Cole Teeple · Tommy Emmanuel</small></button>
+        <button type="button" data-tech="ns"><b>Neo-soul double-stops</b><small>John Mayer · Hendrix · Isaiah Sharkey</small></button>
+        <button type="button" data-tech="jz"><b>Jazz lines</b><small>Wes · Joe Pass · Pat Martino</small></button>
+        <button type="button" data-tech="bl"><b>Blues phrasing</b><small>B.B. King · Stevie Ray Vaughan</small></button>
+        <button type="button" data-tech="ct"><b>Country 6ths</b><small>Chet Atkins · Merle Travis</small></button>
+        <button type="button" data-tech="wk"><b>Folk bass walk</b><small>James Taylor · Paul Simon</small></button>
+      </div>
+      <div class="techGrid" id="tsTechniques">
+        <div class="techGroupLabel" style="grid-column:1/-1;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.65;margin:8px 2px 0">Single-note lines</div>
+        <button type="button" data-tech="voice" class="active"><b>Voice-leading</b><small>Guide tones and steps</small></button>
+        <button type="button" data-tech="chromatic"><b>Chromatic</b><small>Approaches and enclosures</small></button>
+        <button type="button" data-tech="legato"><b>Hammer-ons &amp; pull-offs</b><small>Legato on one string</small></button>
+        <button type="button" data-tech="slides"><b>Slides</b><small>Shift into the target</small></button>
+        <button type="button" data-tech="bends"><b>Bends</b><small>Half and whole-step bends</small></button>
+        <button type="button" data-tech="arpeggio"><b>Arpeggios</b><small>Spell A, then B</small></button>
+        <button type="button" data-tech="embellish"><b>Embellishments</b><small>Neighbor notes and turns</small></button>
+        <button type="button" data-tech="pedal"><b>Pedal tone</b><small>Drone against a melody</small></button>
+        <div class="techGroupLabel" style="grid-column:1/-1;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.65;margin:8px 2px 0">Double-stops</div>
+        <button type="button" data-tech="double"><b>3rds</b><small>Adjacent strings</small></button>
+        <button type="button" data-tech="sixths"><b>6ths</b><small>Skipped strings</small></button>
+        <button type="button" data-tech="fourths"><b>4ths</b><small>Open, modern</small></button>
+        <button type="button" data-tech="movingds"><b>Moving double-stops</b><small>Hold one, hammer the other</small></button>
+        <button type="button" data-tech="octaves"><b>Octaves</b><small>Wes-style</small></button>
+        <button type="button" data-tech="triads"><b>Triad inversions</b><small>Three-note harmony</small></button>
+        <div class="techGroupLabel" style="grid-column:1/-1;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.65;margin:8px 2px 0">Harmony and rhythm</div>
+        <button type="button" data-tech="diminished"><b>Diminished</b><small>Passing tension</small></button>
+        <button type="button" data-tech="secondary"><b>Secondary 5</b><small>5 of B → B</small></button>
+        <button type="button" data-tech="rhythm"><b>Rhythmic motifs</b><small>Sequenced cells</small></button>
+      </div>
+      <div class="notice" id="tsMethodHelp"></div>
+      <div class="fields2 tsFillShape" style="margin-top:10px"><label class="field"><span>Attacks</span><select id="tsCount"><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label><label class="field"><span>Land on</span><select id="tsLand"><option value="any" selected>Any chord tone</option><option value="r">Root</option><option value="3">3</option><option value="5">5</option><option value="7">7 (if chord B has one)</option><option value="top">Top note of grip B</option></select></label></div>
+      <div class="dividerLine"></div>
+      <div class="stepHeading"><span class="stepNumber">03</span><div><b>Design the phrase</b><small>Musical boundaries; not random notes</small></div></div>
+      <div class="fields2"><label class="field"><span>Melodic movement</span><select id="tsMotion"><option value="balanced">Balanced</option><option value="smooth">Mostly stepwise</option><option value="bold">Bolder intervals</option></select></label>
+      <label class="field"><span>Rhythmic feel</span><select id="tsFeel"><option value="straight">Straight eighths</option><option value="syncopated">Syncopated</option><option value="sixteenths">Sixteenth notes</option><option value="triplet">Triplet feel</option></select></label></div>
+      <div class="fields2"><label class="field"><span>Neck travel</span><select id="tsReach"><option value="3">Tight · ±3 frets</option><option value="5" selected>Natural · ±5 frets</option><option value="8">Exploratory · ±8 frets</option></select></label></div>
+      <label class="checkRow"><input id="tsClick" type="checkbox"> <span>Add metronome in playback</span></label>
+      <div class="buttonRow"><button class="btn primary" id="tsGenerate">✦ Generate a new fill</button><button class="btn" id="tsPrev" disabled>◀ Previous</button><button class="btn" id="tsChallenge">Challenge mode</button></div>
+      <div class="micro" id="tsGenerateStatus" aria-live="polite"></div>
+    </aside>
+    <div class="studioMain">
+      <section class="panel"><div class="panelTop"><div><span class="eyebrow">Your fill</span><h2 id="tsPhraseTitle">Chord A → Chord B</h2></div><span class="statsPill" id="tsTechniqueBadge">Voice-leading</span></div><div class="transport"><button class="btn primary" id="tsPlay">▶ Play latest phrase</button><button class="btn" id="tsStop">■ Stop</button><label>Tempo <b id="tsBpmText">84</b><input type="range" id="tsBpm" min="45" max="180" step="1" value="84"></label><label>Speed<select id="tsSpeed"><option value="0.5">50%</option><option value="0.75">75%</option><option value="1" selected>100%</option><option value="1.25">125%</option></select></label></div><div class="nowPlaying" id="tsNowPlaying">Generate a fill to begin. Tap any note in the tab to audition it.</div><div class="section"><div class="panelTop"><div><span class="eyebrow">Tab</span><h3>Tap any column to hear it</h3></div><button class="btn small" id="tsCopyTab">Copy ASCII tab</button></div><div class="tabScroll" id="tsTab"></div><div class="micro">Click a tab column to hear its notes. The dark column is the playback position. The bottom row gives each note's degree in the chosen key.</div></div><div class="section"><div class="panelTop"><div><span class="eyebrow">Live fretboard</span><h3>Watch the notes move</h3></div><div class="segmented" role="group" id="tsBoardMode"><button class="on" data-mode="frets">Fret numbers</button><button data-mode="degrees">Key degrees</button><button data-mode="notes">Pitch names</button></div></div><div class="bigNeck" id="tsLiveNeck"></div></div><div class="guidePanel"><div class="eyebrow">Why this passage works</div><div id="tsExplanation">Your generated phrase will come with a note-by-note explanation here.</div></div></section>
+      <section class="panel"><div class="panelTop"><div><span class="eyebrow">Practice, not just playback</span><h2>Challenge & phrase notebook</h2></div><span class="statsPill" id="tsHistoryCount">0 saved</span></div><div class="practiceSteps" id="tsExercise"><div><b>1 · Listen</b><span>Hear the phrase without looking at the tab.</span></div><div><b>2 · Imitate</b><span>Find the notes on the guitar and match the groove.</span></div><div><b>3 · Change one thing</b><span>Keep the idea, alter the rhythm or resolution.</span></div></div><div class="buttonRow"><button class="btn" id="tsReveal">Reveal / hide tab</button><button class="btn" id="tsSavePhrase">Save this phrase</button><button class="btn" id="tsExportPhrase">Export phrase JSON</button></div><div class="savedPhrases" id="tsSavedPhrases"></div></section>
+    </div>
+  </div>
+</div>
+
+<section id="riffLab" class="tab" role="tabpanel" aria-hidden="true">
+ <div class="riff-page">
+  <header class="riff-head"><div><div class="riff-kicker">Create · explore · keep</div><h1>Let your idea lead.</h1><p>Start with a few notes. Hear where they could go, learn what changed, and keep the versions that sound like you.</p></div><div class="riff-actions"><button class="s-btn" type="button" data-riff="new">New idea</button><button class="s-btn primary" type="button" data-riff="save">Save idea</button></div></header>
+  <div class="riff-action-groups"><h2>Write & develop</h2><div class="riff-nav-group"><span>Get it in</span><div class="riff-nav" data-riff-nav="capture"></div></div><div class="riff-nav-group"><span>Grow it</span><div class="riff-nav" data-riff-nav="develop"></div></div><div class="riff-nav-group"><span>Make it yours</span><div class="riff-nav" data-riff-nav="keep"></div></div></div>
+  <div id="riff-status" class="riff-status" role="status" aria-live="polite"></div>
+  <div id="riff-content"></div>
+  <input type="file" class="riff-import" id="riff-import" accept="application/json,.json">
+ </div>
+</section>
+
+<div id="progressions" role="tabpanel" class="tab studioTab">
+ <div class="studioIntro"><div><div class="eyebrow">Connect chords</div><h2>Progression generator</h2><p>Random chord progressions in scale degrees: familiar loops, borrowed colours and chromatic surprises. Swap any chord for another, see voice-led grips, then turn it into a melody or play it with the band.</p></div><div class="studioCallout"><b>How to use it</b><ol><li>Choose what to explore and how many chords.</li><li>Press Generate.</li><li>Tap a chord to hear it; ↻ Swap tries another.</li><li>Connect it with a melody, or play it with the band.</li></ol></div></div>
+<section class="panel hpPanel" id="hpGenerator" aria-labelledby="hpTitle">
+    <div class="panelTop"><div><span class="eyebrow">A new place to start</span><h2 id="hpTitle">Random chord progressions</h2></div><span class="statsPill">In scale degrees</span></div>
+    <p class="hpLead">Familiar movement, borrowed colours, chromatic surprises — or let any chord follow any chord. Take the numbers to any key.</p>
+    <div class="hpSettings">
+      <label class="field"><span>Explore</span><select id="hpFamily"><option value="everything">Everything · surprise me</option></select></label>
+      <label class="field"><span>Number of chords</span><select id="hpLength"><option value="random">Surprise me · 2–8</option><option value="2">2 chords</option><option value="3">3 chords</option><option value="4" selected>4 chords</option><option value="5">5 chords</option><option value="6">6 chords</option><option value="7">7 chords</option><option value="8">8 chords</option><option value="9">9 chords</option><option value="10">10 chords</option><option value="11">11 chords</option><option value="12">12 chords</option><option value="13">13 chords</option><option value="14">14 chords</option><option value="15">15 chords</option><option value="16">16 chords</option></select></label>
+      <label class="field"><span>Chord colours</span><select id="hpColor"><option value="all">Everything · all colours</option><option value="simple">Triads, power & sus chords</option><option value="sevenths">Triads, sixths & sevenths</option><option value="extended">Extensions & altered colours</option></select></label>
+      <label class="field"><span>Tonal starting point</span><select id="hpMode"><option value="any">Any major, minor or mode</option><option value="major">Major</option><option value="minor">Natural minor</option><option value="dorian">Dorian</option><option value="phrygian">Phrygian</option><option value="lydian">Lydian</option><option value="mixolydian">Mixolydian</option><option value="locrian">Locrian</option><option value="harmonicMinor">Harmonic minor</option><option value="melodicMinor">Melodic minor</option></select></label>
+      <label class="field"><span>How it ends</span><select id="hpCadence"><option value="surprise">Surprise me</option><option value="resolve">Come home to 1</option><option value="open">Leave it open</option><option value="loop">Lead back to the beginning</option><option value="free">No ending constraint</option></select></label>
+      <label class="field"><span>Write the degrees as</span><select id="hpNotation"><option value="numbers">Numbers · 1maj7, ♭2maj7</option><option value="roman">Roman numerals · Imaj7, ♭IImaj7</option></select></label>
+    </div>
+    <div class="hpOptionRow"><label><input type="checkbox" id="hpInversions"> Include inversions / slash bass</label><label><input type="checkbox" id="hpNames"> Show chord names for listening key</label></div>
+    <div class="hpActions"><button type="button" class="btn primary" id="hpGenerate">↻ Generate progression</button><button type="button" class="btn" id="hpPrevious" disabled>← Previous</button><button type="button" class="btn" id="hpCopy">Copy degrees</button><button type="button" class="btn" id="hpSave">Save progression</button></div>
+    <div id="hpResult" class="hpResult" aria-live="polite" aria-atomic="true"></div>
+    <p class="micro" id="hpStory"></p>
+    <div class="hpListen"><button type="button" class="btn small" id="hpPlay">▶ Hear progression</button><button type="button" class="btn small" id="hpStop">■ Stop</button><label>Listening key <select id="hpKey" aria-label="Listening key"></select></label><label>Tempo <input id="hpBpm" type="number" min="40" max="180" value="84" aria-label="Progression tempo"></label><label><input type="checkbox" id="hpLoop"> Loop</label></div>
+    <p class="micro">Degrees use the major-scale reference: ♭3, ♭6 and ♭7 keep the same meaning in every mode. Slash numbers name the bass degree. Tap a chord to hear it.</p>
+    <p class="status" id="hpStatus" aria-live="polite"></p>
+    <details class="mfDetail"><summary>My saved progressions <small id="hpSavedCount">0 saved</small></summary><div class="mfDetailBody"><div id="hpSaved"></div><div class="buttonRow"><button type="button" class="btn small" id="hpUndoRemove" hidden>Undo removal</button><button type="button" class="btn small" id="hpExport">Export saved progressions</button></div></div></details>
+  </section>
+</div>
+<div id="voicings" role="tabpanel" class="tab"><div class="studioIntro"><div><div class="eyebrow">Chord shapes</div><h2>My chord library</h2><p>Your own collection of chord shapes. Start from the built-in shape, tap the fretboard to change any string, then name it and save it. Everything you save here shows up in the other tools too.</p></div><div class="studioCallout"><b>How to use it</b><ol><li>Choose a chord.</li><li>Tap frets to change the shape (× mutes a string).</li><li>Name it and save it.</li></ol></div></div><div class="layout">
+<div class="panel">
+<div class="section"><div class="eyebrow">01 / Chord identity</div><h2>Choose your chord</h2><p class="hint">Each chord starts with a standard shape. Save your own versions underneath it.</p>
+<div class="fields2"><label class="field"><span>Root</span><select id="root"></select></label><label class="field"><span>Quality</span><select id="quality"></select></label></div>
+<div class="stat" id="formulaLabel">Degrees: 1 · ♭3 · ♭7 · 9</div></div>
+<div class="section"><div class="eyebrow">02 / Degree palette</div><h3>Build your harmonic vocabulary</h3><p class="micro">Black degrees belong to the selected chord. Select “Custom degrees” to define any formula using natural, flat or sharp degrees up to 13.</p><div id="degreePalette" class="chipList"></div><p id="degreeDesc" class="micro" aria-live="polite"></p></div>
+<div class="section"><div class="eyebrow">03 / Your library</div><h3 id="libraryTitle">Voicings</h3><div id="savedList"></div><div class="buttonRow"><button id="exportBtn" class="btn small">Export backup</button><button id="importBtn" class="btn small">Import backup</button><input type="file" id="importFile" accept="application/json,.json" hidden></div><details class="allSaved" id="allSaved"><summary id="allSavedTitle">All my saved voicings</summary><div class="allSavedBody" id="allSavedList"></div></details><p class="micro">Custom voicings save in this browser when local storage is available. Export a backup to move them to another device.</p></div>
+</div>
+<div class="panel"><div class="shapeHeader"><div><div class="eyebrow">Interactive fretboard</div><h2 id="shapeTitle">Cm9 / Base voicing</h2></div><div class="badge" id="editBadge">EDITABLE</div></div><p class="hint" style="margin:3px 0 18px">Tap any fret to set that string's note. Choose × to mute a string. Note labels show chord degrees; outside notes are outlined.</p>
+<div id="mainBoard"></div><div class="summary" id="shapeNotes"></div>
+<div class="fields2"><label class="field"><span>Name your variation</span><input id="shapeName" maxlength="55" type="text" placeholder="e.g. Top-string shell / verse"></label><label class="field"><span>Quick action</span><button id="copyBase" class="btn" style="width:100%;margin-top:0">Reset to base shape</button></label></div>
+<div class="buttonRow"><button id="saveShape" class="btn primary">Save as new voicing</button><button id="updateShape" class="btn" hidden>Update this voicing</button><button id="playShape" class="btn">Play chord ↗</button><button id="clearShape" class="btn">Mute all strings</button><button id="deleteShape" class="btn warn" hidden>Delete selected custom</button></div><div id="shapeStatus" class="status" aria-live="polite"></div>
+<div class="sep"></div><h3>Open-string versions</h3><p class="hint">Shapes for this chord that let open strings ring. Load one into the editor, adjust it, and save it as your own.</p><div id="openVersions" class="cardGrid"></div>
+<div class="sep"></div><h3>Fretboard readout</h3><p class="hint" id="fretboardHint">Notes and chord degrees update as you edit. This editor intentionally allows incomplete shell voicings.</p>
+<div class="notice"><b>Design rule:</b> the factory voicing remains available and cannot be overwritten. Saving makes an additional named variation, not a replacement.</div>
+</div></div></div>
+<div id="jam" role="tabpanel" class="tab"><div class="studioIntro"><div><div class="eyebrow">Connect chords</div><h2>Chord jam</h2><p>Strum any chord into the mic. Guitar Lab hears it and tells you where to go next: a real musical move, not a random chord. Play it your own way, and the next one appears.</p></div><div class="studioCallout"><b>How to use it</b><ol><li>Press Start listening and allow the mic.</li><li>Strum a chord and let it ring.</li><li>Play the chord it suggests, any voicing you like.</li><li>Keep going. Change the style for a different flavour.</li></ol></div></div>
+<div class="layout jamLayout"><div class="panel jamSide">
+ <button type="button" class="btn primary jamMicBtn" id="jamMic">🎙 Start listening</button>
+ <div class="jamMeter" aria-hidden="true"><span id="jamLevel"></span></div>
+ <p class="micro" id="jamMicStatus" aria-live="polite">Mic off. Nothing is recorded or saved: the sound is only analysed live on this device.</p>
+ <label class="field"><span>Style of next chord</span><select id="jamStyle"><option value="song">Songwriter: strong, in-key moves</option><option value="smooth">Smooth voice leading</option><option value="colour">Borrowed &amp; colour chords</option><option value="jazz">Jazz moves</option><option value="mix">Mix of everything</option></select></label>
+ <label class="field"><span>Key</span><select id="jamKey"></select></label>
+ <label class="field"><span>Voicings</span><select id="jamColour"><option value="tri">Basic: triads, easy open grips</option><option value="sev">Complex: 7th chords, movable grips</option><option value="adv">Advanced: 9ths, 13ths, altered, jazz grips</option></select></label>
+ <div class="adv">
+  <label class="field"><span>Phrase length</span><select id="jamPhrase"><option value="4" selected>4 chords</option><option value="8">8 chords</option></select></label>
+  <label class="field"><span>Mic sensitivity (how sure before it locks)</span><input type="range" id="jamSens" min="0.55" max="0.9" step="0.01" value="0.7"></label>
+  <label class="checkRow"><input type="checkbox" id="jamFollow" checked> <span>If I play something else, follow me</span></label>
+ </div>
+ <div class="sep"></div>
+ <h3>Tell it your chord</h3><p class="micro">No mic? Pick the chord you're on.</p>
+ <div class="fields2"><label class="field"><span>Root</span><select id="jamRoot"></select></label><label class="field"><span>Type</span><select id="jamQual"></select></label></div>
+ <button type="button" class="btn" id="jamSet">Start from this chord</button>
+</div>
+<div class="panel jamMain">
+ <div class="jamFlash" id="jamFlash" aria-live="polite"></div>
+ <div class="jamStage">
+  <div class="jamNow"><span class="eyebrow">You're on</span><div class="jamCurName" id="jamCurName">Play any chord</div><small id="jamCurDeg"></small>
+   <div class="jamLive"><span class="eyebrow">Hearing</span><b id="jamLiveName">—</b><small id="jamLiveDeg"></small><div class="jamConf"><span id="jamConf"></span></div>
+   <div class="jamChroma" id="jamChroma" aria-hidden="true"></div></div>
+   <small class="jamKey">Key: <b id="jamKeyNow"></b></small></div>
+  <div class="jamArrowBig" aria-hidden="true">→</div>
+  <div class="jamNext" id="jamNext" aria-live="polite"></div>
+ </div>
+ <div class="sep"></div>
+ <div class="panelTop"><div><span class="eyebrow">Your progression</span><h3>What you've played</h3></div><div class="buttonRow"><button type="button" class="btn" id="jamPlayAll">▶ Play last 8</button><button type="button" class="btn" id="jamToBacking">Backing track from this →</button><button type="button" class="btn adv" id="jamCopy">Copy</button><button type="button" class="btn ghost" id="jamReset">Start over</button></div></div>
+ <div class="jamTrail" id="jamTrail"></div>
+ <details class="jamHow adv"><summary>How it picks the next chord</summary><p>It works out your key from the chords you play, then knows what each degree usually does: 5 pulls to 1, 2 sets up 5, 6 drops to 4. On top of that it mixes in other families of move, weighted by the style you choose:</p><ul><li><b>In the key:</b> the functional moves songs use most.</li><li><b>Smooth voice leading:</b> chords that keep notes and move the rest by a step.</li><li><b>Borrowed:</b> ♭7, ♭6, ♭3 and the minor 4 from the parallel minor (or the major 4 and 5 in a minor key).</li><li><b>Sus &amp; resolve:</b> a suspension, then where it falls.</li><li><b>Secondary 5:</b> the 5 of another chord, then that chord.</li><li><b>Jazz:</b> 2–5–1s, tritone subs, passing diminished, backdoor ♭7.</li><li><b>Cinematic:</b> major chords a 3rd away with one note held.</li></ul><p>Some moves are short ideas over 2–3 chords (♭6 → ♭7 → 1, sus4 → resolve). It plays those out before choosing again, and steers toward a 5 or a 1 at the end of each phrase, the way real progressions breathe.</p></details>
+</div></div></div>
+<div id="backing" role="tabpanel" class="tab"><div class="studioIntro"><div><div class="eyebrow">Play along</div><h2>Backing tracks</h2><p>Find your pocket in 100 organised grooves, from pop and reggae to jazz, Latin, roots and electronic styles. Preview a band, load it in your key, and shape every part.</p></div><div class="studioCallout"><b>How to use it</b><ol><li>Browse a groove family or search a style.</li><li>Preview, then load the groove you like.</li><li>Set your key and chords, then press Play.</li><li>Mute a part to play it yourself.</li></ol></div></div>
+<div class="btTransport"><button type="button" class="btn primary btPlay" id="btPlay">▶ Play</button>
+ <label class="btTempoBox"><span id="btTempoVal">100 BPM</span><input type="range" id="btTempo" min="40" max="400" step="1" value="100" aria-label="Tempo, up to 400 beats per minute"></label>
+ <button type="button" class="btn" id="btTap">Tap tempo</button>
+ <div class="btBeats" id="btBeats" aria-hidden="true"></div><small id="btPos" class="btPos"></small><small id="btCount" class="btCountIn" aria-live="polite"></small></div>
+<p class="micro btStatus" id="btStatus" aria-live="polite"></p>
+<div class="layout btLayout"><div class="panel btSide">
+ <h3>The track</h3>
+ <label class="field"><span>Groove / style</span><select id="btGenre"></select></label><p class="micro" id="btGenreDesc"></p>
+ <div class="fields2"><label class="field"><span>Key</span><select id="btKey"></select></label><label class="field"><span>Scale</span><select id="btMode"></select></label></div>
+ <label class="field"><span>Progression</span><select id="btProg"></select></label>
+ <button type="button" class="btn" id="btNew">✦ New progression</button>
+ <label class="field"><span>Chord types</span><select id="btColour"></select></label>
+ <div class="adv btMore">
+  <label class="field"><span>Time signature</span><select id="btMeter"></select></label>
+	  <label class="field"><span>Band feel</span><select id="btFeel"><option value="tight">Tight pocket</option><option value="studio" selected>Natural studio band</option><option value="live">Loose live room</option></select></label>
+  <label class="field"><span>Swing <b id="btSwingVal">straight</b></span><input type="range" id="btSwing" min="0" max="100" step="1" value="0"></label>
+  <label class="field"><span>Reverb</span><input type="range" id="btReverb" min="0" max="0.6" step="0.02" value="0.18"></label>
+  <label class="field"><span>Drum fills</span><select id="btFills"><option value="off">Off</option><option value="4">Every 4 bars</option><option value="8">Every 8 bars</option><option value="loop">End of each loop</option></select></label>
+ </div>
+ <label class="checkRow"><input type="checkbox" id="btCountIn" checked> <span>Count me in (one bar)</span></label>
+ <label class="checkRow"><input type="checkbox" id="btClick"> <span>Metronome click</span></label>
+ <div class="adv btMore">
+  <div class="sep"></div><h3>Speed trainer</h3>
+  <label class="checkRow"><input type="checkbox" id="btTrain"> <span>Speed up as I go</span></label>
+	  <div class="fields3"><label class="field"><span>Add BPM</span><select id="btTrainStep"><option>2</option><option selected>4</option><option>5</option><option>10</option></select></label><label class="field"><span>Every</span><select id="btTrainEvery"><option value="1">1 loop</option><option value="2" selected>2 loops</option><option value="4">4 loops</option></select></label><label class="field"><span>Up to</span><input type="number" id="btTrainMax" min="40" max="400" value="160" aria-label="Speed trainer maximum, up to 400 beats per minute"></label></div>
+  <div class="sep"></div><h3>My tracks</h3>
+  <div class="btRow"><input type="text" id="btSaveName" placeholder="Name this track" aria-label="Track name"><button type="button" class="btn" id="btSave">Save</button></div>
+  <div class="btRow"><select id="btTracks" aria-label="Saved tracks"></select><button type="button" class="btn ghost" id="btDelete">Delete</button></div>
+  <div class="sep"></div><h3>Export</h3>
+  <div class="btRow"><select id="btExportLoops" aria-label="Loops to export"><option value="1">1 loop</option><option value="2" selected>2 loops</option><option value="4">4 loops</option><option value="8">8 loops</option></select><button type="button" class="btn" id="btExport">↓ WAV file</button></div>
+ </div>
+</div>
+<div class="panel btMain">
+ <div class="btNow" id="btNow"></div>
+ <div class="sep"></div>
+ <div class="panelTop"><div><span class="eyebrow">Chord chart</span><h3>Tap a bar to edit it</h3></div><small class="micro" id="btLen"></small></div>
+ <div class="btChart" id="btChart"></div>
+ <div class="btEdit" id="btEdit"></div>
+ <div class="buttonRow"><button type="button" class="btn" id="btAdd">+ Add chord</button><button type="button" class="btn ghost" id="btClear">Clear</button></div>
+ <div class="sep"></div>
+ <div class="panelTop"><div><span class="eyebrow">The band</span><h3>Parts</h3></div></div>
+ <div class="btParts" id="btParts"></div>
+</div></div></div>
+<div id="ear" role="tabpanel" class="tab"><div class="studioIntro"><div><div class="eyebrow">Train</div><h2>Ear training</h2><p>Two ways to train: name single notes by their degree, or name whole chord moves (like 5 → 1) by sound alone. Then find them on the guitar.</p></div><div class="studioCallout"><b>How to use it</b><ol><li>Pick Melody or Harmony below.</li><li>Press New and listen.</li><li>Answer, check, then play it on guitar.</li></ol></div></div><div class="segmented earModes" role="group" aria-label="Ear training mode"><button type="button" data-earmode="melody" class="on">Melody · degrees</button><button type="button" data-earmode="harmony">Harmony · chord moves</button></div><div class="layout" id="earMelody"><div class="panel"><div class="eyebrow">Train ear → degrees → fingers</div><h2>Degree ear trainer</h2><p class="hint">Hear the key first, then a short melody. Name each note by its scale degree, then find it on the neck.</p>
+<div class="fields2"><label class="field"><span>Key</span><select id="earKey"></select></label><label class="field"><span>Scale</span><select id="earScale"><option value="major">Major</option><option value="minor">Natural minor</option></select></label></div>
+<label class="field"><span>Notes used</span><select id="earRange"><option value="low">Degrees 1–5 only</option><option value="scale" selected>Whole scale</option><option value="chromatic">Scale + chromatic</option></select></label>
+<div class="fields2"><label class="field"><span>Melody length</span><select id="earLen"><option>3</option><option selected>4</option><option>5</option></select></label><label class="field"><span>Movement</span><select id="earLevel"><option value="easy">Mostly stepwise</option><option value="hard">Wider leaps</option></select></label></div>
+<label class="checkRow"><input type="checkbox" id="earRef" checked> <span>Play 1 – 4 – 5 – 1 in the key before each melody</span></label>
+<label class="checkRow"><input type="checkbox" id="earStart1"> <span>Always start on 1</span></label>
+<div class="buttonRow"><button id="newMelody" class="btn primary">New melody ▶</button><button id="playMelody" class="btn">Listen again</button><button id="playRef" class="btn">Key only</button></div><p id="earStatus" class="status" aria-live="polite"></p></div>
+<div class="panel"><div class="eyebrow">Name it, then check</div><h2>What degrees did you hear?</h2>
+<div class="earSlots" id="earSlots"></div>
+<div class="earPad" id="earPad" role="group" aria-label="Degree answer buttons"></div>
+<div class="buttonRow" style="margin-top:4px"><button id="earUndo" class="btn small">← Undo</button><button id="revealMelody" class="btn small">Reveal answer</button></div>
+<div class="noteSequence" id="melodyAnswer"></div><p class="hint" id="melodyHint"></p><div id="melodyPositions"></div><p class="micro" id="earScore"></p>
+<div class="notice" style="margin-top:15px"><b>Tip:</b> sing the melody back before answering, and hear each note against 1. The acoustic-guitar samples (CC BY 3.0) are built into the page, so it works offline.</div></div></div>
+<div class="layout" id="earHarmony" hidden><div class="panel"><div class="eyebrow">Train ear → harmony</div><h2>Chord-move trainer</h2><p class="hint">You'll hear the key's 1 chord, then a short chord move. Name the move by sound alone: no diagram, no chord names until you answer.</p>
+<div class="fields2"><label class="field"><span>Key</span><select id="ehKey"></select></label><label class="field"><span>Chord sound</span><select id="ehFlavour"><option value="triads">Triads</option><option value="sevenths" selected>7th chords</option></select></label></div>
+<label class="checkRow"><input type="checkbox" id="ehRef" checked> <span>Play the 1 chord first to set the key</span></label>
+<div class="eyebrow" style="margin-top:14px">Moves in the quiz</div><div id="ehPool" class="ehPool"></div>
+<div class="buttonRow"><button class="btn primary" id="ehNew" type="button">New question ▶</button><button class="btn" id="ehAgain" type="button">Hear again</button><button class="btn" id="ehHome" type="button">1 only</button></div><p class="status" id="ehStatus" aria-live="polite"></p></div>
+<div class="panel"><div class="eyebrow">What did you hear?</div><h2 id="ehPrompt">Press New question</h2><div id="ehAnswers" class="ehAnswers"></div><div id="ehResult" class="ehResult"></div><div class="buttonRow" id="ehAfter" hidden><button class="btn small" id="ehHearMine" type="button">Hear my answer in this key</button><button class="btn small" id="ehHearRight" type="button">Hear the right one again</button><button class="btn small" id="ehToMap" type="button">♫ See the voices</button></div><div class="ehStats" id="ehStats"></div></div></div></div>
+<div id="rhythm" role="tabpanel" class="tab"><div class="studioIntro"><div><div class="eyebrow">Train</div><h2>Rhythm & singing</h2><p>Loop a strumming pattern and a separate vocal rhythm, so your hands and voice learn to work independently.</p></div><div class="studioCallout"><b>How to use it</b><ol><li>Press Play loop.</li><li>Strum along with the top row.</li><li>Sing the bottom row, then mute it and keep going.</li></ol></div></div><div class="layout"><div class="panel"><div class="eyebrow">Hands and voice, independent</div><h2>Rhythm studio</h2><p class="hint">The top row is your strum; the bottom row is a vocal rhythm. Loop both, then mute one and keep it going yourself.</p>
+<label class="field"><span>Tempo <strong id="bpmLabel">80 BPM</strong></span><input type="range" id="bpm" min="45" max="160" value="80" style="width:100%;min-height:36px"></label>
+<div><label class="field"><span>Strum density</span><select id="density"><option value="0.30">Sparse</option><option value="0.52" selected>Balanced</option><option value="0.73">Busy</option></select></label><label class="field"><span>Voice rhythm</span><select id="voiceStyle"><option value="off">Off · strum only</option><option value="with">Mostly with the strum</option><option value="against" selected>Against the strum</option></select></label></div>
+<label class="field"><span>Hear</span><select id="hearMode"><option value="both">Strum + voice</option><option value="strum">Strum only · you sing the voice row</option><option value="voice">Voice only · you strum the top row</option><option value="click">Click only · you do both</option></select></label>
+<label class="checkRow"><input type="checkbox" id="rhClick" checked> <span>Click on every beat</span></label>
+<div class="buttonRow"><button id="regenPattern" class="btn primary">New patterns</button><button id="toggleBeat" class="btn">▶ Play loop</button></div><p id="rhythmStatus" class="status" aria-live="polite"></p></div>
+<div class="panel"><div class="eyebrow">One bar / 4 beats / 16 steps</div><h2>Strum and voice grid</h2><p class="hint">Tap cells to add or remove hits. D and U show the direction your hand is already moving: keep it swinging down-up, even through rests.</p>
+<div class="rhythmRowLabel">STRUM</div><div id="rhythmGrid" class="fretStrip rhGrid"></div>
+<div class="rhythmRowLabel">VOICE</div><div id="voiceGrid" class="fretStrip rhGrid"></div>
+<p class="micro">Count: 1 e & a · 2 e & a · 3 e & a · 4 e & a</p>
+<div class="notice" style="margin-top:15px"><b>Practice order:</b> strum the top row and clap the voice row → sing “da” on the voice row → set Hear to <b>Strum only</b> and sing it yourself → swap in real lyrics.</div></div></div></div>
+<!-- harmonizer -->
+<div id="harmonizer" role="tabpanel" class="tab studioTab">
+ <div class="studioIntro"><div><div class="eyebrow">Write</div><h2>Melody harmonizer</h2><p>Tap your melody on the neck and Guitar Lab turns every note into a chord shape you can play, with the melody on top, in the middle or on the bottom. Compare six styles and swap any chord you'd change.</p></div><div class="studioCallout"><b>How to use it</b><ol><li>Enter a melody.</li><li>Press Harmonize.</li><li>Pick a style and listen.</li><li>Swap a chord, then save it.</li></ol></div></div>
+ <div class="layout hzLayout"><div class="panel hzSide">
+  <div class="fields2"><label class="field"><span>Key</span><select id="hzKey"></select></label><label class="field"><span>Scale</span><select id="hzMode"><option value="major">Major</option><option value="minor">Natural minor</option><option value="dorian">Dorian (minor with a bright 6)</option><option value="phrygian">Phrygian (minor with a dark ♭2)</option><option value="lydian">Lydian (major with a floating ♯4)</option><option value="mixolydian">Mixolydian (major with a bluesy ♭7)</option></select></label></div>
+  <div id="hzKeyFind" class="hzKF" aria-live="polite"></div>
+  <div class="eyebrow" style="margin-top:6px">1 · Melody</div>
+  <div class="earPad" id="hzPad" role="group" aria-label="Melody degree buttons"></div>
+  <div class="hzTextRow"><input type="text" id="hzText" aria-label="Type the melody as degrees" placeholder="e.g. 3 2 1:2  ·  5:2- 5 3~ 2 r 1:2"><button class="btn small" id="hzApply" type="button">Apply</button></div>
+  <p class="micro" style="margin:4px 0 0">Type degrees with spaces. <b>b</b>/<b>#</b> for flats/sharps, <b>8</b> = 1 an octave up, <b>'</b> = up an octave, <b>:2</b> = 2 beats long, <b>:1/3</b> = a triplet. <b>r</b> = a rest (<b>r:2</b> for 2 beats). After a note: <b>-</b> tie into the next, <b>~</b> hammer-on / pull-off, <b>/</b> slide, <b>!</b> short, <b>&gt;</b> accent. <b>5+3</b> = notes at the same time (<b>,</b> = an octave lower).</p>
+  <div class="buttonRow" style="margin-top:8px"><button class="btn small" id="hzUndo" type="button">← Undo</button><button class="btn small" id="hzClear" type="button">Clear</button><button class="btn small" id="hzAllUp" type="button">Line ↑ 8ve</button><button class="btn small" id="hzAllDown" type="button">Line ↓ 8ve</button></div>
+  <label class="field"><span>Or load a preset line</span><select id="hzPreset"></select></label>
+  <div class="hzNoteTools" id="hzNoteTools" hidden><div class="hzToolsHead"><b id="hzSelLabel">Note</b><small>The pad now replaces this note. Click it again to deselect.</small></div><div class="fields2"><label class="field"><span>Length</span><select id="hzLenSel"></select></label><div class="field"><span>Chord</span><button class="btn small" id="hzChordHere" type="button" style="width:100%">Chord here</button></div></div><div class="buttonRow" style="margin-top:4px"><button class="btn small" id="hzNoteUp" type="button">↑ 8ve</button><button class="btn small" id="hzNoteDown" type="button">↓ 8ve</button><button class="btn small" id="hzNoteDel" type="button">Delete note</button></div></div>
+  <div class="eyebrow" style="margin-top:18px">2 · Harmony settings</div>
+  <label class="field"><span>Where chords fall</span><select id="hzRhythm"><option value="note">On every note</option><option value="beat2">Every 2 beats (others are passing notes)</option><option value="bar">Once per bar</option><option value="manual">Manual · choose per note</option></select></label>
+  <label class="field"><span>Ending</span><select id="hzEnding"><option value="home" selected>Land home on 1</option><option value="open">Leave it open (sus, add9, 4, 6…)</option></select></label>
+  <div class="fields2"><label class="field"><span>Chord vocabulary</span><select id="hzVocab"><option value="triads">Triads</option><option value="sevenths" selected>7ths</option><option value="colour">9ths & colour</option></select></label><label class="field"><span>Voicing texture</span><select id="hzTexture"><option value="auto" selected>Auto (by note length)</option><option value="full">Full grips</option><option value="shell">Shells · root + 3/7</option><option value="frag">Fragments · no root</option><option value="dyad">Dyads · 2 notes</option><option value="bass">Bass + melody</option></select></label></div>
+  <label class="field"><span>Neck position</span><select id="hzPos"><option value="any">Anywhere</option><option value="low">Open – fret 5</option><option value="mid">Frets 4 – 9</option><option value="high">Frets 7 – 12</option><option value="top">Frets 10 – 17</option></select></label>
+  <label class="checkRow"><input type="checkbox" id="hzOpen"> <span>Prefer open strings (let them ring)</span></label>
+  <label class="field"><span>Tempo <strong id="hzBpmText">72 BPM</strong></span><input type="range" id="hzBpm" min="30" max="400" value="72" style="width:100%"></label>
+  <div class="buttonRow"><button class="btn primary" id="hzGo" type="button">Harmonize ✦</button><button class="btn" id="hzPlayMel" type="button">▶ Melody only</button></div><p class="status" id="hzStatus" aria-live="polite"></p>
+  <details class="allSaved"><summary>How chord melody works</summary><div class="allSavedBody hzTips"><p><b>Melody on top.</b> The tune is always the highest note. Pick it slightly harder than the rest.</p><p><b>Not every note needs a chord.</b> Put chords on strong beats and long notes; the notes in between are passing notes over the held chord.</p><p><b>Match the texture to the note length.</b> Full grips on long notes, shells or dyads on quick ones. Auto does this for you.</p><p><b>Shells</b> (root + 3 or 7 + melody) are the backbone of chord melody: the root says where you are, the 3/7 says what kind of chord it is.</p><p><b>Fragments</b> drop the root and keep the colour, which is great over a bass player or when you're moving fast.</p><p><b>Swap one thing at a time.</b> Change one chord or one grip, play it, then decide.</p></div></details>
+  <details class="allSaved"><summary id="hzSavesTitle">My chord melodies</summary><div class="allSavedBody"><div class="hzTextRow"><input type="text" id="hzSaveName" maxlength="80" placeholder="Name for the next save (optional)" aria-label="Name for the next saved chord melody"></div><div id="hzSaves"></div></div></details>
+ </div><div class="panel hzMain"><div class="panelTop"><div><span class="eyebrow">Your line · tap the neck to add notes, drag them on the tab</span><h2 id="hzLineTitle">Melody</h2></div></div><div class="hzMelody" id="hzMelody"></div><p class="micro">● above the tab = a chord starts on that note. Gaps are rests. Arcs are ties and legato.</p><div id="hzResults"></div></div></div></div>
+<div id="earStudio" role="tabpanel" class="tab studioTab glAppPage">
+ <div class="studioIntro"><div><div class="eyebrow">Train your ear</div><h2>Ear studio</h2><p>Your full ear trainer: degrees, chords and progressions in a key, a slow warm-up, notes named cold, singing against a root, and the new Melody checker, where you sing a few degrees with no root and see how close each note was. Sounds has every interval and key to tap through, plus the soundboard and its drone.</p><div class="glAppJump" role="group" aria-label="Go to"><button type="button" data-app-go='{"view": "train"}'>Train</button><button type="button" data-app-go='{"view": "sing", "clicks": ["#singModes [data-smode=\"melody\"]"]}'>Melody checker</button><button type="button" data-app-go='{"view": "sing", "clicks": ["#singModes [data-smode=\"root\"]"]}'>Sing test</button><button type="button" data-app-go='{"view": "pitch"}'>Pitch</button><button type="button" data-app-go='{"view": "sounds", "clicks": ["#sndTabPad"]}'>Soundboard</button><button type="button" data-app-go='{"view": "stats"}'>Stats</button></div><p class="glAppSee">Also here: <button type="button" data-open-tab="ear">Ear training</button> for degree melodies and chord moves with the guitar neck.</p></div><div class="studioCallout"><b>How to use it</b><ol><li>Train: press ► Play, then answer with the keypad (or out loud).</li><li>Sing → Melody checker: sing the degrees with nothing played first; the meter shows how far off you are.</li><li>Sounds → Soundboard for the drone and the key’s notes.</li><li>Settings chooses drills, keys, sounds and her voice.</li></ol></div></div>
+ <div class="glAppHost"><iframe class="glAppFrame" title="Ear studio" allow="microphone; autoplay; screen-wake-lock; clipboard-write"></iframe><div class="glAppWait" role="status">Opening Ear studio…</div></div>
+</div><div id="keyChain" role="tabpanel" class="tab studioTab glAppPage">
+ <div class="studioIntro"><div><div class="eyebrow">Connect keys</div><h2>Key Chain</h2><p>A progression in scale degrees, then three ways into a new key: pivot chords, 2–5–1s, truck-driver lifts, pedal points, borrowed and diminished pivots and more. Build the chords yourself on the guitar; turn on examples when you want the bridge chords worked out.</p><p class="glAppSee">Goes well with: <button type="button" data-open-tab="progGen">Progression generator</button> · <button type="button" data-open-tab="harmonic">Harmony map</button></p></div><div class="studioCallout"><b>How to use it</b><ol><li>Play the progression in the key shown.</li><li>Pick a way to modulate: 1, 2 or 3 (or say “option 2”).</li><li>Next progression for a new loop; Back undoes.</li><li>Show examples gives the bridge chords for these keys.</li></ol></div></div>
+ <div class="glAppHost"><iframe class="glAppFrame" title="Key Chain" allow="microphone; autoplay; screen-wake-lock; clipboard-write"></iframe><div class="glAppWait" role="status">Opening Key Chain…</div></div>
+</div><div id="theoryQuiz" role="tabpanel" class="tab studioTab glAppPage">
+ <div class="studioIntro"><div><div class="eyebrow">Quiz yourself</div><h2>Theory Quizzer</h2><p>Key fluency on demand: notes, degrees, chords, intervals and progressions in every key, at the difficulty you pick, with a box for your working and a checker that reads it. Explore lays out any key in full, and Stats shows your weak keys.</p><div class="glAppJump" role="group" aria-label="Go to"><button type="button" data-app-go='{"view": "quiz"}'>Quiz</button><button type="button" data-app-go='{"view": "explore"}'>Explore</button><button type="button" data-app-go='{"view": "progress"}'>Stats</button><button type="button" data-app-go='{"view": "settings"}'>Settings</button></div></div><div class="studioCallout"><b>How to use it</b><ol><li>Pick a difficulty (Quick-fire puts each question on the clock).</li><li>Answer by tapping, typing or out loud; jot your working.</li><li>Explore shows any key: chords, colours, the neck, modes.</li><li>Stats shows which keys need work.</li></ol></div></div>
+ <div class="glAppHost"><iframe class="glAppFrame" title="Theory Quizzer" allow="microphone; autoplay; screen-wake-lock; clipboard-write"></iframe><div class="glAppWait" role="status">Opening Theory Quizzer…</div></div>
+</div>
+<footer>Guitar Lab · Your personal writing and practice studio. Changes save in this browser when local storage is permitted; use Export backup for safekeeping.<br>Acoustic guitar samples from <a href="https://github.com/nbrosowsky/tonejs-instruments" target="_blank" rel="noopener">tonejs-instruments</a>, licensed <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>. Sample origins credited in the project's <a href="https://github.com/nbrosowsky/tonejs-instruments/blob/master/sample-source-info.txt" target="_blank" rel="noopener">source inventory</a>. Audio clips may be repitched for notes not directly sampled.</footer>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="assets/legacy-0.js"></script>
+<script src="assets/legacy-1.js"></script>
+<script src="assets/legacy-2.js"></script>
+<script src="assets/legacy-3.js"></script>
+<script src="assets/voicing-finder.js"></script>
+<script src="assets/chord-shape-catalog.js"></script>
+<script src="assets/guitar-picking.js"></script>
+<script src="assets/vault-tools.js"></script>
+<script src="assets/motif-tools.js"></script>
+<script src="assets/phrase-composer.js"></script>
+<script src="assets/chord-vocabulary.js"></script>
+<script src="assets/legacy-4.js"></script>
+<script src="assets/legacy-5.js"></script>
+<script src="assets/riff-model.js"></script>
+<script src="assets/melody-transfer.js"></script>
+<script src="assets/guitar-arranger.js"></script>
+<script src="assets/legacy-6.js"></script>
+<script src="assets/legacy-7.js"></script>
+<script src="assets/legacy-8.js"></script>
+<script src="assets/legacy-9.js"></script>
+<script src="assets/legacy-10.js"></script>
+<script src="assets/backing-library-data.js"></script>
+<script src="assets/legacy-11.js"></script>
+<script src="assets/legacy-12.js"></script>
+<script src="assets/legacy-13.js"></script>
+<script src="assets/legacy-14.js"></script>
+<script src="assets/mastery-data.js"></script>
+<script src="assets/mastery.js"></script>
+<script src="assets/fret-explorer-model.js"></script>
+<script src="assets/fret-explorer-learning.js"></script>
+<script src="assets/fret-explorer.js"></script>
+
+<script src="assets/studio.js"></script>
+<script src="assets/riff-lab.js"></script>
+<script src="assets/riff-dialogue.js"></script>
+<script src="assets/vault-chord-lane.js"></script>
+<script src="assets/vault-thumb-groove.js"></script>
+<script src="assets/vault-development-model.js"></script>
+<script src="assets/vault-placement-model.js"></script>
+<script src="assets/vault-develop.js"></script>
+<script src="assets/vault-audio-alignment.js"></script>
+<script src="assets/vault-audio-model.js"></script>
+<script src="assets/vault-audio.js"></script>
+<script src="assets/vault-storage.js"></script>
+<script src="assets/riff-vault.js"></script>
+<script src="assets/progression-generator.js"></script>
+<script src="assets/backing-library.js"></script><script src="assets/embedded-tools.js"></script>
+<script src="assets/embedded-tools-host.js"></script>
+<script src="assets/tool-links.js"></script>
+<script src="assets/scroll-hints.js"></script>
+<script src="assets/whats-new.js"></script>
+</body></html>

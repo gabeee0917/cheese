@@ -54,8 +54,8 @@ async function readyExt(tone){try{await audioReady();await loadGroup(TONES[TONES
 async function schedExt(c0,base,o={}){const c=sanitize(c0);if(!c||!c.notes.length)return false;try{await audioReady();await loadGroup(TONES[c.tone].grp)}catch(e){return false}
  const spq=+o.spq>0?+o.spq:60/c.bpm,T=q=>base+q*spq;compile(c,0,Infinity).forEach(ev=>{try{playEvent(c,ev,T,Infinity,spq)}catch(e){}});return true}
 function hushExt(){if(!AU.ctx)return;const now=AU.ctx.currentTime;AU.voices.forEach(v=>{try{v.node.gain.cancelScheduledValues(now);v.node.gain.setTargetAtTime(0,now,.015)}catch(e){}});AU.voices=[]}
-function importCreation(c0){const c=sanitize(c0);if(!c)return null;c.id='rv'+uid();c.created=c.updated=Date.now();store.items.unshift(c);persistNow();return c.id}
-W.GuitarLabVault={render:render_,stop:()=>stopPlay(),open:openCreation,_state:()=>({V,E,store}),toText:()=>V.c&&toText(V.c),tabOf:c=>{try{return toText(c)}catch(e){return ''}},
+function importCreation(c0){const clean=sanitize(c0);if(!clean)return null;const c={...JSON.parse(JSON.stringify(c0)),...clean};c.id='rv'+uid();c.created=c.updated=Date.now();store.items.unshift(c);if(!persistNow()){store.items.shift();return null}return c.id}
+W.GuitarLabVault={flush:persistNow,render:render_,stop:()=>stopPlay(),open:openCreation,_state:()=>({V,E,store}),toText:()=>V.c&&toText(V.c),tabOf:c=>{try{return toText(c)}catch(e){return ''}},
  playExt,stopExt:xStop,isPlayingExt:()=>!!(XP.P&&XP.P.on),hearExt,importCreation,readyExt,schedExt,hushExt,tunings:()=>allTunings().map(([name,n])=>({name,n:n.slice()})),tones:()=>Object.entries(TONES).map(([k,v])=>({id:k,label:v.label})),
  list:()=>store.items.map(c=>({id:c.id,name:c.name,notes:c.notes.length,updated:c.updated})),get:id=>{const c=store.items.find(x=>x.id===id);return c?JSON.parse(JSON.stringify(c)):null}};
 const sec0=$('vault');if(sec0&&sec0.classList.contains('active'))render_();

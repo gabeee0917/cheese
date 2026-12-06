@@ -1,0 +1,13 @@
+
+.gl-sx{--gl-fl:0px;--gl-fr:0px;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--gl-fl),#000 calc(100% - var(--gl-fr)),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 var(--gl-fl),#000 calc(100% - var(--gl-fr)),transparent 100%)}
+.gl-sx.gl-more-r{--gl-fr:36px}.gl-sx.gl-more-l{--gl-fl:28px}
+.gl-swipe{display:none;align-items:center;justify-content:center;gap:6px;margin:6px 0 2px;font-size:11px;font-weight:600;color:var(--ink-2);letter-spacing:.02em}
+.gl-swipe svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;animation:gl-nudge 1.6s ease-in-out infinite}
+@keyframes gl-nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+@media(max-width:720px){.gl-swipe.on{display:flex}}
+/* Round 4: string names stay pinned while a fretboard scrolls sideways */
+.atlas-board-scroll .atlas-string-name,.fx-neck-scroll .fx-string,.neckShell .neckString,.boardScroll table.fb tr>th:first-child{position:sticky;left:0;z-index:3;background:var(--gl-pin-bg,var(--surface));transition:box-shadow .2s}
+.gl-more-l .atlas-string-name,.gl-more-l .fx-string,.gl-more-l .neckString,.gl-more-l table.fb tr>th:first-child{box-shadow:6px 0 8px -6px rgba(0,0,0,.28)}
+.gl-sx.gl-pinned{--gl-fl:0px!important}
+
+@media(prefers-reduced-motion:reduce){.gl-swipe svg{animation:none}}

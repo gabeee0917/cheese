@@ -1,0 +1,18 @@
+{
+  "app": "Guitar Lab Skill Map",
+  "version": 1,
+  "mastery": {
+    "version": 1,
+    "records": {
+      "secondary-dominants": {
+        "checks": [2, 2, 1, 0],
+        "confidence": 4,
+        "notes": "QA imported evidence, retained across a merge.",
+        "reviewedAt": "2026-10-01T12:00:00Z",
+        "updatedAt": "2026-10-01T12:00:00Z"
+      }
+    },
+    "custom": [],
+    "entries": []
+  }
+}

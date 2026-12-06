@@ -1,0 +1,6 @@
+
+#lab #harmonic .hmNeonPicBtn,#lab #harmonic:not(.hmNeonFS) .hmNeonUpdate.hmNeonPicBtn{top:auto!important;bottom:14px!important;right:30px!important;height:auto!important}
+@media(max-width:620px){#lab #harmonic .hmNeonPicBtn,#lab #harmonic:not(.hmNeonFS) .hmNeonUpdate.hmNeonPicBtn{top:auto!important;bottom:10px!important;right:12px!important}}
+#harmonic .hmNeonNode:focus{outline:none}
+#harmonic .hmNeonNode:focus-visible .nn-hit{stroke:#FFFFFF;stroke-width:2.5;stroke-dasharray:5 4}
+@media (prefers-reduced-motion: reduce){#harmonic .hmNeonNode,#harmonic .hmNeonNode *,#harmonic .hmNeonUpdate,#harmonic .hmNeonUpdate svg{transition:none!important;animation:none!important}}

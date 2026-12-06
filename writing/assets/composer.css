@@ -1,0 +1,386 @@
+
+
+/* Keep chosen Explorer grips beside the chord search. */
+#lab .exProgression{border-top:1px solid var(--hair);padding-top:20px;min-width:0}
+#lab .exProgressionHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#lab .exProgressionHead h3{margin:0;font-size:17px}
+#lab .exProgressionHint{margin:0 0 12px;font-size:12px;color:var(--ink-2)}
+#lab .exProgressionAdd{width:100%;overflow-wrap:anywhere}
+#lab .exProgressionEmpty{margin:12px 0 0;padding:15px 12px;border:1px dashed var(--hair);border-radius:12px;font-size:12px;color:var(--ink-2)}
+#lab .exProgressionList{list-style:none;margin:12px -3px 0;padding:3px;display:grid;gap:9px;max-height:470px;overflow:auto;scrollbar-width:thin}
+#lab .exProgressionItem{min-width:0;border:1px solid var(--hair);border-radius:12px;background:var(--surface);overflow:hidden}
+#lab .exProgressionItem.isCurrent{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+#lab .exProgressionLoad{display:grid;grid-template-columns:23px minmax(0,1fr) 61px;align-items:center;gap:7px;text-align:left;background:transparent;border:0;border-radius:11px;width:100%;min-height:88px;padding:9px;color:var(--ink)}
+#lab .exProgressionLoad:hover{background:var(--fill)}
+#lab .exProgressionNumber{font-size:11px;color:var(--ink-2);font-weight:600;text-align:center}
+#lab .exProgressionLabel{min-width:0;overflow-wrap:anywhere}
+#lab .exProgressionLabel strong{display:block;font-size:15px}
+#lab .exProgressionLabel small{display:block;font-size:11px;color:var(--ink-2);margin-top:3px;line-height:1.5}
+#lab .exProgressionLoad .chordBox{display:block;width:61px;max-height:85px;height:auto;margin:0}
+#lab .exProgressionActions{display:flex;align-items:center;gap:4px;border-top:1px solid var(--hair);padding:4px 6px}
+#lab .exProgressionActions button{min-height:36px;min-width:36px;padding:5px 8px;border:0;border-radius:7px;background:transparent;color:var(--ink);font-size:12px}
+#lab .exProgressionActions button:hover:not(:disabled){background:var(--fill)}
+#lab .exProgressionActions button:last-child{margin-left:auto;color:var(--ink-2)}
+#lab .exProgressionTools{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+#lab .exProgressionTools .btn{font-size:12px;min-height:36px;padding:7px 11px}
+#lab #exProgressionStatus{margin:9px 0 0;font-size:11px;color:var(--ink-2)}
+@media(max-width:750px){
+ #lab .exProgressionList{display:flex;max-height:none;overflow-x:auto;align-items:stretch;padding-bottom:7px}
+ #lab .exProgressionItem{flex:0 0 225px}
+}
+
+
+/* Musical phrase studio: the app's existing colours and type remain the source of truth. */
+#lab #transLab .studioLayout{grid-template-columns:minmax(260px,300px) minmax(0,1fr);gap:20px}
+#lab #transLab .studioSide{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto;scrollbar-width:thin;padding:20px}
+#lab #transLab .studioSide>.advancedSettings,#lab #transLab .primaryControls:empty,.mfLegacyVocabulary{display:none!important}
+#lab #transLab .primaryControls{border:0;padding:0;margin:0;gap:5px}
+#lab #transLab .studioSide .fields2{grid-template-columns:1fr 1.4fr}
+#lab #transLab .studioIntro p{max-width:690px}
+#lab .mfPanelHeading{display:flex;justify-content:space-between;gap:12px;align-items:center}
+#lab .mfPanelHeading h2{font-size:clamp(25px,3vw,34px);margin:4px 0;letter-spacing:-1px}
+#lab .mfEdition{border:1px solid var(--hair);border-radius:99px;white-space:nowrap;font-size:10px;padding:5px 9px;color:var(--ink-2)}
+#lab .mfLead{font-size:14px;color:var(--ink-2);margin:8px 0 19px;line-height:1.7}
+#lab .mfFields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px}
+#lab .mfFields>*{min-width:0}
+#lab .mfFields .field{margin:9px 0}
+#lab .mfComposer .field>span{font-size:12px;margin-bottom:6px}
+#lab .mfComposer select,#lab .mfComposer input[type=number]{font-size:13px;min-height:43px}
+#lab .mfMoodRow{display:flex;gap:7px;overflow-x:auto;padding:6px 2px 10px;scrollbar-width:thin;scroll-snap-type:x proximity}
+#lab .mfMoodChip{border:1px solid var(--hair);border-radius:99px;background:var(--surface);color:var(--ink);font-size:12px;min-height:38px;padding:7px 13px;white-space:nowrap;scroll-snap-align:start}
+#lab .mfMoodChip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#lab .mfDirection{font-size:12px;line-height:1.7;min-height:37px;color:var(--ink-2);margin:6px 0 12px}
+#lab .mfComposer #tsMethodHelp{font-size:12px;margin:8px 0 18px;border-radius:11px}
+#lab .mfDetail{border-top:1px solid var(--hair);padding:0;margin:0}
+#lab .mfDetail>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 0;font-size:13px;font-weight:650;color:var(--ink)}
+#lab .mfDetail>summary::-webkit-details-marker{display:none}
+#lab .mfDetail>summary::after{content:'+';font-size:20px;color:var(--ink-2);font-weight:400;flex:none}
+#lab .mfDetail[open]>summary::after{content:'−'}
+#lab .mfDetail>summary small{display:block;font-size:11px;font-weight:400;line-height:1.5;color:var(--ink-2);margin-top:3px}
+#lab .mfDetailBody{padding:0 0 18px;font-size:13px;line-height:1.65}
+#lab .mfDetailBody a{text-decoration:underline;text-underline-offset:3px}
+#lab .mfSlider{margin:14px 0}
+#lab .mfSlider label{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:600}
+#lab .mfSlider output{color:var(--ink-2);font-weight:400}
+#lab .mfSlider input{width:100%;accent-color:var(--accent);min-height:30px;margin:5px 0 0}
+#lab .mfActionBar{display:flex;gap:8px;flex-wrap:wrap;padding-top:17px;border-top:1px solid var(--hair);align-items:stretch}
+#lab #mfGenerateSlot{display:flex;gap:8px;flex-wrap:wrap;flex:1}
+#lab #mfGenerateSlot #tsGenerate{flex:1;min-width:180px}
+#lab .mfActionBar>.btn{font-size:12px;padding:9px 11px}
+#lab #mfStatusSlot{font-size:12px;line-height:1.65;margin:10px 0;color:var(--ink-2)}
+#lab .mfVariationBar{display:flex;gap:7px;flex-wrap:wrap;padding:12px 0 17px}
+#lab .mfVariationBar>span{width:100%;font-size:11px;color:var(--ink-2)}
+#lab .mfVariationBar .btn{font-size:11px;padding:8px 10px;min-height:37px}
+#lab .mfSaveRow{display:flex;align-items:center;gap:7px;margin:10px 0;flex-wrap:wrap}
+#lab .mfSaveRow>input,#lab .mfSaveRow>select{min-width:130px;flex:1}
+#lab .mfSaveRow .btn{font-size:12px;min-height:42px;padding:8px 11px}
+#lab .mfPhraseStory{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding-bottom:15px;font-size:12px;color:var(--ink-2)}
+#lab .mfPhraseStory>span{padding:5px 9px;border-radius:7px;border:1px solid var(--hair);background:var(--fill);font-size:11px;color:var(--ink)}
+#lab .mfPhraseStory>p{width:100%;margin:5px 0 0;font-size:12px}
+#lab .mfListenOptions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0 15px;font-size:12px}
+#lab .mfListenOptions>label{display:flex;gap:6px;align-items:center;margin:0}
+#lab .mfListenOptions select{width:auto;font-size:12px;min-height:35px;padding:5px 8px}
+#lab .mfListenOptions input{accent-color:var(--accent)}
+#lab .mfListenOptions .checkRow span{font-size:12px}
+#lab .mfStale{background:var(--fill);color:var(--ink);border-left:3px solid var(--accent);padding:9px 12px;border-radius:8px;font-size:12px}
+#lab .mfTimeline{display:flex;align-items:stretch;gap:5px;overflow-x:auto;padding:5px 2px 12px;margin-bottom:8px;scrollbar-width:thin}
+#lab .mfPhraseNote{flex-basis:43px;flex-shrink:0;min-height:45px;border:1px solid var(--hair);border-radius:9px;padding:7px 8px;background:var(--fill);color:var(--ink);font-size:12px;font-weight:650}
+#lab .mfPhraseNote.isArrival{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#lab .mfPhraseNote.isBass{background:var(--surface);font-size:10px;color:var(--ink-2)}
+#lab .mfPhraseNote.isEditing{outline:2px solid var(--accent);outline-offset:1px}
+#lab .mfRest{flex-basis:30px;min-width:30px;display:grid;place-items:center;font-size:9px;color:var(--ink-2);border-bottom:1px dashed var(--hair)}
+#lab .mfNoteEditor{margin:16px 0;padding:15px;border:1px solid var(--hair);border-radius:13px;background:var(--fill)}
+#lab .mfEditHeader{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px}
+#lab .mfEditGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#lab .mfEditGrid .field{margin:9px 0}
+#lab .mfEditGrid select,#lab .mfEditGrid input{background:var(--surface);font-size:12px}
+#lab .mfEditGrid .field>span{font-size:11px}
+#lab .mfEndpoint{margin:8px 0 17px;min-width:0}
+#lab .mfEndpoint .segmented button{font-size:11px!important;min-height:36px;padding:7px 5px}
+#lab .mfCustom{padding-top:5px}
+#lab .mfGripInputs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:12px 0 9px}
+#lab .mfStringInput{min-width:0;background:var(--fill);border:1px solid var(--hair);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;align-items:stretch}
+#lab .mfStringInput.isSelected{outline:2px solid var(--accent);outline-offset:1px}
+#lab .mfStringInput button{border:0;background:transparent;min-height:28px;color:var(--ink);font-size:11px;padding:3px}
+#lab .mfStringInput button:last-child{color:var(--ink-2);min-height:26px}
+#lab .studioSide .mfStringInput input{border:0;border-radius:0;text-align:center;min-width:0;min-height:38px;width:100%;padding:5px 1px;background:var(--surface);font-size:14px;appearance:textfield;-moz-appearance:textfield}
+#lab .mfStringInput input::-webkit-inner-spin-button{appearance:none}
+#lab .mfGripReadout{font-size:11px;color:var(--ink-2);line-height:1.6;min-height:18px}
+#lab .mfGripShortcuts{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0}
+#lab .studioSide .mfGripShortcuts .btn{font-size:10px;padding:6px 7px;min-height:34px}
+#lab .mfGripNeck{overflow-x:auto;padding:5px 1px 12px;scrollbar-width:thin}
+#lab .mfGripString{display:grid;grid-template-columns:22px repeat(25,32px);min-width:830px;gap:2px;margin:3px 0}
+#lab .mfGripString>span{display:grid;place-items:center;font-size:11px;background:var(--surface);position:sticky;left:0;z-index:1}
+#lab .mfGripString button{border:1px solid var(--hair);border-radius:5px;background:var(--fill);color:var(--ink);font-size:10px;min-height:30px;padding:3px 1px}
+#lab .mfGripString button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#lab .mfGripSave{display:flex;gap:5px;align-items:center;margin-top:9px}
+#lab .mfGripSave select{min-width:0!important;font-size:11px;flex:1;padding:7px;min-height:37px}
+#lab .studioSide .mfGripSave .btn{flex:none;min-height:37px;font-size:11px;padding:7px}
+#lab .mfEndpointTools{display:flex;gap:6px;margin:9px 0 18px;flex-wrap:wrap}
+#lab .studioSide .mfEndpointTools .btn{font-size:11px;padding:8px;min-height:36px}
+#lab .mfSavedGrip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--hair);font-size:11px}
+#lab .mfSavedGrip span{overflow-wrap:anywhere;min-width:0}
+#lab #mfGripCollection{max-height:260px;overflow:auto;margin-top:12px}
+#lab .mfPhraseFilter{display:flex;gap:8px;margin:13px 0}
+#lab .mfSavedActions{display:flex;gap:5px;flex-wrap:wrap}
+#lab .mfSavedActions .btn{padding:6px 9px;font-size:11px;min-height:35px}
+#lab #tsSavedPhrases .savedPhraseRow{align-items:flex-start;gap:10px;flex-wrap:wrap;padding:13px 0;border-bottom:1px solid var(--hair)}
+#lab #tsSavedPhrases .savedPhraseRow>div:first-child{flex:1;min-width:150px;overflow-wrap:anywhere;font-size:12px}
+#lab #mfSaveStatus{font-size:12px;line-height:1.65}
+@media(max-width:1000px){#lab #transLab .studioLayout{grid-template-columns:260px minmax(0,1fr)}#lab .mfFields{gap:9px}#lab .mfEditGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){#lab #transLab .studioLayout{display:flex;flex-direction:column;gap:16px}#lab #transLab .studioSide{position:static;max-height:none;overflow:visible;width:100%}#lab #transLab .studioMain{width:100%}#lab .mfEdition{display:none}#lab .mfComposer{padding:18px!important}#lab .mfEndpoint .segmented{max-width:400px}#lab .mfGripInputs{max-width:390px}#lab .mfEndpointTools{margin-bottom:10px}#lab .mfPanelHeading h2{font-size:29px}}
+@media(max-width:520px){#lab .mfFields{grid-template-columns:1fr;gap:0}#lab .mfDetailBody .mfFields{grid-template-columns:1fr 1fr;gap:8px}#lab .mfDetailBody .field>span{font-size:11px}#lab .mfDetailBody select{font-size:12px}#lab .mfEditGrid{grid-template-columns:1fr 1fr}#lab .mfActionBar{position:sticky;bottom:0;background:var(--surface);z-index:8;padding:10px 0;border-bottom:1px solid var(--hair)}#lab #mfGenerateSlot{width:100%;flex-basis:100%}#lab .mfActionBar>.btn{flex:1}#lab .mfVariationBar .btn{flex:1 1 42%}#lab .mfListenOptions{gap:10px}#lab .mfPhraseStory>span{font-size:10px}#lab .mfMoodChip{min-height:38px}#lab .mfSaveRow>.btn{font-size:11px}#lab #transLab .studioCallout{display:none}}
+@media(prefers-reduced-motion:reduce){#lab #transLab *{scroll-behavior:auto!important}}
+
+#lab .mfResultTools{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 15px}
+#lab .mfResultTools .btn{font-size:12px;padding:8px 11px;min-height:38px}
+#lab #transLab .studioSide .fields2:has(>label:only-child){grid-template-columns:1fr}
+
+#lab .mfEndpointCard{margin:10px 0;border:1px solid var(--hair);border-radius:12px;padding:0 11px;min-width:0}
+#lab .mfEndpointCard>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;cursor:pointer}
+#lab .mfEndpointCard>summary::-webkit-details-marker{display:none}
+#lab .mfEndpointCard>summary>span:first-child{min-width:0;flex:1}
+#lab .mfEndpointCard>summary small{display:block;font-size:10px;color:var(--ink-2)}
+#lab .mfEndpointCard>summary b{display:block;font-size:16px;margin:3px 0;overflow-wrap:anywhere}
+#lab .mfEndpointCard>summary span[id^=mfEndpointFrets]{display:block;font-size:10px;color:var(--ink-2)}
+#lab .mfEndpointMini{width:53px;flex:none}
+#lab .mfEndpointMini .chordBox{width:53px;height:auto;display:block}
+#lab .mfEndpointCard[open]>summary{border-bottom:1px solid var(--hair);margin-bottom:12px}
+#lab .mfEndpointCard>p.eyebrow{display:none}
+#lab .mfEndpointCard>.smallShape{margin:8px 0}
+#lab #transLab .mfEndpointCard .fields2{grid-template-columns:1fr 1.4fr}
+@media(max-width:900px){#lab .mfEndpointCard{margin:7px 0}#lab .mfEndpointMini{width:48px}#lab .mfEndpointMini .chordBox{width:48px}}
+
+#lab .mfSeedBox{border:1px solid var(--hair);background:var(--fill);border-radius:12px;padding:12px;margin:10px 0 15px}
+#lab .mfDegreePad{display:flex;gap:5px;flex-wrap:wrap}
+#lab .mfDegreePad .btn{min-width:36px;min-height:36px;padding:6px 9px;background:var(--surface)}
+@media(max-width:520px){#lab #mfGenerateSlot{flex-wrap:nowrap}#lab #mfGenerateSlot #tsGenerate{min-width:0;font-size:12px}#lab #mfGenerateSlot #tsPrev{min-width:40px;width:40px;flex:0 0 40px;font-size:0;padding:6px}#lab #mfGenerateSlot #tsPrev::after{content:'←';font-size:18px}#lab .mfActionBar>.btn{font-size:10px;min-height:32px;padding:6px 9px}#lab .mfActionBar>.btn:last-child{margin-right:49px}#lab #transLab .studioIntro{padding-bottom:12px;margin-bottom:14px}#lab #transLab .studioIntro h2{font-size:26px;margin:4px 0 8px}#lab #transLab .studioIntro p{font-size:12px;line-height:1.6}}
+#lab #transLab .transport{display:grid!important;grid-template-columns:minmax(140px,1.25fr) auto minmax(130px,1fr) 80px;gap:9px;align-items:center}
+#lab #transLab .transport>.btn{min-width:0;min-height:43px;font-size:12px;padding:9px 10px}
+#lab #transLab .transport>label{min-width:0;display:grid;grid-template-columns:1fr auto;gap:5px;font-size:11px;margin:0}
+#lab #transLab .transport>label>input[type=range]{grid-column:1/-1;width:100%;min-width:0}
+#lab #transLab .transport>label:has(select){grid-template-columns:1fr}
+#lab #transLab .transport select{width:100%;min-width:0;font-size:11px}
+@media(max-width:750px){#lab #transLab .transport{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:12px}#lab #transLab .transport>.btn{min-height:43px}#lab #transLab .transport>label{align-self:stretch}#lab #transLab .transport>label:has(select){grid-template-rows:auto 30px}}
+
+#lab #transLab .mfComposer label.field{display:block!important}
+#lab #mfKeySlot>p{display:block!important;margin:5px 0 14px;font-size:11px;color:var(--ink-2)}
+
+/* Readable fill tablature: give fret numbers clear space above the string lines. */
+#lab #tsTab{padding:16px 12px;isolation:isolate}
+#lab #tsTab .tabRoll{grid-template-columns:44px repeat(var(--columns),minmax(64px,1fr));column-gap:2px;row-gap:3px}
+#lab #tsTab .tabCell{min-width:64px;min-height:44px;padding:7px 6px;border-radius:7px;font:800 20px/1.3 GLHelveticaMono,GLHelvetica,GLSymbols,GLSymbols2,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+#lab #tsTab .tabFret{display:inline-block;min-width:1ch;padding:0 4px;border-radius:4px;background:var(--surface);color:inherit}
+#lab #tsTab .tabCell.isEmpty{font-size:14px;font-weight:400;color:var(--ink-3)}
+#lab #tsTab .tabCell.on{outline:2px solid var(--accent);outline-offset:-1px}
+#lab #tsTab .tabCell.on .tabFret{background:transparent}
+#lab #tsTab .tabCell.on.isEmpty{color:var(--accent-ink)}
+#lab #tsTab .tabString{position:sticky;left:0;z-index:2;background:var(--surface);box-shadow:3px 0 0 var(--surface);font-size:14px;font-weight:800}
+#lab #tsTab .tabString.head{font-size:12px;font-weight:700}
+#lab #tsTab .tabNumber,#lab #tsTab .tabDuration{font-size:12px;font-weight:600;line-height:1.5;padding:7px 3px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+#lab #tsTab.challengeHidden .tabFret{background:transparent;color:transparent}
+
+#lab .mfRandomControls{margin:16px 0 12px;padding-top:14px;border-top:1px solid var(--hair)}
+#lab .mfRandomControls>span{display:block;margin-bottom:7px;font-size:12px;font-weight:650}
+#lab #mfRandomDifficulty button{min-width:0;min-height:38px}
+#lab #mfRandomHelp{margin:7px 0 0;line-height:1.6}
+#lab #mfGenerateSlot{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;flex-basis:100%}
+#lab #mfGenerateSlot #tsGenerate,#lab #mfGenerateSlot #mfRandomize{min-width:0;min-height:44px;white-space:normal;line-height:1.3;padding:10px 9px}
+@media(max-width:520px){#lab #mfGenerateSlot{gap:6px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 36px}#lab #mfGenerateSlot #tsGenerate,#lab #mfGenerateSlot #mfRandomize{font-size:11px;padding:8px 5px}#lab #mfGenerateSlot #tsPrev{min-width:36px;width:36px}#lab #mfRandomDifficulty button{font-size:12px!important;padding:7px 4px}}
+
+/* Home: harmonic ideas stay legible as degrees, with listening and a small notebook. */
+#lab .hpPanel{margin:0 0 24px;padding:24px}
+#lab .hpPanel .panelTop{align-items:flex-start;margin-bottom:8px}
+#lab .hpPanel h2{font-size:clamp(24px,3vw,31px);line-height:1.2;letter-spacing:-.8px}
+#lab .hpLead{font-size:14px;line-height:1.7;color:var(--ink-2);max-width:760px;margin:0 0 17px}
+#lab .hpSettings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px}
+#lab .hpSettings .field{display:block;min-width:0;margin:8px 0}
+#lab .hpSettings .field>span{font-size:12px}
+#lab .hpSettings select{width:100%;min-width:0;min-height:43px;font-size:13px}
+#lab .hpOptionRow{display:flex;flex-wrap:wrap;gap:12px 20px;margin:14px 0;font-size:12px;color:var(--ink-2)}
+#lab .hpOptionRow label,#lab .hpListen label{display:flex;gap:7px;align-items:center}
+#lab .hpPanel input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;flex:none}
+#lab .hpActions{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0 18px}
+#lab .hpActions .btn{min-height:43px;font-size:12px}
+#lab .hpResult{display:flex;align-items:stretch;flex-wrap:wrap;gap:8px;padding:18px 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+#lab .hpChord{flex:1 1 110px;min-width:0;max-width:220px;background:var(--fill);color:var(--ink);border:1px solid var(--hair);border-radius:12px;padding:15px 11px;text-align:left;cursor:pointer}
+#lab .hpChord:hover{border-color:var(--accent)}
+#lab .hpChord strong{display:block;font-size:clamp(19px,2.3vw,27px);font-weight:800;line-height:1.35;letter-spacing:-.5px;overflow-wrap:anywhere}
+#lab .hpChord small{display:block;color:var(--ink-2);font-size:11px;line-height:1.6;margin-top:9px;overflow-wrap:anywhere}
+#lab .hpChordName{display:block;font-size:13px;color:var(--ink-2);margin-top:5px}
+#lab .hpChord.isPlaying{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:1px;background:var(--accent-tint)}
+#lab .hpArrow{align-self:center;color:var(--ink-3);font-size:18px;flex:none}
+#lab #hpStory{line-height:1.7;margin:12px 0}
+#lab .hpListen{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;background:var(--fill);border-radius:12px;font-size:12px}
+#lab .hpListen select,#lab .hpListen input[type=number]{width:70px;min-height:36px;font-size:12px;padding:5px 7px}
+#lab .hpSavedRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--hair)}
+#lab .hpSavedRow>span{font-size:13px;font-weight:650;line-height:1.7;overflow-wrap:anywhere;min-width:0}
+#lab .hpSavedRow .buttonRow{margin:0;flex:none;gap:5px}
+#lab .hpSavedRow .btn{font-size:11px;padding:7px 9px;min-height:35px}
+#lab #hpSavedCount{margin-left:8px;font-weight:400;color:var(--ink-2)}
+@media(max-width:700px){#lab .hpPanel{padding:18px}#lab .hpSettings{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}#lab .hpPanel .statsPill{display:none}#lab .hpActions #hpGenerate{flex-basis:100%}#lab .hpActions .btn:not(#hpGenerate){flex:1;font-size:11px;padding:8px 6px}#lab .hpSavedRow{align-items:flex-start;flex-direction:column}#lab .hpChord{flex-basis:105px}#lab .hpArrow{font-size:15px}#lab .hpOptionRow{gap:10px}#lab .hpListen>label{font-size:11px}}
+@media(max-width:380px){#lab .hpSettings{grid-template-columns:1fr}#lab .hpChord{flex-basis:90px;padding:12px 9px}}
+
+
+/* ===== Fill studio, expanded ===== */
+#lab .mfMoodChip{flex:none}
+#lab .mfMoves{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 18px}
+#lab .mfMoves .btn{font-size:11px;padding:7px 10px;min-height:34px;flex:0 1 auto}
+#lab .mfLoopMode{display:flex;gap:6px;align-items:center;margin:0}
+#lab .mfChain{margin-top:0}
+#lab .mfChain .segmented{margin:4px 0 12px}
+#lab .mfChainChords{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 10px;min-height:20px}
+#lab .mfChainChip{display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid var(--hair);background:var(--fill);color:var(--ink);border-radius:11px;padding:8px 9px 6px;min-width:64px}
+#lab .mfChainChip b{font-size:12px;white-space:nowrap}
+#lab .mfChainChip svg{width:44px;height:auto}
+#lab .mfChainChip:hover{border-color:var(--accent)}
+#lab .mfChainArrow{color:var(--ink-3);font-size:13px}
+#lab .mfChainLinks{margin:10px 0 0;padding:0 0 0 20px;display:grid;gap:7px}
+#lab .mfChainLinks li{font-size:12px;line-height:1.5;color:var(--ink)}
+#lab .mfChainLinks li span{display:block}
+#lab .mfChainLinks li .btn{margin-top:5px;font-size:11px;min-height:32px;padding:5px 9px}
+#lab .mfChain .checkRow span{font-size:12px}
+#lab .exProgression .btn.primary{color:var(--accent-ink)}
+.hpGrip{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid var(--hair)}
+.hpGrip svg{width:50px;height:auto;flex:none}
+.hpChord small.hpGripFrets{margin:0;font-size:11px;font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:.04em}
+.hpResult.hasGrips .hpChord{max-width:240px}
+.hpChordWrap{flex:1 1 105px;min-width:0;max-width:240px;display:flex;flex-direction:column;gap:5px}
+.hpChordWrap .hpChord{flex:1;max-width:none}
+.hpSwap{align-self:flex-start;border:1px solid var(--hair);background:var(--surface);color:var(--ink-2);border-radius:99px;font-size:11px;font-weight:600;padding:4px 10px;min-height:28px;cursor:pointer}
+.hpSwap:hover{color:var(--ink);border-color:var(--accent)}
+@media(max-width:760px){#lab .mfMoves .btn{flex:1 1 44%}#lab .mfChainChip svg{width:38px}}
+
+/* green site: the composer holds style + phrase settings, so empty side steps hide */
+#lab #transLab .studioSide .controlGroup:has(>#tsVocabMode.mfLegacyVocabulary):not(:has(>.tsFillShape:not(:empty))){display:none}
+#lab .mfMoves .btn:disabled,#lab .mfVariationBar .btn:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:520px){#lab #mfGenerateSlot #tsPrev{font-size:0!important;padding:6px!important}#lab #mfGenerateSlot #tsPrev::after{font-size:18px}}
+/* How the voices move (chord tray) */
+#lab .exFlow{margin:10px 0 4px;border:1px solid var(--hair,#d8ddd5);border-radius:10px;padding:8px 12px;background:var(--surface,transparent)}
+#lab .exFlow>summary{cursor:pointer;font-size:13px;font-weight:700;line-height:1.4}
+#lab .exFlowList{list-style:none;margin:8px 0 2px;padding:0;display:grid;gap:6px}
+#lab .exFlowRow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:12.5px;line-height:1.45}
+#lab .exFlowRow.loop{opacity:.75}
+#lab .exFlowText{flex:1 1 100%;opacity:.85}
+#lab .exFlowBadge{font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--accent,#2f5d46) 14%,transparent)}
+#lab .exFlowRow.some .exFlowBadge{background:color-mix(in srgb,#d9a441 22%,transparent)}
+#lab .exFlowRow.jumpy .exFlowBadge{background:color-mix(in srgb,#c8553d 18%,transparent)}
+/* Progression generator: your own shapes */
+.hpChordTools{display:flex;flex-wrap:wrap;gap:5px}
+.hpShapeBtn.on{border-color:var(--accent);color:var(--ink)}
+.hpYours{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--accent,#2f5d46) 16%,transparent);color:var(--ink)}
+.hpGrip.isYours{flex-wrap:wrap}
+#lab .hpShapeEd{margin:12px 0 4px;border:1px solid var(--accent,#2f5d46);border-radius:14px;padding:14px;background:var(--surface);display:grid;gap:10px}
+#lab .hpShapeHead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#lab .hpShapeHead b{font-size:14px;line-height:1.35}
+#lab .hpShapeX{border:1px solid var(--hair);background:var(--surface);border-radius:99px;min-width:30px;min-height:30px;cursor:pointer;color:var(--ink)}
+#lab .hpShapeEd .micro{margin:0}
+#lab .hpShapePick{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+#lab .hpShapeCand{flex:0 0 auto;display:grid;justify-items:center;gap:3px;border:1px solid var(--hair);background:var(--fill,transparent);border-radius:10px;padding:8px 8px 6px;cursor:pointer;color:var(--ink);min-width:86px}
+#lab .hpShapeCand.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent,#2f5d46) 25%,transparent)}
+#lab .hpShapeCand svg{width:58px;height:auto}
+#lab .hpShapeCand small{font-size:10.5px;font-weight:700;max-width:110px;text-align:center;line-height:1.25}
+#lab .hpShapeFr{font-size:10.5px;opacity:.7}
+#lab .hpShapeNeckWrap{overflow-x:auto;padding-bottom:4px}
+#lab .hpShapeNeck{display:grid;grid-template-columns:34px repeat(16,minmax(30px,48px));gap:3px;min-width:560px;justify-content:start}
+#lab .hpSN-h{font-size:10px;text-align:center;opacity:.6;padding-bottom:2px}
+#lab .hpSN-h.mk{font-weight:800;opacity:.95}
+#lab .hpSN-s{min-height:30px;border:1px solid var(--hair);border-radius:8px;background:var(--surface);font-size:11px;font-weight:700;color:var(--ink);cursor:pointer}
+#lab .hpSN-s.muted{opacity:.55}
+#lab .hpSN-c{min-height:30px;border:0;border-radius:7px;background:linear-gradient(to bottom,transparent 46%,var(--hair) 46%,var(--hair) 54%,transparent 54%);cursor:pointer;font-size:10.5px;font-weight:800;color:#fff;padding:0}
+#lab .hpSN-c.open{background:linear-gradient(to bottom,transparent 46%,var(--hair) 46%,var(--hair) 54%,transparent 54%),linear-gradient(to right,transparent 88%,var(--ink-2,#666) 88%)}
+#lab .hpSN-c:hover{background-color:color-mix(in srgb,var(--accent,#2f5d46) 12%,transparent)}
+#lab .hpSN-c.on{background:var(--accent,#2f5d46);border-radius:99px}
+#lab .hpShapeFit{margin:0;font-size:12.5px;line-height:1.45}
+#lab .hpShapeFit.good::before{content:'✓ ';font-weight:800}
+#lab .hpShapeFit.warn{color:#b4492f}
+/* A connected progression is on: say whose chords these are, so the A/B template never reads as the progression. */
+#lab .mfChainNote{display:grid;gap:4px;margin:4px 0 14px;padding:11px 13px;border-radius:10px;background:var(--accent-tint);color:var(--ink);border:1px solid color-mix(in srgb,var(--accent) 22%,transparent)}
+#lab .mfChainNote[hidden]{display:none}
+#lab .mfChainNote b{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent)}
+#lab .mfChainNote .mfChainNames{font-size:14px;font-weight:600;line-height:1.35}
+#lab .mfChainNote small{font-size:11px;line-height:1.5;color:var(--ink-2)}
+
+/* Start from a feeling (v59) */
+#lab .hpFeel{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:-4px 0 12px}
+#lab .hpFeelLab{font-size:12px;font-weight:650;color:var(--ink-2)}
+#lab .hpFeelChips{display:flex;flex-wrap:wrap;gap:6px}
+#lab .hpFeel .hpFeelChip{min-height:34px}
+@media(max-width:700px){#lab .hpFeel{gap:6px}#lab .hpFeelLab{flex-basis:100%}#lab .hpFeel .hpFeelChip{padding:6px 10px}}
+@media(max-width:700px){#lab .hpActions .btn:not(#hpGenerate){flex:1 1 calc(33% - 6px)}}
+
+/* Swap menu (v60) */
+#lab .hpSwapEd .hpSwGroup{display:grid;gap:6px;border-top:1px solid var(--hair);padding-top:10px}
+#lab .hpSwapEd .hpSwT{font-size:12px;font-weight:750;letter-spacing:.01em}
+#lab .hpSwapEd .hpSwRow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+#lab .hpSwOpt{display:flex;align-items:stretch;gap:2px;border:1px solid var(--hair);border-radius:12px;background:var(--surface);min-width:0;flex:1 1 210px;max-width:340px}
+#lab .hpSwOpt.now{border-color:var(--accent,#2f5d46);background:color-mix(in srgb,var(--accent,#2f5d46) 6%,var(--surface))}
+#lab .hpSwOpt.isPlaying{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent,#2f5d46) 45%,transparent)}
+#lab .hpSwMain{flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:baseline;text-align:left;border:0;background:none;padding:9px 6px 9px 12px;color:var(--ink);cursor:pointer;font:inherit}
+#lab .hpSwMain b{font-size:15px}
+#lab .hpSwMain .hpSwDeg{font-size:11.5px;color:var(--ink-2)}
+#lab .hpSwMain small{grid-column:1/-1;font-size:11.5px;line-height:1.35;color:var(--ink-2);margin-top:2px}
+#lab .hpSwActs{display:flex;flex-direction:column;gap:4px;padding:6px 6px 6px 0;justify-content:center}
+#lab .hpSwActs button{min-width:44px;min-height:28px;border:1px solid var(--hair);border-radius:8px;background:var(--surface);color:var(--ink);font-weight:700;font-size:12px;cursor:pointer}
+#lab .hpSwActs .hpSwUse{background:var(--accent,#2f5d46);border-color:var(--accent,#2f5d46);color:#fff}
+#lab .hpSwQuick{align-self:center;border:0;background:none;color:var(--accent,#2f5d46);font-weight:700;font-size:12px;cursor:pointer;padding:6px 4px}
+#lab .hpSwap.on{border-color:var(--accent,#2f5d46);color:var(--accent,#2f5d46)}
+@media(max-width:700px){#lab .hpSwOpt{flex:1 1 100%;max-width:none}}
+/* Open-string embellishments (v64) */
+#lab .mfOpenQuick{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 12px;border:1px solid var(--hair);border-radius:12px;background:var(--surface);cursor:pointer}
+#lab .mfOpenQuick input{margin:2px 0 0;flex:none;width:17px;height:17px;accent-color:var(--accent)}
+#lab .mfOpenQuick span{display:grid;gap:3px;min-width:0}
+#lab .mfOpenQuick b{font-size:13px;color:var(--ink)}
+#lab .mfOpenQuick small{font-size:12px;line-height:1.45;color:var(--ink-2)}
+#lab .mfOpenQuick:has(input:checked){border-color:var(--accent);background:var(--accent-tint,var(--fill))}
+/* + Add a chord / Remove this chord (v65) */
+.hpAddChord{align-self:center;flex:none;min-height:44px;padding:8px 14px;border:1.5px dashed var(--hair-2,var(--hair));border-radius:12px;background:none;color:var(--accent);font-weight:700;font-size:13px;cursor:pointer}
+.hpAddChord:hover{border-color:var(--accent);background:var(--accent-tint,transparent)}
+.hpShapeHead .hpSwRemove{margin-left:auto;white-space:nowrap;flex:none;border:1px solid var(--hair);background:var(--surface);color:var(--ink-2);border-radius:8px;min-height:30px;padding:0 10px;font-size:12px;font-weight:650;cursor:pointer}
+.hpShapeHead .hpSwRemove:hover{color:#a33;border-color:#a33}
+@media(max-width:700px){.hpAddChord{width:100%}}
+/* Open-position fills (25 Nov 2026) */
+#lab details.mfOpenPos{border:1px solid var(--hair);border-radius:16px;background:var(--surface);margin:0 0 16px;padding:0 16px}
+#lab details.mfOpenPos[open]{border-color:var(--accent)}
+#lab details.mfOpenPos>summary{cursor:pointer;list-style:none;padding:14px 0;display:flex;align-items:center;gap:10px}
+#lab details.mfOpenPos>summary::-webkit-details-marker{display:none}
+#lab details.mfOpenPos>summary::after{content:'▾';margin-left:auto;color:var(--ink-2);transition:transform .15s}
+#lab details.mfOpenPos[open]>summary::after{transform:rotate(180deg)}
+#lab details.mfOpenPos>summary span{display:grid;gap:3px}
+#lab details.mfOpenPos>summary b{font-size:15px;color:var(--ink)}
+#lab details.mfOpenPos>summary small{font-size:12.5px;line-height:1.45;color:var(--ink-2)}
+#lab .mfOpBody{display:grid;gap:12px;padding:0 0 16px}
+#lab .mfOpRow{display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px;align-items:start}
+#lab .mfOpLab{font-size:12px;font-weight:700;color:var(--ink-2);padding-top:9px}
+#lab .mfOpChips{display:flex;flex-wrap:wrap;gap:6px}
+#lab .mfOpChip{display:grid;gap:1px;justify-items:start;border:1px solid var(--hair);border-radius:10px;background:var(--surface);color:var(--ink);padding:6px 11px;min-height:36px;cursor:pointer;font:inherit;text-align:left}
+#lab .mfOpChip b{font-size:13px;font-weight:700}
+#lab .mfOpChip small{font-size:11px;color:var(--ink-2)}
+#lab .mfOpChip.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface));box-shadow:inset 0 0 0 1px var(--accent)}
+#lab .mfOpChip.on b{color:var(--accent)}
+#lab .mfOpActs{display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}
+#lab .mfOpNote{margin:0;font-size:12px;line-height:1.45;color:var(--ink-2)}
+@media(max-width:700px){#lab .mfOpRow{grid-template-columns:1fr;gap:4px}#lab .mfOpLab{padding-top:0}#lab .mfOpActs .btn{flex:1 1 auto}}
+/* Why this passage works, folded (25 Nov) */
+#lab details.tsWhy>summary{cursor:pointer;display:flex;align-items:baseline;gap:8px;padding:4px 0;list-style:none}
+#lab details.tsWhy>summary::-webkit-details-marker{display:none}
+#lab details.tsWhy>summary::before{content:'▸';color:var(--ink-2);font-size:11px}
+#lab details.tsWhy[open]>summary::before{content:'▾'}
+#lab details.tsWhy>summary span{font-size:12px;font-weight:700;color:var(--ink-2);letter-spacing:.04em;text-transform:uppercase}
+#lab details.tsWhy>summary small{font-size:12px;color:var(--ink-2)}
+#lab details.tsWhy[open]>#tsExplanation{margin-top:8px}
+/* ✎ Write your own + type any chord (25 Nov) */
+#lab .hpOwn{display:grid;gap:6px;border:1px solid var(--accent);border-radius:14px;padding:12px 14px;margin:10px 0 4px;background:var(--surface)}
+#lab .hpOwn[hidden]{display:none}
+#lab .hpOwn>label{font-size:12px;font-weight:700;color:var(--ink-2)}
+#lab .hpOwnRow{display:flex;gap:8px;flex-wrap:wrap}
+#lab .hpOwnRow input{flex:1 1 260px;min-width:0;min-height:40px;font-size:15px;padding:6px 12px;border:1px solid var(--hair);border-radius:10px;background:var(--surface);color:var(--ink);word-spacing:4px}
+#lab .hpOwn .micro{margin:0}
+#lab .hpOwn .micro.err{color:#a33}
+#lab #hpOwnBtn[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+#lab .hpSwType{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 0 10px;border-bottom:1px solid var(--hair);margin-bottom:8px}
+#lab .hpSwType label{font-size:12px;font-weight:700;color:var(--ink-2)}
+#lab .hpSwType input{flex:0 1 200px;min-width:0;min-height:34px;font-size:14px;padding:4px 10px;border:1px solid var(--hair);border-radius:8px;background:var(--surface);color:var(--ink)}
+#lab .hpSwType .micro{flex:1 1 100%;margin:0;color:#a33}
+#lab .hpSwType .micro:empty{display:none}
+@media(max-width:700px){#lab .hpOwnRow .btn{flex:1 1 100%}#lab .hpSwType input{flex:1 1 140px}}

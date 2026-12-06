@@ -22,6 +22,7 @@ Guitar Lab is Maddie's guitar practice and songwriting site. Three of us work on
 | Fonts and UI polish | `font/` (`ui.css`, `ui.js`) |
 | Reset buttons | `reset/` |
 | Backup and restore | `safe/inject.py` |
+| Additional writing studio and edition handoffs | `writing/` (see `writing/README.md` and root `MAINTENANCE.md`) |
 | Everything else (base site) | `pre-vault.html`: big and old, so make small, careful edits |
 
 ## Rules (all three of us)

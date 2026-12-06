@@ -15,6 +15,7 @@ rep("const PAGE={fretExplorer:'Fretboard Explorer',","const PAGE={vault:'Riff Va
 rep("const PDESC={fretExplorer:","const PDESC={vault:'Write tab for your own riffs and songs, add lyrics and comments, and hear it played back with hammer-ons, slides, bends and more.',fretExplorer:")
 rep("const ALIAS={fretExplorer:","const ALIAS={vault:'riff vault tab tablature write tab editor creations my songs my riffs compose composer songwriting lyrics comments hammer-on pull-off slide bend vibrato legato trove chest',fretExplorer:")
 # 3 module
+s=s.replace('<script data-source="assets/studio.js">','<script data-source="assets/shared-vault-storage.js">'+open(GLROOT+'/writing/assets/vault-storage.js',encoding='utf-8').read()+'</script>\n<script data-source="assets/studio.js">',1)
 core=''.join(open(GLROOT+'/vault/'+f,encoding='utf-8').read() for f in ['vault-core.js','vault-lib.js','vault-editor.js','vault-panel.js','vault-audio.js','vault-text.js'])
 css=open(GLROOT+'/vault/vault.css',encoding='utf-8').read()
 block='<style data-source="assets/riff-vault.css">\n'+css+'\n</style>\n<script data-source="assets/riff-vault.js">\n'+core+'\n</script>\n'

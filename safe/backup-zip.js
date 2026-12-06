@@ -48,7 +48,7 @@ guitar-lab-backup.json   everything you made: riffs, chord shapes, progressions,
                          practice, notes, skill map and settings. This is what Restore reads.
 riffs/                   a readable tab of every riff in your Riff Vault
 chord-shapes.txt         your saved chord shapes as text
-recordings/              your backing recording from the Melody harmonizer (if you loaded one)
+recordings/              your Melody harmonizer backing recording and Riff Lab reference recordings
 
 To restore: open Guitar Lab, go to Settings, then Keep a copy, then Restore backup, and choose this .zip.
 Restore only adds what that browser does not have yet, so nothing already there is lost.
@@ -57,6 +57,7 @@ API keys and other credentials are never included.
 W.glSaveBackupZip=async function(data,date){const files=[{name:'guitar-lab-backup.json',data:enc(JSON.stringify(data,null,2))}];
  try{files.push(...riffFiles())}catch(e){}try{const s=shapesFile();if(s)files.push(s)}catch(e){}
  try{const rec=await idb('readonly',st=>st.get('cur'));if(rec&&rec.bytes){const f=safeName(rec.name||'recording');files.push({name:'recordings/'+f,data:new Uint8Array(rec.bytes)},{name:'recordings/recording.json',data:enc(JSON.stringify({name:rec.name||f,type:rec.type||'',file:f}))})}}catch(e){}
+ if(W.GuitarLabWritingRecordings)files.push(...await W.GuitarLabWritingRecordings.files());
  files.push({name:'README.txt',data:enc(README(date))});
  const blob=zip(files),name=`guitar-lab-backup-${date}.zip`;
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(p=>{W.__glPersisted=p}).catch(()=>{})}catch(e){}
@@ -67,15 +68,15 @@ W.glSaveBackupZip=async function(data,date){const files=[{name:'guitar-lab-backu
  if(r==='saved')try{localStorage.setItem(LAST,new Date().toISOString())}catch(e){}
  W.__glLastZip={name,files:files.map(f=>f.name),size:blob.size};return r};
 /* restore: a .zip or a .json; a recording waits until you confirm */
-W.glReadBackupFile=async function(file){const head=new Uint8Array(await file.slice(0,4).arrayBuffer());
+W.glReadBackupFile=async function(file){if(W.GuitarLabWritingRecordings)W.GuitarLabWritingRecordings.reset();const head=new Uint8Array(await file.slice(0,4).arrayBuffer());
  if(head[0]===0x50&&head[1]===0x4b){const m=await unzip(await file.arrayBuffer());let j=m.get('guitar-lab-backup.json');
   if(!j)for(const [k,b] of m)if(/(^|\/)guitar-lab-backup[^/]*\.json$/i.test(k)){j=b;break}
   if(!j)throw Error('This .zip has no guitar-lab-backup.json inside.');
   W.__glPendingRec=null;const info=[...m.keys()].find(k=>/(^|\/)recordings\/recording\.json$/.test(k));
   if(info)try{const meta=JSON.parse(dec(m.get(info))),dir=info.replace(/recording\.json$/,''),b=m.get(dir+meta.file);if(b)W.__glPendingRec={name:meta.name,type:meta.type,bytes:b.slice().buffer}}catch(e){}
-  return JSON.parse(dec(j))}
+  const data=JSON.parse(dec(j));return W.GuitarLabWritingRecordings?await W.GuitarLabWritingRecordings.prepare(m,data):data}
  W.__glPendingRec=null;return JSON.parse(await file.text())};
-W.glRestorePending=async function(){const rec=W.__glPendingRec;W.__glPendingRec=null;if(!rec)return;const has=await idb('readonly',st=>st.get('cur'));if(!has)await idb('readwrite',st=>st.put(rec,'cur'))};
+W.glRestorePending=async function(){if(W.GuitarLabWritingRecordings)await W.GuitarLabWritingRecordings.restore();const rec=W.__glPendingRec;W.__glPendingRec=null;if(!rec)return;const has=await idb('readonly',st=>st.get('cur'));if(!has)await idb('readwrite',st=>st.put(rec,'cur'))};
 /* Settings → Keep a copy: last backup, how much is saved, whether the browser may clear it */
 const ago=iso=>{const d=new Date(iso);if(isNaN(d))return '';const days=Math.floor((Date.now()-d.getTime())/864e5);
  return d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+(days<=0?' (today)':days===1?' (yesterday)':` (${days} days ago)`)};

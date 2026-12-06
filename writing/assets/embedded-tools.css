@@ -1,0 +1,19 @@
+
+/* Ear studio, Key Chain, Theory Quizzer: the frame that holds each tool. */
+#lab .glAppHost { position: relative; min-height: 460px; }
+#lab .glAppFrame { display: block; width: 100%; height: 640px; border: 0; background: transparent; overflow: hidden; }
+#lab .glAppWait { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 10px; padding: 14px 16px;
+  font-size: 12px; color: var(--ink-2); background: var(--fill); border-radius: 10px; }
+#lab .glAppWait::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--hair-solid);
+  border-top-color: var(--accent); animation: glAppSpin .8s linear infinite; }
+@keyframes glAppSpin { to { transform: rotate(360deg); } }
+#lab .glAppPage.glAppReady .glAppWait { display: none; }
+#lab .glAppPage.glAppReady .glAppHost { min-height: 0; }
+#lab .glAppJump { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+#lab .glAppJump button { border: 1px solid var(--hair); background: var(--surface); color: var(--ink); border-radius: 999px;
+  padding: 6px 12px; font-size: 11px; font-weight: 550; cursor: pointer; }
+#lab .glAppJump button:hover { border-color: var(--accent); color: var(--accent); }
+#lab .glAppSee { font-size: 11px; color: var(--ink-2); margin-top: 10px; }
+#lab .glAppSee a, #lab .glAppSee button { color: var(--accent); background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { #lab .glAppWait::before { animation: none; } }
+
