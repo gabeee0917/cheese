@@ -153,6 +153,8 @@ const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=
 const btn=(txt,cls,fn,title)=>{const b=el('button',cls||'btn small',txt);b.type='button';if(title)b.title=title;b.addEventListener('click',fn);return b};
 const VLT=()=>W.GuitarLabVault||null,PASSN={1:'Once',2:'Twice',4:'Four times'},PASSW={1:'as long as your riff',2:'the first time asks, the second answers',4:'a full section: new chords on the repeats'};
 function sigOf(c){return c?JSON.stringify([c.notes.map(n=>[n.t,n.s,n.f,n.d]),c.ts,c.bpm,c.tuning,c.capo,(c.marks||[]).filter(m=>m.lane==='chord').map(m=>[m.t,m.text])]):''}
+/* chains outlive one panel (you open a saved chain, then come back to the riff): kept per riff for this visit */
+const CHAINS={};
 function panel(host,o={}){let hearNew=true;try{hearNew=localStorage.getItem('guitarlab-riff-hear')!=='all'}catch(e){}
  const S={hearNew,tab:o.tab||'answer',mode:o.mode||'vault',riffId:o.riffId||null,c:null,sig:'',an:null,key:null,kmode:null,passes:null,fi:0,mood:null,playing:false,list:[]};
  const root=el('div','rtPanel');host.replaceChildren(root);
@@ -207,6 +209,34 @@ function panel(host,o={}){let hearNew=true;try{hearNew=localStorage.getItem('gui
  const keptAll=()=>{const a=rdJ(KEPT_KEY,{});return Array.isArray(a[rid()])?a[rid()]:[]};
  function setKept(list){const a=rdJ(KEPT_KEY,{});a[rid()]=list;wrJ(KEPT_KEY,a)}
  const keptKey=item=>item.id+'|'+item.sig;
+ /* R11 (v98): a chain: ideas from any tab (and your riff) played one after another as one passage; ← → orders it; Save as a new riff
+    keeps it (every part marked). A draft for this visit only: nothing new is stored until you save it. */
+ const chainNow=()=>CHAINS[rid()]||(CHAINS[rid()]=[]),inChain=item=>chainNow().some(x=>!x.riff&&x.id===item.id&&x.sig===item.sig);
+ const wholeRiff=item=>!!(item.includes||item.before||item.part||item.song);
+ function chainToggle(item){const ch=chainNow(),at=ch.findIndex(x=>!x.riff&&x.id===item.id&&x.sig===item.sig);
+  if(at>=0){ch.splice(at,1);if(ch.length===1&&ch[0].riff)ch.length=0;return false}
+  if(ch.length>=16){say('A chain holds up to 16 parts. Take one out first.');return null}
+  if(!ch.length&&!wholeRiff(item))ch.push({k:'riff',riff:true,name:'Your riff'});
+  ch.push({k:item.id+'|'+item.sig,id:item.id,sig:item.sig,name:item.name,len:item.len,notes:item.notes,includes:!!item.includes,before:!!item.before,part:!!item.part,song:!!item.song,riffAt:item.riffAt});return true}
+ function chainCr(m){const c=S.c,bq=m.bq,riffN=(c.notes||[]).map(n=>({...n,t:+(n.t-m.t0).toFixed(4)})).filter(n=>n.t>-1e-4),rp=(c.perc||[]).map(h=>({...h,t:+(h.t-m.t0).toFixed(4)})).filter(h=>h.t>-1e-4&&h.t<m.L-1e-4);
+  const notes=[],marks=[],perc=[];let t=0;
+  chainNow().forEach((e,i)=>{const len=e.riff?m.L:e.len;(e.riff?riffN:e.notes).forEach((n,j)=>notes.push({id:'c'+i+'_'+j,s:n.s,f:n.f,t:+(n.t+t).toFixed(4),d:n.d,v:n.v,x:{...(n.x||{})}}));
+   marks.push({lane:'section',t:+t.toFixed(4),text:e.name});/* your percussion row goes under every place your riff is played */
+   (e.riff||e.includes||e.part?[0]:e.song?(e.riffAt||[]):[]).forEach((at,q)=>rp.forEach(h=>perc.push({...h,id:(h.id||'p')+'c'+i+'_'+q,t:+(h.t+at+t).toFixed(4)})));
+   t+=Math.max(1,Math.ceil(len/bq-1e-6))*bq});
+  return {...JSON.parse(JSON.stringify(c)),id:undefined,name:`${c.name||'My riff'} · chain`.slice(0,80),notes,marks,perc,bars:Math.max(1,Math.round(t/bq)),len:t}}
+ function chainBar(r){const ch=chainNow();if(!ch.length)return null;const m=r.m,bq=m.bq,box=el('div','rtChain'),bars=ch.reduce((a,e)=>a+Math.max(1,Math.ceil((e.riff?m.L:e.len)/bq-1e-6)),0);box.id='rtChain';
+  const head=el('div','rtChainHead');head.append(el('b',null,'Your chain'),el('span',null,`${ch.length} part${ch.length>1?'s':''} · ${bars} bar${bars>1?'s':''} · ← → to reorder`));
+  const list=el('ol','rtChainList');ch.forEach((e,i)=>{const li=el('li','rtChainItem'),nb=Math.max(1,Math.ceil((e.riff?m.L:e.len)/bq-1e-6));li.append(el('span','rtChainName',e.name),el('span','rtChainBars',`${nb} bar${nb>1?'s':''}`));
+   const mv=d=>{const j=i+d;if(j<0||j>=ch.length)return;[ch[i],ch[j]]=[ch[j],ch[i]];stop();draw();say(`“${e.name}” is now part ${j+1} of ${ch.length}.`);const b=root.querySelector(`.rtChainItem:nth-child(${j+1}) [data-mv="${d}"]`);if(b&&!b.disabled)b.focus()};
+   const l=btn('←','rtMini rtChainMv',()=>mv(-1),'Move it earlier'),rr=btn('→','rtMini rtChainMv',()=>mv(1),'Move it later'),x=btn('✕','rtMini rtChainX',()=>{ch.splice(i,1);if(ch.length===1&&ch[0].riff)ch.length=0;stop();draw();say(`Took “${e.name}” out of the chain.`)},'Take it out of the chain');
+   l.dataset.mv='-1';rr.dataset.mv='1';l.disabled=i===0;rr.disabled=i===ch.length-1;l.setAttribute('aria-label',`Move ${e.name} earlier`);rr.setAttribute('aria-label',`Move ${e.name} later`);x.setAttribute('aria-label',`Take ${e.name} out of the chain`);li.append(l,rr,x);list.append(li)});
+  const acts=el('div','rtDevActs rtChainActs'),hb=btn('▶ Play the chain','rtMini rtChainPlay',()=>hearCr(chainCr(m),'chain',`Playing your chain: ${ch.map(e=>e.name).join(' → ')}.`),'Hear every part, one after another');hb.dataset.rt='hear';hb.dataset.lbl='▶ Play the chain';hb.dataset.k='chain';acts.append(hb);
+  if(!ch.some(e=>e.riff))acts.append(btn('+ Your riff','btn small',()=>{ch.unshift({k:'riff',riff:true,name:'Your riff'});stop();draw();say('Your riff is the first part now. ← → moves it.')},'Put your riff in the chain, first'));
+  acts.append(btn('Save as a new riff','btn small primary rtChainSave',()=>{stop();if(o.onSave){const {len,...cr}=chainCr(m);o.onSave(cr)}},'Save the chain as its own riff with every part marked; your riff stays as it is'),
+   btn('Use as my riff','btn small rtChainUse',()=>{stop();if(!o.onAdd)return;const cr=chainCr(m);o.onAdd({id:'chain',name:'Your chain',includes:true,len:cr.len,notes:cr.notes,secs:cr.marks.map(x=>({t:x.t,text:x.text})),perc:cr.perc},m);ch.length=0;S.sig='';draw();say('Your chain is now your riff, every part marked. ↶ Undo in the top bar takes it back.')},'Put the chain on the tab in place of your riff (↶ Undo takes it back)'),
+   btn('Clear','btn small rtChainClear',()=>{ch.length=0;stop();draw();say('Chain cleared. + Chain on any card starts a new one.')},'Empty the chain'));
+  box.append(head,list,acts);return box}
  function devCard(item,r,D,kept){const card=el('div','rtDev'+(kept?' rtKeptCard':'')),k=(kept?'kept':'dev')+item.id+(kept?'|'+item.sig:''),nb=Math.round(item.len/r.m.bq);const h=el('div','rtDevHead');
   h.append(el('b',null,(kept?'♥ ':'')+item.name),el('span',null,`${nb} bar${nb>1?'s':''}${item.part?' · with your riff':item.song?' · your riff is the verse':item.before?' · goes before your riff':item.includes?' · your riff is in it':''}${!kept&&S.tinfo[item.id]?' · '+S.tinfo[item.id]:''}`));
   const p=el('p','rtDevWhy',item.why);const acts=el('div','rtDevActs');const from=skipFrom(item,r.m),alone=!!item.before&&S.hearNew,total=alone?item.len:(item.includes?0:r.m.L)+item.len,nn=Math.max(1,Math.round((total-from)/r.m.bq));
@@ -224,11 +254,15 @@ function panel(host,o={}){let hearNew=true;try{hearNew=localStorage.getItem('gui
     if(at>=0){list.splice(at,1);setKept(list);draw();say(`“${item.name}” is no longer kept.${kept?'':' ♡ Keep brings it back.'}`);return}
     if(list.length>=40){say('You have 40 kept takes for this riff. Unkeep one first (nothing is thrown away by itself).');return}
     list.push({k:kk,id:item.id,v:item.v|0,sig:item.sig,name:item.name,why:item.why,group:item.group,len:item.len,includes:!!item.includes,before:!!item.before,song:!!item.song,marks:item.marks,riffAt:item.riffAt,notes:item.notes,key:S.key,mode:S.kmode,at:Date.now()});setKept(list);draw();say(`Kept “${item.name}”. It stays at the top of this tab, even if you change your riff.`)},isKept?'Kept: it stays at the top of this tab. Press to unkeep it.':'Keep this take at the top of the tab so you can come back to it');
-  kb.setAttribute('aria-pressed',String(isKept));kb.setAttribute('aria-label',isKept?'Kept':'Keep this take');acts.append(kb);if(!item.song)acts.append(add);acts.append(sv);
+  kb.setAttribute('aria-pressed',String(isKept));kb.setAttribute('aria-label',isKept?'Kept':'Keep this take');acts.append(kb);
+  const inc=inChain(item),cb=btn(inc?'✓ Chain':'+ Chain','rtMini rtChainBtn'+(inc?' on':''),()=>{const r2=chainToggle(item);if(r2===null)return;stop();draw();const ch=chainNow();
+    say(r2?`Added “${item.name}” to your chain (part ${ch.length} of ${ch.length}). ▶ Play the chain at the top hears it all; add ideas from any tab.`:`Took “${item.name}” out of the chain.`);if(r2){const bar=root.querySelector('#rtChain');if(bar&&bar.scrollIntoView)bar.scrollIntoView({block:'nearest'})}},
+   inc?'In your chain: press to take it out':'Add this to your chain: ideas from any tab, played one after another as one passage');cb.setAttribute('aria-pressed',String(inc));cb.dataset.chain=item.id;acts.append(cb);if(!item.song)acts.append(add);acts.append(sv);
   card.append(h,contour((S.c.notes||[]).map(n=>({...n,t:n.t-r.m.t0})).filter(n=>!(n.x&&(n.x.dead||n.x.perc||n.x.harm))),item,r.m),p,acts);return card}
  function devDraw(an){const D=W.GuitarLabMotif;if(!D){body.append(el('p','rtLead','The development tools are still loading.'));return}const tk=takesNow(),sg=S.sig+'|'+S.key+'|'+S.kmode+'|'+JSON.stringify(tk);if(!S.dev||S.dev.sig!==sg)S.dev={sig:sg,r:D.develop(S.c,{key:S.key,mode:S.kmode,takes:tk})};const r=S.dev.r;
   if(!r){body.append(el('p','rtLead','This riff has no notes to develop yet.'));return}
-  const row=el('div','rtOpts'),kl=el('label','rtField');kl.append(el('span',null,'Key'),keySel('rtKeyD'));row.append(kl,hearSeg());body.append(row,el('p','rtHint',`Your riff: ${r.m.bars} bar${r.m.bars>1?'s':''} of ${an.ts[0]}/${an.ts[1]}. ${TABW()[S.tab]} ↻ tries the same idea another way; ♡ keeps a take you like.`));
+  const row=el('div','rtOpts'),kl=el('label','rtField');kl.append(el('span',null,'Key'),keySel('rtKeyD'));row.append(kl,hearSeg());body.append(row,el('p','rtHint',`Your riff: ${r.m.bars} bar${r.m.bars>1?'s':''} of ${an.ts[0]}/${an.ts[1]}. ${TABW()[S.tab]} ↻ tries the same idea another way; ♡ keeps a take you like; + Chain strings ideas from any tab together.`));
+  const cbar=chainBar(r);if(cbar)body.append(cbar);
   const kept=keptAll().filter(x=>x.group===S.tab&&Array.isArray(x.notes)&&x.notes.length);
   if(kept.length){const kb=el('div','rtDevs rtKeptRow');kb.setAttribute('aria-label','Kept takes');kept.forEach(x=>kb.append(devCard(x,r,D,true)));body.append(el('p','rtT rtKeptT',`♥ Kept (${kept.length})`),kb)}
   const list=r.items.filter(x=>x.group===S.tab),box=el('div','rtDevs');list.forEach(item=>box.append(devCard(item,r,D,false)));

@@ -73,3 +73,17 @@
 .rtDevHead span{text-align:right}
 .rtDev .rtKeep{font-size:15px}
 .rtDev .rtKeep.on{background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+/* R11 (v98): your chain */
+.rtChain{display:grid;gap:8px;border:1px solid var(--accent);border-radius:12px;background:var(--surface);padding:10px 12px;margin:2px 0 10px}
+.rtChainHead{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.rtChainHead span{font-size:12px;color:var(--ink-2)}
+.rtChainList{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;counter-reset:rtch}
+.rtChainItem{display:flex;align-items:center;gap:4px;border:1px solid var(--hair);border-radius:10px;padding:3px 4px 3px 8px;background:var(--canvas);counter-increment:rtch;min-width:0;max-width:100%}
+.rtChainItem::before{content:counter(rtch);font-size:11px;font-weight:750;color:var(--ink-3);margin-right:2px}
+.rtChainName{font-size:12.5px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.rtChainBars{font-size:11px;color:var(--ink-3);white-space:nowrap;margin-right:2px}
+.rtChainItem .rtMini{min-width:28px;min-height:26px;padding:0 6px;margin:0;font-size:12px}
+.rtChainItem .rtMini:disabled{opacity:.35;cursor:default}
+.rtMini.rtChainBtn.on{border-color:var(--accent);color:var(--accent)}
+.rtMini.rtChainPlay{min-height:32px;padding:0 12px}
+

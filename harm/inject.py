@@ -89,7 +89,11 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-06c',date:'6 Dec 2026',title:'Fills between your own chords',items:[
+s=s.replace(a,a+""" {v:'2026-12-06d',date:'6 Dec 2026',title:'Chain your riff ideas together',items:[
+  ['+ Chain on every idea','Riff Vault, Turn into: every card on Answer it, Vary it, Build a section, Key and mode, Add a part and Song parts has + Chain. The first one starts a chain after your riff; add ideas from any tab and they play one after another as one passage.'],
+  ['Your chain','A bar at the top of each tab lists the parts in order with their bars. Move them with the arrows, take one out, or put your riff back in. Play the chain hears it all, every part starting on a bar line.'],
+  ['Keep it','Save as a new riff keeps the chain as its own riff with every part marked and your percussion under your riff; your riff stays as it is. Use as my riff puts it on your tab instead (Undo takes it back).']]},
+ {v:'2026-12-06c',date:'6 Dec 2026',title:'Fills between your own chords',items:[
   ['My chords in the Simple view','Fills and connections, Simple view, Chords: New each time or My chords. With My chords every genre writes its fill between Chord A and Chord B as you set them in Detailed (your own grips too), in their key, around your shapes on the neck.'],
   ['Tap where it starts and ends','With My chords a fretboard shows your start (filled dots) and end (rings). Tap one note, two, three or a whole chord for where it starts, press Next, then tap where it ends and press Connect them. The fill starts on a note you tapped and lands on one. Swap and Clear are there too.'],
   ['Your chords stay yours','A New each time fill no longer loses the chords you set in Detailed: pick My chords again and they come back.'],
