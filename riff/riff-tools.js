@@ -217,17 +217,26 @@ function panel(host,o={}){let hearNew=true;try{hearNew=localStorage.getItem('gui
   if(at>=0){ch.splice(at,1);if(ch.length===1&&ch[0].riff)ch.length=0;return false}
   if(ch.length>=16){say('A chain holds up to 16 parts. Take one out first.');return null}
   if(!ch.length&&!wholeRiff(item))ch.push({k:'riff',riff:true,name:'Your riff'});
-  ch.push({k:item.id+'|'+item.sig,id:item.id,sig:item.sig,name:item.name,len:item.len,notes:item.notes,includes:!!item.includes,before:!!item.before,part:!!item.part,song:!!item.song,riffAt:item.riffAt});return true}
- function chainCr(m){const c=S.c,bq=m.bq,riffN=(c.notes||[]).map(n=>({...n,t:+(n.t-m.t0).toFixed(4)})).filter(n=>n.t>-1e-4),rp=(c.perc||[]).map(h=>({...h,t:+(h.t-m.t0).toFixed(4)})).filter(h=>h.t>-1e-4&&h.t<m.L-1e-4);
+  ch.push({k:item.id+'|'+item.sig,id:item.id,sig:item.sig,name:item.name,len:item.len,notes:item.notes,includes:!!item.includes,before:!!item.before,part:!!item.part,song:!!item.song,riffAt:item.riffAt,K:item.K||null});return true}
+ /* lead into each part (v99): the last beat or two of every part becomes a short run into the next part's first note (a setting) */
+ const joinOn=()=>{try{return localStorage.getItem('guitarlab-riff-chain-join')==='1'}catch(e){return false}};
+ function chainParts(m){const c=S.c,bq=m.bq,riffN=(c.notes||[]).map(n=>({...n,t:+(n.t-m.t0).toFixed(4)})).filter(n=>n.t>-1e-4),D=W.GuitarLabMotif;
+  const parts=chainNow().map(e=>({e,len:Math.max(1,Math.ceil((e.riff?m.L:e.len)/bq-1e-6))*bq,notes:e.riff?riffN:e.notes,led:false,rest:false}));
+  if(joinOn()&&D&&D.joinFill)for(let i=0;i+1<parts.length;i++){const nx=parts[i+1],K=nx.e.K&&nx.e.K.key!=null?nx.e.K:{key:S.key,mode:S.kmode};let j=null;try{j=D.joinFill(c,parts[i].notes,parts[i].len,nx.notes,{key:K.key,mode:K.mode})}catch(x){j=null}
+   if(j){parts[i].notes=j.notes;parts[i].led=true}else{const b0=Math.min(...nx.notes.map(n=>n.t));parts[i].rest=b0>4/m.ts[1]+1e-6}}
+  return parts}
+ function chainCr(m){const c=S.c,bq=m.bq,rp=(c.perc||[]).map(h=>({...h,t:+(h.t-m.t0).toFixed(4)})).filter(h=>h.t>-1e-4&&h.t<m.L-1e-4);
   const notes=[],marks=[],perc=[];let t=0;
-  chainNow().forEach((e,i)=>{const len=e.riff?m.L:e.len;(e.riff?riffN:e.notes).forEach((n,j)=>notes.push({id:'c'+i+'_'+j,s:n.s,f:n.f,t:+(n.t+t).toFixed(4),d:n.d,v:n.v,x:{...(n.x||{})}}));
+  chainParts(m).forEach(({e,len:plen,notes:pn},i)=>{const len=e.riff?m.L:e.len;pn.forEach((n,j)=>notes.push({id:'c'+i+'_'+j,s:n.s,f:n.f,t:+(n.t+t).toFixed(4),d:n.d,v:n.v,x:{...(n.x||{})}}));
    marks.push({lane:'section',t:+t.toFixed(4),text:e.name});/* your percussion row goes under every place your riff is played */
    (e.riff||e.includes||e.part?[0]:e.song?(e.riffAt||[]):[]).forEach((at,q)=>rp.forEach(h=>perc.push({...h,id:(h.id||'p')+'c'+i+'_'+q,t:+(h.t+at+t).toFixed(4)})));
    t+=Math.max(1,Math.ceil(len/bq-1e-6))*bq});
   return {...JSON.parse(JSON.stringify(c)),id:undefined,name:`${c.name||'My riff'} · chain`.slice(0,80),notes,marks,perc,bars:Math.max(1,Math.round(t/bq)),len:t}}
  function chainBar(r){const ch=chainNow();if(!ch.length)return null;const m=r.m,bq=m.bq,box=el('div','rtChain'),bars=ch.reduce((a,e)=>a+Math.max(1,Math.ceil((e.riff?m.L:e.len)/bq-1e-6)),0);box.id='rtChain';
   const head=el('div','rtChainHead');head.append(el('b',null,'Your chain'),el('span',null,`${ch.length} part${ch.length>1?'s':''} · ${bars} bar${bars>1?'s':''} · ← → to reorder`));
+  const parts=joinOn()?chainParts(m):null;
   const list=el('ol','rtChainList');ch.forEach((e,i)=>{const li=el('li','rtChainItem'),nb=Math.max(1,Math.ceil((e.riff?m.L:e.len)/bq-1e-6));li.append(el('span','rtChainName',e.name),el('span','rtChainBars',`${nb} bar${nb>1?'s':''}`));
+   if(parts&&parts[i].led){const ld=el('span','rtChainLed','↪');ld.title='Ends with a short run into the next part';ld.setAttribute('aria-label','leads into the next part');li.append(ld)}
    const mv=d=>{const j=i+d;if(j<0||j>=ch.length)return;[ch[i],ch[j]]=[ch[j],ch[i]];stop();draw();say(`“${e.name}” is now part ${j+1} of ${ch.length}.`);const b=root.querySelector(`.rtChainItem:nth-child(${j+1}) [data-mv="${d}"]`);if(b&&!b.disabled)b.focus()};
    const l=btn('←','rtMini rtChainMv',()=>mv(-1),'Move it earlier'),rr=btn('→','rtMini rtChainMv',()=>mv(1),'Move it later'),x=btn('✕','rtMini rtChainX',()=>{ch.splice(i,1);if(ch.length===1&&ch[0].riff)ch.length=0;stop();draw();say(`Took “${e.name}” out of the chain.`)},'Take it out of the chain');
    l.dataset.mv='-1';rr.dataset.mv='1';l.disabled=i===0;rr.disabled=i===ch.length-1;l.setAttribute('aria-label',`Move ${e.name} earlier`);rr.setAttribute('aria-label',`Move ${e.name} later`);x.setAttribute('aria-label',`Take ${e.name} out of the chain`);li.append(l,rr,x);list.append(li)});
@@ -236,7 +245,11 @@ function panel(host,o={}){let hearNew=true;try{hearNew=localStorage.getItem('gui
   acts.append(btn('Save as a new riff','btn small primary rtChainSave',()=>{stop();if(o.onSave){const {len,...cr}=chainCr(m);o.onSave(cr)}},'Save the chain as its own riff with every part marked; your riff stays as it is'),
    btn('Use as my riff','btn small rtChainUse',()=>{stop();if(!o.onAdd)return;const cr=chainCr(m);o.onAdd({id:'chain',name:'Your chain',includes:true,len:cr.len,notes:cr.notes,secs:cr.marks.map(x=>({t:x.t,text:x.text})),perc:cr.perc},m);ch.length=0;S.sig='';draw();say('Your chain is now your riff, every part marked. ↶ Undo in the top bar takes it back.')},'Put the chain on the tab in place of your riff (↶ Undo takes it back)'),
    btn('Clear','btn small rtChainClear',()=>{ch.length=0;stop();draw();say('Chain cleared. + Chain on any card starts a new one.')},'Empty the chain'));
-  box.append(head,list,acts);return box}
+  const jl=el('label','rtChainJoin'),jc=el('input');jc.type='checkbox';jc.id='rtChainJoin';jc.checked=joinOn();jc.addEventListener('change',()=>{try{localStorage.setItem('guitarlab-riff-chain-join',jc.checked?'1':'0')}catch(x){}stop();draw();
+   if(!jc.checked){say('Lead-ins off: each part plays exactly as on its card.');return}const ps=chainParts(m),n=ps.length-1,led=ps.filter(x=>x.led).length,rest=ps.filter(x=>x.rest).length;
+   say(n<1?'Lead-ins are on. Add another part and the one before it leads into it.':`Lead-ins on: ${led} of ${n} join${n>1?'s':''} now end${led===1?'s':''} with a short run into the next part (↪).${rest?` ${rest===1?'One part starts':rest+' parts start'} after a rest, so the breath before ${rest===1?'it':'them'} stays.`:''}`)});
+  jl.title='The last beat or two of each part becomes a short run into the first note of the next part, like the fill into the repeat';jl.append(jc,el('span',null,'Lead into each part'),el('small',null,'the last beat or two of a part runs into the next one'));
+  box.append(head,list,jl,acts);return box}
  function devCard(item,r,D,kept){const card=el('div','rtDev'+(kept?' rtKeptCard':'')),k=(kept?'kept':'dev')+item.id+(kept?'|'+item.sig:''),nb=Math.round(item.len/r.m.bq);const h=el('div','rtDevHead');
   h.append(el('b',null,(kept?'♥ ':'')+item.name),el('span',null,`${nb} bar${nb>1?'s':''}${item.part?' · with your riff':item.song?' · your riff is the verse':item.before?' · goes before your riff':item.includes?' · your riff is in it':''}${!kept&&S.tinfo[item.id]?' · '+S.tinfo[item.id]:''}`));
   const p=el('p','rtDevWhy',item.why);const acts=el('div','rtDevActs');const from=skipFrom(item,r.m),alone=!!item.before&&S.hearNew,total=alone?item.len:(item.includes?0:r.m.L)+item.len,nn=Math.max(1,Math.round((total-from)/r.m.bq));

@@ -32,6 +32,23 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
  await H(()=>document.querySelector('#rtChain .rtChainItem:nth-child(2) [data-mv="-1"]').click());await p.waitForTimeout(200);ch=await chain();ok(ch.names[0]==='Your riff',`${nm}: ← moves it back`);
  await H(()=>document.querySelector('#rtChain .rtChainItem:nth-child(3) .rtChainX').click());await p.waitForTimeout(200);ch=await chain();ok(ch.names.join('|')===['Your riff',a1.name,s1.name].join('|'),`${nm}: ✕ takes a part out: ${ch.names.join(' → ')}`);
  await tab('vary');ok((await cards()).find(x=>x.name===v1.name).ch==='+ Chain',`${nm}: its card says + Chain again`);
+ // lead into each part (v99): off by default; on, the last beat or two of each part runs into the next part's first note
+ const playCr=async()=>{await H(()=>{window.__cr=[];document.querySelector('#rtChain .rtChainPlay').click()});await p.waitForTimeout(400);const c=await H(()=>{const c=window.__cr[0];return c&&{notes:c.notes.map(n=>({s:n.s,f:n.f,t:n.t,x:n.x||{}})),marks:c.marks.filter(x=>x.lane==='section').map(x=>x.t),tune:c.tuning||[40,45,50,55,59,64]}});await H(()=>{const b=document.querySelector('#rtChain .rtChainPlay');if(/Stop/.test(b.textContent))b.click()});return c};
+ ok(await H(()=>!document.getElementById('rtChainJoin').checked),`${nm}: Lead into each part is off at first`);const off=await playCr();
+ await H(()=>{const c=document.getElementById('rtChainJoin');c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))});await p.waitForTimeout(300);
+ const jm=await H(()=>({st:document.querySelector('#rvTurnHost .rtStatus').textContent,led:document.querySelectorAll('#rtChain .rtChainLed').length,on:document.getElementById('rtChainJoin').checked}));
+ ok(jm.on&&jm.led>=1&&/^Lead-ins on: \d of 2 joins/.test(jm.st),`${nm}: turned on: ${jm.st} (${jm.led} ↪)`);
+ const on=await playCr(),P=(c,n)=>c.tune[n.s]+n.f,hitx=n=>n.x&&(n.x.dead||n.x.perc||n.x.harm);
+ {const bds=on.marks.slice(1);let same=0,diff=0,lead=0,ledN=0;const key=n=>n.s+'|'+n.f+'|'+n.t.toFixed(3),onK=new Set(on.notes.map(key)),offK=new Set(off.notes.map(key));
+  off.notes.forEach(n=>{const near=bds.some(b=>n.t<b-1e-6&&n.t>=b-2.01-1e-6);if(near)return;if(onK.has(key(n)))same++;else diff++});
+  bds.forEach(b=>{const before=on.notes.filter(n=>!hitx(n)&&n.t<b-1e-6).sort((x,y)=>x.t-y.t),changed=on.notes.some(n=>n.t>=b-2.01&&n.t<b-1e-6&&!offK.has(key(n)));if(!changed)return;ledN++;const last=before[before.length-1],aft=on.notes.filter(n=>!hitx(n)&&Math.abs(n.t-b)<1e-3);if(last&&aft.length&&Math.min(...aft.map(n=>Math.abs(P(on,n)-P(on,last))))<=4)lead++});
+  ok(diff===0&&same>0&&ledN===jm.led&&lead===ledN,`${nm}: only the last beats before each part change (${same} notes the same, ${diff} moved), and each lead-in steps into the next part (${lead}/${ledN})`)}
+ await p.reload();await p.waitForTimeout(1500);await H(()=>{const V=window.GuitarLabVault,orig=V.playExt;window.__cr=[];V.playExt=(cr,o)=>{window.__cr.push(cr);return orig(cr,o)}});
+ await H(()=>document.querySelector('#lab nav button[data-tab=vault]').click());await p.waitForTimeout(300);await H(id=>window.GuitarLabVault.open(id),id);await p.waitForTimeout(300);await H(()=>document.getElementById('rvTurn').click());await p.waitForTimeout(400);await tab('answer');
+ ok(!(await chain()),`${nm}: after reloading the chain is gone (a draft until you save it)`);await press(a1.name,'.rtChainBtn');await p.waitForTimeout(200);
+ ok(await H(()=>document.getElementById('rtChainJoin').checked),`${nm}: Lead into each part is remembered`);await tab('section');await press(s1.name,'.rtChainBtn');await p.waitForTimeout(200);
+ await H(()=>{const c=document.getElementById('rtChainJoin');c.checked=false;c.dispatchEvent(new Event('change',{bubbles:true}))});await p.waitForTimeout(200);
+ ok(await H(()=>/^Lead-ins off/.test(document.querySelector('#rvTurnHost .rtStatus').textContent)&&!document.querySelector('#rtChain .rtChainLed')),`${nm}: off again: every part plays as on its card`);
  // ↻ another take keeps the one in the chain
  await tab('answer');const before2=(await H(()=>{const c=window.__cr;return 0}));await press(a1.name,'.rtAnother');await p.waitForTimeout(500);await H(()=>document.querySelectorAll('#rvTurnHost [data-rt=hear]').forEach(b=>{if(/Stop/.test(b.textContent))b.click()}));
  ok((await cards()).find(x=>x.name===a1.name).ch==='+ Chain'&&(await chain()).names.includes(a1.name),`${nm}: ↻ another take: the chain keeps the take you added, the new take can be added too`);

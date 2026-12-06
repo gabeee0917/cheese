@@ -451,6 +451,21 @@ function secFill(m,K,v){const {ev,L}=m,chords=ev.filter(isChord).length*2>=ev.le
  const all=[...first,...shift(ev.map(e=>({...e})),L)],notes=fingerFill(fret(all,m,K),m,st.fs,L);
  const legato=notes.some(n=>n.t>=st.fs-1e-6&&n.t<L-1e-6&&n.x&&n.x.leg&&!ev.some(e=>(e.src||[]).some(q=>q.s===n.s&&q.f===n.f&&Math.abs(q.t-m.t0-n.t)<1e-3)));
  return {id:'sec-fill',name:'A fill into the repeat',why:`Your riff twice. The first time, ${span} ${how}, so the repeat is pulled in rather than just starting again.${legato?' Notes on the same string are hammered on or pulled off, as you would play a quick run.':''}`,notes,len:2*L,fillAt:st.fs}}
+/* a lead-in between two parts of a chain (v99): the last beat or two of part A become a short run into the first note of part B
+   (chord parts: the 5 of B's first chord, or a bass walk), the way the fill into the repeat leads back into your riff. a and b are
+   notes from 0; alen is A's length on bar lines. Returns A's notes with the lead-in, or null when B starts after a breath or nothing fits. */
+function joinFill(c,a,alen,b,o={}){const base=motif(c);if(!base||!Array.isArray(a)||!Array.isArray(b))return null;
+ const mk=ns=>eventsOf({...c,notes:ns.filter(n=>n.t>-EPS),perc:[],marks:[]}),A=mk(a),B=mk(b);if(!A||!B||A.t0>EPS||B.t0>EPS)return null;
+ const beat=4/A.ts[1];if(B.ev[0].t>beat+EPS)return null;/* the next part starts after a rest: the breath stays */
+ const K=o.key!=null?{key:+o.key,mode:o.mode||'major'}:base.K,st=fillStart({...base,ev:A.ev,L:alen,ts:A.ts});if(!st)return null;
+ const m={...base,ev:[B.ev[0],...A.ev],L:alen},chords=B.ev.filter(isChord).length*2>=B.ev.length;
+ const lastBefore=fitLen(A.ev,st.fs).slice(-1)[0],lp=lastBefore?(chords?Math.min(...lastBefore.ps):top(lastBefore)):null,F0=chords?Math.min(...B.ev[0].ps):top(B.ev[0]);
+ const order=chords?(lp!=null&&lp>F0?['five','walkdown','walkup']:['five','walkup','walkdown']):(lp!=null&&lp>F0?['down','around','up','five']:['up','five','around','down']);
+ const v=o.v|0;for(let i=0;i<order.length;i++){const kind=order[(v+i)%order.length],fill=chords?(kind==='five'?(chordOf(B.ev[0].ps)?fillFive(m,K,st):null):fillWalk(m,K,kind,st.fs)):fillLine(m,K,kind,st.fs,st.comp);if(!fill)continue;
+  const all=[...fitLen(A.ev,st.fs),...fill,...shift(B.ev.map(e=>({...e})),alen)],notes=fingerFill(fret(all,m,K),m,st.fs,alen);
+  /* part A stays exactly as it was up to the lead-in (notes ringing into it are cut there) */const keep=a.filter(n=>n.t<st.fs-EPS).map(n=>({...n,d:+Math.min(n.d,st.fs-n.t).toFixed(4),x:{...(n.x||{})}}));
+  return {notes:keep.concat(notes.filter(n=>n.t>=st.fs-EPS&&n.t<alen-EPS)),fillAt:st.fs,kind}}
+ return null}
 /* the fill is fingered as one small run in one place: near where your hand is just before it, ending near where your riff starts (v94) */
 function fingerFill(notes,m,fs,L){const T=m.tune,fill=notes.filter(n=>n.t>=fs-1e-6&&n.t<L-1e-6&&!(n.x&&(n.x.dead||n.x.perc))).sort((a,b)=>a.t-b.t);if(fill.length<2||fill.some((n,i)=>i&&Math.abs(n.t-fill[i-1].t)<1e-3))return notes;/* single-note runs only; a struck chord keeps its shape */
  const avg=a=>{const f=a.filter(n=>!(n.x&&(n.x.harm||n.x.dead||n.x.perc))).map(n=>n.f).filter(f=>f>0);return f.length?f.reduce((x,y)=>x+y,0)/f.length:null};const bef=notes.filter(n=>n.t<fs-1e-6&&n.t>=fs-2.01),aft=notes.filter(n=>Math.abs(n.t-L)<1e-3);const from=avg(bef)??avg(notes.filter(n=>n.t<fs))??3,to=avg(aft)??from;
@@ -562,5 +577,5 @@ function developPitches(list,o){const K={key:mod(o.key),mode:o.mode==='minor'?'m
  const t0=ev[0].t;ev.forEach(e=>e.t-=t0);const last=Math.max(...ev.map(e=>e.t)),L=Math.max(1,Math.ceil((last+.01)/bq))*bq,m={ev,L,ts,bq,tune:STD,mean:ev.reduce((a,e)=>a+e.ps[0],0)/ev.length};cadence.bq=bq;cadence.ts=ts;
  const pick=(arr,ids)=>arr.filter(x=>ids.includes(x.id));
  return [...pick(answers(m,K),['ans-home','ans-short']),...pick(sections(m,K),['sec-period','sec-sentence','sec-build','sec-aaba'])].map(x=>({id:x.id,name:x.name,why:x.why,includes:/^sec/.test(x.id),len:x.len||L,ev:x.ev.map(e=>({t:+e.t.toFixed(4),len:+e.d.toFixed(4),m:e.ps[0]}))}))}
-W.GuitarLabMotif={develop,takesOf,build,motif,developPitches,_i:{toD,fromD,dia,dstep,walk,eventsOf}};
+W.GuitarLabMotif={develop,takesOf,build,motif,developPitches,joinFill,_i:{toD,fromD,dia,dstep,walk,eventsOf}};
 })();

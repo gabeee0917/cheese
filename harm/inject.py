@@ -89,7 +89,10 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-06d',date:'6 Dec 2026',title:'Chain your riff ideas together',items:[
+s=s.replace(a,a+""" {v:'2026-12-07a',date:'7 Dec 2026',title:'A chain that flows',items:[
+  ['Lead into each part','Riff Vault, Turn into, Your chain: tick Lead into each part and the last beat or two of every part becomes a short run into the first note of the next one, the way the fill into the repeat leads back into your riff. Chord parts get the 5 chord or a bass walk instead. The arrow on a part shows it leads in.'],
+  ['Your parts stay yours','Everything before the lead-in plays exactly as on its card. A part that starts after a rest keeps its breath. Untick it to hear every part as it was. Save as a new riff keeps the lead-ins.']]},
+ {v:'2026-12-06d',date:'6 Dec 2026',title:'Chain your riff ideas together',items:[
   ['+ Chain on every idea','Riff Vault, Turn into: every card on Answer it, Vary it, Build a section, Key and mode, Add a part and Song parts has + Chain. The first one starts a chain after your riff; add ideas from any tab and they play one after another as one passage.'],
   ['Your chain','A bar at the top of each tab lists the parts in order with their bars. Move them with the arrows, take one out, or put your riff back in. Play the chain hears it all, every part starting on a bar line.'],
   ['Keep it','Save as a new riff keeps the chain as its own riff with every part marked and your percussion under your riff; your riff stays as it is. Use as my riff puts it on your tab instead (Undo takes it back).']]},
