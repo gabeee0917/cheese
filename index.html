@@ -1866,6 +1866,10 @@ html.glsOpen,html.glsOpen body{overflow:hidden}
 .rtChainItem .rtMini:disabled{opacity:.35;cursor:default}
 .rtMini.rtChainBtn.on{border-color:var(--accent);color:var(--accent)}
 .rtMini.rtChainPlay{min-height:32px;padding:0 12px}
+.rtChainLed{font-size:12px;font-weight:750;color:var(--accent);margin:0 2px}
+.rtChainJoin{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;font-weight:650;cursor:pointer}
+.rtChainJoin input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.rtChainJoin small{font-weight:500;font-size:12px;color:var(--ink-2)}
 
 
 </style>
@@ -3683,17 +3687,26 @@ function panel(host,o={}){let hearNew=true;try{hearNew=localStorage.getItem('gui
   if(at>=0){ch.splice(at,1);if(ch.length===1&&ch[0].riff)ch.length=0;return false}
   if(ch.length>=16){say('A chain holds up to 16 parts. Take one out first.');return null}
   if(!ch.length&&!wholeRiff(item))ch.push({k:'riff',riff:true,name:'Your riff'});
-  ch.push({k:item.id+'|'+item.sig,id:item.id,sig:item.sig,name:item.name,len:item.len,notes:item.notes,includes:!!item.includes,before:!!item.before,part:!!item.part,song:!!item.song,riffAt:item.riffAt});return true}
- function chainCr(m){const c=S.c,bq=m.bq,riffN=(c.notes||[]).map(n=>({...n,t:+(n.t-m.t0).toFixed(4)})).filter(n=>n.t>-1e-4),rp=(c.perc||[]).map(h=>({...h,t:+(h.t-m.t0).toFixed(4)})).filter(h=>h.t>-1e-4&&h.t<m.L-1e-4);
+  ch.push({k:item.id+'|'+item.sig,id:item.id,sig:item.sig,name:item.name,len:item.len,notes:item.notes,includes:!!item.includes,before:!!item.before,part:!!item.part,song:!!item.song,riffAt:item.riffAt,K:item.K||null});return true}
+ /* lead into each part (v99): the last beat or two of every part becomes a short run into the next part's first note (a setting) */
+ const joinOn=()=>{try{return localStorage.getItem('guitarlab-riff-chain-join')==='1'}catch(e){return false}};
+ function chainParts(m){const c=S.c,bq=m.bq,riffN=(c.notes||[]).map(n=>({...n,t:+(n.t-m.t0).toFixed(4)})).filter(n=>n.t>-1e-4),D=W.GuitarLabMotif;
+  const parts=chainNow().map(e=>({e,len:Math.max(1,Math.ceil((e.riff?m.L:e.len)/bq-1e-6))*bq,notes:e.riff?riffN:e.notes,led:false,rest:false}));
+  if(joinOn()&&D&&D.joinFill)for(let i=0;i+1<parts.length;i++){const nx=parts[i+1],K=nx.e.K&&nx.e.K.key!=null?nx.e.K:{key:S.key,mode:S.kmode};let j=null;try{j=D.joinFill(c,parts[i].notes,parts[i].len,nx.notes,{key:K.key,mode:K.mode})}catch(x){j=null}
+   if(j){parts[i].notes=j.notes;parts[i].led=true}else{const b0=Math.min(...nx.notes.map(n=>n.t));parts[i].rest=b0>4/m.ts[1]+1e-6}}
+  return parts}
+ function chainCr(m){const c=S.c,bq=m.bq,rp=(c.perc||[]).map(h=>({...h,t:+(h.t-m.t0).toFixed(4)})).filter(h=>h.t>-1e-4&&h.t<m.L-1e-4);
   const notes=[],marks=[],perc=[];let t=0;
-  chainNow().forEach((e,i)=>{const len=e.riff?m.L:e.len;(e.riff?riffN:e.notes).forEach((n,j)=>notes.push({id:'c'+i+'_'+j,s:n.s,f:n.f,t:+(n.t+t).toFixed(4),d:n.d,v:n.v,x:{...(n.x||{})}}));
+  chainParts(m).forEach(({e,len:plen,notes:pn},i)=>{const len=e.riff?m.L:e.len;pn.forEach((n,j)=>notes.push({id:'c'+i+'_'+j,s:n.s,f:n.f,t:+(n.t+t).toFixed(4),d:n.d,v:n.v,x:{...(n.x||{})}}));
    marks.push({lane:'section',t:+t.toFixed(4),text:e.name});/* your percussion row goes under every place your riff is played */
    (e.riff||e.includes||e.part?[0]:e.song?(e.riffAt||[]):[]).forEach((at,q)=>rp.forEach(h=>perc.push({...h,id:(h.id||'p')+'c'+i+'_'+q,t:+(h.t+at+t).toFixed(4)})));
    t+=Math.max(1,Math.ceil(len/bq-1e-6))*bq});
   return {...JSON.parse(JSON.stringify(c)),id:undefined,name:`${c.name||'My riff'} · chain`.slice(0,80),notes,marks,perc,bars:Math.max(1,Math.round(t/bq)),len:t}}
  function chainBar(r){const ch=chainNow();if(!ch.length)return null;const m=r.m,bq=m.bq,box=el('div','rtChain'),bars=ch.reduce((a,e)=>a+Math.max(1,Math.ceil((e.riff?m.L:e.len)/bq-1e-6)),0);box.id='rtChain';
   const head=el('div','rtChainHead');head.append(el('b',null,'Your chain'),el('span',null,`${ch.length} part${ch.length>1?'s':''} · ${bars} bar${bars>1?'s':''} · ← → to reorder`));
+  const parts=joinOn()?chainParts(m):null;
   const list=el('ol','rtChainList');ch.forEach((e,i)=>{const li=el('li','rtChainItem'),nb=Math.max(1,Math.ceil((e.riff?m.L:e.len)/bq-1e-6));li.append(el('span','rtChainName',e.name),el('span','rtChainBars',`${nb} bar${nb>1?'s':''}`));
+   if(parts&&parts[i].led){const ld=el('span','rtChainLed','↪');ld.title='Ends with a short run into the next part';ld.setAttribute('aria-label','leads into the next part');li.append(ld)}
    const mv=d=>{const j=i+d;if(j<0||j>=ch.length)return;[ch[i],ch[j]]=[ch[j],ch[i]];stop();draw();say(`“${e.name}” is now part ${j+1} of ${ch.length}.`);const b=root.querySelector(`.rtChainItem:nth-child(${j+1}) [data-mv="${d}"]`);if(b&&!b.disabled)b.focus()};
    const l=btn('←','rtMini rtChainMv',()=>mv(-1),'Move it earlier'),rr=btn('→','rtMini rtChainMv',()=>mv(1),'Move it later'),x=btn('✕','rtMini rtChainX',()=>{ch.splice(i,1);if(ch.length===1&&ch[0].riff)ch.length=0;stop();draw();say(`Took “${e.name}” out of the chain.`)},'Take it out of the chain');
    l.dataset.mv='-1';rr.dataset.mv='1';l.disabled=i===0;rr.disabled=i===ch.length-1;l.setAttribute('aria-label',`Move ${e.name} earlier`);rr.setAttribute('aria-label',`Move ${e.name} later`);x.setAttribute('aria-label',`Take ${e.name} out of the chain`);li.append(l,rr,x);list.append(li)});
@@ -3702,7 +3715,11 @@ function panel(host,o={}){let hearNew=true;try{hearNew=localStorage.getItem('gui
   acts.append(btn('Save as a new riff','btn small primary rtChainSave',()=>{stop();if(o.onSave){const {len,...cr}=chainCr(m);o.onSave(cr)}},'Save the chain as its own riff with every part marked; your riff stays as it is'),
    btn('Use as my riff','btn small rtChainUse',()=>{stop();if(!o.onAdd)return;const cr=chainCr(m);o.onAdd({id:'chain',name:'Your chain',includes:true,len:cr.len,notes:cr.notes,secs:cr.marks.map(x=>({t:x.t,text:x.text})),perc:cr.perc},m);ch.length=0;S.sig='';draw();say('Your chain is now your riff, every part marked. ↶ Undo in the top bar takes it back.')},'Put the chain on the tab in place of your riff (↶ Undo takes it back)'),
    btn('Clear','btn small rtChainClear',()=>{ch.length=0;stop();draw();say('Chain cleared. + Chain on any card starts a new one.')},'Empty the chain'));
-  box.append(head,list,acts);return box}
+  const jl=el('label','rtChainJoin'),jc=el('input');jc.type='checkbox';jc.id='rtChainJoin';jc.checked=joinOn();jc.addEventListener('change',()=>{try{localStorage.setItem('guitarlab-riff-chain-join',jc.checked?'1':'0')}catch(x){}stop();draw();
+   if(!jc.checked){say('Lead-ins off: each part plays exactly as on its card.');return}const ps=chainParts(m),n=ps.length-1,led=ps.filter(x=>x.led).length,rest=ps.filter(x=>x.rest).length;
+   say(n<1?'Lead-ins are on. Add another part and the one before it leads into it.':`Lead-ins on: ${led} of ${n} join${n>1?'s':''} now end${led===1?'s':''} with a short run into the next part (↪).${rest?` ${rest===1?'One part starts':rest+' parts start'} after a rest, so the breath before ${rest===1?'it':'them'} stays.`:''}`)});
+  jl.title='The last beat or two of each part becomes a short run into the first note of the next part, like the fill into the repeat';jl.append(jc,el('span',null,'Lead into each part'),el('small',null,'the last beat or two of a part runs into the next one'));
+  box.append(head,list,jl,acts);return box}
  function devCard(item,r,D,kept){const card=el('div','rtDev'+(kept?' rtKeptCard':'')),k=(kept?'kept':'dev')+item.id+(kept?'|'+item.sig:''),nb=Math.round(item.len/r.m.bq);const h=el('div','rtDevHead');
   h.append(el('b',null,(kept?'♥ ':'')+item.name),el('span',null,`${nb} bar${nb>1?'s':''}${item.part?' · with your riff':item.song?' · your riff is the verse':item.before?' · goes before your riff':item.includes?' · your riff is in it':''}${!kept&&S.tinfo[item.id]?' · '+S.tinfo[item.id]:''}`));
   const p=el('p','rtDevWhy',item.why);const acts=el('div','rtDevActs');const from=skipFrom(item,r.m),alone=!!item.before&&S.hearNew,total=alone?item.len:(item.includes?0:r.m.L)+item.len,nn=Math.max(1,Math.round((total-from)/r.m.bq));
@@ -4223,6 +4240,21 @@ function secFill(m,K,v){const {ev,L}=m,chords=ev.filter(isChord).length*2>=ev.le
  const all=[...first,...shift(ev.map(e=>({...e})),L)],notes=fingerFill(fret(all,m,K),m,st.fs,L);
  const legato=notes.some(n=>n.t>=st.fs-1e-6&&n.t<L-1e-6&&n.x&&n.x.leg&&!ev.some(e=>(e.src||[]).some(q=>q.s===n.s&&q.f===n.f&&Math.abs(q.t-m.t0-n.t)<1e-3)));
  return {id:'sec-fill',name:'A fill into the repeat',why:`Your riff twice. The first time, ${span} ${how}, so the repeat is pulled in rather than just starting again.${legato?' Notes on the same string are hammered on or pulled off, as you would play a quick run.':''}`,notes,len:2*L,fillAt:st.fs}}
+/* a lead-in between two parts of a chain (v99): the last beat or two of part A become a short run into the first note of part B
+   (chord parts: the 5 of B's first chord, or a bass walk), the way the fill into the repeat leads back into your riff. a and b are
+   notes from 0; alen is A's length on bar lines. Returns A's notes with the lead-in, or null when B starts after a breath or nothing fits. */
+function joinFill(c,a,alen,b,o={}){const base=motif(c);if(!base||!Array.isArray(a)||!Array.isArray(b))return null;
+ const mk=ns=>eventsOf({...c,notes:ns.filter(n=>n.t>-EPS),perc:[],marks:[]}),A=mk(a),B=mk(b);if(!A||!B||A.t0>EPS||B.t0>EPS)return null;
+ const beat=4/A.ts[1];if(B.ev[0].t>beat+EPS)return null;/* the next part starts after a rest: the breath stays */
+ const K=o.key!=null?{key:+o.key,mode:o.mode||'major'}:base.K,st=fillStart({...base,ev:A.ev,L:alen,ts:A.ts});if(!st)return null;
+ const m={...base,ev:[B.ev[0],...A.ev],L:alen},chords=B.ev.filter(isChord).length*2>=B.ev.length;
+ const lastBefore=fitLen(A.ev,st.fs).slice(-1)[0],lp=lastBefore?(chords?Math.min(...lastBefore.ps):top(lastBefore)):null,F0=chords?Math.min(...B.ev[0].ps):top(B.ev[0]);
+ const order=chords?(lp!=null&&lp>F0?['five','walkdown','walkup']:['five','walkup','walkdown']):(lp!=null&&lp>F0?['down','around','up','five']:['up','five','around','down']);
+ const v=o.v|0;for(let i=0;i<order.length;i++){const kind=order[(v+i)%order.length],fill=chords?(kind==='five'?(chordOf(B.ev[0].ps)?fillFive(m,K,st):null):fillWalk(m,K,kind,st.fs)):fillLine(m,K,kind,st.fs,st.comp);if(!fill)continue;
+  const all=[...fitLen(A.ev,st.fs),...fill,...shift(B.ev.map(e=>({...e})),alen)],notes=fingerFill(fret(all,m,K),m,st.fs,alen);
+  /* part A stays exactly as it was up to the lead-in (notes ringing into it are cut there) */const keep=a.filter(n=>n.t<st.fs-EPS).map(n=>({...n,d:+Math.min(n.d,st.fs-n.t).toFixed(4),x:{...(n.x||{})}}));
+  return {notes:keep.concat(notes.filter(n=>n.t>=st.fs-EPS&&n.t<alen-EPS)),fillAt:st.fs,kind}}
+ return null}
 /* the fill is fingered as one small run in one place: near where your hand is just before it, ending near where your riff starts (v94) */
 function fingerFill(notes,m,fs,L){const T=m.tune,fill=notes.filter(n=>n.t>=fs-1e-6&&n.t<L-1e-6&&!(n.x&&(n.x.dead||n.x.perc))).sort((a,b)=>a.t-b.t);if(fill.length<2||fill.some((n,i)=>i&&Math.abs(n.t-fill[i-1].t)<1e-3))return notes;/* single-note runs only; a struck chord keeps its shape */
  const avg=a=>{const f=a.filter(n=>!(n.x&&(n.x.harm||n.x.dead||n.x.perc))).map(n=>n.f).filter(f=>f>0);return f.length?f.reduce((x,y)=>x+y,0)/f.length:null};const bef=notes.filter(n=>n.t<fs-1e-6&&n.t>=fs-2.01),aft=notes.filter(n=>Math.abs(n.t-L)<1e-3);const from=avg(bef)??avg(notes.filter(n=>n.t<fs))??3,to=avg(aft)??from;
@@ -4334,7 +4366,7 @@ function developPitches(list,o){const K={key:mod(o.key),mode:o.mode==='minor'?'m
  const t0=ev[0].t;ev.forEach(e=>e.t-=t0);const last=Math.max(...ev.map(e=>e.t)),L=Math.max(1,Math.ceil((last+.01)/bq))*bq,m={ev,L,ts,bq,tune:STD,mean:ev.reduce((a,e)=>a+e.ps[0],0)/ev.length};cadence.bq=bq;cadence.ts=ts;
  const pick=(arr,ids)=>arr.filter(x=>ids.includes(x.id));
  return [...pick(answers(m,K),['ans-home','ans-short']),...pick(sections(m,K),['sec-period','sec-sentence','sec-build','sec-aaba'])].map(x=>({id:x.id,name:x.name,why:x.why,includes:/^sec/.test(x.id),len:x.len||L,ev:x.ev.map(e=>({t:+e.t.toFixed(4),len:+e.d.toFixed(4),m:e.ps[0]}))}))}
-W.GuitarLabMotif={develop,takesOf,build,motif,developPitches,_i:{toD,fromD,dia,dstep,walk,eventsOf}};
+W.GuitarLabMotif={develop,takesOf,build,motif,developPitches,joinFill,_i:{toD,fromD,dia,dstep,walk,eventsOf}};
 })();
 
 </script>
@@ -16907,6 +16939,9 @@ scan();
 <script data-source="assets/whats-new.js">
 /* What's new — the daily upgrade log. Newest entry first. */
 window.GL_UPDATES=[
+ {v:'2026-12-07a',date:'7 Dec 2026',title:'A chain that flows',items:[
+  ['Lead into each part','Riff Vault, Turn into, Your chain: tick Lead into each part and the last beat or two of every part becomes a short run into the first note of the next one, the way the fill into the repeat leads back into your riff. Chord parts get the 5 chord or a bass walk instead. The arrow on a part shows it leads in.'],
+  ['Your parts stay yours','Everything before the lead-in plays exactly as on its card. A part that starts after a rest keeps its breath. Untick it to hear every part as it was. Save as a new riff keeps the lead-ins.']]},
  {v:'2026-12-06d',date:'6 Dec 2026',title:'Chain your riff ideas together',items:[
   ['+ Chain on every idea','Riff Vault, Turn into: every card on Answer it, Vary it, Build a section, Key and mode, Add a part and Song parts has + Chain. The first one starts a chain after your riff; add ideas from any tab and they play one after another as one passage.'],
   ['Your chain','A bar at the top of each tab lists the parts in order with their bars. Move them with the arrows, take one out, or put your riff back in. Play the chain hears it all, every part starting on a bar line.'],
