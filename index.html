@@ -4777,6 +4777,24 @@ function finger(c,line,pool,A,B,profile){
 function textureFor(c,profile,form){if(c.texture!=='auto')return c.texture;
  return ({tenths:'tenths',spread:'spread',chordmelody:'chordmelody',roll:'roll',oblique:'oblique',dyadslides:'sixths',double:'thirds',sixths:'sixths',fourths:'fourths',movingds:'moving',octaves:'octaves',triads:'triads',shells:'shells',pedal:'pedal',fs:'fingerstyle',ct:'alternating',wk:'basswalk',counterpoint:'counterpoint',ns:'moving',campanella:'ringing',crosspick:'crosspick'})[c.tech]||(form==='contrary'?'counterpoint':form==='bassreply'?'counterpoint':profile.texture)||'single';}
 function fits(notes,stretch){const f=notes.filter(n=>n.f>0).map(n=>n.f);return new Set(notes.map(n=>n.s)).size===notes.length&&(!f.length||Math.max(...f)-Math.min(...f)<=stretch)}
+/* the technique a fill is named for is in it (7 Dec 2026, accuracy: 15 of 16 fills named Slides had no slide, 9 of 13 named
+   Hammer-ons & pull-offs had none). When the ornaments left it out, the best spot gets it: two notes close in pitch, the second
+   moved onto the first one's string (a slide into a held or landing note; a hammer-on or pull-off between quick notes; a bend up
+   into a note a half or whole step above). Only single notes; the fingering stays within reach of the next note. */
+function keepTech(events,c,art,pool){const mel=events.map(e=>({e,n:e.notes.find(x=>x.role==='melody')})).filter(x=>x.n);if(mel.length<2)return;
+ const tech=c.tech,wants=[];if(tech==='slides'||art==='slides')wants.push('slide');if(tech==='legato'||art==='legato')wants.push('leg');if(['bends','bl','oblique'].includes(tech)||art==='bends')wants.push('bend');
+ const has={slide:g=>g==='/'||g==='\\',leg:g=>g==='h'||g==='p',bend:g=>/^b\d/.test(g)},at=(s,f)=>pool.find(p=>p.s===s&&p.f===f&&!p.harmonic);
+ for(const kind of wants){if(mel.some(x=>has[kind](x.n.g||'')))continue;let best=null;
+  for(let i=1;i<mel.length;i++){const a=mel[i-1],b=mel[i],nx=mel[i+1];if(b.e.notes.length!==1||a.e.notes.length!==1||b.n.g||b.n.harmonic||a.n.harmonic)continue;const d=b.n.m-a.n.m,ad=Math.abs(d),last=i===mel.length-1,long=(b.e.duration||0)>=.5;let s2,f2,sc=0;
+   if(kind==='bend'){if(!(d>=1&&d<=2)||b.n.s<2||b.n.f-d<Math.max(1,c.minFret))continue;s2=b.n.s;f2=b.n.f-d;sc=(last?3:0)+(long?2:0)+(d===2?.5:0)}
+   else{if(kind==='slide'&&!(ad>=1&&ad<=5&&a.n.f>0))continue;if(kind==='leg'&&!(ad>=1&&ad<=4))continue;s2=a.n.s;f2=a.n.f+d;if(f2<(kind==='slide'?1:0)||f2>Math.max(c.maxFret,a.n.f)+1)continue;if(kind==='leg'&&(f2===0&&d>0||a.n.f===0&&d<0))continue;
+    sc=(b.n.s===a.n.s?2:0)+(kind==='slide'?(last?3:0)+(long?1.5:0)+(ad>=2&&ad<=3?1:0):((a.e.duration||1)<=.5?2:0)+(ad<=2?1:0)+(d>0?.3:0))}
+   if(c.exactEnds&&last&&s2!==b.n.s)continue;/* a landing note you tapped stays on its string */
+   const p=at(s2,f2);if(!p||p.m!==(kind==='bend'?b.n.m-d:b.n.m))continue;
+   if(nx&&nx.n.f>0&&f2>0&&Math.abs(nx.n.f-f2)>4)continue;if(!best||sc>best.sc)best={b,s2,f2,d,sc,from:a}}
+  if(!best)continue;const n=best.b.n,{d}=best;
+  if(kind==='bend'){n.f=best.f2;n.g='b'+d;n.vibrato=n.vibrato||14;best.b.e.purpose+=' · bent up '+(d===2?'a whole step':'a half step')+' into it'}
+  else{n.s=best.s2;n.f=best.f2;if(kind==='slide'){n.g=d>0?'/':'\\';n.from=best.from.n.m;best.b.e.purpose+=' · slid into from fret '+best.from.n.f}else{n.g=d>0?'h':'p';best.b.e.purpose+=d>0?' · hammered on':' · pulled off'}}}}
 function enrich(c,A,B,main,R,form,profile,scale,pool,random){
  const openF=openFeature(c),texture=textureFor(c,profile,form),Apcs=chordPcs(A),Bpcs=chordPcs(B),events=[],mood=moods.find(m=>m.id===c.mood)||moods[0],art=c.art==='auto'?(c.tech==='ornate'?'ornate':c.tech==='oblique'?'bends':c.tech==='dyadslides'?'slides':c.tech==='legato'?'legato':c.tech==='slides'?'slides':c.tech==='bends'||c.tech==='bl'?'bends':profile.art||'mixed'):c.art;
  for(let i=0;i<main.length;i++){
@@ -4831,6 +4849,7 @@ function enrich(c,A,B,main,R,form,profile,scale,pool,random){
   const event={notes,purpose,beat:R.beats[i],duration:texture==='ringing'?Math.min(2,gap*1.65):R.durs[i],velocity,playOffset:last?0:(random()-.5)*Math.min(.045,c.touch/1500),v2:true,composer:true,land:R.land,melodyIndex:i,section:last?'arrival':i<main.length/2?'idea':'answer'};
   events.push(event);
  }
+ keepTech(events,c,art,pool);
  if(texture==='roll'){const step=['triplet','shuffle','quartertrip'].includes(R.feel)||R.pulse===2?1/3:.5;let alt=0;
   for(let i=0;i<main.length-1;i++){const a=events[i],m0=main[i],ctx=(c.harmony==='anticipate'&&i>main.length*.65)?Bpcs:Apcs;
    for(let t=R.beats[i]+step;t<R.beats[i+1]-.05;t+=step){const used=new Set([m0.s,main[i+1].s]),opts=pool.filter(p=>!p.harmonic&&!used.has(p.s)&&ctx.has(mod(p.m))&&p.s>=2&&Math.abs((p.f||m0.f)-m0.f)<=3).sort((x,y)=>Math.abs(x.f-m0.f)-Math.abs(y.f-m0.f));
@@ -5067,13 +5086,18 @@ function drawMusical(options={}){
  const stacks=options.stacks==='single'||options.stacks==='few'?options.stacks:'genre',thumb=['folk','country','bossa','spanish'].includes(style.id);
  const keepDS=stacks==='genre'||(stacks==='few'&&R()<.3),lineTech=l=>keepDS?l:(l.filter(id=>!DS_TECH.includes(id)).length?l.filter(id=>!DS_TECH.includes(id)):['voice']),lineTex=l=>keepDS?l:(l.filter(x=>!DS_TEX.includes(x)&&(thumb||stacks==='genre'||!BASS_TEX.includes(x))).length?l.filter(x=>!DS_TEX.includes(x)&&(thumb||!BASS_TEX.includes(x))):['single']);
  const tech=pick(lineTech(inter(style.tech,level.tech)||style.tech.filter(id=>MC.techniques.some(t=>t.id===id)))),texture=pick(lineTex(inter(style.texture,level.texture)||level.texture||['single'])),rhythm=pick(inter(style.rhythm,level.rhythm)||level.rhythm||['song']),art=pick(inter(style.art,level.art)||level.art||['auto']);
- const palSuits=p=>keyMode==='minor'?!['majorPent','majorBlues','major','lydian','mixolydian','bebopMajor','bebopDominant'].includes(p):!['minor','harmonicMinor','melodicMinor','phrygian','phrygianDominant','dorian','locrian'].includes(p),palList=(inter(style.palette,level.palette)||['auto']).filter(palSuits),palette=options.palette||pick(palList.length?palList:['auto']),mood=pick(style.moods.filter(id=>MC.moods.some(m=>m.id===id))),artist=pick(style.artists.filter(id=>MC.profiles.some(p=>p.id===id)).concat(['own']));
+ const palSuits=p=>keyMode==='minor'?!['majorPent','majorBlues','major','lydian','mixolydian','bebopMajor','bebopDominant'].includes(p):!['minor','harmonicMinor','melodicMinor','phrygian','phrygianDominant','dorian','locrian'].includes(p),palList=(inter(style.palette,level.palette)||['auto']).filter(palSuits),palette0=options.palette||pick(palList.length?palList:['auto']),mood=pick(style.moods.filter(id=>MC.moods.some(m=>m.id===id))),artist=pick(style.artists.filter(id=>MC.profiles.some(p=>p.id===id)).concat(['own']));
  const meter=rhythm==='bossa'||rhythm==='funk'||rhythm==='sixteenths'?'4':style.id==='folk'&&R()<.25?'3':'4',sub=rhythm==='triplet'?3:4;
  const bars=pick(Array.from({length:level.bars[1]-level.bars[0]+1},(_,i)=>i+level.bars[0]).filter(b=>b*Number(meter)*sub>=level.count[0]-1));
  const count=integer(level.count[0],Math.min(level.count[1],bars*Number(meter)*sub+1));
  const used0=[...from.frets,...to.frets].filter(f=>f!==null),used=ends&&used0.some(f=>f>0)?used0.filter(f=>f>0):used0,bottom=Math.min(...used),top=Math.max(...used),minFret=Math.max(0,bottom-(style.open==='prefer'?bottom:2)),maxFret=Math.min(24,Math.max(top+4,minFret+5,style.open==='prefer'?5:0));
  const lo=(a,b)=>[Math.max(a[0],b[0]),Math.max(Math.max(a[0],b[0]),Math.min(a[1],b[1]))],bpmR=lo(style.bpm,level.bpm),tension=style.tension?lo(style.tension,level.tension):level.tension,space=lo(style.space,level.space);
- const toPcs=new Set(to.pcs),targets=move.target.filter(t=>toPcs.has(mod(to.r+(+t.slice(3)))));
+ const toPcs=new Set(to.pcs),targets0=move.target.filter(t=>toPcs.has(mod(to.r+(+t.slice(3)))));
+ /* the scale a fill is named for holds the note it lands on (7 Dec 2026, accuracy: a D minor pentatonic fill landing on B over G).
+    Another of the style's scales that holds it (D Dorian there), else a landing note of B the scale holds. */
+ const stepsOf=p=>(MC.scaleSteps&&MC.scaleSteps[p])||null,holds=(p,t)=>{const st=stepsOf(p);return !st||st.some(d=>mod(key+d)===mod(to.r+(+t.slice(3))))};
+ let palette=palette0;if(!options.palette&&targets0.length&&!targets0.some(t=>holds(palette,t))){const alt=(palList.length?palList:[]).filter(p=>targets0.some(t=>holds(p,t)));if(alt.length)palette=pick(alt)}
+ const targets=targets0.filter(t=>holds(palette,t));
  const open=options.open||style.open||'allow';
  const settings={mood,artist:keepDS||!(MC.profiles.find(p=>p.id===artist)||{}).texture||!DS_TEX.includes((MC.profiles.find(p=>p.id===artist)||{}).texture)?artist:'own',ringUnder:keepDS,form:'auto',tech,texture,palette,rhythm,art,count,bars,meter,space:range(space),tension:range(tension),ornament:range(level.ornament),variation:MC.defaults.variation,register:'auto',motion:pick(level.motion),
   target:targets.length?pick(targets):'any',approach:pick(style.approach||['auto','auto','step']),launch:'auto',minFret,maxFret,strings:'all',open,stretch:pick(level.stretch),reach:pick(level.reach),placement:'auto',bassLevel:integer(25,65),touch:range(level.touch),motif:'',feature:'off',featureAt:'.5'};
@@ -6664,14 +6688,17 @@ function sfStory(){
  const st=$('sfStory');if(!st||!sfLast)return;st.replaceChildren();const {genre,chosen}=sfLast,s=chosen.settings,story=chosen.story||{};
  const tech=(MC.techniques.find(t=>t.id===s.tech)||{}).name||'',rh=((MC.rhythms.find(r=>r[0]===s.rhythm)||[,''])[1]).split(' · ')[0];
  const notes=mfCurrent&&mfCurrent.scaleNotes,sc=mfCurrent&&mfCurrent.scaleName?mfCurrent.scaleName+(notes&&notes.length?' ('+[].concat(notes).join(' ')+')':''):s.palette==='chord'?'chord tones only':s.palette&&s.palette!=='auto'?sfPalName(s.palette).toLowerCase():'the notes of the key';
+ /* honest about notes outside the scale (7 Dec 2026): a chromatic walk-up or a jazz passing note is named, not hidden */
+ let outside='';try{const cf=(mfCurrent&&mfCurrent.config)||{},st=MC.scaleSteps&&MC.scaleSteps[cf.palette];if(st&&notes&&notes.length){const root=cf.scaleRootPc??cf.key,inS=new Set(st.map(d=>mod(root+d))),out=[...new Set((ts.events||[]).flatMap(e=>(e.notes||[]).filter(n=>n.role!=='bass').map(n=>mod(n.m))).filter(pc=>!inS.has(pc)))];
+  if(out.length){const sp=pc=>{try{return MR.spellIn(pc,cf.key,cf.keyMode)}catch(e){return roots[pc]}};outside=', with chromatic passing note'+(out.length>1?'s ':' ')+out.map(sp).join(' ')}}}catch(e){}
  const head=sfEl('p','sfStoryHead');head.append(sfEl('b',null,(sfLast.surprise?'Surprise · ':'')+genre.name+' in '+story.key+': '+story.from+' → '+story.to));
- const line=sfEl('p','sfStoryLine',[story.move+', '+story.why,'Scale: '+sc,[tech,rh].filter(Boolean).join(', '),chosen.bpm+' BPM'+(story.artist&&!/own/i.test(story.artist)?', after '+story.artist:'')].filter(Boolean).join(' · '));
+ const line=sfEl('p','sfStoryLine',[story.move+', '+story.why,'Scale: '+sc+outside,[tech,rh].filter(Boolean).join(', '),chosen.bpm+' BPM'+(story.artist&&!/own/i.test(story.artist)?', after '+story.artist:'')].filter(Boolean).join(' · '));
  const why=sfEl('p','sfStoryWhy',genre.name+': '+genre.why+'.');
  st.append(head,line,why)}
 // ↺ Reset also puts the Simple choices back (the view you are in stays)
 {const R=window.GuitarLabResets&&window.GuitarLabResets.transLab;if(R&&typeof R.fn==='function'){const f0=R.fn;R.fn=function(){const out=f0.apply(this,arguments);SF={...SF_DEF};sfSave();sfLast=null;sfRender();return out}}}
 sfBuild();
-window.GuitarLabSimpleFills={events:()=>JSON.parse(JSON.stringify(ts.events||[])),current:()=>mfCurrent&&JSON.parse(JSON.stringify(mfCurrent)),make:sfMake,view:v=>{if(v)sfSetView(v,true);return sfView},state:()=>({...SF}),last:()=>sfLast&&{genre:sfLast.genre.id,story:sfLast.chosen.story,settings:{...sfLast.chosen.settings},bpm:sfLast.chosen.bpm}};
+window.GuitarLabSimpleFills={ends:()=>{try{return JSON.parse(JSON.stringify({from:mfEndpoint(getTsChord('From')),to:mfEndpoint(getTsChord('To'))}))}catch(e){return null}},events:()=>JSON.parse(JSON.stringify(ts.events||[])),current:()=>mfCurrent&&JSON.parse(JSON.stringify(mfCurrent)),make:sfMake,view:v=>{if(v)sfSetView(v,true);return sfView},state:()=>({...SF}),last:()=>sfLast&&{genre:sfLast.genre.id,story:sfLast.chosen.story,settings:{...sfLast.chosen.settings},bpm:sfLast.chosen.bpm}};
 
 })();
 
@@ -16939,6 +16966,10 @@ scan();
 <script data-source="assets/whats-new.js">
 /* What's new — the daily upgrade log. Newest entry first. */
 window.GL_UPDATES=[
+ {v:'2026-12-07b',date:'7 Dec 2026',title:'Genre fills that do what they say',items:[
+  ['The technique it names is in it','Fills and connections, Simple view: when a fill is named for Slides, Hammer-ons and pull-offs or Bends, it now has one, in the best spot: a slide into a held or landing note, a hammer-on between quick notes, a bend up into the next step. Before, most fills named Slides had no slide.'],
+  ['The scale it names holds its notes','A fill named for a scale now lands on a note of that scale, choosing another of the genre scales when the landing needs it (D Dorian instead of D minor pentatonic for a fill that lands on B over G).'],
+  ['Passing notes named','Chromatic walk-ups and jazz passing notes outside the scale are now named in the line under the fill.']]},
  {v:'2026-12-07a',date:'7 Dec 2026',title:'A chain that flows',items:[
   ['Lead into each part','Riff Vault, Turn into, Your chain: tick Lead into each part and the last beat or two of every part becomes a short run into the first note of the next one, the way the fill into the repeat leads back into your riff. Chord parts get the 5 chord or a bass walk instead. The arrow on a part shows it leads in.'],
   ['Your parts stay yours','Everything before the lead-in plays exactly as on its card. A part that starts after a rest keeps its breath. Untick it to hear every part as it was. Save as a new riff keeps the lead-ins.']]},
