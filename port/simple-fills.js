@@ -226,11 +226,14 @@ function sfStory(){
  const st=$('sfStory');if(!st||!sfLast)return;st.replaceChildren();const {genre,chosen}=sfLast,s=chosen.settings,story=chosen.story||{};
  const tech=(MC.techniques.find(t=>t.id===s.tech)||{}).name||'',rh=((MC.rhythms.find(r=>r[0]===s.rhythm)||[,''])[1]).split(' · ')[0];
  const notes=mfCurrent&&mfCurrent.scaleNotes,sc=mfCurrent&&mfCurrent.scaleName?mfCurrent.scaleName+(notes&&notes.length?' ('+[].concat(notes).join(' ')+')':''):s.palette==='chord'?'chord tones only':s.palette&&s.palette!=='auto'?sfPalName(s.palette).toLowerCase():'the notes of the key';
+ /* honest about notes outside the scale (7 Dec 2026): a chromatic walk-up or a jazz passing note is named, not hidden */
+ let outside='';try{const cf=(mfCurrent&&mfCurrent.config)||{},st=MC.scaleSteps&&MC.scaleSteps[cf.palette];if(st&&notes&&notes.length){const root=cf.scaleRootPc??cf.key,inS=new Set(st.map(d=>mod(root+d))),out=[...new Set((ts.events||[]).flatMap(e=>(e.notes||[]).filter(n=>n.role!=='bass').map(n=>mod(n.m))).filter(pc=>!inS.has(pc)))];
+  if(out.length){const sp=pc=>{try{return MR.spellIn(pc,cf.key,cf.keyMode)}catch(e){return roots[pc]}};outside=', with chromatic passing note'+(out.length>1?'s ':' ')+out.map(sp).join(' ')}}}catch(e){}
  const head=sfEl('p','sfStoryHead');head.append(sfEl('b',null,(sfLast.surprise?'Surprise · ':'')+genre.name+' in '+story.key+': '+story.from+' → '+story.to));
- const line=sfEl('p','sfStoryLine',[story.move+', '+story.why,'Scale: '+sc,[tech,rh].filter(Boolean).join(', '),chosen.bpm+' BPM'+(story.artist&&!/own/i.test(story.artist)?', after '+story.artist:'')].filter(Boolean).join(' · '));
+ const line=sfEl('p','sfStoryLine',[story.move+', '+story.why,'Scale: '+sc+outside,[tech,rh].filter(Boolean).join(', '),chosen.bpm+' BPM'+(story.artist&&!/own/i.test(story.artist)?', after '+story.artist:'')].filter(Boolean).join(' · '));
  const why=sfEl('p','sfStoryWhy',genre.name+': '+genre.why+'.');
  st.append(head,line,why)}
 // ↺ Reset also puts the Simple choices back (the view you are in stays)
 {const R=window.GuitarLabResets&&window.GuitarLabResets.transLab;if(R&&typeof R.fn==='function'){const f0=R.fn;R.fn=function(){const out=f0.apply(this,arguments);SF={...SF_DEF};sfSave();sfLast=null;sfRender();return out}}}
 sfBuild();
-window.GuitarLabSimpleFills={events:()=>JSON.parse(JSON.stringify(ts.events||[])),current:()=>mfCurrent&&JSON.parse(JSON.stringify(mfCurrent)),make:sfMake,view:v=>{if(v)sfSetView(v,true);return sfView},state:()=>({...SF}),last:()=>sfLast&&{genre:sfLast.genre.id,story:sfLast.chosen.story,settings:{...sfLast.chosen.settings},bpm:sfLast.chosen.bpm}};
+window.GuitarLabSimpleFills={ends:()=>{try{return JSON.parse(JSON.stringify({from:mfEndpoint(getTsChord('From')),to:mfEndpoint(getTsChord('To'))}))}catch(e){return null}},events:()=>JSON.parse(JSON.stringify(ts.events||[])),current:()=>mfCurrent&&JSON.parse(JSON.stringify(mfCurrent)),make:sfMake,view:v=>{if(v)sfSetView(v,true);return sfView},state:()=>({...SF}),last:()=>sfLast&&{genre:sfLast.genre.id,story:sfLast.chosen.story,settings:{...sfLast.chosen.settings},bpm:sfLast.chosen.bpm}};
