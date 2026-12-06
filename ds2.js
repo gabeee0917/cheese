@@ -33,6 +33,12 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
   let rds=0,rn=0;for(let i=0;i<8;i++){await H(()=>document.getElementById('mfRandomize').click());for(let k=0;k<40;k++){await p.waitForTimeout(150);if(!await H(()=>document.getElementById('mfRandomize').disabled))break}
    const ev=await H(()=>window.GuitarLabSimpleFills.events());if(!ev.length)continue;rn++;if(ev.some(e=>(e.notes||[]).filter(n=>n.role!=='bass').length>=2))rds++}
   ok(rn>=6&&rds===0,`Randomize all with Single notes: no double-stops in ${rn} fills (${rds})`);
+  // ✦ Generate fill in Detailed with an octaves texture left in the form (6 Dec: his e7 shell → e7 shell fill still came out in octaves)
+  const dsNow=()=>H(()=>({ds:window.GuitarLabSimpleFills.events().some(e=>(e.notes||[]).filter(n=>n.role!=='bass').length>=2),n:window.GuitarLabSimpleFills.events().length,tex:document.getElementById('mfTexture').value,st:document.getElementById('tsGenerateStatus').textContent,on:document.querySelector('#mfStacks [aria-pressed="true"]').textContent}));
+  await H(()=>{document.getElementById('mfTexture').value='octaves'});await H(()=>document.getElementById('tsGenerate').click());await p.waitForTimeout(700);
+  const g1=await dsNow();ok(g1.n&&!g1.ds&&g1.tex==='single'&&/single line/.test(g1.st),`Detailed ✦ Generate fill with an old octaves texture in the form: a single line (${g1.n} notes, Texture now ${g1.tex}): ${g1.st.slice(0,90)}`);
+  await H(()=>{const t=document.getElementById('mfTexture');t.value='octaves';t.dispatchEvent(new Event('change',{bubbles:true}))});await p.waitForTimeout(200);await H(()=>document.getElementById('tsGenerate').click());await p.waitForTimeout(700);
+  const g2=await dsNow();ok(g2.ds&&g2.on==='As the genre plays',`choosing Octave melody yourself switches Notes at once to ${g2.on} and you hear the octaves`);
  } else {
   const s=await make('soul');ok(!s.ds,`${nm}: a soul fill with Single notes has no double-stops`);
  }

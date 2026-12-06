@@ -403,6 +403,29 @@
 #lab .sfField select{width:100%}
 #lab .sfSeg button{min-height:38px}
 #lab .sfOpen{margin-top:0;align-self:stretch;align-items:center}
+/* My chords: tap where the fill starts and ends (6 Dec 2026) */
+#lab .sfChordsRow{grid-column:1/-1}
+#lab .sfChordsRow>.segmented{max-width:420px}
+#lab .sfMineLine{margin:6px 0 0}
+#lab .sfPick{margin-top:10px}
+#lab .sfPickSide{max-width:420px}
+#lab .sfPickHelp{margin:6px 0 0}
+#lab .sfNeck{margin:8px 0 6px;padding:10px 12px}
+#lab .sfNeck .neckCell{padding:0}
+#lab .sfNeck .sfFret{width:100%;height:100%;min-height:36px;border:0;margin:0;padding:0;background:transparent;cursor:pointer;font:inherit;color:inherit;display:grid;place-items:center;border-radius:6px}
+#lab .sfNeck .sfFret:not(.dot):hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+#lab .sfNeck .sfFret.dot{width:26px;height:26px;min-height:0;border-radius:50%;font-size:10px;font-weight:700}
+#lab .sfNeck .sfFret.sfA{background:var(--accent);border:1px solid var(--accent);color:var(--accent-ink)}
+#lab .sfNeck .sfFret.sfB{background:var(--surface)!important;border:2px solid var(--accent);color:var(--ink)!important}
+#lab .sfNeck .sfFret.sfA.sfB{background:var(--accent)!important;color:var(--accent-ink)!important;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+#lab .sfNeck .sfFret.sfOther{opacity:.5}
+#lab .sfPickRead{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:4px 0 0;font-size:13px}
+#lab .sfPickRead>span:not(.sfKeyDot){margin-right:10px}
+#lab .sfKeyDot{display:inline-block;width:12px;height:12px;border-radius:50%;box-sizing:border-box}
+#lab .sfKeyDot.sfA{background:var(--accent)}
+#lab .sfKeyDot.sfB{border:2px solid var(--accent)}
+#lab .sfPickActs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+@media(max-width:700px){#lab .sfNeck .sfFret{min-height:28px}#lab .sfNeck .sfFret.dot{width:22px;height:22px;font-size:9px}#lab .sfNeck{padding:8px}}
 #lab .sfActs{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 #lab .sfToDetail{margin-left:auto}
 #lab .sfStory{margin-top:14px;border-left:3px solid var(--accent);background:var(--fill);border-radius:0 10px 10px 0;padding:10px 14px}

@@ -285,8 +285,11 @@ function timing(c,profile,mood,random,form){
  return {beats,durs,land:total,feel,pulse};
 }
 function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variation){
- const N=c.count,ap=chordPcs(A),bp=chordPcs(B),pitches=uniq(available.map(n=>n.m)),inPal=m=>scale.has(mod(m))||(!c.strictScale&&(ap.has(mod(m))||bp.has(mod(m))));let finals=targets(c,B,A,B,available);if(!finals.length)return null;
- if(c.strictScale&&['any','top','bass'].includes(String(c.target))){const inS=finals.filter(m=>scale.has(mod(m)));if(inS.length)finals=inS}
+ const N=c.count,ap=chordPcs(A),bp=chordPcs(B),pitches=uniq(available.map(n=>n.m)),inPal=m=>scale.has(mod(m))||(!c.strictScale&&(ap.has(mod(m))||bp.has(mod(m))));let finals=targets(c,B,A,B,available);
+ /* exactEnds (6 Dec 2026, Simple view, My chords): land on a note you tapped for B, the exact pitch (the one the landing rule wants when it is there) */
+ if(c.exactEnds){const g=uniq(chordNotes(B,c.tuning).map(n=>n.m)).filter(m=>pitches.includes(m)),want=g.filter(m=>finals.some(x=>mod(x)===mod(m)));finals=want.length?want:g}
+ if(!finals.length)return null;
+ if(c.strictScale&&!c.exactEnds&&['any','top','bass'].includes(String(c.target))){const inS=finals.filter(m=>scale.has(mod(m)));if(inS.length)finals=inS}
  const openF=openFeature(c),openM=openSet(c),openFinals=openF?finals.filter(m=>openM.has(m)):[];
  const target=openFinals.length&&variation%3!==2?openFinals[(variation+Math.floor(random()*openFinals.length))%openFinals.length]:finals[(variation+Math.floor(random()*finals.length))%finals.length],sourceNotes=chordNotes(A,c.tuning),center=c.register==='low'?50:c.register==='middle'?62:c.register==='high'?76:Math.max(...sourceNotes.map(n=>n.m));
  let starts=pitches.filter(m=>ap.has(mod(m))&&Math.abs(m-center)<=10);
@@ -298,6 +301,7 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
  else if(c.launch.startsWith('m:'))starts=pitches.filter(m=>m===+c.launch.slice(2));
  if(c.strictScale&&c.launch==='auto'){const inS=starts.filter(m=>scale.has(mod(m)));if(inS.length)starts=inS}
  if(c.seedNotes?.length){const first=c.seedNotes[0];starts=(c.launch==='auto'?pitches:starts).filter(m=>mod(m)===first.pc&&Math.abs(m-center-first.octave)<=12)}
+ if(c.exactEnds)starts=uniq(chordNotes(A,c.tuning).map(n=>n.m)).filter(m=>pitches.includes(m));
  if(!starts.length)return null;
  starts.sort((a,b)=>Math.abs(a-center)-(openF&&openM.has(a)?5:0)-(Math.abs(b-center)-(openF&&openM.has(b)?5:0)));const start=starts[(variation+Math.floor(random()*Math.min(4,starts.length)))%Math.min(4,starts.length)];
  let ladder=pitchLadder(new Set(c.strictScale?[...scale]:[...scale,...ap,...bp])),si=nearIndex(ladder,start),ti=nearIndex(ladder,target),cell=cells[form]||cells.answer;
@@ -377,6 +381,7 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
 function finger(c,line,pool,A,B,profile){
  const aNotes=chordNotes(A,c.tuning),bNotes=chordNotes(B,c.tuning),mean=ns=>ns.filter(n=>n.f>0).reduce((s,n,_,a)=>s+n.f/Math.max(a.length,1),0),startF=mean(aNotes),endF=mean(bNotes);
  const options=line.map(m=>pool.filter(n=>n.m===m));if(options.some(x=>!x.length))return null;
+ if(c.exactEnds){const pin=(i,ns)=>{const hit=options[i].filter(n=>ns.some(b=>b.s===n.s&&b.f===n.f));if(hit.length)options[i]=hit};pin(0,aNotes);pin(line.length-1,bNotes)}
  let beam=options[0].map(n=>({pos:[n],cost:Math.abs((n.f||startF)-startF)*.2+(n.s<2&&c.register!=='low'?1.5:0)+(c.open==='feature'&&n.f===0?-1.2:0)}));
  const legato=c.art==='legato'||c.tech==='legato'||profile.art==='legato',ring=c.tech==='campanella'||c.tech==='crosspick'||c.texture==='ringing'||c.texture==='crosspick';
  for(let i=1;i<line.length;i++){
@@ -660,13 +665,17 @@ const GENRES=[
  {id:'dreamy',name:'Dreamy',sub:'ringing, spacious',styles:['dream'],scales:['lydian','majorPent','major','hirajoshi','wholeTone'],why:'ringing strings, open colours and lots of space'},
  {id:'cinematic',name:'Dark & cinematic',sub:'minor, tension',styles:['dark'],scales:['harmonicMinor','phrygian','minor','hirajoshi','diminished'],why:'minor-key tension, pedal notes and the ♭6 → 5 fall'},
  {id:'spanish',name:'Spanish',sub:'♭2, flamenco colour',styles:['spanish'],scales:['phrygianDominant','phrygian','harmonicMinor'],why:'the ♭2 sliding home and the flamenco scale'}];
+/* techniques and textures that put two or more notes together (6 Dec 2026, Notes at once) */
+const DS_TECH=['tenths','spread','chordmelody','oblique','dyadslides','double','sixths','fourths','movingds','octaves','triads','shells','ns'],DS_TEX=['thirds','sixths','fourths','octaves','moving','triads','shells','tenths','spread','chordmelody','oblique'],BASS_TEX=['fingerstyle','alternating','pedal','counterpoint','basswalk'];
 function drawMusical(options={}){
  const level0=levels[options.level]||levels.medium,level1=options.open==='feature'?{...level0,position:Math.min(level0.position,7)}:level0,level=options.levelOver?{...level1,...options.levelOver}:level1,R=MC.rngFor(options.seed||1),pick=a=>a[Math.floor(R()*a.length)],integer=(a,b)=>a+Math.floor(R()*(b-a+1)),range=a=>integer(a[0],a[1]);
  const catalog=options.chords||[],has=q=>catalog.some(c=>c.q===q),easy=options.level==='easy',T6=[40,45,50,55,59,64];
  const inter=(want,allowed)=>{const w=(want||[]).filter(x=>!allowed||allowed.includes(x));return w.length?w:null};
  const fits=STYLES.filter(x=>inter(x.rhythm,level.rhythm)&&(!level.tech||inter(x.tech,level.tech))),style=options.styleDef||(options.style?STYLES.find(x=>x.id===options.style)||pick(fits):pick(fits.length?fits:STYLES)),modes=Object.keys(style.keys),
   keyMode=options.keyMode==='major'||options.keyMode==='minor'?options.keyMode:pick(modes),keyList=(options.keysOver&&options.keysOver[keyMode])||style.keys[keyMode]||[0,7,2,9,4],key=options.key!=null?mod(options.key):pick(keyList);
- const moveIds=style.moves.filter(id=>MOVES[id].mode===keyMode),move=MOVES[pick(moveIds.length?moveIds:Object.keys(MOVES).filter(id=>MOVES[id].mode===keyMode))];
+ /* 6 Dec 2026: options.ends = {from,to}: your own chords (Chord A and Chord B from Detailed, any grip, even one note) instead of a chord move the style picks */
+ const ends=options.ends&&options.ends.from&&options.ends.to&&Array.isArray(options.ends.from.frets)&&Array.isArray(options.ends.to.frets)?options.ends:null;
+ const moveIds=ends?[]:style.moves.filter(id=>MOVES[id].mode===keyMode),move=ends?{name:'Your chords',why:'as you set them in Detailed',target:['iv:4','iv:3','iv:0','iv:7']}:MOVES[pick(moveIds.length?moveIds:Object.keys(MOVES).filter(id=>MOVES[id].mode===keyMode))];
  // qualities for each role, simpler when the level is easy
  const scale=new Set((keyMode==='minor'?[0,2,3,5,7,8,10,11]:[0,2,4,5,7,9,11]).map(i=>mod(key+i)));
  // colours (7ths, 9ths, 6ths) stay in the key; the triad itself may be borrowed when the move says so. Blues keeps its ♭7s.
@@ -675,21 +684,21 @@ function drawMusical(options={}){
  const shapesFor=(r,q)=>(options.getShapes?.(r,q)||[]).filter(sh=>sh.frets&&sh.frets.some(f=>f!==null)&&sh.frets.every(f=>f===null||(f>=0&&f<=level.position))&&(()=>{const st=sh.frets.filter(f=>f>0);return !st.length||Math.max(...st)-Math.min(...st)<=Math.max(...level.stretch)})());
  const pos=fr=>{const st=fr.filter(f=>f>0);return st.length?Math.min(...st):0},opens=fr=>fr.filter(f=>f===0).length;
  // choose qualities and shapes for both chords together: close on the neck, open strings when the style likes them
- let best=null;for(let t=0;t<10;t++){const ra=mod(key+move.a[0]),rb=mod(key+move.b[0]),qa=pick(roleQ(move.a[1],ra)),qb=pick(roleQ(move.b[1],rb)),A=shapesFor(ra,qa),B=shapesFor(rb,qb);if(!A.length||!B.length)continue;
+ let best=null;if(!ends)for(let t=0;t<10;t++){const ra=mod(key+move.a[0]),rb=mod(key+move.b[0]),qa=pick(roleQ(move.a[1],ra)),qb=pick(roleQ(move.b[1],rb)),A=shapesFor(ra,qa),B=shapesFor(rb,qb);if(!A.length||!B.length)continue;
   for(const sa of A.slice(0,14))for(const sb of B.slice(0,14)){const cost=Math.abs(pos(sa.frets)-pos(sb.frets))+(style.open==='prefer'?-.6*(opens(sa.frets)+opens(sb.frets)):style.open==='avoid'?.5*(opens(sa.frets)+opens(sb.frets)):0)+(sa.frets.filter(f=>f!==null).length<3||sb.frets.filter(f=>f!==null).length<3?2:0)+R()*1.2;
    if(!best||cost<best.cost)best={cost,qa,qb,ra,rb,sa,sb}}if(best&&t>2)break}
- if(!best)return null;
+ if(!best&&!ends)return null;
  const mk=(r,q,sh)=>{const known=catalog.find(c=>c.q===q);return {r,q,custom:false,frets:sh.frets.slice(),label:spellIn(r,key,keyMode)+(SUF[q]??q),pcs:known?known.intervals.map(i=>mod(r+i)):[...new Set(sh.frets.flatMap((f,s)=>f===null?[]:[mod(T6[s]+f)]))]}};
- const from=mk(best.ra,best.qa,best.sa),to=mk(best.rb,best.qb,best.sb);
+ const from=ends?{...ends.from,frets:ends.from.frets.slice()}:mk(best.ra,best.qa,best.sa),to=ends?{...ends.to,frets:ends.to.frets.slice()}:mk(best.rb,best.qb,best.sb);
  /* notes at once (6 Dec 2026): 'single' keeps every fill a single-note line (fingerpicked styles keep their thumb bass), 'few' lets a double-stop texture through now and then, 'genre' plays the style as it is */
- const stacks=options.stacks==='single'||options.stacks==='few'?options.stacks:'genre',DS_TECH=['tenths','spread','chordmelody','oblique','dyadslides','double','sixths','fourths','movingds','octaves','triads','shells','ns'],DS_TEX=['thirds','sixths','fourths','octaves','moving','triads','shells','tenths','spread','chordmelody','oblique'],BASS_TEX=['fingerstyle','alternating','pedal','counterpoint','basswalk'],thumb=['folk','country','bossa','spanish'].includes(style.id);
+ const stacks=options.stacks==='single'||options.stacks==='few'?options.stacks:'genre',thumb=['folk','country','bossa','spanish'].includes(style.id);
  const keepDS=stacks==='genre'||(stacks==='few'&&R()<.3),lineTech=l=>keepDS?l:(l.filter(id=>!DS_TECH.includes(id)).length?l.filter(id=>!DS_TECH.includes(id)):['voice']),lineTex=l=>keepDS?l:(l.filter(x=>!DS_TEX.includes(x)&&(thumb||stacks==='genre'||!BASS_TEX.includes(x))).length?l.filter(x=>!DS_TEX.includes(x)&&(thumb||!BASS_TEX.includes(x))):['single']);
  const tech=pick(lineTech(inter(style.tech,level.tech)||style.tech.filter(id=>MC.techniques.some(t=>t.id===id)))),texture=pick(lineTex(inter(style.texture,level.texture)||level.texture||['single'])),rhythm=pick(inter(style.rhythm,level.rhythm)||level.rhythm||['song']),art=pick(inter(style.art,level.art)||level.art||['auto']);
  const palSuits=p=>keyMode==='minor'?!['majorPent','majorBlues','major','lydian','mixolydian','bebopMajor','bebopDominant'].includes(p):!['minor','harmonicMinor','melodicMinor','phrygian','phrygianDominant','dorian','locrian'].includes(p),palList=(inter(style.palette,level.palette)||['auto']).filter(palSuits),palette=options.palette||pick(palList.length?palList:['auto']),mood=pick(style.moods.filter(id=>MC.moods.some(m=>m.id===id))),artist=pick(style.artists.filter(id=>MC.profiles.some(p=>p.id===id)).concat(['own']));
  const meter=rhythm==='bossa'||rhythm==='funk'||rhythm==='sixteenths'?'4':style.id==='folk'&&R()<.25?'3':'4',sub=rhythm==='triplet'?3:4;
  const bars=pick(Array.from({length:level.bars[1]-level.bars[0]+1},(_,i)=>i+level.bars[0]).filter(b=>b*Number(meter)*sub>=level.count[0]-1));
  const count=integer(level.count[0],Math.min(level.count[1],bars*Number(meter)*sub+1));
- const used=[...from.frets,...to.frets].filter(f=>f!==null),bottom=Math.min(...used),top=Math.max(...used),minFret=Math.max(0,bottom-(style.open==='prefer'?bottom:2)),maxFret=Math.min(24,Math.max(top+4,minFret+5,style.open==='prefer'?5:0));
+ const used0=[...from.frets,...to.frets].filter(f=>f!==null),used=ends&&used0.some(f=>f>0)?used0.filter(f=>f>0):used0,bottom=Math.min(...used),top=Math.max(...used),minFret=Math.max(0,bottom-(style.open==='prefer'?bottom:2)),maxFret=Math.min(24,Math.max(top+4,minFret+5,style.open==='prefer'?5:0));
  const lo=(a,b)=>[Math.max(a[0],b[0]),Math.max(Math.max(a[0],b[0]),Math.min(a[1],b[1]))],bpmR=lo(style.bpm,level.bpm),tension=style.tension?lo(style.tension,level.tension):level.tension,space=lo(style.space,level.space);
  const toPcs=new Set(to.pcs),targets=move.target.filter(t=>toPcs.has(mod(to.r+(+t.slice(3)))));
  const open=options.open||style.open||'allow';
@@ -699,7 +708,7 @@ function drawMusical(options={}){
  return {level:options.level||'medium',settings,from,to,key,keyMode,keyValue:key+'|'+keyMode,bpm:range(bpmR),seed:integer(1,1e9),story};
 }
 function drawAny(options={}){if(options.wild)return draw(options);for(let k=0;k<8;k++){try{const m=drawMusical({...options,seed:(Number(options.seed)||1)+k*104729});if(m)return m}catch(e){}}return draw(options)}
-root.GuitarLabRandomizer={draw:drawAny,drawWild:draw,drawMusical,levels,styles:STYLES,moves:MOVES,genres:GENRES,spellIn};
+root.GuitarLabRandomizer={draw:drawAny,drawWild:draw,drawMusical,levels,styles:STYLES,moves:MOVES,genres:GENRES,spellIn,stacked:{tech:DS_TECH,texture:DS_TEX,bass:BASS_TEX}};
 })(typeof window!=='undefined'?window:globalThis);
 
 /* A generative harmonic vocabulary, rather than a catalogue claiming every song. */

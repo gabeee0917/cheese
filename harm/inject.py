@@ -89,7 +89,13 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-06b',date:'6 Dec 2026',title:'Fills as single-note lines',items:[
+s=s.replace(a,a+""" {v:'2026-12-06c',date:'6 Dec 2026',title:'Fills between your own chords',items:[
+  ['My chords in the Simple view','Fills and connections, Simple view, Chords: New each time or My chords. With My chords every genre writes its fill between Chord A and Chord B as you set them in Detailed (your own grips too), in their key, around your shapes on the neck.'],
+  ['Tap where it starts and ends','With My chords a fretboard shows your start (filled dots) and end (rings). Tap one note, two, three or a whole chord for where it starts, press Next, then tap where it ends and press Connect them. The fill starts on a note you tapped and lands on one. Swap and Clear are there too.'],
+  ['Your chords stay yours','A New each time fill no longer loses the chords you set in Detailed: pick My chords again and they come back.'],
+  ['Fill only starts straight away','Hear Fill only, Melody only or Bass and harmony only now start on the first note, with no wait where chord A would ring.'],
+  ['Detailed follows Single notes','With Notes at once on Single notes, a double-stop texture left in the Detailed settings (like Octave melody) is played as a single line. Pick one yourself and Notes at once switches to As the genre plays.']]},
+ {v:'2026-12-06b',date:'6 Dec 2026',title:'Fills as single-note lines',items:[
   ['Single notes by default','Fills and connections now play one note at a time. Soul, neo-soul, gospel and jazz fills used to stack two notes in most of their moments; now they are single lines that move by step and leap, change direction and use hammer-ons, slides and bends. Folk, country, bossa and Spanish keep a soft thumb bass under the line.'],
   ['Notes at once','A new choice in the Simple view and beside Randomize all: Single notes, A few double-stops, or As the genre plays (the old sound). Your pick is remembered.'],
   ['More interesting lines first','With Single notes, the fill that comes up first is the one with the most going on: more different notes, turns and slides.']]},

@@ -4,7 +4,16 @@
    detailed form (so Detailed always shows every setting behind the last fill) and composes with the same engine.
    Settings live in guitarlab-fill-simple-v1 and guitarlab-fill-view (settings, not saved work). Runs inside legacy-4's module. */
 const SF_KEY='guitarlab-fill-simple-v1',SF_VIEW='guitarlab-fill-view';
-const SF_DEF={genre:'blues',key:'auto',scale:'genre',level:'medium',length:'medium',open:false,stacks:'single'};
+const SF_DEF={genre:'blues',key:'auto',scale:'genre',level:'medium',length:'medium',open:false,stacks:'single',chords:'new'};
+/* Chords (6 Dec 2026, Maddie: the Simple view kept giving random chords; he wants the chords he set in Detailed to carry over). */
+const SF_CHORDS={new:['New each time','the genre picks new chords for every fill'],mine:['My chords','Chord A → Chord B as you set them in Detailed, your own grips too']};
+function sfMine(){return SF.chords==='mine'}
+/* a New each time fill writes its chords into Detailed (so Detailed shows what made it); your own Chord A / Chord B are kept aside first
+   (SF.mine) and come back when you pick My chords again, unless you have set new ones in Detailed since */
+function sfChordSig(){try{const a=getTsChord('From'),b=getTsChord('To');return JSON.stringify([a.r,a.q,a.frets,a.custom?a.label:'',b.r,b.q,b.frets,b.custom?b.label:'',$('tsKey').value])}catch(e){return ''}}
+function sfKeepMine(){const cur=sfChordSig();if(cur&&cur!==SF.wrote)SF.mine={From:getTsChord('From'),To:getTsChord('To'),key:$('tsKey').value}}
+function sfBringMine(){const m=SF.mine;if(!m||!SF.wrote||sfChordSig()!==SF.wrote||!validFillEndpoint(m.From)||!validFillEndpoint(m.To))return;mfLoadEndpoint('From',m.From);mfLoadEndpoint('To',m.To);
+ if(m.key&&[...$('tsKey').options].some(o=>o.value===m.key))$('tsKey').value=m.key;SF.wrote='';sfSave();try{mfPersist()}catch(e){}}
 /* Notes at once (6 Dec 2026, Maddie: too many double-stops; he likes single-note lines). Single-note lines is the default; Randomize all in Detailed follows it too. */
 const SF_STACKS={single:['Single notes','one note at a time: no double-stops (fingerpicked genres keep their thumb bass)'],few:['A few double-stops','mostly single notes, now and then two at once'],genre:['As the genre plays','double-stops wherever the genre uses them']};
 function sfStacks(){return SF_STACKS[SF.stacks]?SF.stacks:'single'}
@@ -30,6 +39,57 @@ function sfSave(){try{localStorage.setItem(SF_KEY,JSON.stringify(SF))}catch(e){}
 function mfSyncStacks(){const v=sfStacks();document.querySelectorAll('#mfStacks [data-stacks]').forEach(b=>{const on=b.dataset.stacks===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#mfStacks [data-stacks]');if(!b)return;SF.stacks=b.dataset.stacks;sfSave();mfSyncStacks();try{sfRender()}catch(x){}});
 setTimeout(mfSyncStacks,0);
+/* Detailed follows it too (6 Dec 2026: an octaves texture left in the Detailed form from an older fill still gave Maddie two notes
+   at once on ✦ Generate fill). With Single notes, a double-stop texture or technique in the form (or the one an influence brings)
+   is played as a single line, and the form is set to show that. Picking one yourself in Detailed switches Notes at once to
+   As the genre plays, so what you chose is what you hear. */
+const SF_DS=(MR&&MR.stacked)||{tech:[],texture:[]};
+function mfStacksCfg(s){if(sfStacks()!=='single')return s;const out={...s},p=MC.profiles.find(x=>x.id===out.artist)||{},tx=$('mfTexture'),te=$('mfTechnique');let was='';
+ if(SF_DS.tech.includes(out.tech)){was=(MC.techniques.find(t=>t.id===out.tech)||{}).name||out.tech;out.tech='voice';if(te&&te.value!=='voice')mfSetTechnique('voice')}
+ if(SF_DS.texture.includes(out.texture)){was=was||((MC.textures.find(t=>t[0]===out.texture)||[])[1]||out.texture);out.texture='single';if(tx&&[...tx.options].some(o=>o.value==='single'))tx.value='single'}
+ else if(out.texture==='auto'&&SF_DS.texture.includes(p.texture))out.texture='single';
+ if(was&&$('tsGenerateStatus'))setTimeout(()=>{const st=$('tsGenerateStatus');if(st)st.textContent='Notes at once is Single notes, so '+String(was).toLowerCase()+' is played as a single line. Choose As the genre plays (beside Randomize all) to hear notes together.'},0);
+ return out}
+function mfStacksChosen(){if(sfStacks()==='genre')return;SF.stacks='genre';sfSave();mfSyncStacks();try{sfRender()}catch(x){}const st=$('tsGenerateStatus');if(st)st.textContent='Notes at once is now As the genre plays, so the notes you chose to play together are heard.'}
+document.addEventListener('change',e=>{const t=e.target;if(t&&(t.id==='mfTexture'&&SF_DS.texture.includes(t.value)||t.id==='mfTechnique'&&SF_DS.tech.includes(t.value)))mfStacksChosen()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#tsTechniques [data-tech],#tsStyles [data-tech]');if(b&&SF_DS.tech.includes(b.dataset.tech))mfStacksChosen()});
+/* Tap my chords on the fretboard (6 Dec 2026, Maddie: tap where the fill starts, like the live fretboard: one note, two, three or a
+   whole chord; then tap where it ends). Start is Chord A and End is Chord B in Detailed, as your own grip; Detailed shows the same. */
+let sfSide='From';const sfDraft={From:null,To:null},SF_FRETS=15,SF_NONE=()=>[null,null,null,null,null,null];
+function sfFretsOf(side){if(sfDraft[side])return sfDraft[side].slice();try{const c=getTsChord(side);return validFillEndpoint(c)?c.frets.slice():SF_NONE()}catch(e){return SF_NONE()}}
+function sfKeyNow(){try{if(SF.key!=='auto'){const [k,m]=SF.key.split('|');return {key:+k,mode:m}}return tsKeyInfo()}catch(e){return {key:0,mode:'major'}}}
+function sfPc(pc){const k=sfKeyNow();try{return MR.spellIn(mod(pc),k.key,k.mode)}catch(e){return roots[mod(pc)]}}
+function sfNameGrip(frets){const ns=frets.map((f,s)=>f==null?null:{s,f,m:T[s]+f}).filter(Boolean).sort((a,b)=>a.m-b.m);if(!ns.length)return null;
+ const pcs=[...new Set(ns.map(n=>mod(n.m)))],low=mod(ns[0].m),names=[...new Set(ns.map(n=>sfPc(n.m)))];
+ if(ns.length===1)return {r:low,q:'maj',label:sfPc(ns[0].m)};
+ let best=null;if(pcs.length>=3)for(const [q] of qPairs)for(const r of pcs){const set=new Set((C.CHORDS[q]||[]).map(d=>mod(r+C.DEG[d])));if(set.size!==pcs.length||!pcs.every(p=>set.has(p)))continue;
+  const sc=(r===low?2:0)-set.size*.1-(C.BASIC_Q&&!C.BASIC_Q.has(q)?.5:0);if(!best||sc>best.sc)best={r,q,sc}}
+ if(best)return {r:best.r,q:best.q,label:chord(best.r,best.q)+(best.r!==low?'/'+sfPc(low):'')};
+ return {r:low,q:'maj',label:names.join(' + ')}}
+function sfWriteSide(side,frets,label){if(!frets.some(f=>f!=null)){sfDraft[side]=frets.slice();return}sfDraft[side]=null;const n=sfNameGrip(frets);
+ mfLoadEndpoint(side,{r:n.r,q:n.q,frets:frets.slice(),custom:true,label:label||n.label});SF.wrote='';sfSave();mfSig='';try{mfPersist()}catch(e){}try{mfUpdateTargets()}catch(e){}}
+function sfTap(s,f){const fr=sfFretsOf(sfSide),on=fr[s]!==f;fr[s]=on?f:null;if(on)try{audition([{s,f,m:T[s]+f}])}catch(e){}sfWriteSide(sfSide,fr);sfPickRender();sfMineLine()}
+function sfSideName(side){if(sfDraft[side])return 'nothing yet';try{const c=getTsChord(side),ns=c.frets.map((f,s)=>f==null?null:T[s]+f).filter(x=>x!=null).sort((a,b)=>a-b),nm=tsName(c),list=[...new Set(ns.map(m=>sfPc(m)))].join(' ');return nm.replace(/ \+ /g,' ')===list||ns.length===1?nm:nm+' ('+list+')'}catch(e){return ''}}
+function sfMineLine(){const l=$('sfMineLine');if(!l)return;let ki=null;try{ki=SF.key==='auto'?tsKeyInfo():null}catch(e){}const [k,m]=SF.key==='auto'?[ki&&ki.key,ki&&ki.mode]:SF.key.split('|');
+ l.textContent=(sfDraft.From||sfDraft.To?'Tap the fretboard for the '+(sfDraft.From?'start':'end')+'.':sfSideName('From')+' → '+sfSideName('To')+(k!=null&&m?' · '+roots[+k]+' '+m:'')+'. Every genre plays its fill between them.')}
+function sfPickRender(){const box=$('sfPick');if(!box)return;box.replaceChildren();const A=sfFretsOf('From'),B=sfFretsOf('To');
+ const tabs=sfEl('div','segmented sfSeg sfPickSide');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Which end you are tapping');
+ for(const [side,t] of [['From','1 · Where it starts'],['To','2 · Where it ends']]){const b=sfEl('button',sfSide===side?'on':'',t);b.type='button';b.dataset.side=side;b.setAttribute('aria-pressed',String(sfSide===side));b.addEventListener('click',()=>{sfSide=side;sfPickRender()});tabs.append(b)}
+ const help=sfEl('p','micro sfPickHelp',sfSide==='From'?'Tap where the fill starts: one note, two, three or a whole chord. Tap a note again to take it off.':'Now tap where it ends. Then ✦ Connect them, or tap a genre.');
+ const shell=sfEl('div','neckShell sfNeck'),grid=sfEl('div','neckGrid');grid.style.setProperty('--frets',SF_FRETS+1);grid.append(sfEl('div','neckHead',''));
+ for(let f=0;f<=SF_FRETS;f++)grid.append(sfEl('div','neckHead',f===0?'open':String(f)));
+ for(let s=5;s>=0;s--){grid.append(sfEl('div','neckString',STR[s]));for(let f=0;f<=SF_FRETS;f++){const cell=sfEl('div','neckCell'+(f===0?' rootLine':''));cell.style.setProperty('--sw',(2.6-s*.36).toFixed(2)+'px');
+  const a=A[s]===f,b=B[s]===f,name=sfPc(T[s]+f),other=sfSide==='From'?b&&!a:a&&!b;
+  const btn=sfEl('button','sfFret'+(a||b?' dot':'')+(a?' sfA':'')+(b?' sfB':'')+(other?' sfOther':''),a||b?name:'');btn.type='button';btn.dataset.s=s;btn.dataset.f=f;
+  btn.setAttribute('aria-label',STR[s]+' string, '+(f?'fret '+f:'open')+', '+name+(a?', start':'')+(b?', end':''));btn.title=btn.getAttribute('aria-label');btn.addEventListener('click',()=>sfTap(s,f));cell.append(btn);grid.append(cell)}}
+ grid.append(sfEl('div'));for(let f=0;f<=SF_FRETS;f++)grid.append(sfEl('div','neckInlay',[3,5,7,9,15].includes(f)?'●':f===12?'●●':''));shell.append(grid);
+ const read=sfEl('p','sfPickRead');const ka=sfEl('span','sfKeyDot sfA'),kb=sfEl('span','sfKeyDot sfB');const ra=sfEl('span',null,'Start: '+sfSideName('From')),rb=sfEl('span',null,'End: '+sfSideName('To'));read.append(ka,ra,kb,rb);
+ const acts=sfEl('div','sfPickActs'),act=(t,fn,cls)=>{const b=sfEl('button','btn'+(cls?' '+cls:''),t);b.type='button';b.addEventListener('click',fn);acts.append(b);return b};
+ if(sfSide==='From')act('Next: where it ends →',()=>{sfSide='To';sfPickRender()},'sfPickNext');else act('✦ Connect them',()=>sfMake(true),'sfPickGo');
+ act('⇄ Swap',()=>{const a=sfDraft.From?null:getTsChord('From'),b=sfDraft.To?null:getTsChord('To'),fa=sfFretsOf('From'),fb=sfFretsOf('To');sfWriteSide('From',fb,b?tsName(b):'');sfWriteSide('To',fa,a?tsName(a):'');sfPickRender();sfMineLine()},'text');
+ act('Clear '+(sfSide==='From'?'start':'end'),()=>{sfWriteSide(sfSide,SF_NONE());sfPickRender();sfMineLine()},'text');
+ box.append(tabs,help,shell,read,acts);
+ const used=[...A,...B].filter(f=>f!=null&&f>0);if(used.length&&shell.scrollWidth>shell.clientWidth+4){const cell=grid.children[1+Math.max(0,Math.min(...used)-2)];if(cell)shell.scrollLeft=Math.max(0,cell.offsetLeft-40)}}
 function sfGenre(id){const G=MR.genres||[];return G.find(g=>g.id===id)||null}
 function sfPalName(id){return ((MC.palettes.find(x=>x[0]===id)||[,id])[1])}
 function sfEl(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
@@ -86,16 +146,21 @@ function sfRender(){
   for(const [v,t,tip] of items){const b=sfEl('button',v===val?'on':'',t);b.type='button';b.dataset.v=v;b.title=tip;b.setAttribute('aria-pressed',String(v===val));b.addEventListener('click',()=>fn(v));sg.append(b)}w.append(sg);return w};
  const op=sfEl('label','mfOpenQuick sfOpen');const cb=document.createElement('input');cb.type='checkbox';cb.id='sfOpenPos';cb.checked=!!SF.open;const sp=sfEl('span');sp.append(sfEl('b',null,'Open position'),sfEl('small',null,'open chords, frets 0–4, open strings ring'));op.append(cb,sp);
  cb.addEventListener('change',()=>{SF.open=cb.checked;sfSave();sfMake()});
- obox.append(field('Key',ks),field('Scale',ss),
+ const chRow=segRow('Chords','sfChords',Object.entries(SF_CHORDS).map(([v,[t,tip]])=>[v,t,tip]),sfMine()?'mine':'new',v=>{if(v==='mine')sfBringMine();SF.chords=v;sfSave();sfRender();sfMake()});
+ chRow.classList.add('sfChordsRow');
+ if(sfMine()){const line=sfEl('p','micro sfMineLine');line.id='sfMineLine';const pk=sfEl('div','sfPick');pk.id='sfPick';chRow.append(line,pk)}
+ if(sfMine()){const o=ks.querySelector('option[value="auto"]');let ki=null;try{ki=tsKeyInfo()}catch(e){}if(o)o.textContent='Same as my chords'+(ki?' ('+roots[ki.key]+' '+ki.mode+')':'')}
+ obox.append(chRow,field('Key',ks),field('Scale',ss),
   segRow('How hard','sfLevel',Object.entries(SF_LEVELS).map(([v,[t,tip]])=>[v,t,tip]),SF.level,v=>{SF.level=v;sfSave();sfRender();sfMake()}),
   segRow('How long','sfLength',Object.entries(SF_LEN).map(([v,[t,tip]])=>[v,t,tip]),SF.length,v=>{SF.length=v;sfSave();sfRender();sfMake()}),
   segRow('Notes at once','sfStacks',Object.entries(SF_STACKS).map(([v,[t,tip]])=>[v,t,tip]),sfStacks(),v=>{SF.stacks=v;sfSave();sfRender();mfSyncStacks();sfMake()}),op);
+ if(sfMine()){sfMineLine();sfPickRender()}
  if(!sfLast)sfStoryEmpty();
 }
 function sfStoryEmpty(){const st=$('sfStory');if(!st)return;st.replaceChildren();const G=sfGenre(SF.genre);st.append(sfEl('p','sfHint',SF.genre==='surprise'?'Press ✦ New fill for a fill in any genre.':G?'Press ✦ New fill for a '+G.name.toLowerCase()+' fill: '+G.why+'.':'Tap a genre to hear a fill.'))}
 function sfSetView(v,save){sfView=v==='detailed'?'detailed':'simple';const tl=$('transLab');if(!tl)return;tl.classList.toggle('sfSimple',sfView==='simple');
  document.querySelectorAll('#sfViewBar [data-sf-view]').forEach(b=>{const on=b.dataset.sfView===sfView;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
- if(sfCallout)sfCallout.el.innerHTML=sfView==='simple'?'<b>How to use it</b><ol><li>Tap a genre.</li><li>▶ Play it, then ✦ New fill for another.</li><li>Pick a key, scale or length if you want.</li><li>Detailed shows every setting behind it.</li></ol>':sfCallout.detailed;
+ if(sfCallout)sfCallout.el.innerHTML=sfView==='simple'?'<b>How to use it</b><ol><li>Tap a genre.</li><li>▶ Play it, then ✦ New fill for another.</li><li>Pick a key, scale or length if you want.</li><li>My chords: tap where it starts and where it ends.</li><li>Detailed shows every setting behind it.</li></ol>':sfCallout.detailed;
  if(save)try{localStorage.setItem(SF_VIEW,sfView)}catch(e){}}
 
 async function sfMake(play){
@@ -104,7 +169,12 @@ async function sfMake(play){
  if(btn){btn.disabled=true;btn.setAttribute('aria-busy','true')}sfSay('Writing a '+genre.name.toLowerCase()+' fill…');
  try{
   const chords=qPairs.filter(([q])=>!C.BASIC_Q||C.BASIC_Q.has(q)).map(([q])=>({q,label:C.LABELS[q],intervals:C.CHORDS[q].map(d=>mod(C.DEG[d]))}));
-  const [kp,km]=SF.key==='auto'?[null,null]:SF.key.split('|');
+  const mine=sfMine();let ends=null,kiMine=null;
+  if(mine)sfBringMine();
+  if(mine&&(sfDraft.From||sfDraft.To)){sfLast=null;sfStoryEmpty();sfSay('Tap at least one note for the '+(sfDraft.From?'start':'end')+' on the fretboard first.');return}
+  if(mine){const A=getTsChord('From'),B=getTsChord('To');if(!validFillEndpoint(A)||!validFillEndpoint(B)){sfLast=null;sfStoryEmpty();sfSay('Set Chord A and Chord B in Detailed first (a grip, a chord or even one note), or pick New each time.');return}
+   ends={from:mfEndpoint(A),to:mfEndpoint(B)};if(SF.key==='auto')kiMine=tsKeyInfo()}
+  const [kp,km]=kiMine?[kiMine.key,kiMine.mode]:SF.key==='auto'?[null,null]:SF.key.split('|');
   const len=(SF_LEN[SF.length]||SF_LEN.medium)[2],level=SF_LEVELS[SF.level]?SF.level:'medium';
   // the genre's rhythms, techniques and touch stay whatever the level; the level sets tempo, reach, colour and note count
   const levelOver={rhythm:undefined,tech:undefined,art:undefined,palette:undefined,...(level==='easy'?{}:{texture:undefined}),count:len.count,bars:len.bars,...(SF.open?{position:4}:{})};
@@ -114,25 +184,27 @@ async function sfMake(play){
   for(let a=0;a<40;a++){
    if(a%3===0)await new Promise(r=>setTimeout(r,0));
    const styleDef=pool[Math.floor(Math.random()*pool.length)];
-   let cand=null;try{cand=MR.drawMusical({stacks:sfStacks(),level,levelOver,styleDef,key:kp==null?null:+kp,keyMode:km||null,keysOver,palette:SF.scale==='genre'?null:SF.scale,open:SF.open?'feature':null,seed:Math.floor(Math.random()*4294967295)+1,chords,grips:mfGrips,getShapes:(r,q)=>sfShapes(r,q,SF.open)})}catch(e){cand=null}
+   let cand=null;try{cand=MR.drawMusical({ends,stacks:sfStacks(),level,levelOver,styleDef,key:kp==null?null:+kp,keyMode:km||null,keysOver,palette:SF.scale==='genre'?null:SF.scale,open:SF.open?'feature':null,seed:Math.floor(Math.random()*4294967295)+1,chords,grips:mfGrips,getShapes:(r,q)=>sfShapes(r,q,SF.open)})}catch(e){cand=null}
    if(!cand)continue;
    Object.assign(cand.settings,{scaleRoot:'key',scaleNotes:'strict'},SF.open?{open:'feature',minFret:0,maxFret:4}:{});
+   const exact=mine?{exactEnds:true}:{};
    // a scale you chose holds to the last note: land on any note of B in it when the genre's landing note is outside it
    if(SF.scale!=='genre'&&MC.scaleSteps[SF.scale]&&/^iv:/.test(String(cand.settings.target))){const sp=new Set(MC.scaleSteps[SF.scale].map(d=>mod(cand.key+d)));if(!sp.has(mod(cand.to.r+(+String(cand.settings.target).slice(3)))))cand.settings.target='any'}
-   const config={...cand.settings,from:mfEndpoint(cand.from),to:mfEndpoint(cand.to),key:cand.key,keyMode:cand.keyMode,tuning:T.slice(),seed:cand.seed,variants:12};
+   const config={...cand.settings,...exact,from:mfEndpoint(cand.from),to:mfEndpoint(cand.to),key:cand.key,keyMode:cand.keyMode,tuning:T.slice(),seed:cand.seed,variants:12};
    const composed=MC.compose({...config,target:String(config.target).replace('col:','iv:')});
    if(composed.variants.length){chosen=cand;result=composed;break}
   }
   if(!chosen&&SF.open&&kp!=null&&!(km==='minor'?[9,4,2]:[0,7,2,9,4]).includes(+kp)){sfLast=null;sfStoryEmpty();sfSay('Open position needs a key with open chords: C, G, D, A or E major, or A, E or D minor.');return}
+  if(!chosen&&mine){sfLast=null;sfStoryEmpty();sfSay('No '+genre.name.toLowerCase()+' fill fits between '+tsName(getTsChord('From'))+' and '+tsName(getTsChord('To'))+(SF.open?' in open position. Try turning Open position off.':' this time. Press ✦ New fill again, or try another genre or scale.'));return}
   if(!chosen){sfLast=null;sfStoryEmpty();sfSay(SF.open?'No open-position '+genre.name.toLowerCase()+' fill fits these settings. Try another key, or turn Open position off.':'No '+genre.name.toLowerCase()+' fill fits these settings this time. Press ✦ New fill again, or try another key or scale.');return}
   triMode=false;try{localStorage.setItem('guitarlab-ts-grips','all')}catch(e){}
-  sfLoad('From',chosen.from);sfLoad('To',chosen.to);$('tsKey').value=chosen.keyValue;mfSeed=chosen.seed;
+  if(!mine)sfKeepMine();if(!mine){sfLoad('From',chosen.from);sfLoad('To',chosen.to)}if(!mine)$('tsKey').value=chosen.keyValue;if(!mine){SF.wrote=sfChordSig();sfSave()}mfSeed=chosen.seed;
   const settings=chosen.settings,keyLaunch=String(settings.launch).startsWith('key:');$('tsStartDeg').value=keyLaunch?settings.launch.slice(4):'auto';
   mfApply({...settings,launch:keyLaunch?'key':settings.launch,bpm:chosen.bpm});$('mfPreset').value='';mfSig='';
   {const c0=chosen,dia=c0.keyMode==='minor'?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],sig=v=>sfSignature(genre.id,v.events,c0.key,c0.keyMode,dia);result.variants.forEach((v,i)=>{v._sig=sig(v);v._i=i});result.variants.sort((a,b)=>b._sig-a._sig||a._i-b._i)}
   result.variants.forEach(v=>{v.summary.randomLevel=level;v.summary.genreTag=genre.name+' · '+SF_LEVELS[level][0]});generateMusicalPhrase(1,result,true);
   sfLast={genre,chosen,surprise:SF.genre==='surprise'};sfStory();
-  sfSay('Another idea → under the tab gives more over these chords. ✦ New fill starts somewhere new.');
+  sfSay(mine?'Another idea → under the tab gives more. ✦ New fill writes a new one between your chords.':'Another idea → under the tab gives more over these chords. ✦ New fill starts somewhere new.');
   if(play)setTimeout(()=>$('tsPlay')?.click(),60);
  }catch(e){console.error('Simple fill:',e);sfSay('That fill could not be finished. Press ✦ New fill to try again.')}
  finally{sfBusy=false;if(btn){btn.disabled=false;btn.removeAttribute('aria-busy')}}
