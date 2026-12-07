@@ -66,3 +66,36 @@ Saved browser data belongs to each browser and origin. Code publication cannot
 retrieve data from a separate phone or browser. Use a full ZIP from that device,
 then Restore backup on the destination. Personal backup bytes belong in private
 storage and must never be committed to this public repository.
+
+## Shared workspace handoff status · 7 December 2026
+
+The Codex branch `harmonizer/development` contains the writing-studio merge and
+the existing `harm/MELODY_HARMONIZER_PLAN.md`. Its local Git history retains both
+parents. The original writing-source commit is
+`7ccec663ddd620da9e484bcf5df429d0ee959000`, with verified runtime tree
+`6ed6d90f70d8678cc3698bdf87de18cce5e6674a`. Do not import that source twice.
+
+The matching shared writing source is available on
+`merge/chatgpt-writing-studio`, in draft PR 1:
+https://github.com/gabeee0917/cheese/pull/1.
+The production main branch and GitHub Pages still need the required native
+checks before merging. Chromium is unavailable here; the final managed-browser
+startup helper was also unavailable. Fetch current main and inspect this
+existing PR rather than creating a duplicate import or replacing other work.
+
+The existing ChatGPT Site was successfully published as version 42, using the
+combined portable build. The existing standalone item is also version 42.
+The tested HTML has SHA-256
+`f272ee38ea5d2824bd7dcb87fdeb3c7308e5614c4eb0808e54ba675f462aaede`.
+Its publication mirror records source provenance in `SHARED_SOURCE.json`.
+
+A private handoff package retains the unpublished local Git bundle, portable
+app and available browser-data backup. Personal bytes stay outside this public
+repository. The actual full backup was imported twice in memory against an
+existing conflicting take and a destination-only take: both existing takes
+survived, and the second import added nothing. The original backup was unchanged.
+This verification did not edit personal compositions or live browser storage.
+
+The older chat update task remains paused. The existing Codex Melody harmonizer
+update task is active; keep its established priority and the harmonizer plan.
+Continue future work from this shared source and retain all saved-data safeguards.
