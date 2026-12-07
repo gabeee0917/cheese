@@ -199,6 +199,9 @@ Use bare scale degrees in player-facing text and explain choices plainly.
 - [Research, source-to-rule rationale and reproduction](research/2026-12-08-harmonic-rhythm.md)
   and the saved engine report make the comparisons reviewable. H1 has a verified
   mechanical baseline; its listening and player-facing examples remain open.
+- Review: [draft PR 2](https://github.com/gabeee0917/cheese/pull/2) on
+  `harmonizer/development`. Reuse this review while it remains open; the source
+  change is not a production publication.
 
 **Next:** audition the source-checked phrase comparisons, add undoable familiar
 example loading in existing controls, and use the findings to improve actual
