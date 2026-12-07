@@ -1,0 +1,180 @@
+# Melody harmonizer development
+
+Started: 7 December 2026. This is the ongoing focus until the user changes it.
+Editing source: `gabeee0917/cheese`. Read root `AGENTS.md`, `CHANGELOG.md`, and
+`MAINTENANCE.md` when present before every round.
+
+## Required musical method
+
+Use real, recognizable melodies as the primary examples for deciding whether
+the harmonizer works. Keep the melody fixed, give it several different harmonic
+settings, compare the results, identify the weakness, and improve the reusable
+engine. A separate set of artificial edge cases can supplement these examples.
+
+1. Choose an identifiable score edition or recording and verify the excerpt's
+   pitches, rhythm, pickup, rests, ties, accents and phrase boundaries. Record
+   title, source URL, edition or performance, and measures or timestamps. A song
+   title attached to a remembered transcription does not establish accuracy.
+2. Import the same melody for all settings. Preserve its pitches and timing.
+   Keep tempo, sound, level and initial chord-change grid consistent so the
+   effect of harmony can be compared. Test accompaniment changes separately.
+3. Compare a straightforward reference setting with several contrasting moods.
+   First listen to complete phrases, then inspect individual chord choices and
+   joins. A chord containing the melody note is only a candidate, not a result.
+4. Improve a general rule, then check at least two contrasting familiar melodies
+   and a previous regression case. No per-song patches or stored handpicked
+   progressions masquerading as an engine that works on any melody.
+5. Record which comparisons were heard through playback, which were rendered,
+   and which were checked mechanically. Do not claim a listening evaluation
+   when no audio-capable tool was available. Retain unresolved musical questions
+   for the next round instead of marking the work complete.
+
+Do not change a melody's major thirds into minor thirds to obtain a sad version
+and call it reharmonization. Transposition is a separate, explicit action, held
+constant across a comparison. Let the player retain deliberate dissonance and
+non-chord tones when the surrounding line supports them.
+
+## Comparison targets
+
+These are design hypotheses for auditioning, not universal emotional properties
+of chords. The whole phrase and the listener decide whether the target works.
+
+| Target | Compare | Listen and inspect for |
+| --- | --- | --- |
+| Warm / settled | Clear tonal support, restrained chord changes and smooth bass | Melody remains clear; phrase endings feel intentional |
+| Wistful | Compatible minor-function substitutes, mixture and descending inner lines | Bittersweet colour without rewriting the melody or inserting arbitrary clashes |
+| Dark / tense | Delayed resolution, compatible chromatic approaches, lower voicings | A directed build in tension with a purposeful arrival or open end |
+| Floating / open | Pedal bass, suspended or added-note harmony, compatible modal colours | Space and continuity without repeated unresolved collisions |
+| Gospel / soulful | Compatible passing chords, plagal movement and moving inner voices | Connected phrase shapes rather than a dense chord on every note |
+| Jazz colours | Guide tones, extensions, functional and nonfunctional routes | Purposeful voice movement, phrasing and contrast, with audible melody |
+
+An unsupported mood request should yield the closest viable settings and an
+honest explanation of the constraint. Adding more chords or extensions does not
+by itself establish greater musicality or a different mood.
+
+## Familiar melody bank
+
+The following are starting candidates. Their note and rhythm transcriptions
+still need verification before becoming benchmark fixtures. Record the exact
+edition: traditional tunes and later arrangements can differ. Include only
+reusable material in the public repo; keep authorized private examples private.
+
+| Candidate | Source starting point | Main questions |
+| --- | --- | --- |
+| Jingle Bells | [Library of Congress: The one horse open sleigh, 1857](https://www.loc.gov/item/2023812429/) | Repeated notes, repeated phrases, cadence and contrasting moods; check the historical melody against the chosen familiar version |
+| Amazing Grace / New Britain | [Library of Congress collection](https://www.loc.gov/collections/amazing-grace/) | Pickup, triple metre, held notes, spacious harmonic rhythm and different bass lines |
+| Ode to Joy | [Beethoven-Haus work catalogue](https://www.beethoven.de/) | Sequential phrases and a phrase stopping on 2 before a later home arrival; select the precise score passage |
+| Further folk and modal tunes | Select an archival score or identifiable performance | Dorian or Mixolydian material, drone versus functional support, and phrases that remain open |
+| Familiar pop and jazz songs | Verify a legitimate score or identifiable artist recording for each excerpt | Syncopation, chromatic melody notes, existing harmonic identity and richer substitutions |
+
+For contemporary repertoire, record title/source and concise analysis without
+copying complete licensed arrangements into the repository. Do not limit the
+research indefinitely to simple children's tunes: broaden phrase types,
+repertoire and styles as the bank develops.
+
+Each verified fixture should record: stable ID, title, source and excerpt,
+verification date, reusable-material status, key, metre, tempo, exact melody
+events, pickup, phrase boundaries, and any documented simplification. A fixture
+must be loadable in the real harmonizer. Reference chord choices are examples,
+not the only answers the engine may generate.
+
+## Research register
+
+Source pages below were opened on 7 December 2026. The implementation column
+states proposed applications, not claims that the source guarantees a mood.
+Archive links in the melody bank are research starting points; their complete
+scores have not yet been inspected in this round.
+
+| Source | Supported musical idea | Proposed implementation and check |
+| --- | --- | --- |
+| [Randy Felts / Berklee Press, Chord Substitution and Reharmonization](https://online.berklee.edu/takenote/reharmonization-simple-substitution/) | Chords can substitute within harmonic-function families | Compare compatible substitutes across a phrase; preserve melody and phrase direction while offering a different colour |
+| [Paul Schmeling / Berklee, Reharmonization with Constant Structure Chords](https://college.berklee.edu/bt/131/reharmonizing.html) | Chords of the same quality can create series that mix functional and nonfunctional sounds | Audit existing planing routes with melody compatibility and a purposeful join; when a route requires changing the melody, reject it for the fixed-melody comparison |
+| [Robert Hutchinson, Introduction to Non-Chord Tones](https://musictheory.pugetsound.edu/mt21c/NonChordTonesIntroduction.html) | Approach, departure, metre and duration distinguish embellishing notes | Audit passing notes, neighbours, suspensions and leaning notes in context; do not demand a separate supporting chord for every passing note |
+
+Add a source-to-rule note for every musical engine change: precise reference,
+technique shown there, implemented interpretation, melody cases and observed
+result. Verify song-specific claims already in comments before expanding them.
+Use classical voice-leading conventions in their stylistic context; do not
+apply them indiscriminately to every folk, pop or jazz setting.
+
+## Existing capabilities to deepen
+
+The initial source inspection found:
+
+- `harm/harmony.js`: chord pools, substitutions, inversions and moving bass,
+  mixture, line cliches, same-note chord alternatives, phrase endings, sequences,
+  non-chord handling, and held notes over changing harmony.
+- `harm/arrange.js`: guitar shapes for each melody note, multiple voice positions,
+  full chords, triads, shells, dyads, bass plus melody, quartal textures and
+  transition scoring.
+- `harm/editor.js`, `harm/legacy-patch.js`, `harm/keyfind.js`: editing, undo,
+  note placement and key handling.
+- `harm/play.js`, `harm/backing.js`, `harm/hline.js`: playback, accompaniment
+  and additional harmony voices.
+- `hz1.js` through `hz25.js`: existing browser checks, including an Ode to Joy
+  phrase in `hz20.js`. Its source verification is still required for the new
+  bank. Its check of home/5 endpoints alone does not assess the whole setting.
+
+Do not duplicate these tools. Establish their musical baseline and improve
+selection, phrasing, explanations and comparison controls where the examples
+show a weakness.
+
+## Roadmap
+
+| Stage | Deliverable | Completion evidence |
+| --- | --- | --- |
+| H1: familiar-song baseline | Verify at least three contrasting familiar excerpts; load them through the actual harmonizer and record several settings per excerpt | Sources and event data checked; full-phrase comparisons; defects and next priorities written down |
+| H2: phrase and harmonic rhythm | Improve when harmony holds or changes; retain meaningful non-chord tones and phrase endings | Recognizable phrases retain timing and direction across sparse and busier settings |
+| H3: mood choices | Make moods change compatible chord selection and phrase routes meaningfully | Same melodies support audibly different settings; explanations describe actual notes and motion |
+| H4: connected voices | Refine bass and inner lines, guide tones, common tones and inversion choice | Complete phrases connect smoothly and remain playable on guitar |
+| H5: broader harmony | Deepen mixture, secondary dominants, diminished approaches, tritone/backdoor routes, pedal, planing and modal harmony as examples justify them | Several viable approaches generalize across new melodies without unexplained clashes |
+| H6: playable arrangements | Refine shells, spread triads, added-note chords, countermelodies, fingerpicking and sparse accompaniment | The melody remains audible and accurate; string choices and hand movement are feasible |
+| H7: comparing and retaining | Clear local A/B playback, chord/phrase locks, meaningful alternatives and retained versions | The player can compare, select and continue a setting with saved work preserved |
+
+Stages may overlap and be revisited. Expand coverage gradually; do not claim to
+have exhausted every harmonization or that every melody supports every mood.
+
+## Development and release loop
+
+The daily Codex task is active for mornings around 8 a.m. Pacific/Auckland,
+starting 8 December 2026. The previous riff-development task stays paused.
+One run should produce a focused, reviewable improvement or a precise recorded
+blocker. Resume unfinished work before beginning another release.
+
+Use `harmonizer/development` while it is unmerged. Fetch/rebase current shared
+work before edits and before publishing; preserve other contributors' changes.
+Claude tests and merges review branches. Leave the migration branch
+`merge/chatgpt-writing-studio` to that separate review. A pushed feature branch
+is not a live website release.
+
+For software changes, build with the shared build script, run relevant harmony
+checks and required `ds1.js` data safety, and check 390/1440 widths when the UI
+changes. Record missing browser capabilities in the commit and report; never
+claim an unavailable check passed. No personal saves or recordings in fixtures.
+Keep existing storage keys, format compatibility, undo and full backups intact.
+Root `index.html` is committed only by the existing build workflow.
+
+The round record should state: melody sources, exact unchanged excerpts, target
+moods and compared settings, what was heard versus checked mechanically, defect,
+general rule changed, relevant checks, commit/PR, release status and next step.
+Use bare scale degrees in player-facing text and explain choices plainly.
+
+## Progress
+
+### 7 December 2026: setup and source audit
+
+- Confirmed v100 on shared `main` and the existing unmerged writing-studio
+  migration branch. Recovered a fresh checkout from the source repository.
+- Inspected the harmony/arrangement sources and existing phrase tests.
+- Opened the three instructional sources above and separated supported musical
+  techniques from proposed mood targets.
+- Created the daily harmonizer task with familiar-melody comparisons as the
+  primary working method.
+- Wrote this plan. No harmony-engine change, verified melody transcription,
+  audio comparison or new live release is claimed for this setup round.
+- `git diff --check` passed. The required `node ds1.js` could not start its
+  browser because the Playwright Chromium executable is unavailable; the
+  documentation branch records this limit for review.
+
+**Next:** complete H1 with verified source excerpts and baseline comparisons,
+then fix the highest-impact weakness that appears across contrasting melodies.
