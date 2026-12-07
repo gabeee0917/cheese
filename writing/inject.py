@@ -20,8 +20,13 @@ page = (ROOT / 'current.html').read_text(encoding='utf-8')
 source = read('index.html')
 source = re.sub(r'<link rel="stylesheet" href="([^"]+)">',
                 lambda m: '<style data-source="' + m[1] + '">' + read(m[1]) + '</style>', source)
+# The writing frame is same-origin with the shared page, so the two biggest assets (the guitar samples and the
+# embedded training tools, both copies of what the shared page already carries) come from the parent instead of
+# being embedded twice. This keeps the page under the 16 MB limit of the claude.ai copy (Claude, 7 Dec 2026).
+SHARED = {'assets/legacy-10.js': 'window.GL_BAND=window.parent&&window.parent!==window&&window.parent.GL_BAND;',
+          'assets/embedded-tools.js': 'window.GL_APP_SRC=Object.assign({},window.parent&&window.parent!==window&&window.parent.GL_APP_SRC);'}
 source = re.sub(r'<script src="([^"]+)"></script>',
-                lambda m: script(m[1], read(m[1])), source)
+                lambda m: script(m[1], SHARED.get(m[1]) or read(m[1])), source)
 # Each embedded training tool shares the writing frame storage, rather than its
 # parent edition's browser storage. App data stays in the full backup.
 nested = """if(window.GuitarLabWritingChild&&window.GL_APP_SRC){
@@ -58,6 +63,8 @@ restore = """async function prepareImport(file){
   showConfirm('Merge this full backup?',plan.collections+' saved collections have additions. Different work sharing an ID becomes an imported copy. Existing preferences stay selected. Both editions are included in future full backups.',()=>{
    try{
     W.GuitarLabSharedData.commit(localStorage,plan);
+    /* the Skill map saves what it holds in memory when the page reloads: hand it the restored records too (Claude, 7 Dec 2026) */
+    try{const m=plan.writes.find(r=>r.key==='guitarlab-mastery-v1');if(m&&W.GuitarLabMastery&&W.GuitarLabMastery.merge)W.GuitarLabMastery.merge(JSON.parse(m.next));}catch(e){}
     toast('Saved work merged. Reloading the shared lab…');
     Promise.resolve(W.glRestorePending&&W.glRestorePending()).then(()=>setTimeout(()=>location.reload(),500)).catch(e=>toast('Saved work was merged. '+e.message));
    }catch(e){toast(e.message||'The backup could not be saved.');}

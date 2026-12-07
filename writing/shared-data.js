@@ -99,6 +99,24 @@
     return data;
   }
 
+  function mergeMastery(a, b) {
+    if (!object(a)) return copy(b);
+    if (!object(b)) return copy(a);
+    const out = copy(a), time = r => Date.parse((r && r.updatedAt) || '1970-01-01T00:00:00Z') || 0;
+    out.records = object(out.records) ? out.records : {};
+    for (const [id, r] of Object.entries(object(b.records) ? b.records : {})) {
+      const old = out.records[id];
+      if (!old || time(r) > time(old)) out.records[id] = copy(r);
+    }
+    for (const field of ['custom', 'entries']) {
+      const list = Array.isArray(out[field]) ? out[field] : [], ids = new Set(list.map(x => x && x.id));
+      for (const x of Array.isArray(b[field]) ? b[field] : []) if (!ids.has(x && x.id)) { list.push(copy(x)); ids.add(x && x.id); }
+      out[field] = list;
+    }
+    for (const [k, v] of Object.entries(b)) if (!Object.hasOwn(out, k)) out[k] = copy(v);
+    return out;
+  }
+
   function mergeValue(key, local, incoming) {
     if (local == null || local === incoming) return incoming;
     try {
@@ -110,6 +128,8 @@
         out.alternates = merge(a.alternates || {}, b.alternates || {});
         return JSON.stringify(out);
       }
+      // Skill map records keep the latest update (as its own merge does); a fresh browser's default record must not hide the backup's (Claude, 7 Dec 2026).
+      if (key === 'guitarlab-mastery-v1') return JSON.stringify(mergeMastery(JSON.parse(local), JSON.parse(incoming)));
       return JSON.stringify(merge(JSON.parse(local), JSON.parse(incoming)));
     } catch (_) {
       return local;

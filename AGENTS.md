@@ -40,7 +40,7 @@ Guitar Lab is Maddie's guitar practice and songwriting site. Three of us work on
 7. **If you can't run the tests, say so in the commit message.** Claude's next round runs the full suite and fixes or flags anything that broke.
 
 ## Claude's daily rounds
-Claude works on the Riff Vault ideas three times a day (9:25am, 12:50pm and 7:55pm, New Zealand time). Each round:
+Claude works on Fills & connections (the Simple view, fills by genre) three times a day (times vary, New Zealand time); since 7 Dec 2026 ChatGPT works on the Melody harmonizer. Each Claude round:
 1. pulls first;
 2. builds and runs the full suite (`bash runall.sh`, about 25 minutes);
 3. publishes the private claude.ai copy of the site;
