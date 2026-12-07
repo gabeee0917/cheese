@@ -89,7 +89,11 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-07b',date:'7 Dec 2026',title:'Genre fills that do what they say',items:[
+s=s.replace(a,a+""" {v:'2026-12-07c',date:'7 Dec 2026',title:'Fills that flow from chord to chord',items:[
+  ['Lands where the next chord is','Fills and connections, Simple view: a genre fill now lands within a few frets of the top of the next chord shape, so the chord sounds like where the line arrived instead of an octave away.'],
+  ['Leaves from the first chord','The fill starts close to the top note of the chord before it, so the line grows out of that chord.'],
+  ['No back and forth','Lines no longer wobble between the same two notes (x y x y) unless the fill is a trill.']]},
+ {v:'2026-12-07b',date:'7 Dec 2026',title:'Genre fills that do what they say',items:[
   ['The technique it names is in it','Fills and connections, Simple view: when a fill is named for Slides, Hammer-ons and pull-offs or Bends, it now has one, in the best spot: a slide into a held or landing note, a hammer-on between quick notes, a bend up into the next step. Before, most fills named Slides had no slide.'],
   ['The scale it names holds its notes','A fill named for a scale now lands on a note of that scale, choosing another of the genre scales when the landing needs it (D Dorian instead of D minor pentatonic for a fill that lands on B over G).'],
   ['Passing notes named','Chromatic walk-ups and jazz passing notes outside the scale are now named in the line under the fill.']]},
