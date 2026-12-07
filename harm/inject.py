@@ -27,11 +27,12 @@ rep("aug:[null,3,2,1,1,null],add9:","aug:[null,3,2,1,1,null],mmaj7:[null,3,1,0,0
 rep("const DOMQ=new Set(['7','9','11','13','7b9','7#9','7sus4']);","const DOMQ=new Set(['7','9','11','13','7b9','7#9','7sus4','7#5']);")
 rep("const isMinQ=q=>['min','m6','m7','m9','m11','m13','madd9','m7b5','dim7'].includes(q);","const isMinQ=q=>['min','m6','m7','m9','m11','m13','madd9','m7b5','dim7','mmaj7'].includes(q);")
 eng=open(H+'arrange.js',encoding='utf-8').read()
+grid=open(H+'rhythm-grid.js',encoding='utf-8').read()
 css=open(H+'harm.css',encoding='utf-8').read()
 patch='\n'.join(open(H+f,encoding='utf-8').read() for f in ['legacy-patch.js','editor.js','tech.js','play.js','hline.js','ideas.js','vary.js','backing.js','hum.js','suggest.js','harmony.js','keyfind.js','songflow.js'])
 # 1 engine + css before the legacy harmony module
 anchor='<script data-source="assets/legacy-6.js">'
-rep(anchor,'<style data-source="assets/melody-harmonizer.css">\n'+css+'\n</style>\n<script data-source="assets/melody-arrange.js">\n'+eng+'\n</script>\n'+anchor)
+rep(anchor,'<style data-source="assets/melody-harmonizer.css">\n'+css+'\n</style>\n<script data-source="assets/melody-arrange.js">\n'+eng+'\n</script>\n<script data-source="assets/harmonic-grid.js">\n'+grid+'\n</script>\n'+anchor)
 # 2b melody editor: rests, ties, legato, short, accent + longer lines
 rep("function parseLine(txt){","function parseLineOld(txt){")
 rep("function hzAddSemi(semi){","function hzAddSemiOld(semi){")
@@ -89,10 +90,22 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-07b',date:'7 Dec 2026',title:'Genre fills that do what they say',items:[
+s=s.replace(a,a+""" {v:'2026-12-08-harmony-grid',date:'8 Dec 2026',title:'Harmony follows held and offbeat melodies',items:[
+  ['Chord changes keep their place','Melody harmonizer: Every 2 beats and Once per bar now begin a new chord slot on the first written note after a crossed boundary, even when a held note or rest skipped the exact beat. The melody keeps its pitches, timing and ties.'],
+  ['Let one note ring over new chords','To change harmony during a held note, use Let chords move under long notes. It makes tied pieces so the melody can keep ringing while you choose the chords underneath.']]},
+ {v:'2026-12-07c',date:'7 Dec 2026',title:'Fills that flow from chord to chord',items:[
+  ['Lands where the next chord is','Fills and connections, Simple view: a genre fill now lands within a few frets of the top of the next chord shape, so the chord sounds like where the line arrived instead of an octave away.'],
+  ['Leaves from the first chord','The fill starts close to the top note of the chord before it, so the line grows out of that chord.'],
+  ['No back and forth','Lines no longer wobble between the same two notes (x y x y) unless the fill is a trill.']]},
+ {v:'2026-12-07b',date:'7 Dec 2026',title:'Genre fills that do what they say',items:[
   ['The technique it names is in it','Fills and connections, Simple view: when a fill is named for Slides, Hammer-ons and pull-offs or Bends, it now has one, in the best spot: a slide into a held or landing note, a hammer-on between quick notes, a bend up into the next step. Before, most fills named Slides had no slide.'],
   ['The scale it names holds its notes','A fill named for a scale now lands on a note of that scale, choosing another of the genre scales when the landing needs it (D Dorian instead of D minor pentatonic for a fill that lands on B over G).'],
   ['Passing notes named','Chromatic walk-ups and jazz passing notes outside the scale are now named in the line under the fill.']]},
+ {v:'2026-12-07-shared-writing',date:'7 Dec 2026',title:'Your writing tools together',items:[
+  ['Writing studio','Open Writing studio from the sidebar, or Develop in writing studio beside an open Riff Vault creation. It includes the additional call and response, exact-fret landings, written harmony, second voices, textures, audio alignment and version workbench.'],
+  ['Keep the take you choose','Play developments alone or with the source. Keep in shared Vault makes an editable copy in the main collection. Pin a lick before asking for more routes to the same fret.'],
+  ['Move saved work safely','Settings, Keep a copy, Restore backup accepts full backups from either edition. Different riffs sharing an ID become imported copies. Full backups include both workspaces and any archived conflicting values.']
+  ]},
  {v:'2026-12-07a',date:'7 Dec 2026',title:'A chain that flows',items:[
   ['Lead into each part','Riff Vault, Turn into, Your chain: tick Lead into each part and the last beat or two of every part becomes a short run into the first note of the next one, the way the fill into the repeat leads back into your riff. Chord parts get the 5 chord or a bass walk instead. The arrow on a part shows it leads in.'],
   ['Your parts stay yours','Everything before the lead-in plays exactly as on its card. A part that starts after a rest keeps its breath. Untick it to hear every part as it was. Save as a new riff keeps the lead-ins.']]},

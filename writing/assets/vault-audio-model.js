@@ -1,0 +1,22 @@
+/* Review and save a recording-aligned copy of an existing written riff. */
+((root,make)=>{const api=make(typeof module==='object'&&module.exports?require('./riff-model.js'):root.GuitarLabRiffModel,typeof module==='object'&&module.exports?require('./vault-development-model.js'):root.GuitarLabVaultModel,typeof module==='object'&&module.exports?require('./vault-audio-alignment.js'):root.GuitarLabAudioAlignment);if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.GuitarLabVaultAudioModel=api;})(typeof window!=='undefined'?window:null,(M,V,G)=>{
+ 'use strict';const RATE=11025;
+ function checkFile(file){if(!file||!Number.isFinite(file.size)||file.size<=0)throw Error('Choose a non-empty audio file.');if(file.size>25*1024*1024)throw Error('Choose an audio file up to 25 MB. Trim longer recordings first.');return true;}
+ function project(analysis,{bpm=analysis.reference?.bpm||90,name='',grid=0,align='file',sourceName='',cropStart=0}={}){
+  const tempo=Number(bpm),unit=Number(grid);if(!Number.isInteger(tempo)||tempo<20||tempo>400||![0,.125,.25,.5,1/3,1].includes(unit)||!['file','first'].includes(align))throw Error('Choose 20–400 BPM, a supported grid and timing origin.');
+  const timed=G.retime(analysis),source=timed.reference,c=M.copy(source),origin=align==='first'?Math.min(...timed.notes.map(n=>n.start)):0,snap=t=>unit?Math.round(t/unit)*unit:t,beat=t=>snap((t-origin)*tempo/60);
+  const notes=timed.notes.map((n,i)=>({...M.copy(source.notes[i]),t:beat(n.start),d:source.notes[i].x.thumbSlap?source.notes[i].d:beat(n.end)-beat(n.start)}));
+  if(notes.some(n=>n.t<0||!Number.isFinite(n.d)||n.d<.01||n.d>64||n.t>65536))throw Error('That grid collapses a note or makes it too long. Choose a finer grid, keep recording timing, or adjust the anchors.');
+  // Kept ringing and overlapping voices are intentional. Only newly introduced
+  // written collisions on the same string are rejected; old overlaps are kept.
+  for(let i=0;i<notes.length;i++)for(let j=0;j<i;j++)if(notes[i].s===notes[j].s&&!notes[i].x.thumbSlap&&!notes[j].x.thumbSlap){const a=notes[i],b=notes[j],x=source.notes[i],y=source.notes[j],newOverlap=a.t<b.t+b.d-1e-7&&a.t+a.d>b.t+1e-7,oldOverlap=x.t<y.t+y.d-1e-7&&x.t+x.d>y.t+1e-7;if(newOverlap&&!oldOverlap)throw Error('That grid overlaps two notes on one string. Keep recording timing or use a finer grid.');}
+  const mapBeat=t=>Math.max(0,beat(timed.map(t)));c.notes=notes;c.name=String(name||source.name+' · aligned').trim().slice(0,80);c.bpm=tempo;c.created=c.updated=Date.now();c.marks=c.marks.map(m=>({...m,t:mapBeat(m.t)}));c.comments=c.comments.map(m=>({...m,t0:mapBeat(m.t0),t1:mapBeat(m.t1)}));
+  if(c.lab?.progression?.length)c.lab.progression=c.lab.progression.map(ch=>({...ch,beat:mapBeat(ch.beat),duration:mapBeat(ch.beat+ch.duration)-mapBeat(ch.beat)}));
+  if(c.lab?.progression?.length)M.validateHarmonyRoute(c.lab.progression);c.lab={...c.lab,sourceId:source.id,sourceName:source.name,sourceKind:'audio-alignment',branchLabel:'Recording-aligned timing',settings:{...c.lab?.settings,scope:'whole'},recipe:{kind:'audio-alignment',version:1,sourceId:source.id,sourceName:String(sourceName).slice(0,200),cropStart,sourceDuration:timed.duration,origin,grid:unit,pitchSource:'written-reference',releaseSource:'warped-written-lengths',sourceBpm:source.bpm,alignedBpm:tempo,playbackBeats:(timed.duration-origin)*tempo/60,anchors:M.copy(timed.anchors),writtenEnd:timed.writtenEnd,sourceEnd:timed.sourceEnd,audioEmbedded:false}};
+  c.bars=Math.max(1,Math.ceil(Math.max((timed.duration-origin)*tempo/60,...c.notes.map(n=>n.t+n.d),...c.marks.map(n=>n.t),...c.comments.map(n=>n.t1))/(c.ts[0]*4/c.ts[1])));
+  return {creation:V.sanitize(c),origin,length:(timed.duration-origin)*tempo/60,review:timed.anchors.filter(a=>a.support<.7||a.soft||a.attack<.04||a.manualTiming).length};
+ }
+ function playbackEnd(c){const r=c?.lab?.recipe;if(r?.kind!=='audio-alignment'||!Number.isFinite(r.sourceDuration)||r.sourceDuration<=0||r.sourceDuration>60||!Number.isFinite(r.origin)||r.origin<0||r.origin>=r.sourceDuration)return null;const beats=r.playbackBeats??(r.sourceDuration-r.origin)*(r.alignedBpm??r.sourceBpm??c.bpm)/60;return Number.isFinite(beats)&&beats>0&&beats<=400&&c.notes.every(n=>n.t+n.d<=beats+1e-6)?beats:null;}
+ function peaks(data,count=240){const out=[];for(let i=0;i<count;i++){let p=0;for(let j=Math.floor(i*data.length/count);j<Math.floor((i+1)*data.length/count);j++)p=Math.max(p,Math.abs(data[j]));out.push(p);}return out;}
+ return {RATE,checkFile,project,peaks,playbackEnd};
+});

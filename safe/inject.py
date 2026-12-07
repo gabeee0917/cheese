@@ -31,13 +31,14 @@ rep("${storageOK?'Saving is available in this browser.':'Browser storage is curr
     "${storageOK?'Everything saves in this browser as you work.':'Browser storage is currently unavailable. Export to keep your work.'}${W.glStoreInfoText?'<br>'+W.glStoreInfoText():''}</div>")
 rep("if(file.size>25*1024*1024)throw Error('Choose a backup smaller than 25 MB.');const data=validBackup(JSON.parse(await file.text()));",
     "if(file.size>(/\\.zip$/i.test(file.name||'')?400:25)*1024*1024)throw Error('Choose a backup smaller than 25 MB.');const data=validBackup(W.glReadBackupFile?await W.glReadBackupFile(file):JSON.parse(await file.text()));")
-rep("</body>","<script data-source=\"assets/backup-zip.js\">"+open(GLROOT+'/safe/backup-zip.js',encoding='utf-8').read()+"</script>\n</body>")
+rep("</body>","<script data-source=\"writing/recordings.js\">"+open(GLROOT+'/writing/recordings.js',encoding='utf-8').read()+"</script>\n<script data-source=\"assets/backup-zip.js\">"+open(GLROOT+'/safe/backup-zip.js',encoding='utf-8').read()+"</script>\n</body>")
 MERGE=r"""/* backup restore: keep everything here, add the backup's saved items this browser does not have yet (29 Nov 2026) */
 function glMergeSaved(k,cur,inc){let a,b;try{a=JSON.parse(cur);b=JSON.parse(inc)}catch(e){return null}
  const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),sig=x=>x&&typeof x==='object'&&x.id!=null?'id:'+x.id:JSON.stringify(x);
  const uni=(x,y,f=sig)=>{if(!Array.isArray(x))return Array.isArray(y)?y:x;if(!Array.isArray(y))return x;const seen=new Set(x.map(f));return x.concat(y.filter(i=>{const s=f(i);if(seen.has(s))return false;seen.add(s);return true}))};
  const both=f=>obj(a)&&obj(b)?f():null,list=f=>Array.isArray(a)&&Array.isArray(b)?uni(a,b,f):null;
- const R={'guitarlab-home-progressions-v1':()=>both(()=>({...a,saved:uni(a.saved,b.saved,p=>JSON.stringify([(p&&p.atoms||[]).map(c=>[c.r,c.q,c.bass??null]),p&&p.key]))})),
+ const R={'guitarlab-writing-data-v1':()=>both(()=>{const o={...a,values:{...a.values}};for(const [k,v] of Object.entries(b.values||{}))o.values[k]=glMergeSaved(k,o.values[k],v)||o.values[k]||v;return o}),
+  'guitarlab-home-progressions-v1':()=>both(()=>({...a,saved:uni(a.saved,b.saved,p=>JSON.stringify([(p&&p.atoms||[]).map(c=>[c.r,c.q,c.bass??null]),p&&p.key]))})),
   'gl-practice-v1':()=>both(()=>({...a,done:{...(obj(b.done)?b.done:{}),...(obj(a.done)?a.done:{})},star:{...(obj(b.star)?b.star:{}),...(obj(a.star)?a.star:{})}})),
   'guitarlab-vault-v1':()=>both(()=>({...a,items:uni(a.items,b.items)})),
   'guitarlab-hmap-v1':()=>both(()=>({...a,bookmarks:uni(a.bookmarks,b.bookmarks)})),

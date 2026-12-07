@@ -54,10 +54,11 @@ by itself establish greater musicality or a different mood.
 
 ## Familiar melody bank
 
-The following are starting candidates. Their note and rhythm transcriptions
-still need verification before becoming benchmark fixtures. Record the exact
-edition: traditional tunes and later arrangements can differ. Include only
-reusable material in the public repo; keep authorized private examples private.
+Three identified edition excerpts now have source-checked native-event fixtures
+in `fixtures/familiar-melodies.json`. See the 8 December progress record below
+for the edition choices, results and listening limits. Broader repertoire still
+needs verification. Traditional tunes and later arrangements can differ.
+Include only reusable material in the public repo; keep private examples private.
 
 | Candidate | Source starting point | Main questions |
 | --- | --- | --- |
@@ -82,8 +83,8 @@ not the only answers the engine may generate.
 
 Source pages below were opened on 7 December 2026. The implementation column
 states proposed applications, not claims that the source guarantees a mood.
-Archive links in the melody bank are research starting points; their complete
-scores have not yet been inspected in this round.
+Archive links in the melody bank are research starting points. The 8 December
+record identifies the exact edition sources inspected for the first fixtures.
 
 | Source | Supported musical idea | Proposed implementation and check |
 | --- | --- | --- |
@@ -176,5 +177,29 @@ Use bare scale degrees in player-facing text and explain choices plainly.
   browser because the Playwright Chromium executable is unavailable; the
   documentation branch records this limit for review.
 
-**Next:** complete H1 with verified source excerpts and baseline comparisons,
-then fix the highest-impact weakness that appears across contrasting melodies.
+### 8 December 2026: familiar melodies and crossed chord boundaries
+
+- Integrated current shared `main`, including the now-merged writing studio,
+  Claude sample/Skill map fixes and v101 fill changes, retaining both histories.
+- Verified three exact edition excerpts: Ode to Joy (Chubb, eight bars),
+  Amazing Grace / New Britain (Dunlop, pickup plus seven bars), and Jingle Bells
+  (Maddock, verse pickup plus four bars). Native fixtures retain exact pitches,
+  durations, written rests, pickup alignment, metre and source notes.
+- Fixed automatic harmonic rhythm skipping a whole chord window when a held
+  note crosses its boundary. The next written onset now starts its occupied
+  two-beat/bar window without altering the melody. The familiar cases and the
+  earlier 3-2-1 cadence provide regression coverage.
+- Mechanically compared two settings each in Diatonic, Borrowed, Pedal and Jazz:
+  24 settings, 480 shapes; all source melody pitches retained as the top voice.
+  Mood labels remain audition targets. Listening, native browser regression and
+  layout checks are pending; browser installation returned HTTP 403.
+- Build succeeds; 12 focused checks and 11 existing bridge/data checks pass.
+  All 113 writing checks and 47 generated-script syntax checks also pass.
+  `ds1.js` cannot launch without Chromium. No live site release is claimed.
+- [Research, source-to-rule rationale and reproduction](research/2026-12-08-harmonic-rhythm.md)
+  and the saved engine report make the comparisons reviewable. H1 has a verified
+  mechanical baseline; its listening and player-facing examples remain open.
+
+**Next:** audition the source-checked phrase comparisons, add undoable familiar
+example loading in existing controls, and use the findings to improve actual
+mood and phrase scoring. Keep progressing without claiming unheard results.

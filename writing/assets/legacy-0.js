@@ -1,0 +1,1 @@
+try{if((localStorage.getItem("guitarlab-view")||"simple")==="simple")document.getElementById("lab").classList.add("simple")}catch(e){document.getElementById("lab").classList.add("simple")}

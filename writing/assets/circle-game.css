@@ -1,0 +1,18 @@
+
+.hmNeonSide .nk-game .ng-levels{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+#lab #harmonic .hmNeonSide .nk-game .ng-levels .btn{min-height:32px!important;padding:5px 11px!important;font-size:12.5px!important}
+#lab #harmonic .hmNeonSide .nk-game .ng-levels .btn.primary{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--accent-ink)!important}
+.hmNeonSide .nk-game .ng-answers{display:none;flex-wrap:wrap;gap:6px;margin-top:10px}
+@media(max-width:620px){.hmNeonSide .nk-game .ng-answers{display:flex}}
+#lab #harmonic .hmNeonSide .nk-game .ng-answers .btn{min-height:40px!important;min-width:56px;font-weight:700!important}
+.hmNeonSide .nk-game .ng-sub{margin:6px 0 0}
+.hmNeonSide .nk-game .ng-q{margin:10px 0;padding:12px 14px;border-radius:12px;background:var(--accent-tint);min-height:44px}
+.hmNeonSide .nk-game .ng-q p{margin:0}.hmNeonSide .nk-game .ng-q p+p{margin-top:6px}
+.hmNeonSide .nk-game .ng-prompt{font-weight:600}
+.hmNeonSide .nk-game .ng-fb{font-weight:700;font-size:15px}
+.hmNeonSide .nk-game .ng-fb.ok{color:#1F9D5B}.hmNeonSide .nk-game .ng-fb.no{color:#D2493A}
+:root[data-theme="dark"] .hmNeonSide .nk-game .ng-fb.ok{color:#69F0AE}:root[data-theme="dark"] .hmNeonSide .nk-game .ng-fb.no{color:#FF8A80}
+.hmNeonSide .nk-game .ng-score{margin:10px 0 4px;font-size:12.5px;color:var(--ink-2)}
+.hmNeonSide .nk-game .ng-score b{color:var(--ink)}
+.hmNeonSide .nk-game .ng-ear{padding:0 2px;font-weight:700;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+#hmNeonGameBtn[aria-pressed="true"]{border-color:var(--accent)}

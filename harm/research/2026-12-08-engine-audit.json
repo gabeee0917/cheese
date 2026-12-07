@@ -1,0 +1,506 @@
+{
+  "method": "Mechanical probe of built harmony functions; not a browser or listening check.",
+  "report": [
+    {
+      "id": "ode-to-joy-chubb-opening",
+      "notes": 30,
+      "segmentBeats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "settings": {
+        "diatonic": [
+          {
+            "chords": [
+              "Gmaj7",
+              "Am7",
+              "D7",
+              "Gmaj7",
+              "Am7",
+              "D7",
+              "Gmaj7",
+              "D7/F♯",
+              "Gmaj7",
+              "Am7",
+              "D7",
+              "Gmaj7",
+              "Em7",
+              "Am7",
+              "D7",
+              "Gmaj7"
+            ],
+            "clashes": 0,
+            "shapes": 30,
+            "melodyPitchAndTopVoicePreserved": true
+          },
+          {
+            "chords": [
+              "Gmaj7",
+              "Am7",
+              "D7",
+              "Gmaj7",
+              "Am7",
+              "D7",
+              "Gmaj7",
+              "Bm7",
+              "Em7",
+              "Am7",
+              "D7",
+              "Gmaj7",
+              "Em7",
+              "Am7",
+              "D7",
+              "Gmaj7"
+            ],
+            "clashes": 0,
+            "shapes": 30,
+            "melodyPitchAndTopVoicePreserved": true
+          }
+        ],
+        "borrowed": [
+          {
+            "chords": [
+              "Gmaj7",
+              "Am7♭5",
+              "D7",
+              "Gmaj7",
+              "Am7♭5",
+              "D7",
+              "Gmaj7",
+              "D7/F♯",
+              "Gmaj7",
+              "Am7♭5",
+              "D7",
+              "Gmaj7",
+              "E♭maj7",
+              "Fmaj7",
+              "D7/F♯",
+              "Gmaj7"
+            ],
+            "clashes": 0,
+            "shapes": 30,
+            "melodyPitchAndTopVoicePreserved": true
+          },
+          {
+            "chords": [
+              "Gmaj7",
+              "Am7♭5",
+              "D7",
+              "Gmaj7",
+              "Am7♭5",
+              "D7",
+              "Gmaj7",
+              "Bm7",
+              "Em7",
+              "Am7",
+              "D7",
+              "Gmaj7",
+              "E♭maj7",
+              "Fmaj7",
+              "D7/F♯",
+              "Gmaj7"
+            ],
+            "clashes": 0,
+            "shapes": 30,
+            "melodyPitchAndTopVoicePreserved": true
+          }
+        ],
+        "jazz": [
+          {
+            "chords": [
+              "Gmaj9",
+              "E7♭9",
+              "A7sus4",
+              "D9",
+              "G13",
+              "Cm6",
+              "D9",
+              "G13",
+              "Cmaj9",
+              "B♭9",
+              "A7sus4",
+              "D9",
+              "G13",
+              "Cmaj9",
+              "F9",
+              "G"
+            ],
+            "clashes": 0,
+            "shapes": 30,
+            "melodyPitchAndTopVoicePreserved": true
+          },
+          {
+            "chords": [
+              "Gmaj9",
+              "E7♭9",
+              "A7sus4",
+              "D9",
+              "G13",
+              "Cm6",
+              "D9",
+              "Am9",
+              "D9",
+              "Em9",
+              "A7sus4",
+              "D9",
+              "G13",
+              "Cmaj9",
+              "F9",
+              "G"
+            ],
+            "clashes": 0,
+            "shapes": 30,
+            "melodyPitchAndTopVoicePreserved": true
+          }
+        ],
+        "pedal": [
+          {
+            "chords": [
+              "Gmaj7",
+              "Am7",
+              "D7",
+              "Gmaj7",
+              "Am7",
+              "D7",
+              "Gmaj7",
+              "D7",
+              "Gmaj7",
+              "Am7",
+              "D7",
+              "Gmaj7",
+              "Em7",
+              "Am7",
+              "D7",
+              "Gmaj7"
+            ],
+            "pedal": 7,
+            "clashes": 0,
+            "shapes": 30,
+            "melodyPitchAndTopVoicePreserved": true
+          },
+          {
+            "chords": [
+              "Gmaj7",
+              "Am7",
+              "D7",
+              "Gmaj7",
+              "Am7",
+              "D7",
+              "Gmaj7",
+              "Bm7",
+              "Em7",
+              "Am7",
+              "D7",
+              "Gmaj7",
+              "Em7",
+              "Am7",
+              "D7",
+              "Gmaj7"
+            ],
+            "pedal": 7,
+            "clashes": 0,
+            "shapes": 30,
+            "melodyPitchAndTopVoicePreserved": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "amazing-grace-new-britain-dunlop",
+      "notes": 16,
+      "segmentBeats": [
+        2,
+        5,
+        6,
+        8,
+        11,
+        12,
+        14,
+        17,
+        18,
+        20
+      ],
+      "settings": {
+        "diatonic": [
+          {
+            "chords": [
+              "Gmaj7",
+              "Cmaj7",
+              "Gmaj7",
+              "Am7",
+              "Em7",
+              "D7/F♯",
+              "Gmaj7",
+              "Cmaj7",
+              "Gmaj7",
+              "D7"
+            ],
+            "clashes": 0,
+            "shapes": 16,
+            "melodyPitchAndTopVoicePreserved": true
+          },
+          {
+            "chords": [
+              "D7",
+              "Gmaj7",
+              "Cmaj7",
+              "Gmaj7",
+              "Am7",
+              "D7",
+              "Gsus4",
+              "Gmaj7",
+              "Cmaj7",
+              "D7"
+            ],
+            "clashes": 0,
+            "shapes": 16,
+            "melodyPitchAndTopVoicePreserved": true
+          }
+        ],
+        "borrowed": [
+          {
+            "chords": [
+              "Gmaj7",
+              "Cmaj7/D",
+              "Gmaj7",
+              "E♭maj7",
+              "Fmaj7",
+              "D7/F♯",
+              "Gmaj7",
+              "Cmaj7/D",
+              "Gmaj7",
+              "Dm7"
+            ],
+            "clashes": 0,
+            "shapes": 16,
+            "melodyPitchAndTopVoicePreserved": true
+          },
+          {
+            "chords": [
+              "Gmaj7",
+              "Cmaj7",
+              "Gmaj7",
+              "Am7",
+              "Fmaj7/A",
+              "Gmaj7",
+              "D7/F♯",
+              "Gmaj7",
+              "Cmaj7",
+              "D7"
+            ],
+            "clashes": 0,
+            "shapes": 16,
+            "melodyPitchAndTopVoicePreserved": true
+          }
+        ],
+        "jazz": [
+          {
+            "chords": [
+              "Gmaj9",
+              "A7sus4",
+              "D7♯5",
+              "G13",
+              "C9",
+              "B7♭9",
+              "E7♭9",
+              "A7sus4",
+              "D7♯5",
+              "Gmaj7"
+            ],
+            "clashes": 0,
+            "shapes": 16,
+            "melodyPitchAndTopVoicePreserved": true
+          },
+          {
+            "chords": [
+              "F9",
+              "G13",
+              "Cmaj9",
+              "F9",
+              "G13",
+              "C9",
+              "B7♭9",
+              "Em(maj7)",
+              "D9",
+              "G6"
+            ],
+            "clashes": 0,
+            "shapes": 16,
+            "melodyPitchAndTopVoicePreserved": true
+          }
+        ],
+        "pedal": [
+          {
+            "chords": [
+              "Gmaj7",
+              "Cmaj7",
+              "Gmaj7",
+              "Am7",
+              "Em7",
+              "D7",
+              "Gmaj7",
+              "Cmaj7",
+              "Gmaj7",
+              "D7"
+            ],
+            "pedal": 7,
+            "clashes": 0,
+            "shapes": 16,
+            "melodyPitchAndTopVoicePreserved": true
+          },
+          {
+            "chords": [
+              "D7",
+              "Gmaj7",
+              "Cmaj7",
+              "Gmaj7",
+              "Am7",
+              "D7",
+              "Gsus4",
+              "Gmaj7",
+              "Cmaj7",
+              "D7"
+            ],
+            "pedal": 7,
+            "clashes": 0,
+            "shapes": 16,
+            "melodyPitchAndTopVoicePreserved": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "jingle-bells-maddock-verse",
+      "notes": 14,
+      "segmentBeats": [
+        1.5,
+        2,
+        4,
+        6,
+        8
+      ],
+      "settings": {
+        "diatonic": [
+          {
+            "chords": [
+              "E♭7",
+              "A♭maj7",
+              "C♯sus2",
+              "E♭7",
+              "A♭maj7"
+            ],
+            "clashes": 0,
+            "shapes": 14,
+            "melodyPitchAndTopVoicePreserved": true
+          },
+          {
+            "chords": [
+              "A♭maj7",
+              "Fm7",
+              "E♭7/G",
+              "A♭maj7",
+              "E♭7"
+            ],
+            "clashes": 0,
+            "shapes": 14,
+            "melodyPitchAndTopVoicePreserved": true
+          }
+        ],
+        "borrowed": [
+          {
+            "chords": [
+              "E♭7",
+              "A♭maj7",
+              "Emaj7",
+              "E♭7",
+              "A♭maj7"
+            ],
+            "clashes": 0,
+            "shapes": 14,
+            "melodyPitchAndTopVoicePreserved": true
+          },
+          {
+            "chords": [
+              "A♭maj7",
+              "Fm7",
+              "E♭7/G",
+              "A♭maj7",
+              "E♭m7"
+            ],
+            "clashes": 0,
+            "shapes": 14,
+            "melodyPitchAndTopVoicePreserved": true
+          }
+        ],
+        "jazz": [
+          {
+            "chords": [
+              "E♭9",
+              "A♭13",
+              "C♯m6",
+              "F♯9",
+              "A♭"
+            ],
+            "clashes": 0,
+            "shapes": 14,
+            "melodyPitchAndTopVoicePreserved": true
+          },
+          {
+            "chords": [
+              "C7♭9",
+              "F7♭9",
+              "B♭7sus4",
+              "E♭9",
+              "A♭maj7"
+            ],
+            "clashes": 0,
+            "shapes": 14,
+            "melodyPitchAndTopVoicePreserved": true
+          }
+        ],
+        "pedal": [
+          {
+            "chords": [
+              "E♭7",
+              "A♭maj7",
+              "C♯sus2",
+              "E♭7",
+              "A♭maj7"
+            ],
+            "pedal": 8,
+            "clashes": 0,
+            "shapes": 14,
+            "melodyPitchAndTopVoicePreserved": true
+          },
+          {
+            "chords": [
+              "A♭maj7",
+              "Fm7",
+              "E♭7",
+              "A♭maj7",
+              "E♭7"
+            ],
+            "pedal": 8,
+            "clashes": 0,
+            "shapes": 14,
+            "melodyPitchAndTopVoicePreserved": true
+          }
+        ]
+      }
+    }
+  ]
+}

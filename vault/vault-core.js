@@ -84,23 +84,25 @@ const NH_PITCH={12:12,24:24,19:19,7:19,5:24,4:28,9:28,16:28,3:31,2:36};
 /* ---------- storage ---------- */
 let store={version:1,items:[]};
 function sanitizeNote(n){if(!n||typeof n!=='object')return null;const s=clamp(Math.round(+n.s),0,5),f=clamp(Math.round(+n.f||0),0,30),t=Math.max(0,+n.t||0),d=clamp(+n.d||.25,.01,64);
- const x=n.x&&typeof n.x==='object'?{...n.x}:{};return {id:typeof n.id==='string'?n.id.slice(0,24):'n'+uid(),s,f,t,d,v:clamp(+n.v||.8,.05,1),x}}
+ const x=n.x&&typeof n.x==='object'?{...n.x}:{};return {id:typeof n.id==='string'?n.id.slice(0,80):'n'+uid(),s,f,t,d,v:clamp(+n.v||.8,.05,1),x}}
 function sanitize(c){if(!c||typeof c!=='object')return null;const o=blank({name:String(c.name||'Untitled idea').slice(0,80)});
- o.id=typeof c.id==='string'?c.id.slice(0,40):o.id;o.created=+c.created||Date.now();o.updated=+c.updated||Date.now();o.bpm=clamp(Math.round(+c.bpm||90),20,400);
+ o.id=typeof c.id==='string'?c.id.slice(0,80):o.id;o.created=+c.created||Date.now();o.updated=+c.updated||Date.now();o.bpm=clamp(Math.round(+c.bpm||90),20,400);
  const ts=Array.isArray(c.ts)?c.ts:[4,4];o.ts=[clamp(Math.round(+ts[0]||4),1,16),[2,4,8,16].includes(+ts[1])?+ts[1]:4];
  o.tuning=Array.isArray(c.tuning)&&c.tuning.length===6?c.tuning.map(m=>clamp(Math.round(+m||40),20,90)):[40,45,50,55,59,64];o.tuningName=String(c.tuningName||'Standard').slice(0,40);
  o.capo=clamp(Math.round(+c.capo||0),0,12);o.tone=TONES[c.tone]?c.tone:'clean';o.bars=clamp(Math.round(+c.bars||8),1,999);
  o.notes=(Array.isArray(c.notes)?c.notes:[]).map(sanitizeNote).filter(Boolean).slice(0,20000);
- o.marks=(Array.isArray(c.marks)?c.marks:[]).filter(m=>m&&['section','chord','lyric'].includes(m.lane)).map(m=>({id:String(m.id||'m'+uid()).slice(0,24),lane:m.lane,t:Math.max(0,+m.t||0),text:String(m.text||'').slice(0,200)}));
- o.comments=(Array.isArray(c.comments)?c.comments:[]).filter(Boolean).map(m=>({id:String(m.id||'c'+uid()).slice(0,24),t0:Math.max(0,+m.t0||0),t1:Math.max(0,+m.t1||0),text:String(m.text||'').slice(0,4000),color:/^#[0-9a-f]{6}$/i.test(m.color)?m.color:'#FFC857',created:+m.created||Date.now()}));
+ o.marks=(Array.isArray(c.marks)?c.marks:[]).filter(m=>m&&['section','chord','lyric'].includes(m.lane)).map(m=>({id:String(m.id||'m'+uid()).slice(0,80),lane:m.lane,t:Math.max(0,+m.t||0),text:String(m.text||'').slice(0,200)}));
+ o.comments=(Array.isArray(c.comments)?c.comments:[]).filter(Boolean).map(m=>({id:String(m.id||'c'+uid()).slice(0,80),t0:Math.max(0,+m.t0||0),t1:Math.max(0,+m.t1||0),text:String(m.text||'').slice(0,4000),color:/^#[0-9a-f]{6}$/i.test(m.color)?m.color:'#FFC857',created:+m.created||Date.now()}));
  o.comments.forEach(m=>{if(m.t1<m.t0)[m.t0,m.t1]=[m.t1,m.t0]});
- o.perc=(Array.isArray(c.perc)?c.perc:[]).filter(h=>h&&typeof h==='object').map(h=>({id:String(h.id||'p'+uid()).slice(0,24),t:Math.max(0,+h.t||0),k:PERC_KINDS.some(p=>p[0]===h.k)?h.k:'slap',v:clamp(+h.v||.85,.05,1)})).slice(0,20000);
+ o.perc=(Array.isArray(c.perc)?c.perc:[]).filter(h=>h&&typeof h==='object').map(h=>({id:String(h.id||'p'+uid()).slice(0,80),t:Math.max(0,+h.t||0),k:PERC_KINDS.some(p=>p[0]===h.k)?h.k:'slap',v:clamp(+h.v||.85,.05,1)})).slice(0,20000);
  const v=c.view&&typeof c.view==='object'?c.view:{};o.view={zoom:clamp(+v.zoom||120,16,900),snap:[1,.5,1/3,.25,1/6,.125,1/12,.0625,0].some(x=>Math.abs(x-(+v.snap))<1e-6)?+v.snap:.25,scroll:Math.max(0,+v.scroll||0)};
+ if(c.lab&&typeof c.lab==='object')o.lab=JSON.parse(JSON.stringify(c.lab));
  return o}
 function blank(o={}){return {id:'rv'+uid(),name:o.name||'Untitled idea',created:Date.now(),updated:Date.now(),bpm:o.bpm||90,ts:o.ts||[4,4],tuning:o.tuning||[40,45,50,55,59,64],tuningName:o.tuningName||'Standard',capo:o.capo||0,tone:o.tone||'clean',bars:o.bars||8,notes:[],marks:[],comments:[],perc:[],view:{zoom:120,snap:.25,scroll:0}}}
-function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&Array.isArray(v.items))store={version:1,items:v.items.map(sanitize).filter(Boolean)}}catch(e){store={version:1,items:[]}}}
-let saveT=0,saveMsg=()=>{};
-function persistNow(){try{localStorage.setItem(KEY,JSON.stringify(store));saveMsg('Saved')}catch(e){saveMsg('Could not save — browser storage may be full')}}
+const storage=W.GuitarLabVaultStorage(()=>localStorage.getItem(KEY),raw=>localStorage.setItem(KEY,raw),sanitize);
+let saveT=0,saveMsg=()=>{},saveError='';
+function load(){try{store={version:1,items:storage.load()};saveError='';return true}catch(e){saveError=e.message;return false}}
+function persistNow(){clearTimeout(saveT);saveT=0;try{storage.save(store.items);saveMsg('Saved');return true}catch(e){saveError=e.message;saveMsg(saveError);toast(saveError);return false}}
 function persist(){saveMsg('Saving…');clearTimeout(saveT);saveT=setTimeout(persistNow,350)}
 W.addEventListener('storage',e=>{if(e.key===KEY&&!V.c){load();if(V.view==='library')renderLibrary()}});
 

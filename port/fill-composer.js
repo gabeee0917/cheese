@@ -290,6 +290,9 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
  if(c.exactEnds){const g=uniq(chordNotes(B,c.tuning).map(n=>n.m)).filter(m=>pitches.includes(m)),want=g.filter(m=>finals.some(x=>mod(x)===mod(m)));finals=want.length?want:g}
  if(!finals.length)return null;
  if(c.strictScale&&!c.exactEnds&&['any','top','bass'].includes(String(c.target))){const inS=finals.filter(m=>scale.has(mod(m)));if(inS.length)finals=inS}
+ /* flow (7 Dec 2026, Simple fills plan S2): with the register left to the chords, the line lands within a 4th of the top of chord B's shape
+    (so the chord that follows sounds like where the line arrived, not an octave away) and leaves from within a 4th of chord A's top voice */
+ if(c.register==='auto'&&!c.exactEnds){const bTop=Math.max(...chordNotes(B,c.tuning).map(n=>n.m)),nearF=finals.filter(m=>Math.abs(m-bTop)<=5);if(nearF.length)finals=nearF}
  const openF=openFeature(c),openM=openSet(c),openFinals=openF?finals.filter(m=>openM.has(m)):[];
  const target=openFinals.length&&variation%3!==2?openFinals[(variation+Math.floor(random()*openFinals.length))%openFinals.length]:finals[(variation+Math.floor(random()*finals.length))%finals.length],sourceNotes=chordNotes(A,c.tuning),center=c.register==='low'?50:c.register==='middle'?62:c.register==='high'?76:Math.max(...sourceNotes.map(n=>n.m));
  let starts=pitches.filter(m=>ap.has(mod(m))&&Math.abs(m-center)<=10);
@@ -303,6 +306,7 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
  if(c.seedNotes?.length){const first=c.seedNotes[0];starts=(c.launch==='auto'?pitches:starts).filter(m=>mod(m)===first.pc&&Math.abs(m-center-first.octave)<=12)}
  if(c.exactEnds)starts=uniq(chordNotes(A,c.tuning).map(n=>n.m)).filter(m=>pitches.includes(m));
  if(!starts.length)return null;
+ if(c.register==='auto'&&c.launch==='auto'&&!c.exactEnds&&!c.seedNotes?.length){const near=starts.filter(m=>Math.abs(m-center)<=5);if(near.length)starts=near}
  starts.sort((a,b)=>Math.abs(a-center)-(openF&&openM.has(a)?5:0)-(Math.abs(b-center)-(openF&&openM.has(b)?5:0)));const start=starts[(variation+Math.floor(random()*Math.min(4,starts.length)))%Math.min(4,starts.length)];
  let ladder=pitchLadder(new Set(c.strictScale?[...scale]:[...scale,...ap,...bp])),si=nearIndex(ladder,start),ti=nearIndex(ladder,target),cell=cells[form]||cells.answer;
  const tension=c.palette==='chord'?0:Math.max(c.palette==='chromatic'?.55:0,c.tension/100),approach=c.approach==='auto'?(c.strictScale?'step':form==='enclosure'?'enclose':form==='suspension'?'above':c.tech==='walkup'?(variation%2?'above':'below'):c.tech==='chromatic'||c.tech==='jz'?'enclose':'step'):c.approach;
@@ -362,6 +366,7 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
    if(i>1){const before=p.line[i-2],prior=prev-before;if(Math.abs(prior)>=5&&!(abs<=2&&Math.sign(jump)!==Math.sign(prior)))cost+=2;
     if(!scale.has(mod(prev))&&!ap.has(mod(prev))&&!bp.has(mod(prev))&&abs!==1)cost+=5;
     if(m===before&&abs>0&&!['hook','pedal','neighbour','turn'].includes(form))cost+=.6;
+    /* flow: no x y x y back-and-forth (a trill is the only place for it) */if(i>=3&&m===before&&prev===p.line[i-3]&&m!==prev&&form!=='trill'&&c.tech!=='trills')cost+=3;
     if(i>=3&&m===prev&&prev===before)cost+=form==='suspension'?.3:4;
    }
    const half=Math.floor(N/2);

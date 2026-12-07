@@ -1,0 +1,1 @@
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-open-tab]');if(!b)return;e.preventDefault();const n=document.querySelector('#lab nav button[data-tab="'+b.dataset.openTab+'"]');if(n){n.click();window.scrollTo({top:0})}});
