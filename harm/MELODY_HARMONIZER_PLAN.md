@@ -203,6 +203,31 @@ Use bare scale degrees in player-facing text and explain choices plainly.
   `harmonizer/development`. Reuse this review while it remains open; the source
   change is not a production publication.
 
-**Next:** audition the source-checked phrase comparisons, add undoable familiar
-example loading in existing controls, and use the findings to improve actual
-mood and phrase scoring. Keep progressing without claiming unheard results.
+### 9 December 2026: familiar examples in the app, with reversible loading
+
+- Added the existing verified Ode to Joy, Amazing Grace and Jingle Bells verse
+  excerpts to the preset picker, with exact edition links. Source pitches,
+  pickup, metre, rhythm, rests and repeated attacks survive minor-key loading.
+- Loading is one undoable step, restoring the earlier melody, key/metre,
+  manual chord rhythm, edited chords/grips and let-ring setting. Personal
+  progressions, saves, recording stores and storage formats are untouched.
+- The app's actual playback creation now uses the written lengths for loaded
+  examples; the optional let-ring texture is temporarily off. Tempo/tone stay
+  set. Unsupported tuning/capo and melody locks abort before a replacement.
+- Corrected preset/button history callbacks passing browser events as key
+  values. Old history entries remain readable; ordinary edits keep small
+  snapshots, with larger harmony snapshots only for whole-example replacement.
+- Build, 37 focused/bridge checks, 113 writing checks and 47 inline-script syntax
+  checks pass. The 24-setting/480-shape engine audit matches the earlier report.
+  `ds1.js` and the new 390/1440 `hz28.js` integration check cannot launch without
+  Chromium; matching browser download returns HTTP 403. No listening or native
+  layout pass claimed. H1 listening/reference comparisons remain open.
+- [Round record, sources and reproduction](research/2026-12-09-familiar-examples.md).
+  Reuse [draft PR 2](https://github.com/gabeee0917/cheese/pull/2); source updates
+  await Claude review and are not a live-site release.
+
+**Next:** audition complete source-checked phrases and joins against familiar
+reference settings and alternative routes, then improve actual phrase and mood
+scoring from those findings. Deepen non-chord-tone treatment, bass/inner voices
+and cadences while keeping the original tune fixed. Keep progressing without
+claiming unheard results.

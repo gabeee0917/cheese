@@ -52,11 +52,18 @@ function hzSelectSet(list){const S=hzSelObjs();S.clear();hz.selX=null;hz.stackAr
 /* ---------- undo / redo ---------- */
 function hzState(){return JSON.stringify({notes:hz.notes,lead:hz.lead||0,ts:hzTS()})}
 /* undo steps also remember the key and scale, so a key change can be undone */
-function hzStateK(K,mode){return JSON.stringify({notes:hz.notes,lead:hz.lead||0,ts:hzTS(),K:K!=null?String(K):$('hzKey').value,mode:mode||$('hzMode').value})}
-function hzSnapshot(K,mode){hz.hist=hz.hist||[];hz.hist.push(hzStateK(K,mode));if(hz.hist.length>200)hz.hist.shift();hz.fut=[]}
-function hzRestore(st){const o=JSON.parse(st);if(o.K!=null&&(o.K!==$('hzKey').value||o.mode!==$('hzMode').value)){$('hzKey').value=o.K;hz.lastK=+o.K;$('hzMode').value=o.mode;hz.lastMode=o.mode;hzRenderPad()}hz.notes=o.notes;hz.lead=o.lead||0;hz.ts=o.ts;hz.sel=-1;hz.selX=null;hzSelObjs().clear();hz.stackArm=null;hzChanged()}
-function hzUndoStep(){if(!hz.hist||!hz.hist.length){hzSay('Nothing to undo.');return}hz.fut=hz.fut||[];hz.fut.push(hzStateK());hzRestore(hz.hist.pop());hzSay('Undone.')}
-function hzRedoStep(){if(!hz.fut||!hz.fut.length){hzSay('Nothing to redo.');return}hz.hist=hz.hist||[];hz.hist.push(hzStateK());hzRestore(hz.fut.pop());hzSay('Redone.')}
+function hzStateK(K,mode,context=false){const o={notes:hz.notes,lead:hz.lead||0,ts:hzTS(),K:K!=null?String(K):$('hzKey').value,mode:mode||$('hzMode').value,example:hz.example||null};
+ // Only replacing a whole line needs the larger, in-memory harmony snapshot.
+ if(context)o.context={rhythm:$('hzRhythm').value,style:hz.style,idx:hz.idx,opts:hz.opts,loopR:hz.loopR,cur:hz.cur,ringAll:hzView().ringAll};return JSON.stringify(o)}
+function hzSnapshot(K,mode,context=false){hz.hist=hz.hist||[];hz.hist.push(hzStateK(K,mode,context));if(hz.hist.length>200)hz.hist.shift();hz.fut=[]}
+function hzRestore(st){const o=JSON.parse(st);if(o.K!=null&&(o.K!==$('hzKey').value||o.mode!==$('hzMode').value)){$('hzKey').value=o.K;hz.lastK=+o.K;$('hzMode').value=o.mode;hz.lastMode=o.mode;hzRenderPad()}hz.notes=o.notes;hz.lead=o.lead||0;hz.ts=o.ts;hz.example=o.example||null;hz.sel=-1;hz.selRest=null;hz.selX=null;hzSelObjs().clear();hz.stackArm=null;
+ if(o.context){stopAll();$('hzRhythm').value=o.context.rhythm;hz.loopR=o.context.loopR;hz.cur=o.context.cur;if('ringAll' in o.context)hzView().ringAll=o.context.ringAll}hzChanged();
+ if(o.context){hz.style=o.context.style;hz.idx=o.context.idx;hz.opts=o.context.opts;
+  // JSON snapshots duplicate note objects: reconnect each option to the restored line.
+  Object.values(hz.opts).forEach(opts=>opts.forEach(opt=>(opt.segs||[]).forEach(seg=>{seg.notes=hz.notes.slice(seg.start,seg.start+seg.notes.length)})));hzRender();hzRenderMel()}
+ hzExampleInfo()}
+function hzUndoStep(){if(!hz.hist||!hz.hist.length){hzSay('Nothing to undo.');return}hz.fut=hz.fut||[];const st=hz.hist.pop();hz.fut.push(hzStateK(null,null,!!JSON.parse(st).context));hzRestore(st);hzSay('Undone.')}
+function hzRedoStep(){if(!hz.fut||!hz.fut.length){hzSay('Nothing to redo.');return}hz.hist=hz.hist||[];const st=hz.fut.pop();hz.hist.push(hzStateK(null,null,!!JSON.parse(st).context));hzRestore(st);hzSay('Redone.')}
 /* ---------- zoom ---------- */
 function hzZoom(f,clientX){const sc=$('hzTLScroll');if(!sc)return;const old=hz.ppbNow||40,r=sc.getBoundingClientRect(),ax=clientX==null?sc.clientWidth/2:clientX-r.left,b=(sc.scrollLeft+ax-HZT.L)/old;
  const nw=Math.max(12,Math.min(480,old*f));hz.ppbUser=nw;hzRenderTL();sc.scrollLeft=Math.max(0,b*nw+HZT.L-ax);hzEdSync()}

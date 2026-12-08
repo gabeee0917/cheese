@@ -35,10 +35,9 @@ Preserve Gabe's compositions, branches, practice records and recordings.
   percussion editor, idea chains and chain lead-ins remain available in their existing source folders. Writing
   studio opens from the sidebar or from an open native Riff Vault creation.
 - Added explicit copy handoffs for a development sketch or its fitted complete
-  riff. The two editors use independent working state. Their shared full backup
-  includes both. The native Vault retains unknown fields and detects conflicting
-  saves from another tab.
-- Full restore now preserves different riffs sharing an ID as distinct imported
+  riff. The two editors use independent working state. The native Vault retains
+  unknown fields and detects conflicting saves from another tab.
+- Import compatibility preserves different riffs sharing an ID as distinct imported
   copies and keeps raw conflicting values in the writing workspace. Repeated
   imports and repeated keeps recognise the existing take. A stale import preview
   is rejected, and failed local writes roll back.
@@ -46,8 +45,7 @@ Preserve Gabe's compositions, branches, practice records and recordings.
   survive the copy. A retained body knock after the melody no longer prevents a
   landing lick from being fitted later in the full riff. Later melodic notes
   retain the existing collision protection.
-- Expanded the full ZIP to include Riff Lab reference recordings in IndexedDB.
-  Audio-ID conflicts retain both recordings and redirect incoming track metadata.
+- Cross-workspace references remain coherent after conflicting imports.
 - Validated with the imported unit suite, new merge tests and the managed browser
   using disposable migration grooves. The browser restored two different riffs
   with the same ID, generated a lick ending at B8, kept a sketch twice with a
@@ -60,46 +58,24 @@ Preserve Gabe's compositions, branches, practice records and recordings.
 `GL_PUBLIC=1 bash build.sh` produces the portable combined `current.html`.
 GitHub Pages publishes root `index.html` through the existing workflow.
 
-The existing ChatGPT Site is `appgprj_6ae5c4ac72b48191bc00b83b3cde79e8`. When also
-publishing there, use the supported Sites workflow, keep its audience, and put
-the tested shared build in `dist/index.html`. Record the exact shared commit used.
-Retain its source history. The standalone is the same combined generated HTML,
-named `Guitar-Lab.html`, replacing the existing saved item
-`libfile_ba9dbb541b4c819188e6fffcaa66cbab` with its current version guard.
+Additional delivery identifiers are tracked outside this public repository.
+Reuse existing destinations, preserve their audience and source history, and
+record the exact tested shared commit. Do not create duplicate apps or items.
 
-Saved browser data belongs to each browser and origin. Code publication cannot
-retrieve data from a separate phone or browser. Use a full ZIP from that device,
-then Restore backup on the destination. Personal backup bytes belong in private
-storage and must never be committed to this public repository.
+Publish source and reusable test fixtures only. Keep all personal data and
+delivery records outside this public repository. Follow the compatibility and
+data-protection rules in `AGENTS.md`.
 
-## Shared workspace handoff status · 7 December 2026
+## Shared source status · 9 December 2026
 
-The Codex branch `harmonizer/development` contains the writing-studio merge and
-the existing `harm/MELODY_HARMONIZER_PLAN.md`. Its local Git history retains both
-parents. The original writing-source commit is
-`7ccec663ddd620da9e484bcf5df429d0ee959000`, with verified runtime tree
-`6ed6d90f70d8678cc3698bdf87de18cce5e6674a`. Do not import that source twice.
+The writing-studio migration is already merged into current `main`; source
+review history is in https://github.com/gabeee0917/cheese/pull/1. Do not repeat
+that migration or recreate its branch. Preserve the retained source history.
 
-The matching shared writing source is available on
-`merge/chatgpt-writing-studio`, in draft PR 1:
-https://github.com/gabeee0917/cheese/pull/1.
-The production main branch and GitHub Pages still need the required native
-checks before merging. Chromium is unavailable here; the final managed-browser
-startup helper was also unavailable. Fetch current main and inspect this
-existing PR rather than creating a duplicate import or replacing other work.
-
-The existing ChatGPT Site was successfully published as version 42, using the
-combined portable build. The existing standalone item is also version 42.
-The tested HTML has SHA-256
-`f272ee38ea5d2824bd7dcb87fdeb3c7308e5614c4eb0808e54ba675f462aaede`.
-Its publication mirror records source provenance in `SHARED_SOURCE.json`.
-
-A private handoff package retains the unpublished local Git bundle, portable
-app and available browser-data backup. Personal bytes stay outside this public
-repository. The actual full backup was imported twice in memory against an
-existing conflicting take and a destination-only take: both existing takes
-survived, and the second import added nothing. The original backup was unchanged.
-This verification did not edit personal compositions or live browser storage.
+Continue harmonizer source work on `harmonizer/development`, in existing draft
+PR 2. Fetch current shared branches before changes and publication. Claude runs
+native checks and merges. A feature-branch commit is not a live-site release.
+Use disposable inputs for public regression evidence.
 
 The older chat update task remains paused. The existing Codex Melody harmonizer
 update task is active; keep its established priority and the harmonizer plan.
@@ -117,3 +93,21 @@ script syntax checks. Native `ds1.js` and browser checks remain pending
 because Chromium is unavailable and its official download returns HTTP 403.
 This work is for the harmonizer review branch, with production merge left to
 Claude. The migration is already in current main; do not repeat that handoff.
+
+## 9 December 2026 · Familiar-melody comparisons in the app
+
+The harmonizer preset picker now includes three verified public-domain melody
+excerpts, with source links and undo that retains the previous line, manual
+chord rhythm, edited chord/grip choices and let-ring setting. Examples use exact
+written note lengths, leave tempo/tone set, respect melody locks and validate
+the entire phrase against the current tuning/capo before replacing anything.
+The loader makes no storage writes and changes no data format or key.
+
+Build, 37 focused/bridge checks, 113 writing checks, 47 generated script syntax
+checks and the unchanged 24-setting/480-shape engine audit pass. Native ds1 and
+the new hz28 preset/playback/undo/data/layout check cannot launch: Playwright
+Chromium is absent, the matching official download returns HTTP 403, and the
+system Chromium launcher has no browser binary. Full native checks, 390/1440
+rendered layouts and listening remain for Claude. The research record and plan
+retain these limits. Continue on harmonizer/development in draft PR 2; no
+production merge, generated index commit or duplicate publication this round.

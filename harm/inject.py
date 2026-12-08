@@ -1,5 +1,6 @@
 import os as _glos;GLROOT=_glos.environ.get('GL_ROOT') or _glos.path.dirname(_glos.path.dirname(_glos.path.abspath(__file__)))  # repo root, wherever it is cloned
 import sys
+import json
 p=GLROOT+'/current.html'
 s=open(p,encoding='utf-8').read()
 def rep(a,b,cnt=1):
@@ -29,7 +30,11 @@ rep("const isMinQ=q=>['min','m6','m7','m9','m11','m13','madd9','m7b5','dim7'].in
 eng=open(H+'arrange.js',encoding='utf-8').read()
 grid=open(H+'rhythm-grid.js',encoding='utf-8').read()
 css=open(H+'harm.css',encoding='utf-8').read()
-patch='\n'.join(open(H+f,encoding='utf-8').read() for f in ['legacy-patch.js','editor.js','tech.js','play.js','hline.js','ideas.js','vary.js','backing.js','hum.js','suggest.js','harmony.js','keyfind.js','songflow.js'])
+examples=json.load(open(H+'fixtures/familiar-melodies.json',encoding='utf-8'))['melodies']
+patch='const HZ_FAMILIAR='+json.dumps(examples,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+';\n'
+patch+='\n'.join(open(H+f,encoding='utf-8').read() for f in ['legacy-patch.js','editor.js','tech.js','play.js','hline.js','ideas.js','vary.js','backing.js','hum.js','suggest.js','harmony.js','keyfind.js','songflow.js','examples.js'])
+rep("fillSel($('hzPreset'),PRESETS,'');","fillSel($('hzPreset'),PRESETS,'');hzInitExamples();")
+rep("const v=$('hzPreset').value;if(!v)return;const {mode}=hzKey();","const v=$('hzPreset').value;if(!v)return;if(v.startsWith('example:')){hzLoadExample(v.slice(8));$('hzPreset').value='';return}hz.example=null;hzExampleInfo();const {mode}=hzKey();")
 # 1 engine + css before the legacy harmony module
 anchor='<script data-source="assets/legacy-6.js">'
 rep(anchor,'<style data-source="assets/melody-harmonizer.css">\n'+css+'\n</style>\n<script data-source="assets/melody-arrange.js">\n'+eng+'\n</script>\n<script data-source="assets/harmonic-grid.js">\n'+grid+'\n</script>\n'+anchor)
@@ -90,7 +95,10 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-08-harmony-grid',date:'8 Dec 2026',title:'Harmony follows held and offbeat melodies',items:[
+s=s.replace(a,a+""" {v:'2026-12-09-familiar',date:'9 Dec 2026',title:'Familiar melodies to compare',items:[
+  ['One melody, different harmony','Melody harmonizer: the preset picker now includes source-checked Ode to Joy, Amazing Grace and the Jingle Bells verse. Compare Diatonic, Borrowed, Pedal and Jazz while the notes, pickup, rests and metre stay fixed. Each starting example links to its score source.'],
+  ['Your line comes back','Loading an example is undoable, including your previous key, metre, manual chord rhythm, edited chords and guitar grips. Tempo, sound and your saved items stay as set. A locked line stays locked.']]},
+ {v:'2026-12-08-harmony-grid',date:'8 Dec 2026',title:'Harmony follows held and offbeat melodies',items:[
   ['Chord changes keep their place','Melody harmonizer: Every 2 beats and Once per bar now begin a new chord slot on the first written note after a crossed boundary, even when a held note or rest skipped the exact beat. The melody keeps its pitches, timing and ties.'],
   ['Let one note ring over new chords','To change harmony during a held note, use Let chords move under long notes. It makes tied pieces so the melody can keep ringing while you choose the chords underneath.']]},
  {v:'2026-12-07c',date:'7 Dec 2026',title:'Fills that flow from chord to chord',items:[
