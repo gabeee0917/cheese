@@ -111,3 +111,19 @@ system Chromium launcher has no browser binary. Full native checks, 390/1440
 rendered layouts and listening remain for Claude. The research record and plan
 retain these limits. Continue on harmonizer/development in draft PR 2; no
 production merge, generated index commit or duplicate publication this round.
+
+## 10 December 2026 · Melody context and reachable pedal grips
+
+Non-chord scoring now checks both sides of passing/neighbor figures, including
+longer boundary figures; rests, duration, accents and harmonic anchors matter.
+Cache identity follows those inputs. Generated pedal grips include the fretted
+bass in the existing four-fret reach check. Written notes/voicings and existing
+data formats remain intact. Source notes and exact events are in the existing
+verified melody bank and the dated harmonizer research record.
+
+Build, 61 focused/bridge checks, 113 writing checks, 48 inline-script syntax
+checks, the earlier engine audit, and the new 79-setting/1,257-shape comparison
+pass mechanically. Native ds1 and browser checks remain blocked by the missing
+Chromium executable and HTTP 403 from its matching download. No rendered layout
+or listening pass claimed. Next: bar-mode cadence ranking and phrase joins;
+retain the recorded limitations and continue draft PR 2 for Claude review.

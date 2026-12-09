@@ -144,9 +144,9 @@ blocker. Resume unfinished work before beginning another release.
 
 Use `harmonizer/development` while it is unmerged. Fetch/rebase current shared
 work before edits and before publishing; preserve other contributors' changes.
-Claude tests and merges review branches. Leave the migration branch
-`merge/chatgpt-writing-studio` to that separate review. A pushed feature branch
-is not a live website release.
+Claude tests and merges review branches. The writing migration is already in
+current main; retain its PR 1 history and do not repeat it. A pushed feature
+branch is not a live website release.
 
 For software changes, build with the shared build script, run relevant harmony
 checks and required `ds1.js` data safety, and check 390/1440 widths when the UI
@@ -226,8 +226,38 @@ Use bare scale degrees in player-facing text and explain choices plainly.
   Reuse [draft PR 2](https://github.com/gabeee0917/cheese/pull/2); source updates
   await Claude review and are not a live-site release.
 
-**Next:** audition complete source-checked phrases and joins against familiar
-reference settings and alternative routes, then improve actual phrase and mood
-scoring from those findings. Deepen non-chord-tone treatment, bass/inner voices
-and cadences while keeping the original tune fixed. Keep progressing without
-claiming unheard results.
+### 10 December 2026: contextual non-chord tones and pedal reach
+
+- Rechecked the exact Ode to Joy and New Britain edition blobs against the
+  verified bank. Inspected their different reference cadence functions. Jingle
+  Bells retains its unchanged verified verse; the earlier 3–2–1 case remains.
+- Replaced the blanket step-approach exemption with two-sided passing/neighbor
+  evidence, chord-tone anchors, rests, duration and accent. Longer confirmed
+  boundary figures can admit their resolving chord without editing the melody.
+  Unconfirmed dissonance stays available at a lower score; other non-chord-tone
+  types and later resolutions need further context, not blanket rejection.
+- Resolution tooltips use neutral non-chord-tone wording rather than calling
+  every lean an appoggiatura or relying on unverified artist examples.
+- Fixed cache fingerprints for the preceding note, metre/placement, accents,
+  ties, rests and written harmony pitches. No stored formats or keys changed.
+- Fixed generated pedal grips excluding their fretted bass from the four-fret
+  reach limit. User-written notes and wide voicings remain untouched.
+- Compared 79 actual-engine settings / 1,257 shapes in five styles across two
+  grids. Unconfirmed interior-slot events fall 130 → 58; maximum generated
+  span falls 10 → 4 frets, with 32 wide baseline shapes removed. These are
+  mechanical diagnostics, not listening or mood-success claims. The app's own
+  playback-event creation retains exact source pitches/timing/lengths/rests.
+- Build, 61 focused/bridge checks, 113 writing checks and 48 inline-script syntax
+  checks pass. The earlier 24-setting/480-shape audit also passes. Native ds1 and
+  browser checks cannot launch without Chromium; its matching download again
+  returns HTTP 403. Layouts and complete-phrase listening remain pending.
+- [Sources, rationale, cadence findings and reproduction](research/2026-12-10-non-chord-context.md)
+  and [the summary](research/2026-12-10-context-summary.json) retain the evidence.
+  Reuse draft PR 2; source work awaits Claude testing/merge, with no live release.
+
+**Next:** correct cadence ranking and phrase joins in bar mode. Ode to Joy still
+selects Am7 at its final bar in the plain first route despite a viable G/home
+candidate; its internal half-cadence also needs work on the coarser grid.
+Retain the source reference distinctions, then audition complete phrases and
+alternative moods at fixed tempo/tone/level when audio is available. Deepen
+cross-harmony non-chord resolutions and bass/inner voices from that evidence.

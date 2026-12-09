@@ -81,7 +81,7 @@ function shapesFor(ch,m,tex,ctx,voice){voice=voice||'top';const c=C(),T=ctx.T||c
     if(!o.length&&k===0&&bassRole&&bassPc!=null){for(let f=0;f<=12;f++){const p=T[s]+f;if(p<m&&mod(p)===bassPc){o.push(f);break}}}return o});
    if(opts.some(o=>!o.length))continue;
    const acc=[];const rec=k=>{if(k===ss.length){const frs=acc.slice(),mids=frs.map((f,j)=>T[ss[j]]+f);for(let j=1;j<mids.length;j++)if(mids[j]<=mids[j-1])return;
-     const fretted=frs.filter((f,j)=>f>0&&!(ctx.pedal!=null&&bassRole&&j===0));const span=fretted.length?Math.max(...fretted)-Math.min(...fretted):0;if(span>4)return;
+     const fretted=frs.filter(f=>f>0);const span=fretted.length?Math.max(...fretted)-Math.min(...fretted):0;if(span>4)return;
      const dpcs=new Set(mids.map(x=>mod(x)));if((tex==='triad'||tex==='open'||tex==='quartal')&&dpcs.size<3)return;if(ss.length===2&&Math.abs(mids[1]-mids[0])%12===0)return;if((tex==='full'||tex==='frag')&&dpcs.size<2)return;
      const frets=Array(6).fill(null);ss.forEach((s,j)=>frets[s]=frs[j]);out.push(scoreShape({frets,mel:sm,mi,mids,ss,ch,tex,span,guide,root,melPc,ctx,voice,bassRole}));return}
     for(const f of opts[k]){acc.push(f);rec(k+1);acc.pop()}};rec(0)}}

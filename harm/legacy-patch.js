@@ -71,8 +71,16 @@ function parseLine(txt){const {K}=hzKey();const out=[];let prev,lead=0;
 function hzLineText(){const {K}=hzKey();const parts=[];if(hz.lead)parts.push('r'+(hz.lead!==1?':'+hzLenTxt(hz.lead):''));
  let pvm;hz.notes.forEach(n=>{const ex0=nearOct(tonicBase(K)+mod(n.m-K),pvm),ko=Math.round((n.m-ex0)/12);pvm=n.m;const d=DN(n.m-K).replace('♭','b').replace('♯','#')+(ko>0?"'".repeat(ko):ko<0?','.repeat(-ko):'');{const c=hzConn(n);const xs=hzW(n)?n.with.slice().sort((a,b)=>b.m-a.m).map(e=>{const p0=n.m-mod(n.m-e.m)-(mod(n.m-e.m)===0?12:0),k=Math.round((p0-e.m)/12);return '+'+DN(e.m-K).replace('♭','b').replace('♯','#')+(k>0?','.repeat(k):k<0?"'".repeat(-k):'')}).join(''):'';parts.push(d+xs+(n.len!==1?':'+hzLenTxt(n.len):'')+(c==='tie'?'-':c==='h'?'~':c==='sl'||c==='ss'?'/':'')+(n.st?'!':'')+(n.acc?'>':''))}if(n.gap)parts.push('r'+(n.gap!==1?':'+hzLenTxt(n.gap):''))});return parts.join(' ')}
 function hzSegments(){return window.GuitarLabHarmonicGrid.segment(hz.notes,{mode:$('hzRhythm').value,lead:hz.lead||0,barBeats:hzBarLen()})}
-/* appoggiatura: a short note on the beat that steps onto a longer chord tone (the 4–3 and 9–8 leans of This Boy and In My Life) may sit outside the chord */
-function hzAppo(ch,seg,i,n,style,K){const a=seg.notes[0],b=seg.notes[1];if(!b||a.len>1||b.len<a.len||(a.gap||0)>0)return null;const st=Math.abs(b.m-a.m);if(st<1||st>2)return null;const r=segWeightOld(ch,{...seg,notes:seg.notes.slice(1)},i,n,style,K);if(!r)return null;r.w-=.7;r.appo=true;return r}
+/* Keep the existing short-lean route; longer boundary passing/neighbor figures need both anchors.
+   See research/2026-12-10-non-chord-context.md for the source and scoring policy. */
+function hzBoundaryTone(ch,seg){const a=seg.notes[0],p=hz.notes[seg.start-1];if(!p||hz.notes[seg.start]!==a)return null;
+ const line=[p,...seg.notes],opts={chordPcs:pcsOf(ch.r,ch.q),startBeat:(seg.beat||0)-p.len-(p.gap||0),beatLength:hzBeatLen()},M=window.GuitarLabMelodyContext;
+ const role=M.analyse(line,1,opts);return role.kind==='passing'||role.kind==='neighbor'?M.penalty(line,1,opts):null}
+function hzAppo(ch,seg,i,n,style,K){const a=seg.notes[0],b=seg.notes[1];if(!b||(a.gap||0)>0)return null;const st=Math.abs(b.m-a.m);if(st<1||st>2)return null;
+ const context=hzBoundaryTone(ch,seg);if((a.len>1||b.len<a.len)&&context==null)return null;
+ const r=segWeightOld(ch,{...seg,notes:seg.notes.slice(1),beat:(seg.beat||0)+a.len+(a.gap||0)},i,n,style,K);if(!r)return null;r.w-=.7+(context==null?0:-context);r.appo=true;return r}
+function hzNonChordPenalty(ch,seg,k){return window.GuitarLabMelodyContext.penalty(seg.notes,k,{chordPcs:pcsOf(ch.r,ch.q),startBeat:seg.beat||0,beatLength:hzBeatLen()})}
+function hzScoreContextKey(segs){const context=segs.map(s=>{const p=hz.notes[s.start-1];return p?{...s,notes:[p,...s.notes]}:s});return window.GuitarLabMelodyContext.key(context,hzBeatLen())}
 function segWeight(ch,seg,i,n,style,K){const r=segWeightOld(ch,seg,i,n,style,K)||hzAppo(ch,seg,i,n,style,K);if(!r)return r;let x=0;seg.notes.forEach((nt,k)=>(nt.with||[]).forEach(e=>{if(e.gen)return;const f=hzFit(ch,e.m,style);x+=f.ok?f.w*(k===0?.5:.25):(k===0?-3:-1.5)}));if(x)r.w+=x;return r}
 function hzSetLenSel(len){const s=$('hzLenSel');let o=[...s.options].find(x=>hzNear(+x.value,len));if(!o){o=document.createElement('option');o.value=String(len);o.textContent=`${hzLenLabel(len)} beats`;o.dataset.tmp='1';s.append(o)}s.value=o.value}
 /* ---------- how each note is played: connections to the next note + techniques on the note ---------- */
