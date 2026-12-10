@@ -127,3 +127,19 @@ pass mechanically. Native ds1 and browser checks remain blocked by the missing
 Chromium executable and HTTP 403 from its matching download. No rendered layout
 or listening pass claimed. Next: bar-mode cadence ranking and phrase joins;
 retain the recorded limitations and continue draft PR 2 for Claude review.
+
+## 11 December 2026 · Requested tonal endings
+
+Generated major/minor routes now prefer the supported requested arrival before
+local transition scores, with compatible fallback when needed. Automatic
+alternatives keep that priority. Open, modal and unpitched-final-event cases
+retain the previous approach. Existing data keys/formats and written material
+are unchanged. Source notes, reference cadence-grid comparisons and actual grip
+join snapshots are in the dated harmonizer research record.
+
+Public build, 78 focused/bridge checks, 113 writing checks, 49 script syntax
+checks and the 217-setting/3,399-shape comparison pass mechanically. Native
+ds1/hz28 and rendered layouts cannot launch without Chromium; its matching
+install again returns HTTP 403. No listening or audio-rendering pass claimed.
+Next: the recorded Amazing Grace bass-register join and internal cadence timing.
+Continue the existing harmonizer development branch and draft PR 2 for Claude.

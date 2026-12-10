@@ -255,9 +255,36 @@ Use bare scale degrees in player-facing text and explain choices plainly.
   and [the summary](research/2026-12-10-context-summary.json) retain the evidence.
   Reuse draft PR 2; source work awaits Claude testing/merge, with no live release.
 
-**Next:** correct cadence ranking and phrase joins in bar mode. Ode to Joy still
-selects Am7 at its final bar in the plain first route despite a viable G/home
-candidate; its internal half-cadence also needs work on the coarser grid.
-Retain the source reference distinctions, then audition complete phrases and
-alternative moods at fixed tempo/tone/level when audio is available. Deepen
-cross-harmony non-chord resolutions and bass/inner voices from that evidence.
+### 11 December 2026: ending preference before transition bonuses
+
+- Fixed the recorded bar-grid final-arrival issue: Land home on 1 now selects a
+  supported tonal destination before local path scores, then retains style and
+  score priorities within it. Use a compatible dominant or existing fallback
+  when the melody/window cannot support home; never rewrite the melody.
+- Walking-bass, cliche and sequence alternatives respect that priority. Open,
+  modal and unpitched-final-event settings retain their previous approach.
+  Written progressions, stored variants, keys and data formats remain intact.
+- Rechecked the exact Ode/New Britain source blobs and their reference cadence
+  distinctions. Added a source-timed manual cadence-grid benchmark for Ode's
+  complete first phrase, without modifying its notes or adding production song
+  rules. The coarser bar-grid internal half-cadence still needs timing work.
+- Compared 217 current settings/3,399 shapes with 219/3,417 at `ecbe86b`. Eleven
+  first routes improve their destination priority; lower-priority alternatives
+  fall 17 → 0. All 110 sampled open signatures and 80 modal control signatures
+  match exactly. Source melody/playback events and programmed velocity stay
+  fixed, with generated spans at most four frets. No mood/listening pass claimed.
+- Retained actual guitar bass/inner join snapshots. Amazing Grace's closed bar
+  route still has an E2 → G3 bass leap; it is a concrete next voice-leading case.
+- Public build, 78 focused/bridge checks, 113 writing checks and 49 script syntax
+  checks pass. Earlier engine/context audits pass. Native ds1/hz28, rendered
+  390/1440 layouts and audio audition remain blocked by missing Chromium; its
+  matching official download returned HTTP 403 again.
+- [Sources, rationale, phrase comparisons and reproduction](research/2026-12-11-ending-policy.md)
+  and [the summary](research/2026-12-11-ending-summary.json) retain the evidence.
+  Continue existing draft PR 2 for Claude testing/merge; no live release.
+
+**Next:** refine bass-register and inner-voice continuity using the retained
+Amazing Grace join, improve source-informed internal cadence timing, broaden
+verified modal repertoire, and audition complete fixed-melody phrases and
+alternative moods at fixed tempo/tone/level when audio is available. Do not mark
+the listening or full reference-setting baseline complete without that evidence.

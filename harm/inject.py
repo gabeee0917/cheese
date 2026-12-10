@@ -30,6 +30,7 @@ rep("const isMinQ=q=>['min','m6','m7','m9','m11','m13','madd9','m7b5','dim7'].in
 eng=open(H+'arrange.js',encoding='utf-8').read()
 grid=open(H+'rhythm-grid.js',encoding='utf-8').read()
 melody_context=open(H+'melody-context.js',encoding='utf-8').read()
+ending_policy=open(H+'ending-policy.js',encoding='utf-8').read()
 css=open(H+'harm.css',encoding='utf-8').read()
 examples=json.load(open(H+'fixtures/familiar-melodies.json',encoding='utf-8'))['melodies']
 patch='const HZ_FAMILIAR='+json.dumps(examples,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+';\n'
@@ -38,7 +39,7 @@ rep("fillSel($('hzPreset'),PRESETS,'');","fillSel($('hzPreset'),PRESETS,'');hzIn
 rep("const v=$('hzPreset').value;if(!v)return;const {mode}=hzKey();","const v=$('hzPreset').value;if(!v)return;if(v.startsWith('example:')){hzLoadExample(v.slice(8));$('hzPreset').value='';return}hz.example=null;hzExampleInfo();const {mode}=hzKey();")
 # 1 engine + css before the legacy harmony module
 anchor='<script data-source="assets/legacy-6.js">'
-rep(anchor,'<style data-source="assets/melody-harmonizer.css">\n'+css+'\n</style>\n<script data-source="assets/melody-arrange.js">\n'+eng+'\n</script>\n<script data-source="assets/harmonic-grid.js">\n'+grid+'\n</script>\n<script data-source="assets/melody-context.js">\n'+melody_context+'\n</script>\n'+anchor)
+rep(anchor,'<style data-source="assets/melody-harmonizer.css">\n'+css+'\n</style>\n<script data-source="assets/melody-arrange.js">\n'+eng+'\n</script>\n<script data-source="assets/harmonic-grid.js">\n'+grid+'\n</script>\n<script data-source="assets/melody-context.js">\n'+melody_context+'\n</script>\n<script data-source="assets/ending-policy.js">\n'+ending_policy+'\n</script>\n'+anchor)
 rep("(Math.abs(seg.notes[k].m-seg.notes[k-1].m)<=2?0:-2.5)","hzNonChordPenalty(ch,seg,k)")
 # 2b melody editor: rests, ties, legato, short, accent + longer lines
 rep("function parseLine(txt){","function parseLineOld(txt){")
@@ -97,7 +98,10 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-10-melody-context',date:'10 Dec 2026',title:'Passing notes need somewhere to go',items:[
+s=s.replace(a,a+""" {v:'2026-12-11-endings',date:'11 Dec 2026',title:'Your ending choice stays in charge',items:[
+  ['Home when the line supports it','Melody harmonizer: Land home on 1 now prefers an available home arrival before local transition scores, with a compatible 5 or other ending when needed. Your melody stays fixed. Walking bass and sequence alternatives keep that destination too.'],
+  ['Open colours stay open','Leave it open keeps its existing choices. Modal settings keep their current approach instead of inheriting the new major/minor ending priority.']]},
+ {v:'2026-12-10-melody-context',date:'10 Dec 2026',title:'Passing notes need somewhere to go',items:[
   ['Keep the line, support its shape','Melody harmonizer now checks both sides of a passing or neighbor note, including across chord windows. A note that holds unresolved, leaps away or is separated by a rest no longer gets the same free pass just because it arrived by step. Chord choices consider note length and accent; your melody stays fixed.'],
   ['A pedal bass still needs a finger','Suggested pedal grips now count the fretted bass in their four-fret reach limit. Your own written notes and voicings stay as you made them.']]},
  {v:'2026-12-09-familiar',date:'9 Dec 2026',title:'Familiar melodies to compare',items:[
