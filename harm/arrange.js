@@ -81,7 +81,7 @@ function shapesFor(ch,m,tex,ctx,voice){voice=voice||'top';const c=C(),T=ctx.T||c
     if(!o.length&&k===0&&bassRole&&bassPc!=null){for(let f=0;f<=12;f++){const p=T[s]+f;if(p<m&&mod(p)===bassPc){o.push(f);break}}}return o});
    if(opts.some(o=>!o.length))continue;
    const acc=[];const rec=k=>{if(k===ss.length){const frs=acc.slice(),mids=frs.map((f,j)=>T[ss[j]]+f);for(let j=1;j<mids.length;j++)if(mids[j]<=mids[j-1])return;
-     const fretted=frs.filter((f,j)=>f>0&&!(ctx.pedal!=null&&bassRole&&j===0));const span=fretted.length?Math.max(...fretted)-Math.min(...fretted):0;if(span>4)return;
+     const fretted=frs.filter(f=>f>0);const span=fretted.length?Math.max(...fretted)-Math.min(...fretted):0;if(span>4)return;
      const dpcs=new Set(mids.map(x=>mod(x)));if((tex==='triad'||tex==='open'||tex==='quartal')&&dpcs.size<3)return;if(ss.length===2&&Math.abs(mids[1]-mids[0])%12===0)return;if((tex==='full'||tex==='frag')&&dpcs.size<2)return;
      const frets=Array(6).fill(null);ss.forEach((s,j)=>frets[s]=frs[j]);out.push(scoreShape({frets,mel:sm,mi,mids,ss,ch,tex,span,guide,root,melPc,ctx,voice,bassRole}));return}
     for(const f of opts[k]){acc.push(f);rec(k+1);acc.pop()}};rec(0)}}
@@ -108,7 +108,7 @@ function scoreShape(o){const {frets,mel,mi,mids,ss,ch,tex,span,guide,root,melPc,
  if(avg>14)sc-=(avg-14)*.5;
  if(voice==='low')sc+=mel<=1?.7:mel===2?.4:0;else if(voice==='top')sc+=mel===5?.7:mel===4?.4:mel===3?.1:-.4;
  const below=mids.slice(0,mi).map(p=>degOf(ch,mod(p))),above=mids.slice(mi+1).map(p=>degOf(ch,mod(p)));
- return {frets,mel,held:[],kind:tex,ch,score:sc,avg,below,above,degs:[...below,...above],voice,inner:others.slice().sort((a,b)=>a-b),key:frets.map(f=>f==null?'x':f).join('.')+'|'+mel}}
+ return {frets,mel,held:[],kind:tex,ch,score:sc,avg,below,above,degs:[...below,...above],voice,bass:others.length&&Math.min(...others)<mids[mi]?Math.min(...others):null,inner:others.slice().sort((a,b)=>a-b),key:frets.map(f=>f==null?'x':f).join('.')+'|'+mel}}
 function voiceOf(frets,mel,TT){const c=C(),T=TT||c.TUNING,m=T[mel]+frets[mel];let lo=0,hi=0;frets.forEach((f,s)=>{if(f==null||s===mel)return;const p=T[s]+f;if(p<m)lo++;else if(p>m)hi++});return !lo&&!hi?'top':!hi?'top':!lo?'low':'mid'}
 const CACHE=new Map();
 function shapesC(ch,m,tex,ctx,voice){voice=voice||'top';const k=[ch.r,ch.q,ch.b==null?'':'b'+ch.b,m,tex,voice,ctx.pos?ctx.pos.join('-'):'',ctx.open?1:0,ctx.pedal==null?'':ctx.pedal,(ctx.T||[]).join('.')].join('|');let v=CACHE.get(k);if(!v){v=shapesFor(ch,m,tex,ctx,voice);CACHE.set(k,v);if(CACHE.size>6000)CACHE.clear()}return v.map(x=>({...x,frets:x.frets.slice()}))}
@@ -119,7 +119,7 @@ function heldFrom(prev,m,ch,ctx,voice){const c=C(),T=ctx.T||c.TUNING;const keep=
   const lo=keep.filter(k=>k.p<m).length,hi=keep.length-lo;const v=!hi?'top':!lo?'low':'mid';if(v!==voice)continue;
   const fr=all.map(k=>k.f).filter(f=>f>0);if(fr.length&&Math.max(...fr)-Math.min(...fr)>4)continue;
   const frets=Array(6).fill(null);keep.forEach(k=>frets[k.s]=k.f);frets[sm]=fm;const pcs=chordPcs(ch),lowK=keep.reduce((a,k)=>k.p<a.p?k:a,keep[0]),inChord=keep.every(k=>pcs.includes(mod(k.p)))&&(ch.b==null||ctx.pedal!=null||mod(lowK.p)===ch.b||lowK.p>m);
-  const avg=fr.length?fr.reduce((a,b)=>a+b,0)/fr.length:0;out.push({frets,mel:sm,held:keep.map(k=>k.s),kind:'held',ch:prev.ch,heldCh:prev.ch,score:inChord?1.5:-.5,avg,below:[],above:[],degs:keep.map(k=>degOf(ch,mod(k.p))),voice:v,inner:keep.map(k=>k.p).sort((a,b)=>a-b),key:frets.map(f=>f==null?'x':f).join('.')+'|'+sm+'|h'})}
+  const avg=fr.length?fr.reduce((a,b)=>a+b,0)/fr.length:0;out.push({frets,mel:sm,held:keep.map(k=>k.s),kind:'held',ch:prev.ch,heldCh:prev.ch,score:inChord?1.5:-.5,avg,below:[],above:[],degs:keep.map(k=>degOf(ch,mod(k.p))),voice:v,bass:lo?lowK.p:null,inner:keep.map(k=>k.p).sort((a,b)=>a-b),key:frets.map(f=>f==null?'x':f).join('.')+'|'+sm+'|h'})}
  return out}
 /* your own notes (played at the same time as the melody, or still ringing) are always kept: these shapes add chord notes around them */
 function fillFor(ch,n,fx,ctx,voice,tex,col){const c=C(),T=ctx.T||c.TUNING,pcs=chordPcs(ch),guide=guidePcs(ch),m=n.m,sm=n.melS,fm=m-T[sm],root=ch.r,melPc=mod(m);if(sm==null||fm<0||fm>20)return [];
@@ -144,7 +144,13 @@ function singleFor(m,ctx){const c=C(),T=ctx.T||c.TUNING,out=[];for(let s=5;s>=0;
 const HZ_VLW={triad:.2,open:.18,quartal:.2,dyad:.2,frag:.18,shell:.12,full:.07,held:0,bass:.06};
 function voiceMove(a,b){if(!a.inner||!b.inner||!a.inner.length||!b.inner.length)return 0;const w=Math.max(HZ_VLW[a.kind]??.08,HZ_VLW[b.kind]??.08);if(!w)return 0;const A=a.inner.slice().reverse(),B=b.inner.slice().reverse(),k=Math.min(A.length,B.length);let d=0,same=0;for(let i=0;i<k;i++){const x=Math.abs(A[i]-B[i]);d+=Math.min(x,7);if(x===0)same++}return w*d-.15*same}
 let OPEN_RING=false;
-function moveCost(a,b){let c=Math.abs((a.avg||0)-(b.avg||0))*.55+voiceMove(a,b);if(OPEN_RING)for(let s=0;s<6;s++)if(a.frets[s]===0&&b.frets[s]===0&&s!==b.mel)c-=.35;if(Math.abs((a.avg||0)-(b.avg||0))>5)c+=2.5;c+=Math.abs(a.mel-b.mel)*.45;
+// The bass has its own register: fourths/fifths are ordinary; larger jumps add a soft cost.
+// Use sounding pitches, not pitch classes or the inner-voice matcher capped at seven semitones.
+function bassMove(a,b){if(!Number.isFinite(a.bass)||!Number.isFinite(b.bass))return 0;return Math.max(0,Math.abs(a.bass-b.bass)-7)}
+// A solo melody fill does not make the previous bass register disappear. This is a
+// scoring reference, not a held/sounding note; written rests and unpitched notes reset it.
+function bassAfter(x,previous,voice){return Number.isFinite(x.bass)?x.bass:x.kind==='single'&&voice!=='low'?previous:undefined}
+function moveCost(a,b,lastBass){let c=Math.abs((a.avg||0)-(b.avg||0))*.55+voiceMove(a,b)+bassMove({bass:lastBass},b);if(OPEN_RING)for(let s=0;s<6;s++)if(a.frets[s]===0&&b.frets[s]===0&&s!==b.mel)c-=.35;if(Math.abs((a.avg||0)-(b.avg||0))>5)c+=2.5;c+=Math.abs(a.mel-b.mel)*.45;
  let ch=0;for(let s=0;s<6;s++){const x=a.frets[s],y=b.frets[s];if(s===b.mel)continue;if(y==null)continue;if(x!==y)ch++}c+=ch*.35;
  const ta=a.frets[a.mel],tb=b.frets[b.mel];if(ta>0&&tb>0)c+=Math.max(0,Math.abs(ta-tb)-4)*.4;return c}
 
@@ -178,9 +184,9 @@ function arrange(inp){const c=C();if(!c||!inp||!inp.notes||!inp.notes.length)ret
    prev.forEach(({j})=>{const pc=cands[i-1][j];if(pc.kind==='single')return;if(!n.special)heldFrom(pc,n.m,ch,ctx,v).forEach(h=>{if(n.fix&&!fixOK(h,n))return;const sameChord=segOf[i-1].i===so.i;if(!sameChord&&h.score<1)return;const tens2=!isCT&&tensionOf(ch,mod(n.m));h.score=heldW(so.k===0,L,!isCT&&!tens2)+(sameChord?0:-1.5)+(h.score<1?-1:0)+(n.legIn||n.tieIn?(h.mel===pc.mel?3:(n.sameStr?-6:1)):0);h.src=j;h.melDeg=isCT?degOf(ch,mod(n.m)):tensionOf(ch,mod(n.m))||C().degreeName(mod(n.m-ch.r));h.slotCh=ch;h.len=L;h.isCT=isCT;h.isPassing=!isCT;h.key+='<'+j;list.push(h)})});cands[i]=list}
   const lk=locks[i];let allowed=list.map((_,j)=>j);if(lk){const hit=list.map((x,j)=>x.key.split('<')[0]===lk?j:-1).filter(j=>j>=0);if(hit.length)allowed=hit}
   const row=list.map(()=>null);
-  for(const j of allowed){const x=list[j];if(i===0){row[j]={v:x.score,back:-1};continue}
-   if(x.src!=null){const pb=best[i-1][x.src];if(pb)row[j]={v:pb.v+x.score-.2,back:x.src};continue}
-   let bv=-1e9,bk=-1;best[i-1].forEach((pb,k)=>{if(!pb)return;const v=pb.v-moveCost(cands[i-1][k],x)-(n.sameStr&&cands[i-1][k].mel!==x.mel?6:0);if(v>bv){bv=v;bk=k}});if(bk>=0)row[j]={v:bv+x.score,back:bk}}
+  for(const j of allowed){const x=list[j];if(i===0){row[j]={v:x.score,back:-1,bass:bassAfter(x,undefined,voiceAt(i))};continue}
+   if(x.src!=null){const pb=best[i-1][x.src];if(pb)row[j]={v:pb.v+x.score-.2,back:x.src,bass:bassAfter(x,notes[i-1].gap>0?undefined:pb.bass,voiceAt(i))};continue}
+   let bv=-1e9,bk=-1;best[i-1].forEach((pb,k)=>{if(!pb)return;const v=pb.v-moveCost(cands[i-1][k],x,notes[i-1].gap>0?undefined:pb.bass)-(n.sameStr&&cands[i-1][k].mel!==x.mel?6:0);if(v>bv){bv=v;bk=k}});if(bk>=0)row[j]={v:bv+x.score,back:bk,bass:bassAfter(x,notes[i-1].gap>0?undefined:best[i-1][bk].bass,voiceAt(i))}}
   best.push(row)}
  let bj=-1,bv=-1e9;best[N-1].forEach((b,j)=>{if(b&&b.v>bv){bv=b.v;bj=j}});if(bj<0)return null;
  const path=[];for(let i=N-1;i>=0;i--){path.unshift(bj);bj=best[i][bj].back}

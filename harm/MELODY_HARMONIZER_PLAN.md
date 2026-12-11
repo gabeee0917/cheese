@@ -54,10 +54,11 @@ by itself establish greater musicality or a different mood.
 
 ## Familiar melody bank
 
-The following are starting candidates. Their note and rhythm transcriptions
-still need verification before becoming benchmark fixtures. Record the exact
-edition: traditional tunes and later arrangements can differ. Include only
-reusable material in the public repo; keep authorized private examples private.
+Three identified edition excerpts now have source-checked native-event fixtures
+in `fixtures/familiar-melodies.json`. See the 8 December progress record below
+for the edition choices, results and listening limits. Broader repertoire still
+needs verification. Traditional tunes and later arrangements can differ.
+Include only reusable material in the public repo; keep private examples private.
 
 | Candidate | Source starting point | Main questions |
 | --- | --- | --- |
@@ -82,8 +83,8 @@ not the only answers the engine may generate.
 
 Source pages below were opened on 7 December 2026. The implementation column
 states proposed applications, not claims that the source guarantees a mood.
-Archive links in the melody bank are research starting points; their complete
-scores have not yet been inspected in this round.
+Archive links in the melody bank are research starting points. The 8 December
+record identifies the exact edition sources inspected for the first fixtures.
 
 | Source | Supported musical idea | Proposed implementation and check |
 | --- | --- | --- |
@@ -143,9 +144,9 @@ blocker. Resume unfinished work before beginning another release.
 
 Use `harmonizer/development` while it is unmerged. Fetch/rebase current shared
 work before edits and before publishing; preserve other contributors' changes.
-Claude tests and merges review branches. Leave the migration branch
-`merge/chatgpt-writing-studio` to that separate review. A pushed feature branch
-is not a live website release.
+Claude tests and merges review branches. The writing migration is already in
+current main; retain its PR 1 history and do not repeat it. A pushed feature
+branch is not a live website release.
 
 For software changes, build with the shared build script, run relevant harmony
 checks and required `ds1.js` data safety, and check 390/1440 widths when the UI
@@ -176,5 +177,144 @@ Use bare scale degrees in player-facing text and explain choices plainly.
   browser because the Playwright Chromium executable is unavailable; the
   documentation branch records this limit for review.
 
-**Next:** complete H1 with verified source excerpts and baseline comparisons,
-then fix the highest-impact weakness that appears across contrasting melodies.
+### 8 December 2026: familiar melodies and crossed chord boundaries
+
+- Integrated current shared `main`, including the now-merged writing studio,
+  Claude sample/Skill map fixes and v101 fill changes, retaining both histories.
+- Verified three exact edition excerpts: Ode to Joy (Chubb, eight bars),
+  Amazing Grace / New Britain (Dunlop, pickup plus seven bars), and Jingle Bells
+  (Maddock, verse pickup plus four bars). Native fixtures retain exact pitches,
+  durations, written rests, pickup alignment, metre and source notes.
+- Fixed automatic harmonic rhythm skipping a whole chord window when a held
+  note crosses its boundary. The next written onset now starts its occupied
+  two-beat/bar window without altering the melody. The familiar cases and the
+  earlier 3-2-1 cadence provide regression coverage.
+- Mechanically compared two settings each in Diatonic, Borrowed, Pedal and Jazz:
+  24 settings, 480 shapes; all source melody pitches retained as the top voice.
+  Mood labels remain audition targets. Listening, native browser regression and
+  layout checks are pending; browser installation returned HTTP 403.
+- Build succeeds; 12 focused checks and 11 existing bridge/data checks pass.
+  All 113 writing checks and 47 generated-script syntax checks also pass.
+  `ds1.js` cannot launch without Chromium. No live site release is claimed.
+- [Research, source-to-rule rationale and reproduction](research/2026-12-08-harmonic-rhythm.md)
+  and the saved engine report make the comparisons reviewable. H1 has a verified
+  mechanical baseline; its listening and player-facing examples remain open.
+- Review: [draft PR 2](https://github.com/gabeee0917/cheese/pull/2) on
+  `harmonizer/development`. Reuse this review while it remains open; the source
+  change is not a production publication.
+
+### 9 December 2026: familiar examples in the app, with reversible loading
+
+- Added the existing verified Ode to Joy, Amazing Grace and Jingle Bells verse
+  excerpts to the preset picker, with exact edition links. Source pitches,
+  pickup, metre, rhythm, rests and repeated attacks survive minor-key loading.
+- Loading is one undoable step, restoring the earlier melody, key/metre,
+  manual chord rhythm, edited chords/grips and let-ring setting. Personal
+  progressions, saves, recording stores and storage formats are untouched.
+- The app's actual playback creation now uses the written lengths for loaded
+  examples; the optional let-ring texture is temporarily off. Tempo/tone stay
+  set. Unsupported tuning/capo and melody locks abort before a replacement.
+- Corrected preset/button history callbacks passing browser events as key
+  values. Old history entries remain readable; ordinary edits keep small
+  snapshots, with larger harmony snapshots only for whole-example replacement.
+- Build, 37 focused/bridge checks, 113 writing checks and 47 inline-script syntax
+  checks pass. The 24-setting/480-shape engine audit matches the earlier report.
+  `ds1.js` and the new 390/1440 `hz28.js` integration check cannot launch without
+  Chromium; matching browser download returns HTTP 403. No listening or native
+  layout pass claimed. H1 listening/reference comparisons remain open.
+- [Round record, sources and reproduction](research/2026-12-09-familiar-examples.md).
+  Reuse [draft PR 2](https://github.com/gabeee0917/cheese/pull/2); source updates
+  await Claude review and are not a live-site release.
+
+### 10 December 2026: contextual non-chord tones and pedal reach
+
+- Rechecked the exact Ode to Joy and New Britain edition blobs against the
+  verified bank. Inspected their different reference cadence functions. Jingle
+  Bells retains its unchanged verified verse; the earlier 3–2–1 case remains.
+- Replaced the blanket step-approach exemption with two-sided passing/neighbor
+  evidence, chord-tone anchors, rests, duration and accent. Longer confirmed
+  boundary figures can admit their resolving chord without editing the melody.
+  Unconfirmed dissonance stays available at a lower score; other non-chord-tone
+  types and later resolutions need further context, not blanket rejection.
+- Resolution tooltips use neutral non-chord-tone wording rather than calling
+  every lean an appoggiatura or relying on unverified artist examples.
+- Fixed cache fingerprints for the preceding note, metre/placement, accents,
+  ties, rests and written harmony pitches. No stored formats or keys changed.
+- Fixed generated pedal grips excluding their fretted bass from the four-fret
+  reach limit. User-written notes and wide voicings remain untouched.
+- Compared 79 actual-engine settings / 1,257 shapes in five styles across two
+  grids. Unconfirmed interior-slot events fall 130 → 58; maximum generated
+  span falls 10 → 4 frets, with 32 wide baseline shapes removed. These are
+  mechanical diagnostics, not listening or mood-success claims. The app's own
+  playback-event creation retains exact source pitches/timing/lengths/rests.
+- Build, 61 focused/bridge checks, 113 writing checks and 48 inline-script syntax
+  checks pass. The earlier 24-setting/480-shape audit also passes. Native ds1 and
+  browser checks cannot launch without Chromium; its matching download again
+  returns HTTP 403. Layouts and complete-phrase listening remain pending.
+- [Sources, rationale, cadence findings and reproduction](research/2026-12-10-non-chord-context.md)
+  and [the summary](research/2026-12-10-context-summary.json) retain the evidence.
+  Reuse draft PR 2; source work awaits Claude testing/merge, with no live release.
+
+### 11 December 2026: ending preference before transition bonuses
+
+- Fixed the recorded bar-grid final-arrival issue: Land home on 1 now selects a
+  supported tonal destination before local path scores, then retains style and
+  score priorities within it. Use a compatible dominant or existing fallback
+  when the melody/window cannot support home; never rewrite the melody.
+- Walking-bass, cliche and sequence alternatives respect that priority. Open,
+  modal and unpitched-final-event settings retain their previous approach.
+  Written progressions, stored variants, keys and data formats remain intact.
+- Rechecked the exact Ode/New Britain source blobs and their reference cadence
+  distinctions. Added a source-timed manual cadence-grid benchmark for Ode's
+  complete first phrase, without modifying its notes or adding production song
+  rules. The coarser bar-grid internal half-cadence still needs timing work.
+- Compared 217 current settings/3,399 shapes with 219/3,417 at `ecbe86b`. Eleven
+  first routes improve their destination priority; lower-priority alternatives
+  fall 17 → 0. All 110 sampled open signatures and 80 modal control signatures
+  match exactly. Source melody/playback events and programmed velocity stay
+  fixed, with generated spans at most four frets. No mood/listening pass claimed.
+- Retained actual guitar bass/inner join snapshots. Amazing Grace's closed bar
+  route still has an E2 → G3 bass leap; it is a concrete next voice-leading case.
+- Public build, 78 focused/bridge checks, 113 writing checks and 49 script syntax
+  checks pass. Earlier engine/context audits pass. Native ds1/hz28, rendered
+  390/1440 layouts and audio audition remain blocked by missing Chromium; its
+  matching official download returned HTTP 403 again.
+- [Sources, rationale, phrase comparisons and reproduction](research/2026-12-11-ending-policy.md)
+  and [the summary](research/2026-12-11-ending-summary.json) retain the evidence.
+  Continue existing draft PR 2 for Claude testing/merge; no live release.
+
+### 12 December 2026: bass register through chord joins and solo fills
+
+- Added an independent soft register cost for generated accompaniment basses;
+  ordinary fourths/fifths remain available. Track sounding pitches in the current
+  tuning, without moving a lowest-voice melody or changing written notes/locks.
+- The best path remembers the last bass register through a solo melody fill,
+  without adding any sound or held note. Written rests and unpitched/lowest-voice
+  events reset that reference. This fixes the trial's accompaniment-dropping
+  escape; the final comparison retains all 3,182 accompanied-note pairs.
+- Freshly fetched Ode/New Britain raw files have different hashes from the
+  earlier recorded IDs; re-parsed their selected notes/durations against the
+  unchanged fixtures, then updated verification metadata only. Jingle Bells
+  retains its unchanged verified historical verse. Research links the exact
+  editions and distinguishes their accompaniment from our generated colours.
+- All 217 harmonic-route signatures stay fixed across 3,399 generated shapes.
+  Bass jumps over a fifth fall 777 → 33; over an octave 313 → 2. All three
+  familiar tunes improve in sampled settings, with the earlier 3–2–1 case
+  retained. Amazing Grace's recorded closing jump is now E2 → B2 (7 semitones),
+  replacing E2 → G3 (15). Eighteen lowest-voice controls remain identical.
+- Density rises 12,947 → 13,142 sounding notes across the comparison. Record
+  inner pitch lines and comparable opportunities; do not claim whole-voice
+  improvement from the bass score. Two 16-semitone resets after Jingle Bells'
+  written rest remain in open Borrowed routes for audition.
+- Build, 94 focused/bridge checks, 113 writing checks and 49 script parses pass.
+  Native ds1/hz28, rendered 390/1440 layouts, audio and listening remain blocked
+  by missing Chromium; its matching official download again returned HTTP 403.
+- [Sources, rationale, tradeoffs and reproduction](research/2026-12-12-bass-register.md)
+  and [the mechanical summary](research/2026-12-12-bass-summary.json) retain the
+  evidence. Continue existing draft PR 2 for Claude review; no live release.
+
+**Next:** density-aware inner-voice continuity and balance, complete phrase
+auditions including the remaining rest/reset joins, source-informed internal
+cadence timing and broader verified modal repertoire. Preserve all source
+events while comparing moods at fixed tempo/tone/level. Keep listening, full
+reference-setting comparisons and H4 completion open until their evidence exists.

@@ -1,0 +1,324 @@
+{
+  "schema": 1,
+  "beatUnit": "quarter note",
+  "method": "Notes and rhythm checked against the identified edition source, not against a remembered performance. Source phrases are examples; no original accompaniment has been copied.",
+  "melodies": [
+    {
+      "id": "ode-to-joy-chubb-opening",
+      "title": "Ode to Joy",
+      "edition": "Peter Chubb, Mutopia-2009/08/05-528, soprano, first eight bars",
+      "source": "https://github.com/MutopiaProject/MutopiaProject/blob/master/ftp/BeethovenLv/ode/ode.ly",
+      "sourceBlob": "715461fc2991939f2dab4d2fa6a6cd2c401f5160",
+      "credit": "L. V. Beethoven; edition typeset by Peter Chubb",
+      "license": "Public Domain (as declared by the typesetter)",
+      "key": 7,
+      "mode": "major",
+      "ts": [
+        4,
+        4
+      ],
+      "lead": 0,
+      "sourceTempo": 100,
+      "bpm": 80,
+      "phraseEnds": [
+        16,
+        32
+      ],
+      "notes": [
+        {
+          "m": 71,
+          "len": 1
+        },
+        {
+          "m": 71,
+          "len": 1
+        },
+        {
+          "m": 72,
+          "len": 1
+        },
+        {
+          "m": 74,
+          "len": 1
+        },
+        {
+          "m": 74,
+          "len": 1
+        },
+        {
+          "m": 72,
+          "len": 1
+        },
+        {
+          "m": 71,
+          "len": 1
+        },
+        {
+          "m": 69,
+          "len": 1
+        },
+        {
+          "m": 67,
+          "len": 1
+        },
+        {
+          "m": 67,
+          "len": 1
+        },
+        {
+          "m": 69,
+          "len": 1
+        },
+        {
+          "m": 71,
+          "len": 1
+        },
+        {
+          "m": 71,
+          "len": 1.5
+        },
+        {
+          "m": 69,
+          "len": 0.5
+        },
+        {
+          "m": 69,
+          "len": 2
+        },
+        {
+          "m": 71,
+          "len": 1
+        },
+        {
+          "m": 71,
+          "len": 1
+        },
+        {
+          "m": 72,
+          "len": 1
+        },
+        {
+          "m": 74,
+          "len": 1
+        },
+        {
+          "m": 74,
+          "len": 1
+        },
+        {
+          "m": 72,
+          "len": 1
+        },
+        {
+          "m": 71,
+          "len": 1
+        },
+        {
+          "m": 69,
+          "len": 1
+        },
+        {
+          "m": 67,
+          "len": 1
+        },
+        {
+          "m": 67,
+          "len": 1
+        },
+        {
+          "m": 69,
+          "len": 1
+        },
+        {
+          "m": 71,
+          "len": 1
+        },
+        {
+          "m": 69,
+          "len": 1.5
+        },
+        {
+          "m": 67,
+          "len": 0.5
+        },
+        {
+          "m": 67,
+          "len": 2
+        }
+      ],
+      "verification": "Read the soprano part in the cited LilyPond source. The dotted-quarter/eighth patterns in bars 4 and 8 are retained; no simplified quarter-note ending. G major register is unchanged.",
+      "verifiedOn": "2026-12-12"
+    },
+    {
+      "id": "amazing-grace-new-britain-dunlop",
+      "title": "Amazing Grace / New Britain",
+      "edition": "Steve Dunlop, Mutopia-2008/02/19-1283, soprano, pickup through the first seven complete bars",
+      "source": "https://github.com/MutopiaProject/MutopiaProject/blob/master/ftp/Anonymous/new_britain/new_britain.ly",
+      "sourceBlob": "5ec5b8c20cd412fd24826c50c22680bdb5971fee",
+      "credit": "Anonymous tune; edition typeset by Steve Dunlop",
+      "license": "Public Domain (as declared by the typesetter)",
+      "key": 7,
+      "mode": "major",
+      "ts": [
+        3,
+        4
+      ],
+      "lead": 2,
+      "sourceTempo": 50,
+      "bpm": 80,
+      "phraseEnds": [
+        14,
+        24
+      ],
+      "notes": [
+        {
+          "m": 62,
+          "len": 1
+        },
+        {
+          "m": 67,
+          "len": 2
+        },
+        {
+          "m": 71,
+          "len": 0.5
+        },
+        {
+          "m": 67,
+          "len": 0.5
+        },
+        {
+          "m": 71,
+          "len": 2
+        },
+        {
+          "m": 69,
+          "len": 1
+        },
+        {
+          "m": 67,
+          "len": 2
+        },
+        {
+          "m": 64,
+          "len": 1
+        },
+        {
+          "m": 62,
+          "len": 2
+        },
+        {
+          "m": 62,
+          "len": 1
+        },
+        {
+          "m": 67,
+          "len": 2
+        },
+        {
+          "m": 71,
+          "len": 0.5
+        },
+        {
+          "m": 67,
+          "len": 0.5
+        },
+        {
+          "m": 71,
+          "len": 2
+        },
+        {
+          "m": 69,
+          "len": 1
+        },
+        {
+          "m": 74,
+          "len": 3
+        }
+      ],
+      "verification": "Read the Soprano and parallel ABC voice 1 in the cited source. Two leading alignment beats place the quarter-note pickup on beat 3; they are not part of the source melody. Preserve the 3/4 metre and eighth-note pairs. Phrase-end times are absolute on this aligned timeline.",
+      "verifiedOn": "2026-12-12"
+    },
+    {
+      "id": "jingle-bells-maddock-verse",
+      "title": "Jingle Bells / The One Horse Open Sleigh",
+      "edition": "Dave Maddock, Project Gutenberg 10535, versemelody, pickup and first four verse bars",
+      "source": "https://www.gutenberg.org/files/10535/10535-ly/10535.ly",
+      "credit": "James Pierpont; facsimile transcription prepared by Dave Maddock",
+      "license": "Public Domain (source header and Gutenberg catalogue)",
+      "key": 8,
+      "mode": "major",
+      "ts": [
+        2,
+        4
+      ],
+      "lead": 1.5,
+      "bpm": 80,
+      "sourceTempo": 120,
+      "phraseEnds": [
+        10
+      ],
+      "notes": [
+        {
+          "m": 63,
+          "len": 0.5
+        },
+        {
+          "m": 63,
+          "len": 0.5
+        },
+        {
+          "m": 72,
+          "len": 0.5
+        },
+        {
+          "m": 70,
+          "len": 0.5
+        },
+        {
+          "m": 68,
+          "len": 0.5
+        },
+        {
+          "m": 63,
+          "len": 1,
+          "gap": 0.5
+        },
+        {
+          "m": 63,
+          "len": 0.25
+        },
+        {
+          "m": 63,
+          "len": 0.25
+        },
+        {
+          "m": 63,
+          "len": 0.5
+        },
+        {
+          "m": 72,
+          "len": 0.5
+        },
+        {
+          "m": 70,
+          "len": 0.5
+        },
+        {
+          "m": 68,
+          "len": 0.5
+        },
+        {
+          "m": 63,
+          "len": 1.5
+        },
+        {
+          "m": 63,
+          "len": 0.5
+        }
+      ],
+      "verification": "Read versemelody source lines 121-130. The 1.5 leading alignment beats place the eighth-note pickup on the final offbeat. Retain the half-beat rest in bar 2 and the two sixteenth notes after it. The final repeated notes are under a phrasing slur, not a tie: both written attacks remain. Use the verse; the historical chorus differs from the familiar modern one.",
+      "verifiedOn": "2026-12-08"
+    }
+  ]
+}

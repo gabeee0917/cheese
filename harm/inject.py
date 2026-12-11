@@ -1,5 +1,6 @@
 import os as _glos;GLROOT=_glos.environ.get('GL_ROOT') or _glos.path.dirname(_glos.path.dirname(_glos.path.abspath(__file__)))  # repo root, wherever it is cloned
 import sys
+import json
 p=GLROOT+'/current.html'
 s=open(p,encoding='utf-8').read()
 def rep(a,b,cnt=1):
@@ -27,11 +28,19 @@ rep("aug:[null,3,2,1,1,null],add9:","aug:[null,3,2,1,1,null],mmaj7:[null,3,1,0,0
 rep("const DOMQ=new Set(['7','9','11','13','7b9','7#9','7sus4']);","const DOMQ=new Set(['7','9','11','13','7b9','7#9','7sus4','7#5']);")
 rep("const isMinQ=q=>['min','m6','m7','m9','m11','m13','madd9','m7b5','dim7'].includes(q);","const isMinQ=q=>['min','m6','m7','m9','m11','m13','madd9','m7b5','dim7','mmaj7'].includes(q);")
 eng=open(H+'arrange.js',encoding='utf-8').read()
+grid=open(H+'rhythm-grid.js',encoding='utf-8').read()
+melody_context=open(H+'melody-context.js',encoding='utf-8').read()
+ending_policy=open(H+'ending-policy.js',encoding='utf-8').read()
 css=open(H+'harm.css',encoding='utf-8').read()
-patch='\n'.join(open(H+f,encoding='utf-8').read() for f in ['legacy-patch.js','editor.js','tech.js','play.js','hline.js','ideas.js','vary.js','backing.js','hum.js','suggest.js','harmony.js','keyfind.js','songflow.js'])
+examples=json.load(open(H+'fixtures/familiar-melodies.json',encoding='utf-8'))['melodies']
+patch='const HZ_FAMILIAR='+json.dumps(examples,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+';\n'
+patch+='\n'.join(open(H+f,encoding='utf-8').read() for f in ['legacy-patch.js','editor.js','tech.js','play.js','hline.js','ideas.js','vary.js','backing.js','hum.js','suggest.js','harmony.js','keyfind.js','songflow.js','examples.js'])
+rep("fillSel($('hzPreset'),PRESETS,'');","fillSel($('hzPreset'),PRESETS,'');hzInitExamples();")
+rep("const v=$('hzPreset').value;if(!v)return;const {mode}=hzKey();","const v=$('hzPreset').value;if(!v)return;if(v.startsWith('example:')){hzLoadExample(v.slice(8));$('hzPreset').value='';return}hz.example=null;hzExampleInfo();const {mode}=hzKey();")
 # 1 engine + css before the legacy harmony module
 anchor='<script data-source="assets/legacy-6.js">'
-rep(anchor,'<style data-source="assets/melody-harmonizer.css">\n'+css+'\n</style>\n<script data-source="assets/melody-arrange.js">\n'+eng+'\n</script>\n'+anchor)
+rep(anchor,'<style data-source="assets/melody-harmonizer.css">\n'+css+'\n</style>\n<script data-source="assets/melody-arrange.js">\n'+eng+'\n</script>\n<script data-source="assets/harmonic-grid.js">\n'+grid+'\n</script>\n<script data-source="assets/melody-context.js">\n'+melody_context+'\n</script>\n<script data-source="assets/ending-policy.js">\n'+ending_policy+'\n</script>\n'+anchor)
+rep("(Math.abs(seg.notes[k].m-seg.notes[k-1].m)<=2?0:-2.5)","hzNonChordPenalty(ch,seg,k)")
 # 2b melody editor: rests, ties, legato, short, accent + longer lines
 rep("function parseLine(txt){","function parseLineOld(txt){")
 rep("function hzAddSemi(semi){","function hzAddSemiOld(semi){")
@@ -89,7 +98,22 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-07c',date:'7 Dec 2026',title:'Fills that flow from chord to chord',items:[
+s=s.replace(a,a+""" {v:'2026-12-12-bass-register',date:'12 Dec 2026',title:'A steadier bass under your melody',items:[
+  ['Listen through the chord joins','Melody harmonizer: generated grips now prefer a steadier bass register when a reachable alternative is available. Ordinary fourths and fifths stay possible, and your melody and selected chord route stay fixed.'],
+  ['Your choices stay yours','A large leap is still available when you lock its grip. A melody in the Bottom voice keeps its written line.']]},
+ {v:'2026-12-11-endings',date:'11 Dec 2026',title:'Your ending choice stays in charge',items:[
+  ['Home when the line supports it','Melody harmonizer: Land home on 1 now prefers an available home arrival before local transition scores, with a compatible 5 or other ending when needed. Your melody stays fixed. Walking bass and sequence alternatives keep that destination too.'],
+  ['Open colours stay open','Leave it open keeps its existing choices. Modal settings keep their current approach instead of inheriting the new major/minor ending priority.']]},
+ {v:'2026-12-10-melody-context',date:'10 Dec 2026',title:'Passing notes need somewhere to go',items:[
+  ['Keep the line, support its shape','Melody harmonizer now checks both sides of a passing or neighbor note, including across chord windows. A note that holds unresolved, leaps away or is separated by a rest no longer gets the same free pass just because it arrived by step. Chord choices consider note length and accent; your melody stays fixed.'],
+  ['A pedal bass still needs a finger','Suggested pedal grips now count the fretted bass in their four-fret reach limit. Your own written notes and voicings stay as you made them.']]},
+ {v:'2026-12-09-familiar',date:'9 Dec 2026',title:'Familiar melodies to compare',items:[
+  ['One melody, different harmony','Melody harmonizer: the preset picker now includes source-checked Ode to Joy, Amazing Grace and the Jingle Bells verse. Compare Diatonic, Borrowed, Pedal and Jazz while the notes, pickup, rests and metre stay fixed. Each starting example links to its score source.'],
+  ['Your line comes back','Loading an example is undoable, including your previous key, metre, manual chord rhythm, edited chords and guitar grips. Tempo, sound and your saved items stay as set. A locked line stays locked.']]},
+ {v:'2026-12-08-harmony-grid',date:'8 Dec 2026',title:'Harmony follows held and offbeat melodies',items:[
+  ['Chord changes keep their place','Melody harmonizer: Every 2 beats and Once per bar now begin a new chord slot on the first written note after a crossed boundary, even when a held note or rest skipped the exact beat. The melody keeps its pitches, timing and ties.'],
+  ['Let one note ring over new chords','To change harmony during a held note, use Let chords move under long notes. It makes tied pieces so the melody can keep ringing while you choose the chords underneath.']]},
+ {v:'2026-12-07c',date:'7 Dec 2026',title:'Fills that flow from chord to chord',items:[
   ['Lands where the next chord is','Fills and connections, Simple view: a genre fill now lands within a few frets of the top of the next chord shape, so the chord sounds like where the line arrived instead of an octave away.'],
   ['Leaves from the first chord','The fill starts close to the top note of the chord before it, so the line grows out of that chord.'],
   ['No back and forth','Lines no longer wobble between the same two notes (x y x y) unless the fill is a trill.']]},

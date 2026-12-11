@@ -1,0 +1,568 @@
+{
+  "method": "Mechanical actual-engine and app playback-event checks; not a browser, audio rendering or listening assessment.",
+  "baselineCommit": "54a39d8555e6c42832fbf9f3d8d8e78cce7cba7e",
+  "totals": {
+    "current": {
+      "settings": 79,
+      "shapes": 1257,
+      "unconfirmed": 58,
+      "unconfirmedBeats": 46,
+      "resolved": 81,
+      "maxFrettedSpan": 4,
+      "wideShapes": 0
+    },
+    "baseline": {
+      "settings": 79,
+      "shapes": 1257,
+      "unconfirmed": 130,
+      "unconfirmedBeats": 111.5,
+      "resolved": 70,
+      "maxFrettedSpan": 10,
+      "wideShapes": 32
+    }
+  },
+  "current": {
+    "probe": {
+      "source": "Amazing Grace, A quarter then G half, aligned beats 8–11",
+      "D": -0.7600000000000002,
+      "G": 1.75
+    },
+    "boundaryProbe": {
+      "source": "Ode to Joy, final A dotted quarter to G eighth and G half, with the preceding B",
+      "G": 6.1
+    },
+    "report": [
+      {
+        "id": "ode-to-joy-chubb-opening",
+        "rhythm": "beat2",
+        "settings": 10,
+        "shapes": 300,
+        "unconfirmed": 29,
+        "unconfirmedBeats": 24.5,
+        "resolved": 0,
+        "maxFrettedSpan": 4,
+        "wideShapes": 0,
+        "plainChords": [
+          "Gmaj7",
+          "Am7",
+          "D7",
+          "Gmaj7",
+          "Am7",
+          "Bm7",
+          "Asus2",
+          "D7",
+          "Gmaj7",
+          "Am7",
+          "D7",
+          "Gmaj7",
+          "Cmaj7",
+          "Gmaj7",
+          "D7/F♯",
+          "Gmaj7"
+        ],
+        "plainPhraseEnds": [
+          {
+            "end": 16,
+            "melody": 69,
+            "chord": "D7",
+            "root": 2,
+            "bass": 2
+          },
+          {
+            "end": 32,
+            "melody": 67,
+            "chord": "Gmaj7",
+            "root": 7,
+            "bass": 7
+          }
+        ]
+      },
+      {
+        "id": "ode-to-joy-chubb-opening",
+        "rhythm": "bar",
+        "settings": 10,
+        "shapes": 300,
+        "unconfirmed": 2,
+        "unconfirmedBeats": 2,
+        "resolved": 52,
+        "maxFrettedSpan": 4,
+        "wideShapes": 0,
+        "plainChords": [
+          "Gmaj7",
+          "D7/F♯",
+          "Gmaj7",
+          "Asus2",
+          "Gmaj7",
+          "D7/F♯",
+          "Gmaj7",
+          "Am7"
+        ],
+        "plainPhraseEnds": [
+          {
+            "end": 16,
+            "melody": 69,
+            "chord": "Asus2",
+            "root": 9,
+            "bass": 9
+          },
+          {
+            "end": 32,
+            "melody": 67,
+            "chord": "Am7",
+            "root": 9,
+            "bass": 9
+          }
+        ]
+      },
+      {
+        "id": "amazing-grace-new-britain-dunlop",
+        "rhythm": "beat2",
+        "settings": 10,
+        "shapes": 160,
+        "unconfirmed": 2,
+        "unconfirmedBeats": 4,
+        "resolved": 0,
+        "maxFrettedSpan": 4,
+        "wideShapes": 0,
+        "plainChords": [
+          "Gmaj7",
+          "Cmaj7",
+          "Gmaj7",
+          "Am7",
+          "Em7",
+          "D7/F♯",
+          "Gmaj7",
+          "Cmaj7",
+          "Gmaj7",
+          "D7"
+        ],
+        "plainPhraseEnds": [
+          {
+            "end": 14,
+            "melody": 62,
+            "chord": "D7",
+            "root": 2,
+            "bass": 6
+          },
+          {
+            "end": 24,
+            "melody": 74,
+            "chord": "D7",
+            "root": 2,
+            "bass": 2
+          }
+        ]
+      },
+      {
+        "id": "amazing-grace-new-britain-dunlop",
+        "rhythm": "bar",
+        "settings": 10,
+        "shapes": 160,
+        "unconfirmed": 6,
+        "unconfirmedBeats": 5.5,
+        "resolved": 0,
+        "maxFrettedSpan": 4,
+        "wideShapes": 0,
+        "plainChords": [
+          "Gmaj7",
+          "Cmaj7",
+          "Bm7",
+          "Am7",
+          "D7",
+          "Gmaj7",
+          "Asus2",
+          "Gmaj7"
+        ],
+        "plainPhraseEnds": [
+          {
+            "end": 14,
+            "melody": 62,
+            "chord": "D7",
+            "root": 2,
+            "bass": 2
+          },
+          {
+            "end": 24,
+            "melody": 74,
+            "chord": "Gmaj7",
+            "root": 7,
+            "bass": 7
+          }
+        ]
+      },
+      {
+        "id": "jingle-bells-maddock-verse",
+        "rhythm": "beat2",
+        "settings": 10,
+        "shapes": 140,
+        "unconfirmed": 9,
+        "unconfirmedBeats": 4.5,
+        "resolved": 12,
+        "maxFrettedSpan": 4,
+        "wideShapes": 0,
+        "plainChords": [
+          "E♭7",
+          "A♭maj7",
+          "C♯sus2",
+          "E♭7",
+          "A♭maj7"
+        ],
+        "plainPhraseEnds": [
+          {
+            "end": 10,
+            "melody": 63,
+            "chord": "A♭maj7",
+            "root": 8,
+            "bass": 8
+          }
+        ]
+      },
+      {
+        "id": "jingle-bells-maddock-verse",
+        "rhythm": "bar",
+        "settings": 10,
+        "shapes": 140,
+        "unconfirmed": 9,
+        "unconfirmedBeats": 4.5,
+        "resolved": 12,
+        "maxFrettedSpan": 4,
+        "wideShapes": 0,
+        "plainChords": [
+          "E♭7",
+          "A♭maj7",
+          "C♯sus2",
+          "E♭7",
+          "A♭maj7"
+        ],
+        "plainPhraseEnds": [
+          {
+            "end": 10,
+            "melody": 63,
+            "chord": "A♭maj7",
+            "root": 8,
+            "bass": 8
+          }
+        ]
+      },
+      {
+        "id": "earlier-3-2-1",
+        "rhythm": "beat2",
+        "settings": 10,
+        "shapes": 30,
+        "unconfirmed": 1,
+        "unconfirmedBeats": 1,
+        "resolved": 0,
+        "maxFrettedSpan": 3,
+        "wideShapes": 0,
+        "plainChords": [
+          "G7",
+          "Cmaj7"
+        ],
+        "plainPhraseEnds": [
+          {
+            "end": 4,
+            "melody": 60,
+            "chord": "Cmaj7",
+            "root": 0,
+            "bass": 0
+          }
+        ]
+      },
+      {
+        "id": "earlier-3-2-1",
+        "rhythm": "bar",
+        "settings": 9,
+        "shapes": 27,
+        "unconfirmed": 0,
+        "unconfirmedBeats": 0,
+        "resolved": 5,
+        "maxFrettedSpan": 3,
+        "wideShapes": 0,
+        "plainChords": [
+          "Cmaj7"
+        ],
+        "plainPhraseEnds": [
+          {
+            "end": 4,
+            "melody": 60,
+            "chord": "Cmaj7",
+            "root": 0,
+            "bass": 0
+          }
+        ]
+      }
+    ]
+  },
+  "baseline": {
+    "probe": {
+      "source": "Amazing Grace, A quarter then G half, aligned beats 8–11",
+      "D": 2.2399999999999998,
+      "G": 2.0999999999999996
+    },
+    "boundaryProbe": {
+      "source": "Ode to Joy, final A dotted quarter to G eighth and G half, with the preceding B",
+      "G": null
+    },
+    "report": [
+      {
+        "id": "ode-to-joy-chubb-opening",
+        "rhythm": "beat2",
+        "settings": 10,
+        "shapes": 300,
+        "unconfirmed": 62,
+        "unconfirmedBeats": 54,
+        "resolved": 0,
+        "maxFrettedSpan": 8,
+        "wideShapes": 13,
+        "plainChords": [
+          "Gmaj7",
+          "Am7",
+          "D7",
+          "Gmaj7",
+          "Am7",
+          "D7",
+          "Gmaj7",
+          "D7/F♯",
+          "Gmaj7",
+          "Am7",
+          "D7",
+          "Gmaj7",
+          "Em7",
+          "Am7",
+          "D7",
+          "Gmaj7"
+        ],
+        "plainPhraseEnds": [
+          {
+            "end": 16,
+            "melody": 69,
+            "chord": "D7",
+            "root": 2,
+            "bass": 6
+          },
+          {
+            "end": 32,
+            "melody": 67,
+            "chord": "Gmaj7",
+            "root": 7,
+            "bass": 7
+          }
+        ]
+      },
+      {
+        "id": "ode-to-joy-chubb-opening",
+        "rhythm": "bar",
+        "settings": 10,
+        "shapes": 300,
+        "unconfirmed": 16,
+        "unconfirmedBeats": 16.5,
+        "resolved": 45,
+        "maxFrettedSpan": 7,
+        "wideShapes": 15,
+        "plainChords": [
+          "Gmaj7",
+          "D7/F♯",
+          "Gmaj7",
+          "Asus2",
+          "Gmaj7",
+          "D7/F♯",
+          "Gmaj7",
+          "Am7"
+        ],
+        "plainPhraseEnds": [
+          {
+            "end": 16,
+            "melody": 69,
+            "chord": "Asus2",
+            "root": 9,
+            "bass": 9
+          },
+          {
+            "end": 32,
+            "melody": 67,
+            "chord": "Am7",
+            "root": 9,
+            "bass": 9
+          }
+        ]
+      },
+      {
+        "id": "amazing-grace-new-britain-dunlop",
+        "rhythm": "beat2",
+        "settings": 10,
+        "shapes": 160,
+        "unconfirmed": 4,
+        "unconfirmedBeats": 8,
+        "resolved": 0,
+        "maxFrettedSpan": 10,
+        "wideShapes": 2,
+        "plainChords": [
+          "Gmaj7",
+          "Cmaj7",
+          "Gmaj7",
+          "Am7",
+          "Em7",
+          "D7/F♯",
+          "Gmaj7",
+          "Cmaj7",
+          "Gmaj7",
+          "D7"
+        ],
+        "plainPhraseEnds": [
+          {
+            "end": 14,
+            "melody": 62,
+            "chord": "D7",
+            "root": 2,
+            "bass": 6
+          },
+          {
+            "end": 24,
+            "melody": 74,
+            "chord": "D7",
+            "root": 2,
+            "bass": 2
+          }
+        ]
+      },
+      {
+        "id": "amazing-grace-new-britain-dunlop",
+        "rhythm": "bar",
+        "settings": 10,
+        "shapes": 160,
+        "unconfirmed": 11,
+        "unconfirmedBeats": 11,
+        "resolved": 0,
+        "maxFrettedSpan": 8,
+        "wideShapes": 2,
+        "plainChords": [
+          "Gmaj7",
+          "Cmaj7",
+          "Bm7",
+          "Am7",
+          "D7",
+          "Gmaj7",
+          "Cmaj7",
+          "Gmaj7"
+        ],
+        "plainPhraseEnds": [
+          {
+            "end": 14,
+            "melody": 62,
+            "chord": "D7",
+            "root": 2,
+            "bass": 2
+          },
+          {
+            "end": 24,
+            "melody": 74,
+            "chord": "Gmaj7",
+            "root": 7,
+            "bass": 7
+          }
+        ]
+      },
+      {
+        "id": "jingle-bells-maddock-verse",
+        "rhythm": "beat2",
+        "settings": 10,
+        "shapes": 140,
+        "unconfirmed": 16,
+        "unconfirmedBeats": 8,
+        "resolved": 10,
+        "maxFrettedSpan": 4,
+        "wideShapes": 0,
+        "plainChords": [
+          "E♭7",
+          "A♭maj7",
+          "C♯sus2",
+          "E♭7",
+          "A♭maj7"
+        ],
+        "plainPhraseEnds": [
+          {
+            "end": 10,
+            "melody": 63,
+            "chord": "A♭maj7",
+            "root": 8,
+            "bass": 8
+          }
+        ]
+      },
+      {
+        "id": "jingle-bells-maddock-verse",
+        "rhythm": "bar",
+        "settings": 10,
+        "shapes": 140,
+        "unconfirmed": 16,
+        "unconfirmedBeats": 8,
+        "resolved": 10,
+        "maxFrettedSpan": 4,
+        "wideShapes": 0,
+        "plainChords": [
+          "E♭7",
+          "A♭maj7",
+          "C♯sus2",
+          "E♭7",
+          "A♭maj7"
+        ],
+        "plainPhraseEnds": [
+          {
+            "end": 10,
+            "melody": 63,
+            "chord": "A♭maj7",
+            "root": 8,
+            "bass": 8
+          }
+        ]
+      },
+      {
+        "id": "earlier-3-2-1",
+        "rhythm": "beat2",
+        "settings": 10,
+        "shapes": 30,
+        "unconfirmed": 4,
+        "unconfirmedBeats": 4,
+        "resolved": 0,
+        "maxFrettedSpan": 3,
+        "wideShapes": 0,
+        "plainChords": [
+          "G7",
+          "Cmaj7"
+        ],
+        "plainPhraseEnds": [
+          {
+            "end": 4,
+            "melody": 60,
+            "chord": "Cmaj7",
+            "root": 0,
+            "bass": 0
+          }
+        ]
+      },
+      {
+        "id": "earlier-3-2-1",
+        "rhythm": "bar",
+        "settings": 9,
+        "shapes": 27,
+        "unconfirmed": 1,
+        "unconfirmedBeats": 2,
+        "resolved": 5,
+        "maxFrettedSpan": 3,
+        "wideShapes": 0,
+        "plainChords": [
+          "Cmaj7"
+        ],
+        "plainPhraseEnds": [
+          {
+            "end": 4,
+            "melody": 60,
+            "chord": "Cmaj7",
+            "root": 0,
+            "bass": 0
+          }
+        ]
+      }
+    ]
+  }
+}

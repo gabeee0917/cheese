@@ -1,0 +1,870 @@
+{
+  "method": "Mechanical actual-engine, exact melody/playback-event/level and guitar-reach comparison; no browser, rendered audio or listening claim.",
+  "baselineCommit": "ecbe86b0ffd7ea1d631a8fa77bc8463eb4b003c6",
+  "summary": {
+    "settings": 217,
+    "shapes": 3399,
+    "closedFirstImproved": 11,
+    "openSignaturesIdentical": 110,
+    "modalSignaturesIdentical": 80
+  },
+  "results": [
+    {
+      "ending": "home",
+      "beforeSettings": 109,
+      "beforeShapes": 1707,
+      "settings": 107,
+      "shapes": 1689,
+      "lowerAlternativesBefore": 17,
+      "lowerAlternativesAfter": 0,
+      "localProbe": {
+        "source": "Amazing Grace, A quarter then G half, aligned beats 8–11",
+        "D": -0.7600000000000002,
+        "G": 1.75
+      },
+      "boundaryProbe": {
+        "source": "Ode to Joy, final A dotted quarter to G eighth and G half, with the preceding B",
+        "G": 6.1
+      },
+      "changes": [
+        {
+          "id": "ode-to-joy-chubb-opening",
+          "rhythm": "bar",
+          "style": "diatonic",
+          "before": [
+            "Gmaj7",
+            "Am7"
+          ],
+          "after": [
+            "Gmaj7",
+            "Gmaj7"
+          ],
+          "fromTier": 0,
+          "toTier": 2
+        },
+        {
+          "id": "ode-to-joy-chubb-opening",
+          "rhythm": "bar",
+          "style": "borrowed",
+          "before": [
+            "Gmaj7",
+            "Cm6"
+          ],
+          "after": [
+            "D7sus4",
+            "Gmaj7"
+          ],
+          "fromTier": 0,
+          "toTier": 2
+        },
+        {
+          "id": "ode-to-joy-chubb-opening",
+          "rhythm": "bar",
+          "style": "pedal",
+          "before": [
+            "Gmaj7",
+            "Am7"
+          ],
+          "after": [
+            "Gmaj7",
+            "Gmaj7"
+          ],
+          "fromTier": 0,
+          "toTier": 2
+        },
+        {
+          "id": "amazing-grace-new-britain-dunlop",
+          "rhythm": "beat2",
+          "style": "borrowed",
+          "before": [
+            "Gmaj7",
+            "Dm7"
+          ],
+          "after": [
+            "Gmaj7",
+            "D7"
+          ],
+          "fromTier": 0,
+          "toTier": 1
+        },
+        {
+          "id": "amazing-grace-new-britain-dunlop",
+          "rhythm": "beat2",
+          "style": "chromatic",
+          "before": [
+            "Cmaj7",
+            "Dm7"
+          ],
+          "after": [
+            "Cmaj7",
+            "D7"
+          ],
+          "fromTier": 0,
+          "toTier": 1
+        },
+        {
+          "id": "ode-to-joy-first-phrase",
+          "rhythm": "beat2",
+          "style": "jazz",
+          "before": [
+            "D9",
+            "Gmaj7"
+          ],
+          "after": [
+            "Cmaj9",
+            "D9"
+          ],
+          "fromTier": 0,
+          "toTier": 1
+        },
+        {
+          "id": "ode-to-joy-first-phrase",
+          "rhythm": "bar",
+          "style": "jazz",
+          "before": [
+            "Dm9",
+            "G6"
+          ],
+          "after": [
+            "Cmaj9",
+            "D9"
+          ],
+          "fromTier": 0,
+          "toTier": 1
+        },
+        {
+          "id": "earlier-3-2-1",
+          "rhythm": "bar",
+          "style": "borrowed",
+          "before": [
+            "Fm6"
+          ],
+          "after": [
+            "Cmaj7"
+          ],
+          "fromTier": 0,
+          "toTier": 2
+        },
+        {
+          "id": "ode-to-joy-source-cadence-grid",
+          "rhythm": "manual",
+          "style": "borrowed",
+          "before": [
+            "Gmaj7",
+            "Dm7"
+          ],
+          "after": [
+            "Cmaj7/D",
+            "D7"
+          ],
+          "fromTier": 0,
+          "toTier": 1
+        },
+        {
+          "id": "ode-to-joy-source-cadence-grid",
+          "rhythm": "manual",
+          "style": "chromatic",
+          "before": [
+            "Gmaj7",
+            "Dm7"
+          ],
+          "after": [
+            "G",
+            "D7"
+          ],
+          "fromTier": 0,
+          "toTier": 1
+        },
+        {
+          "id": "ode-to-joy-source-cadence-grid",
+          "rhythm": "manual",
+          "style": "jazz",
+          "before": [
+            "Am9",
+            "G6"
+          ],
+          "after": [
+            "Am7/D",
+            "D9"
+          ],
+          "fromTier": 0,
+          "toTier": 1
+        }
+      ],
+      "referenceRoutes": [
+        {
+          "id": "ode-to-joy-chubb-opening",
+          "rhythm": "bar",
+          "diatonic": {
+            "style": "diatonic",
+            "before": {
+              "lastTwo": [
+                "Gmaj7",
+                "Am7"
+              ],
+              "tier": 0,
+              "phraseEnds": [
+                {
+                  "end": 16,
+                  "melody": 69,
+                  "chord": "Asus2",
+                  "root": 9,
+                  "bass": 9
+                },
+                {
+                  "end": 32,
+                  "melody": 67,
+                  "chord": "Am7",
+                  "root": 9,
+                  "bass": 9
+                }
+              ],
+              "join": {
+                "previousChord": {
+                  "at": 24,
+                  "bass": 43,
+                  "inner": [
+                    50,
+                    55,
+                    59
+                  ],
+                  "melody": 67
+                },
+                "lastChord": {
+                  "at": 28,
+                  "bass": 40,
+                  "inner": [
+                    48,
+                    50,
+                    55,
+                    59
+                  ],
+                  "melody": 69
+                },
+                "finalMelody": {
+                  "at": 30,
+                  "bass": 40,
+                  "inner": [
+                    48,
+                    50,
+                    55,
+                    59
+                  ],
+                  "melody": 67
+                }
+              }
+            },
+            "after": {
+              "lastTwo": [
+                "Gmaj7",
+                "Gmaj7"
+              ],
+              "tier": 2,
+              "phraseEnds": [
+                {
+                  "end": 16,
+                  "melody": 69,
+                  "chord": "Asus2",
+                  "root": 9,
+                  "bass": 9
+                },
+                {
+                  "end": 32,
+                  "melody": 67,
+                  "chord": "Gmaj7",
+                  "root": 7,
+                  "bass": 7
+                }
+              ],
+              "join": {
+                "previousChord": {
+                  "at": 24,
+                  "bass": 43,
+                  "inner": [
+                    50,
+                    55,
+                    59
+                  ],
+                  "melody": 67
+                },
+                "lastChord": {
+                  "at": 28,
+                  "bass": 50,
+                  "inner": [
+                    55,
+                    59
+                  ],
+                  "melody": 69
+                },
+                "finalMelody": {
+                  "at": 30,
+                  "bass": 43,
+                  "inner": [
+                    50,
+                    55,
+                    59
+                  ],
+                  "melody": 67
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "amazing-grace-new-britain-dunlop",
+          "rhythm": "bar",
+          "diatonic": {
+            "style": "diatonic",
+            "before": {
+              "lastTwo": [
+                "Asus2",
+                "Gmaj7"
+              ],
+              "tier": 2,
+              "phraseEnds": [
+                {
+                  "end": 14,
+                  "melody": 62,
+                  "chord": "D7",
+                  "root": 2,
+                  "bass": 2
+                },
+                {
+                  "end": 24,
+                  "melody": 74,
+                  "chord": "Gmaj7",
+                  "root": 7,
+                  "bass": 7
+                }
+              ],
+              "join": {
+                "previousChord": {
+                  "at": 18,
+                  "bass": 40,
+                  "inner": [
+                    45,
+                    50,
+                    59
+                  ],
+                  "melody": 71
+                },
+                "lastChord": {
+                  "at": 21,
+                  "bass": 55,
+                  "inner": [
+                    59
+                  ],
+                  "melody": 74
+                },
+                "finalMelody": {
+                  "at": 21,
+                  "bass": 55,
+                  "inner": [
+                    59
+                  ],
+                  "melody": 74
+                }
+              }
+            },
+            "after": {
+              "lastTwo": [
+                "Asus2",
+                "Gmaj7"
+              ],
+              "tier": 2,
+              "phraseEnds": [
+                {
+                  "end": 14,
+                  "melody": 62,
+                  "chord": "D7",
+                  "root": 2,
+                  "bass": 2
+                },
+                {
+                  "end": 24,
+                  "melody": 74,
+                  "chord": "Gmaj7",
+                  "root": 7,
+                  "bass": 7
+                }
+              ],
+              "join": {
+                "previousChord": {
+                  "at": 18,
+                  "bass": 40,
+                  "inner": [
+                    45,
+                    50,
+                    59
+                  ],
+                  "melody": 71
+                },
+                "lastChord": {
+                  "at": 21,
+                  "bass": 55,
+                  "inner": [
+                    59
+                  ],
+                  "melody": 74
+                },
+                "finalMelody": {
+                  "at": 21,
+                  "bass": 55,
+                  "inner": [
+                    59
+                  ],
+                  "melody": 74
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "ode-to-joy-source-cadence-grid",
+          "rhythm": "manual",
+          "diatonic": {
+            "style": "diatonic",
+            "before": {
+              "lastTwo": [
+                "Gmaj7",
+                "D7"
+              ],
+              "tier": 1,
+              "phraseEnds": [
+                {
+                  "end": 16,
+                  "melody": 69,
+                  "chord": "D7",
+                  "root": 2,
+                  "bass": 2
+                }
+              ],
+              "join": {
+                "previousChord": {
+                  "at": 0,
+                  "bass": 50,
+                  "inner": [
+                    55,
+                    66
+                  ],
+                  "melody": 71
+                },
+                "lastChord": {
+                  "at": 13.5,
+                  "bass": 50,
+                  "inner": [
+                    60,
+                    66
+                  ],
+                  "melody": 69
+                },
+                "finalMelody": {
+                  "at": 14,
+                  "bass": 50,
+                  "inner": [
+                    60,
+                    66
+                  ],
+                  "melody": 69
+                }
+              }
+            },
+            "after": {
+              "lastTwo": [
+                "Gmaj7",
+                "D7"
+              ],
+              "tier": 1,
+              "phraseEnds": [
+                {
+                  "end": 16,
+                  "melody": 69,
+                  "chord": "D7",
+                  "root": 2,
+                  "bass": 2
+                }
+              ],
+              "join": {
+                "previousChord": {
+                  "at": 0,
+                  "bass": 50,
+                  "inner": [
+                    55,
+                    66
+                  ],
+                  "melody": 71
+                },
+                "lastChord": {
+                  "at": 13.5,
+                  "bass": 50,
+                  "inner": [
+                    60,
+                    66
+                  ],
+                  "melody": 69
+                },
+                "finalMelody": {
+                  "at": 14,
+                  "bass": 50,
+                  "inner": [
+                    60,
+                    66
+                  ],
+                  "melody": 69
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "ending": "open",
+      "beforeSettings": 110,
+      "beforeShapes": 1710,
+      "settings": 110,
+      "shapes": 1710,
+      "lowerAlternativesBefore": 0,
+      "lowerAlternativesAfter": 0,
+      "localProbe": {
+        "source": "Amazing Grace, A quarter then G half, aligned beats 8–11",
+        "D": -0.7600000000000002,
+        "G": 1.75
+      },
+      "boundaryProbe": {
+        "source": "Ode to Joy, final A dotted quarter to G eighth and G half, with the preceding B",
+        "G": 6.1
+      },
+      "changes": [],
+      "referenceRoutes": [
+        {
+          "id": "ode-to-joy-chubb-opening",
+          "rhythm": "bar",
+          "diatonic": {
+            "style": "diatonic",
+            "before": {
+              "lastTwo": [
+                "Gmaj7",
+                "Gsus2"
+              ],
+              "tier": 0,
+              "phraseEnds": [
+                {
+                  "end": 16,
+                  "melody": 69,
+                  "chord": "Asus2",
+                  "root": 9,
+                  "bass": 9
+                },
+                {
+                  "end": 32,
+                  "melody": 67,
+                  "chord": "Gsus2",
+                  "root": 7,
+                  "bass": 7
+                }
+              ],
+              "join": {
+                "previousChord": {
+                  "at": 24,
+                  "bass": 43,
+                  "inner": [
+                    50,
+                    55,
+                    59
+                  ],
+                  "melody": 67
+                },
+                "lastChord": {
+                  "at": 28,
+                  "bass": 43,
+                  "inner": [
+                    45,
+                    50,
+                    55
+                  ],
+                  "melody": 69
+                },
+                "finalMelody": {
+                  "at": 30,
+                  "bass": 43,
+                  "inner": [
+                    45,
+                    50,
+                    55
+                  ],
+                  "melody": 67
+                }
+              }
+            },
+            "after": {
+              "lastTwo": [
+                "Gmaj7",
+                "Gsus2"
+              ],
+              "tier": 0,
+              "phraseEnds": [
+                {
+                  "end": 16,
+                  "melody": 69,
+                  "chord": "Asus2",
+                  "root": 9,
+                  "bass": 9
+                },
+                {
+                  "end": 32,
+                  "melody": 67,
+                  "chord": "Gsus2",
+                  "root": 7,
+                  "bass": 7
+                }
+              ],
+              "join": {
+                "previousChord": {
+                  "at": 24,
+                  "bass": 43,
+                  "inner": [
+                    50,
+                    55,
+                    59
+                  ],
+                  "melody": 67
+                },
+                "lastChord": {
+                  "at": 28,
+                  "bass": 43,
+                  "inner": [
+                    45,
+                    50,
+                    55
+                  ],
+                  "melody": 69
+                },
+                "finalMelody": {
+                  "at": 30,
+                  "bass": 43,
+                  "inner": [
+                    45,
+                    50,
+                    55
+                  ],
+                  "melody": 67
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "amazing-grace-new-britain-dunlop",
+          "rhythm": "bar",
+          "diatonic": {
+            "style": "diatonic",
+            "before": {
+              "lastTwo": [
+                "Asus2",
+                "Gmaj7/B"
+              ],
+              "tier": 0,
+              "phraseEnds": [
+                {
+                  "end": 14,
+                  "melody": 62,
+                  "chord": "D7",
+                  "root": 2,
+                  "bass": 2
+                },
+                {
+                  "end": 24,
+                  "melody": 74,
+                  "chord": "Gmaj7",
+                  "root": 7,
+                  "bass": 11
+                }
+              ],
+              "join": {
+                "previousChord": {
+                  "at": 18,
+                  "bass": 40,
+                  "inner": [
+                    45,
+                    50,
+                    59
+                  ],
+                  "melody": 71
+                },
+                "lastChord": {
+                  "at": 21,
+                  "bass": 47,
+                  "inner": [
+                    50,
+                    55,
+                    66
+                  ],
+                  "melody": 74
+                },
+                "finalMelody": {
+                  "at": 21,
+                  "bass": 47,
+                  "inner": [
+                    50,
+                    55,
+                    66
+                  ],
+                  "melody": 74
+                }
+              }
+            },
+            "after": {
+              "lastTwo": [
+                "Asus2",
+                "Gmaj7/B"
+              ],
+              "tier": 0,
+              "phraseEnds": [
+                {
+                  "end": 14,
+                  "melody": 62,
+                  "chord": "D7",
+                  "root": 2,
+                  "bass": 2
+                },
+                {
+                  "end": 24,
+                  "melody": 74,
+                  "chord": "Gmaj7",
+                  "root": 7,
+                  "bass": 11
+                }
+              ],
+              "join": {
+                "previousChord": {
+                  "at": 18,
+                  "bass": 40,
+                  "inner": [
+                    45,
+                    50,
+                    59
+                  ],
+                  "melody": 71
+                },
+                "lastChord": {
+                  "at": 21,
+                  "bass": 47,
+                  "inner": [
+                    50,
+                    55,
+                    66
+                  ],
+                  "melody": 74
+                },
+                "finalMelody": {
+                  "at": 21,
+                  "bass": 47,
+                  "inner": [
+                    50,
+                    55,
+                    66
+                  ],
+                  "melody": 74
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "ode-to-joy-source-cadence-grid",
+          "rhythm": "manual",
+          "diatonic": {
+            "style": "diatonic",
+            "before": {
+              "lastTwo": [
+                "Gmaj7",
+                "Gsus2"
+              ],
+              "tier": 0,
+              "phraseEnds": [
+                {
+                  "end": 16,
+                  "melody": 69,
+                  "chord": "Gsus2",
+                  "root": 7,
+                  "bass": 7
+                }
+              ],
+              "join": {
+                "previousChord": {
+                  "at": 0,
+                  "bass": 50,
+                  "inner": [
+                    55,
+                    66
+                  ],
+                  "melody": 71
+                },
+                "lastChord": {
+                  "at": 13.5,
+                  "bass": 50,
+                  "inner": [
+                    55
+                  ],
+                  "melody": 69
+                },
+                "finalMelody": {
+                  "at": 14,
+                  "bass": 50,
+                  "inner": [
+                    55
+                  ],
+                  "melody": 69
+                }
+              }
+            },
+            "after": {
+              "lastTwo": [
+                "Gmaj7",
+                "Gsus2"
+              ],
+              "tier": 0,
+              "phraseEnds": [
+                {
+                  "end": 16,
+                  "melody": 69,
+                  "chord": "Gsus2",
+                  "root": 7,
+                  "bass": 7
+                }
+              ],
+              "join": {
+                "previousChord": {
+                  "at": 0,
+                  "bass": 50,
+                  "inner": [
+                    55,
+                    66
+                  ],
+                  "melody": 71
+                },
+                "lastChord": {
+                  "at": 13.5,
+                  "bass": 50,
+                  "inner": [
+                    55
+                  ],
+                  "melody": 69
+                },
+                "finalMelody": {
+                  "at": 14,
+                  "bass": 50,
+                  "inner": [
+                    55
+                  ],
+                  "melody": 69
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
