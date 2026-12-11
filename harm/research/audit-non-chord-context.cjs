@@ -42,6 +42,7 @@ function run(engine,options={}){const {api,C,context}=engine,report=[];
      .map(n=>[playback.tuning[n.s]+playback.capo+n.f,n.t,n.d,n.x.acc||0,n.v]);
     let t=m.lead;assert.deepEqual(plain(events),m.notes.map(n=>{const e=[n.m,t,n.len,n.acc||0,Math.max(.05,Math.min(1,n.vel??.82))];t+=n.len+(n.gap||0);return e}));
     assert.equal(playback.bpm,80);assert.equal(playback.tone,'clean');assert.equal(JSON.stringify(api.hz.notes),sourceBefore);
+    if(options.inspectArrangement)options.inspectArrangement({melody:m,rhythm,style,option:option+1,arranged,segOf,timing});
     const phraseEnds=m.phraseEnds.map(end=>{let ni=-1;timing.forEach((n,k)=>{if(n.t<end-1e-6)ni=k});
      let si=0;o.segs.forEach((s,k)=>{if(s.start<=ni)si=k});const ch=o.slots[si].ch;
      return {end,melody:m.notes[ni].m,chord:C.chordName(ch.r,ch.q),root:ch.r,bass:o.pedal??ch.b??ch.r};

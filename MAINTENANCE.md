@@ -143,3 +143,21 @@ ds1/hz28 and rendered layouts cannot launch without Chromium; its matching
 install again returns HTTP 403. No listening or audio-rendering pass claimed.
 Next: the recorded Amazing Grace bass-register join and internal cadence timing.
 Continue the existing harmonizer development branch and draft PR 2 for Claude.
+
+## 12 December 2026 · Bass register and solo-fill continuity
+
+Generated bass movement now has a separate soft register preference. The best
+path retains its bass-register reference through a solo fill without creating
+a sounding note; rests and unpitched/lowest-voice events reset it. Written
+notes, shape locks and finished data formats remain intact. The source-verified
+melody bank keeps its exact events, with refreshed verification metadata for
+the two inspected Mutopia excerpts.
+
+The 217-setting/3,399-shape comparison retains all harmonic-route signatures
+and accompanied-note pairs. Bass jumps over an octave fall 313 → 2; the
+recorded Amazing Grace ending falls 15 → 7 semitones. Increased density,
+inner-voice comparisons and remaining rest/reset joins are recorded in the
+dated research record and persistent plan. Build, 94 focused/bridge checks,
+113 writing checks and 49 script parses pass. Native ds1/hz28, layouts, audio
+and listening remain pending: matching Chromium is missing and its official
+download returned HTTP 403. Continue draft PR 2 for Claude; no live release.

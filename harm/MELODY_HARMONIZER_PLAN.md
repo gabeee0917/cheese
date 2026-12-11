@@ -283,8 +283,38 @@ Use bare scale degrees in player-facing text and explain choices plainly.
   and [the summary](research/2026-12-11-ending-summary.json) retain the evidence.
   Continue existing draft PR 2 for Claude testing/merge; no live release.
 
-**Next:** refine bass-register and inner-voice continuity using the retained
-Amazing Grace join, improve source-informed internal cadence timing, broaden
-verified modal repertoire, and audition complete fixed-melody phrases and
-alternative moods at fixed tempo/tone/level when audio is available. Do not mark
-the listening or full reference-setting baseline complete without that evidence.
+### 12 December 2026: bass register through chord joins and solo fills
+
+- Added an independent soft register cost for generated accompaniment basses;
+  ordinary fourths/fifths remain available. Track sounding pitches in the current
+  tuning, without moving a lowest-voice melody or changing written notes/locks.
+- The best path remembers the last bass register through a solo melody fill,
+  without adding any sound or held note. Written rests and unpitched/lowest-voice
+  events reset that reference. This fixes the trial's accompaniment-dropping
+  escape; the final comparison retains all 3,182 accompanied-note pairs.
+- Freshly fetched Ode/New Britain raw files have different hashes from the
+  earlier recorded IDs; re-parsed their selected notes/durations against the
+  unchanged fixtures, then updated verification metadata only. Jingle Bells
+  retains its unchanged verified historical verse. Research links the exact
+  editions and distinguishes their accompaniment from our generated colours.
+- All 217 harmonic-route signatures stay fixed across 3,399 generated shapes.
+  Bass jumps over a fifth fall 777 → 33; over an octave 313 → 2. All three
+  familiar tunes improve in sampled settings, with the earlier 3–2–1 case
+  retained. Amazing Grace's recorded closing jump is now E2 → B2 (7 semitones),
+  replacing E2 → G3 (15). Eighteen lowest-voice controls remain identical.
+- Density rises 12,947 → 13,142 sounding notes across the comparison. Record
+  inner pitch lines and comparable opportunities; do not claim whole-voice
+  improvement from the bass score. Two 16-semitone resets after Jingle Bells'
+  written rest remain in open Borrowed routes for audition.
+- Build, 94 focused/bridge checks, 113 writing checks and 49 script parses pass.
+  Native ds1/hz28, rendered 390/1440 layouts, audio and listening remain blocked
+  by missing Chromium; its matching official download again returned HTTP 403.
+- [Sources, rationale, tradeoffs and reproduction](research/2026-12-12-bass-register.md)
+  and [the mechanical summary](research/2026-12-12-bass-summary.json) retain the
+  evidence. Continue existing draft PR 2 for Claude review; no live release.
+
+**Next:** density-aware inner-voice continuity and balance, complete phrase
+auditions including the remaining rest/reset joins, source-informed internal
+cadence timing and broader verified modal repertoire. Preserve all source
+events while comparing moods at fixed tempo/tone/level. Keep listening, full
+reference-setting comparisons and H4 completion open until their evidence exists.
