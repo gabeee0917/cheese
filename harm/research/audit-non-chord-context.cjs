@@ -30,7 +30,7 @@ function run(engine,options={}){const {api,C,context}=engine,report=[];
      (analysis.kind==='passing'||analysis.kind==='neighbor'?resolved:issues).push(note);
     }));
     const arranged=context.window.GuitarLabArrange.arrange({notes:api.hz.notes,segOf,slots:o.slots.map(s=>s.ch),
-     K:m.key,mode:m.mode,texture:'smart',voice:'top',tuning:C.TUNING,open:true,pedal:o.pedal,style});
+     K:m.key,mode:m.mode,texture:'smart',voice:'top',tuning:C.TUNING,open:true,pedal:o.pedal,style,closeBass:(options.ending||'home')==='home'&&['major','minor'].includes(m.mode)});
     assert.ok(arranged);assert.equal(arranged.shapes.length,m.notes.length);let maxSpan=0;const wideShapes=[];
     arranged.shapes.forEach((s,i)=>{const pitches=s.frets.flatMap((f,k)=>f==null?[]:[C.TUNING[k]+f]);
      assert.equal(C.TUNING[s.mel]+s.frets[s.mel],m.notes[i].m);assert.equal(Math.max(...pitches),m.notes[i].m);

@@ -140,9 +140,17 @@ const fixOK=(x,n)=>x.mel===n.melS&&n.fix.every(e=>x.frets[e.s]===e.f);
 function singleFor(m,ctx){const c=C(),T=ctx.T||c.TUNING,out=[];for(let s=5;s>=0;s--){const f=m-T[s];if(f<0||f>20)continue;const frets=Array(6).fill(null);frets[s]=f;out.push({frets,mel:s,held:[],kind:'single',score:-7+(s>=3?.5:0)-(f>12?.4:0),avg:f,degs:[],key:frets.map(f=>f==null?'x':f).join('.')+'|'+s+'|s'})}return out}
 
 /* ---------- movement between two shapes ---------- */
-/* inner voices: how far the notes under (or around) the melody move, matched from the top down; common tones are free */
+/* Match ordered accompaniment pitches across changes of density. The bass keeps
+   its own identity; entering/leaving voices have a cost instead of a free drop. */
 const HZ_VLW={triad:.2,open:.18,quartal:.2,dyad:.2,frag:.18,shell:.12,full:.07,held:0,bass:.06};
-function voiceMove(a,b){if(!a.inner||!b.inner||!a.inner.length||!b.inner.length)return 0;const w=Math.max(HZ_VLW[a.kind]??.08,HZ_VLW[b.kind]??.08);if(!w)return 0;const A=a.inner.slice().reverse(),B=b.inner.slice().reverse(),k=Math.min(A.length,B.length);let d=0,same=0;for(let i=0;i<k;i++){const x=Math.abs(A[i]-B[i]);d+=Math.min(x,7);if(x===0)same++}return w*d-.15*same}
+function innerParts(s){const a=s.inner||[];return Number.isFinite(s.bass)&&a[0]===s.bass?a.slice(1):a}
+function innerMove(A,B,w){const gap=4*w;let row=Array.from({length:B.length+1},(_,j)=>j*gap);
+ for(let i=1;i<=A.length;i++){const next=[i*gap];for(let j=1;j<=B.length;j++)next[j]=Math.min(row[j]+gap,next[j-1]+gap,row[j-1]+Math.abs(A[i-1]-B[j-1])*w-(A[i-1]===B[j-1]?.15:0));row=next}return row[B.length]}
+function voiceMove(a,b){const w=Math.max(HZ_VLW[a.kind]??.08,HZ_VLW[b.kind]??.08);if(!w||a.kind==='dead'||b.kind==='dead'||a.kind==='harm'||b.kind==='harm')return 0;
+ // Keep the existing lowest-melody upper-voice scorer until it is separately auditioned.
+ if(a.voice==='low'||b.voice==='low'){if(!a.inner?.length||!b.inner?.length)return 0;const A=a.inner.slice().reverse(),B=b.inner.slice().reverse(),k=Math.min(A.length,B.length);let d=0,same=0;for(let i=0;i<k;i++){const x=Math.abs(A[i]-B[i]);d+=Math.min(x,7);if(x===0)same++}return w*d-.15*same}
+ const bass=Number.isFinite(a.bass)&&Number.isFinite(b.bass)?Math.min(Math.abs(a.bass-b.bass),7)*w-(a.bass===b.bass?.15:0):0;
+ return bass+innerMove(innerParts(a),innerParts(b),w)}
 let OPEN_RING=false;
 // The bass has its own register: fourths/fifths are ordinary; larger jumps add a soft cost.
 // Use sounding pitches, not pitch classes or the inner-voice matcher capped at seven semitones.
@@ -150,6 +158,9 @@ function bassMove(a,b){if(!Number.isFinite(a.bass)||!Number.isFinite(b.bass))ret
 // A solo melody fill does not make the previous bass register disappear. This is a
 // scoring reference, not a held/sounding note; written rests and unpitched notes reset it.
 function bassAfter(x,previous,voice){return Number.isFinite(x.bass)?x.bass:x.kind==='single'&&voice!=='low'?previous:undefined}
+// Requested tonal home endings may use root or first inversion. Keep open/modal,
+// explicit bass/pedal choices and locked shapes on their existing paths.
+function homeBassRank(x,ch,K,mode,melody){const E=W.GuitarLabEndingPolicy;if(!E||!Number.isFinite(x.bass)||E.rank(ch,{key:K,mode,melody,pitches:chordPcs(ch)})!==2)return 0;return [0,mode==='minor'?3:4].includes(mod(x.bass-K))?1:0}
 function moveCost(a,b,lastBass){let c=Math.abs((a.avg||0)-(b.avg||0))*.55+voiceMove(a,b)+bassMove({bass:lastBass},b);if(OPEN_RING)for(let s=0;s<6;s++)if(a.frets[s]===0&&b.frets[s]===0&&s!==b.mel)c-=.35;if(Math.abs((a.avg||0)-(b.avg||0))>5)c+=2.5;c+=Math.abs(a.mel-b.mel)*.45;
  let ch=0;for(let s=0;s<6;s++){const x=a.frets[s],y=b.frets[s];if(s===b.mel)continue;if(y==null)continue;if(x!==y)ch++}c+=ch*.35;
  const ta=a.frets[a.mel],tb=b.frets[b.mel];if(ta>0&&tb>0)c+=Math.max(0,Math.abs(ta-tb)-4)*.4;return c}
@@ -188,7 +199,7 @@ function arrange(inp){const c=C();if(!c||!inp||!inp.notes||!inp.notes.length)ret
    if(x.src!=null){const pb=best[i-1][x.src];if(pb)row[j]={v:pb.v+x.score-.2,back:x.src,bass:bassAfter(x,notes[i-1].gap>0?undefined:pb.bass,voiceAt(i))};continue}
    let bv=-1e9,bk=-1;best[i-1].forEach((pb,k)=>{if(!pb)return;const v=pb.v-moveCost(cands[i-1][k],x,notes[i-1].gap>0?undefined:pb.bass)-(n.sameStr&&cands[i-1][k].mel!==x.mel?6:0);if(v>bv){bv=v;bk=k}});if(bk>=0)row[j]={v:bv+x.score,back:bk,bass:bassAfter(x,notes[i-1].gap>0?undefined:best[i-1][bk].bass,voiceAt(i))}}
   best.push(row)}
- let bj=-1,bv=-1e9;best[N-1].forEach((b,j)=>{if(b&&b.v>bv){bv=b.v;bj=j}});if(bj<0)return null;
+ const lastCh=slots[segOf[N-1].i],home=inp.closeBass&&voiceAt(N-1)==='top'&&inp.pedal==null&&lastCh.b==null;let bj=-1,bv=-1e9,br=-1;best[N-1].forEach((b,j)=>{if(!b)return;const r=home?homeBassRank(cands[N-1][j],lastCh,K,mode,notes[N-1].m):0;if(r>br||(r===br&&b.v>bv)){bv=b.v;bj=j;br=r}});if(bj<0)return null;
  const path=[];for(let i=N-1;i>=0;i--){path.unshift(bj);bj=best[i][bj].back}
  const shapes=path.map((j,i)=>finish(cands[i][j],notes[i],segOf[i],slots,ctx));
  const alts=cands.map((list,i)=>{const seen=new Set(),out=[];list.slice().sort((a,b)=>b.score-a.score).forEach(x=>{const k=x.key.split('<')[0];if(seen.has(k))return;seen.add(k);out.push({key:k,kind:x.kind,frets:x.frets,mel:x.mel,score:x.score})});const cur=shapes[i].key,top=out.slice(0,14);if(!top.some(o=>o.key===cur)){const x=out.find(o=>o.key===cur);if(x)top[13]=x}return top});

@@ -313,8 +313,43 @@ Use bare scale degrees in player-facing text and explain choices plainly.
   and [the mechanical summary](research/2026-12-12-bass-summary.json) retain the
   evidence. Continue existing draft PR 2 for Claude review; no live release.
 
-**Next:** density-aware inner-voice continuity and balance, complete phrase
-auditions including the remaining rest/reset joins, source-informed internal
-cadence timing and broader verified modal repertoire. Preserve all source
-events while comparing moods at fixed tempo/tone/level. Keep listening, full
-reference-setting comparisons and H4 completion open until their evidence exists.
+### 13 December 2026: ordered inner voices with requested home arrivals
+
+- Replaced top-rank matching with ordered accompaniment-pitch alignment across
+  grip-size changes. Actual bass retains its own identity; voices entering or
+  leaving have an explicit soft cost. Bottom melody keeps its earlier scorer.
+- Complete-phrase review caught a trial that retained the fifth under Ode's
+  final tonic. Automatically generated, supported major/minor Top home endings
+  now prefer available root/third bass grips before path score. Open/modal,
+  explicit bass/pedal, edited/saved and locked choices remain available.
+- Corrected the native arrangement adapter dropping written rests: forward
+  `gap` and scoped ending intent, with captured-input and saved-grip-bypass
+  checks. Direct research inputs already had rests; no earlier browser pass
+  was inferred from those mechanical inputs.
+- Rechecked exact Ode/New Britain excerpt events against fresh source files;
+  refreshed only verification metadata for their current CC0-1.0 headers and
+  hashes. All musical fields and Jingle Bells' verified verse stay fixed.
+- Compared 217 settings / 3,399 grips with `a079999`: all harmonic routes and
+  3,182 accompanied-note pairs remain. Density changes fall 713 → 654. On 2,304
+  joins with identical before/after voice counts, pitch edits fall 2,283 → 2,257
+  and common inner pitches rise 3,310 → 3,323. Ode and Amazing Grace each improve
+  in controlled cases; do not infer universal listening or mood success.
+- Fifty-six eligible home arrivals have supported root/third basses; 18 Bottom
+  controls remain identical. Ode retains D3 → G2 at its home arrival. Retain the
+  counterexamples: Amazing Grace's plain bar route has more density changes,
+  Jingle Jazz and the earlier 3–2–1 route have some worse common-pitch metrics,
+  and total sounding notes rise 13,142 → 13,226. Bass jumps over an octave fall
+  2 → 0, but those over a fifth rise 33 → 34.
+- Build, 116 focused/bridge checks, 113 writing checks, 49 script parses and
+  earlier rhythm/context audits pass. Native ds1/hz28 and 390/1440 rendered
+  layouts/audio/listening remain blocked by missing Chromium; matching download
+  again returns HTTP 403. Keys/formats, written notes and saved grips stay intact.
+- [Sources, rationale, phrase evidence and limits](research/2026-12-13-inner-voices.md)
+  and [the mechanical summary](research/2026-12-13-inner-summary.json) retain
+  the results. Continue existing draft PR 2; source review only for Claude.
+
+**Next:** broaden the verified modal/chromatic melody bank and reference
+settings, refine internal cadence timing and audition the retained density,
+guide-tone and bass tradeoffs in complete phrases. Preserve melody events and
+tempo/tone/level while comparing moods. Keep H1 listening, full reference-setting
+comparisons and H4 completion open until their evidence exists.

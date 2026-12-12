@@ -1,0 +1,4201 @@
+{
+  "method": "Mechanical actual-engine, exact playback-event and selected-pitch comparison; pitch intersection metrics are independent of the production matcher. No rendered audio or listening claim.",
+  "baselineCommit": "a079999bd658bb62c8dbc700f0d005e394594ae9",
+  "summary": {
+    "settings": 217,
+    "shapes": 3399,
+    "harmonicRoutesIdentical": 217,
+    "changedArrangements": 161,
+    "improvedFamiliarMelodies": [
+      "ode-to-joy-chubb-opening",
+      "amazing-grace-new-britain-dunlop"
+    ],
+    "lowMelodySignaturesIdentical": 18,
+    "homeBassChecks": 56,
+    "before": {
+      "bassPairs": 3182,
+      "bassMotion": 3525,
+      "bassExcess": 107,
+      "bassOverFifth": 33,
+      "bassOverOctave": 2,
+      "innerPairs": 4522,
+      "innerMotion": 3387,
+      "innerCommonPitches": 3616,
+      "melodyOnly": 0,
+      "soundingNotes": 13142,
+      "innerOpportunities": 5479,
+      "commonInnerPitches": 4243,
+      "innerPitchEdits": 3333,
+      "densityDelta": 861,
+      "densityChanges": 713,
+      "innerNotes": 6344,
+      "connectedBassOverOctave": 0
+    },
+    "after": {
+      "bassPairs": 3182,
+      "bassMotion": 2780,
+      "bassExcess": 119,
+      "bassOverFifth": 34,
+      "bassOverOctave": 0,
+      "innerPairs": 4630,
+      "innerMotion": 3580,
+      "innerCommonPitches": 3723,
+      "melodyOnly": 0,
+      "soundingNotes": 13226,
+      "innerOpportunities": 5625,
+      "commonInnerPitches": 4355,
+      "innerPitchEdits": 3288,
+      "densityDelta": 748,
+      "densityChanges": 654,
+      "innerNotes": 6428,
+      "connectedBassOverOctave": 0
+    },
+    "controlled": {
+      "pairs": 2304,
+      "opportunities": 4240,
+      "beforeEdits": 2283,
+      "afterEdits": 2257,
+      "beforeCommon": 3310,
+      "afterCommon": 3323
+    }
+  },
+  "results": {
+    "comparisons": [
+      {
+        "ending": "home",
+        "id": "ode-to-joy-chubb-opening",
+        "rhythm": "beat2",
+        "settings": 10,
+        "changed": 8,
+        "before": {
+          "bassPairs": 290,
+          "bassMotion": 361,
+          "bassExcess": 2,
+          "bassOverFifth": 2,
+          "bassOverOctave": 0,
+          "innerPairs": 481,
+          "innerMotion": 552,
+          "innerCommonPitches": 360,
+          "melodyOnly": 0,
+          "soundingNotes": 1233,
+          "innerOpportunities": 571,
+          "commonInnerPitches": 415,
+          "innerPitchEdits": 396,
+          "densityDelta": 84,
+          "densityChanges": 67,
+          "innerNotes": 633,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 290,
+          "bassMotion": 299,
+          "bassExcess": 8,
+          "bassOverFifth": 3,
+          "bassOverOctave": 0,
+          "innerPairs": 508,
+          "innerMotion": 628,
+          "innerCommonPitches": 381,
+          "melodyOnly": 0,
+          "soundingNotes": 1249,
+          "innerOpportunities": 596,
+          "commonInnerPitches": 434,
+          "innerPitchEdits": 391,
+          "densityDelta": 67,
+          "densityChanges": 56,
+          "innerNotes": 649,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 232,
+          "opportunities": 477,
+          "beforeEdits": 302,
+          "afterEdits": 294,
+          "beforeCommon": 345,
+          "afterCommon": 349
+        }
+      },
+      {
+        "ending": "home",
+        "id": "ode-to-joy-chubb-opening",
+        "rhythm": "bar",
+        "settings": 10,
+        "changed": 8,
+        "before": {
+          "bassPairs": 290,
+          "bassMotion": 296,
+          "bassExcess": 1,
+          "bassOverFifth": 1,
+          "bassOverOctave": 0,
+          "innerPairs": 394,
+          "innerMotion": 143,
+          "innerCommonPitches": 363,
+          "melodyOnly": 0,
+          "soundingNotes": 1146,
+          "innerOpportunities": 485,
+          "commonInnerPitches": 434,
+          "innerPitchEdits": 179,
+          "densityDelta": 77,
+          "densityChanges": 64,
+          "innerNotes": 546,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 290,
+          "bassMotion": 169,
+          "bassExcess": 1,
+          "bassOverFifth": 1,
+          "bassOverOctave": 0,
+          "innerPairs": 420,
+          "innerMotion": 184,
+          "innerCommonPitches": 377,
+          "melodyOnly": 0,
+          "soundingNotes": 1112,
+          "innerOpportunities": 467,
+          "commonInnerPitches": 405,
+          "innerPitchEdits": 177,
+          "densityDelta": 53,
+          "densityChanges": 46,
+          "innerNotes": 512,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 204,
+          "opportunities": 351,
+          "beforeEdits": 109,
+          "afterEdits": 107,
+          "beforeCommon": 309,
+          "afterCommon": 310
+        }
+      },
+      {
+        "ending": "home",
+        "id": "amazing-grace-new-britain-dunlop",
+        "rhythm": "beat2",
+        "settings": 10,
+        "changed": 10,
+        "before": {
+          "bassPairs": 150,
+          "bassMotion": 261,
+          "bassExcess": 11,
+          "bassOverFifth": 3,
+          "bassOverOctave": 0,
+          "innerPairs": 256,
+          "innerMotion": 303,
+          "innerCommonPitches": 155,
+          "melodyOnly": 0,
+          "soundingNotes": 741,
+          "innerOpportunities": 371,
+          "commonInnerPitches": 231,
+          "innerPitchEdits": 333,
+          "densityDelta": 53,
+          "densityChanges": 48,
+          "innerNotes": 421,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 150,
+          "bassMotion": 242,
+          "bassExcess": 13,
+          "bassOverFifth": 3,
+          "bassOverOctave": 0,
+          "innerPairs": 259,
+          "innerMotion": 313,
+          "innerCommonPitches": 155,
+          "melodyOnly": 0,
+          "soundingNotes": 749,
+          "innerOpportunities": 379,
+          "commonInnerPitches": 243,
+          "innerPitchEdits": 331,
+          "densityDelta": 59,
+          "densityChanges": 54,
+          "innerNotes": 429,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 109,
+          "opportunities": 285,
+          "beforeEdits": 257,
+          "afterEdits": 253,
+          "beforeCommon": 176,
+          "afterCommon": 178
+        }
+      },
+      {
+        "ending": "home",
+        "id": "amazing-grace-new-britain-dunlop",
+        "rhythm": "bar",
+        "settings": 10,
+        "changed": 10,
+        "before": {
+          "bassPairs": 150,
+          "bassMotion": 200,
+          "bassExcess": 11,
+          "bassOverFifth": 3,
+          "bassOverOctave": 0,
+          "innerPairs": 300,
+          "innerMotion": 277,
+          "innerCommonPitches": 223,
+          "melodyOnly": 0,
+          "soundingNotes": 713,
+          "innerOpportunities": 349,
+          "commonInnerPitches": 265,
+          "innerPitchEdits": 212,
+          "densityDelta": 44,
+          "densityChanges": 33,
+          "innerNotes": 393,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 150,
+          "bassMotion": 187,
+          "bassExcess": 17,
+          "bassOverFifth": 4,
+          "bassOverOctave": 0,
+          "innerPairs": 256,
+          "innerMotion": 180,
+          "innerCommonPitches": 206,
+          "melodyOnly": 0,
+          "soundingNotes": 717,
+          "innerOpportunities": 347,
+          "commonInnerPitches": 267,
+          "innerPitchEdits": 216,
+          "densityDelta": 56,
+          "densityChanges": 48,
+          "innerNotes": 397,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 103,
+          "opportunities": 251,
+          "beforeEdits": 123,
+          "afterEdits": 123,
+          "beforeCommon": 203,
+          "afterCommon": 203
+        }
+      },
+      {
+        "ending": "home",
+        "id": "jingle-bells-maddock-verse",
+        "rhythm": "beat2",
+        "settings": 10,
+        "changed": 6,
+        "before": {
+          "bassPairs": 130,
+          "bassMotion": 108,
+          "bassExcess": 5,
+          "bassOverFifth": 1,
+          "bassOverOctave": 0,
+          "innerPairs": 149,
+          "innerMotion": 44,
+          "innerCommonPitches": 129,
+          "melodyOnly": 0,
+          "soundingNotes": 475,
+          "innerOpportunities": 167,
+          "commonInnerPitches": 136,
+          "innerPitchEdits": 86,
+          "densityDelta": 24,
+          "densityChanges": 23,
+          "innerNotes": 195,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 130,
+          "bassMotion": 102,
+          "bassExcess": 5,
+          "bassOverFifth": 1,
+          "bassOverOctave": 0,
+          "innerPairs": 159,
+          "innerMotion": 76,
+          "innerCommonPitches": 133,
+          "melodyOnly": 0,
+          "soundingNotes": 482,
+          "innerOpportunities": 175,
+          "commonInnerPitches": 140,
+          "innerPitchEdits": 89,
+          "densityDelta": 19,
+          "densityChanges": 18,
+          "innerNotes": 202,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 105,
+          "opportunities": 141,
+          "beforeEdits": 64,
+          "afterEdits": 66,
+          "beforeCommon": 117,
+          "afterCommon": 116
+        }
+      },
+      {
+        "ending": "home",
+        "id": "jingle-bells-maddock-verse",
+        "rhythm": "bar",
+        "settings": 10,
+        "changed": 6,
+        "before": {
+          "bassPairs": 130,
+          "bassMotion": 108,
+          "bassExcess": 5,
+          "bassOverFifth": 1,
+          "bassOverOctave": 0,
+          "innerPairs": 149,
+          "innerMotion": 44,
+          "innerCommonPitches": 129,
+          "melodyOnly": 0,
+          "soundingNotes": 475,
+          "innerOpportunities": 167,
+          "commonInnerPitches": 136,
+          "innerPitchEdits": 86,
+          "densityDelta": 24,
+          "densityChanges": 23,
+          "innerNotes": 195,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 130,
+          "bassMotion": 102,
+          "bassExcess": 5,
+          "bassOverFifth": 1,
+          "bassOverOctave": 0,
+          "innerPairs": 159,
+          "innerMotion": 76,
+          "innerCommonPitches": 133,
+          "melodyOnly": 0,
+          "soundingNotes": 482,
+          "innerOpportunities": 175,
+          "commonInnerPitches": 140,
+          "innerPitchEdits": 89,
+          "densityDelta": 19,
+          "densityChanges": 18,
+          "innerNotes": 202,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 105,
+          "opportunities": 141,
+          "beforeEdits": 64,
+          "afterEdits": 66,
+          "beforeCommon": 117,
+          "afterCommon": 116
+        }
+      },
+      {
+        "ending": "home",
+        "id": "ode-to-joy-first-phrase",
+        "rhythm": "beat2",
+        "settings": 10,
+        "changed": 6,
+        "before": {
+          "bassPairs": 140,
+          "bassMotion": 215,
+          "bassExcess": 4,
+          "bassOverFifth": 2,
+          "bassOverOctave": 0,
+          "innerPairs": 198,
+          "innerMotion": 151,
+          "innerCommonPitches": 154,
+          "melodyOnly": 0,
+          "soundingNotes": 601,
+          "innerOpportunities": 255,
+          "commonInnerPitches": 188,
+          "innerPitchEdits": 187,
+          "densityDelta": 53,
+          "densityChanges": 42,
+          "innerNotes": 301,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 140,
+          "bassMotion": 175,
+          "bassExcess": 4,
+          "bassOverFifth": 1,
+          "bassOverOctave": 0,
+          "innerPairs": 239,
+          "innerMotion": 238,
+          "innerCommonPitches": 180,
+          "melodyOnly": 0,
+          "soundingNotes": 635,
+          "innerOpportunities": 296,
+          "commonInnerPitches": 214,
+          "innerPitchEdits": 199,
+          "densityDelta": 35,
+          "densityChanges": 32,
+          "innerNotes": 335,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 111,
+          "opportunities": 228,
+          "beforeEdits": 143,
+          "afterEdits": 143,
+          "beforeCommon": 170,
+          "afterCommon": 170
+        }
+      },
+      {
+        "ending": "home",
+        "id": "ode-to-joy-first-phrase",
+        "rhythm": "bar",
+        "settings": 10,
+        "changed": 7,
+        "before": {
+          "bassPairs": 140,
+          "bassMotion": 121,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 189,
+          "innerMotion": 66,
+          "innerCommonPitches": 174,
+          "melodyOnly": 0,
+          "soundingNotes": 558,
+          "innerOpportunities": 223,
+          "commonInnerPitches": 193,
+          "innerPitchEdits": 89,
+          "densityDelta": 29,
+          "densityChanges": 28,
+          "innerNotes": 258,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 140,
+          "bassMotion": 82,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 182,
+          "innerMotion": 79,
+          "innerCommonPitches": 165,
+          "melodyOnly": 0,
+          "soundingNotes": 540,
+          "innerOpportunities": 205,
+          "commonInnerPitches": 180,
+          "innerPitchEdits": 84,
+          "densityDelta": 34,
+          "densityChanges": 29,
+          "innerNotes": 240,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 99,
+          "opportunities": 162,
+          "beforeEdits": 55,
+          "afterEdits": 53,
+          "beforeCommon": 141,
+          "afterCommon": 142
+        }
+      },
+      {
+        "ending": "home",
+        "id": "earlier-3-2-1",
+        "rhythm": "beat2",
+        "settings": 10,
+        "changed": 7,
+        "before": {
+          "bassPairs": 20,
+          "bassMotion": 33,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 30,
+          "innerMotion": 50,
+          "innerCommonPitches": 13,
+          "melodyOnly": 0,
+          "soundingNotes": 132,
+          "innerOpportunities": 41,
+          "commonInnerPitches": 28,
+          "innerPitchEdits": 37,
+          "densityDelta": 11,
+          "densityChanges": 7,
+          "innerNotes": 72,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 20,
+          "bassMotion": 31,
+          "bassExcess": 1,
+          "bassOverFifth": 1,
+          "bassOverOctave": 0,
+          "innerPairs": 24,
+          "innerMotion": 22,
+          "innerCommonPitches": 15,
+          "melodyOnly": 0,
+          "soundingNotes": 147,
+          "innerOpportunities": 51,
+          "commonInnerPitches": 39,
+          "innerPitchEdits": 35,
+          "densityDelta": 11,
+          "densityChanges": 11,
+          "innerNotes": 87,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 10,
+          "opportunities": 24,
+          "beforeEdits": 20,
+          "afterEdits": 20,
+          "beforeCommon": 16,
+          "afterCommon": 16
+        }
+      },
+      {
+        "ending": "home",
+        "id": "earlier-3-2-1",
+        "rhythm": "bar",
+        "settings": 8,
+        "changed": 6,
+        "before": {
+          "bassPairs": 16,
+          "bassMotion": 20,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 9,
+          "innerMotion": 0,
+          "innerCommonPitches": 9,
+          "melodyOnly": 0,
+          "soundingNotes": 85,
+          "innerOpportunities": 16,
+          "commonInnerPitches": 14,
+          "innerPitchEdits": 17,
+          "densityDelta": 13,
+          "densityChanges": 7,
+          "innerNotes": 37,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 16,
+          "bassMotion": 0,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 13,
+          "innerMotion": 0,
+          "innerCommonPitches": 13,
+          "melodyOnly": 0,
+          "soundingNotes": 87,
+          "innerOpportunities": 20,
+          "commonInnerPitches": 14,
+          "innerPitchEdits": 21,
+          "densityDelta": 9,
+          "densityChanges": 5,
+          "innerNotes": 39,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 12,
+          "opportunities": 12,
+          "beforeEdits": 10,
+          "afterEdits": 16,
+          "beforeCommon": 11,
+          "afterCommon": 8
+        }
+      },
+      {
+        "ending": "home",
+        "id": "ode-to-joy-source-cadence-grid",
+        "rhythm": "manual",
+        "settings": 9,
+        "changed": 5,
+        "before": {
+          "bassPairs": 126,
+          "bassMotion": 71,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 125,
+          "innerMotion": 25,
+          "innerCommonPitches": 119,
+          "melodyOnly": 0,
+          "soundingNotes": 427,
+          "innerOpportunities": 133,
+          "commonInnerPitches": 125,
+          "innerPitchEdits": 34,
+          "densityDelta": 18,
+          "densityChanges": 14,
+          "innerNotes": 157,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 126,
+          "bassMotion": 23,
+          "bassExcess": 3,
+          "bassOverFifth": 1,
+          "bassOverOctave": 0,
+          "innerPairs": 157,
+          "innerMotion": 25,
+          "innerCommonPitches": 151,
+          "melodyOnly": 0,
+          "soundingNotes": 451,
+          "innerOpportunities": 163,
+          "commonInnerPitches": 154,
+          "innerPitchEdits": 26,
+          "densityDelta": 8,
+          "densityChanges": 7,
+          "innerNotes": 181,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 86,
+          "opportunities": 96,
+          "beforeEdits": 9,
+          "afterEdits": 9,
+          "beforeCommon": 92,
+          "afterCommon": 92
+        }
+      },
+      {
+        "ending": "open",
+        "id": "ode-to-joy-chubb-opening",
+        "rhythm": "beat2",
+        "settings": 10,
+        "changed": 8,
+        "before": {
+          "bassPairs": 290,
+          "bassMotion": 362,
+          "bassExcess": 11,
+          "bassOverFifth": 5,
+          "bassOverOctave": 0,
+          "innerPairs": 500,
+          "innerMotion": 584,
+          "innerCommonPitches": 368,
+          "melodyOnly": 0,
+          "soundingNotes": 1241,
+          "innerOpportunities": 578,
+          "commonInnerPitches": 403,
+          "innerPitchEdits": 430,
+          "densityDelta": 80,
+          "densityChanges": 61,
+          "innerNotes": 641,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 290,
+          "bassMotion": 322,
+          "bassExcess": 10,
+          "bassOverFifth": 4,
+          "bassOverOctave": 0,
+          "innerPairs": 522,
+          "innerMotion": 696,
+          "innerCommonPitches": 383,
+          "melodyOnly": 0,
+          "soundingNotes": 1267,
+          "innerOpportunities": 613,
+          "commonInnerPitches": 435,
+          "innerPitchEdits": 418,
+          "densityDelta": 62,
+          "densityChanges": 55,
+          "innerNotes": 667,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 242,
+          "opportunities": 509,
+          "beforeEdits": 339,
+          "afterEdits": 331,
+          "beforeCommon": 360,
+          "afterCommon": 364
+        }
+      },
+      {
+        "ending": "open",
+        "id": "ode-to-joy-chubb-opening",
+        "rhythm": "bar",
+        "settings": 10,
+        "changed": 8,
+        "before": {
+          "bassPairs": 290,
+          "bassMotion": 242,
+          "bassExcess": 3,
+          "bassOverFifth": 2,
+          "bassOverOctave": 0,
+          "innerPairs": 422,
+          "innerMotion": 249,
+          "innerCommonPitches": 367,
+          "melodyOnly": 0,
+          "soundingNotes": 1130,
+          "innerOpportunities": 478,
+          "commonInnerPitches": 407,
+          "innerPitchEdits": 197,
+          "densityDelta": 55,
+          "densityChanges": 46,
+          "innerNotes": 530,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 290,
+          "bassMotion": 161,
+          "bassExcess": 6,
+          "bassOverFifth": 2,
+          "bassOverOctave": 0,
+          "innerPairs": 432,
+          "innerMotion": 215,
+          "innerCommonPitches": 382,
+          "melodyOnly": 0,
+          "soundingNotes": 1124,
+          "innerOpportunities": 479,
+          "commonInnerPitches": 406,
+          "innerPitchEdits": 198,
+          "densityDelta": 52,
+          "densityChanges": 45,
+          "innerNotes": 524,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 192,
+          "opportunities": 348,
+          "beforeEdits": 120,
+          "afterEdits": 118,
+          "beforeCommon": 296,
+          "afterCommon": 297
+        }
+      },
+      {
+        "ending": "open",
+        "id": "amazing-grace-new-britain-dunlop",
+        "rhythm": "beat2",
+        "settings": 10,
+        "changed": 9,
+        "before": {
+          "bassPairs": 150,
+          "bassMotion": 263,
+          "bassExcess": 19,
+          "bassOverFifth": 5,
+          "bassOverOctave": 0,
+          "innerPairs": 255,
+          "innerMotion": 313,
+          "innerCommonPitches": 154,
+          "melodyOnly": 0,
+          "soundingNotes": 770,
+          "innerOpportunities": 390,
+          "commonInnerPitches": 253,
+          "innerPitchEdits": 346,
+          "densityDelta": 72,
+          "densityChanges": 61,
+          "innerNotes": 450,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 150,
+          "bassMotion": 231,
+          "bassExcess": 16,
+          "bassOverFifth": 4,
+          "bassOverOctave": 0,
+          "innerPairs": 260,
+          "innerMotion": 292,
+          "innerCommonPitches": 164,
+          "melodyOnly": 0,
+          "soundingNotes": 767,
+          "innerOpportunities": 392,
+          "commonInnerPitches": 264,
+          "innerPitchEdits": 322,
+          "densityDelta": 66,
+          "densityChanges": 57,
+          "innerNotes": 447,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 122,
+          "opportunities": 324,
+          "beforeEdits": 268,
+          "afterEdits": 262,
+          "beforeCommon": 215,
+          "afterCommon": 218
+        }
+      },
+      {
+        "ending": "open",
+        "id": "amazing-grace-new-britain-dunlop",
+        "rhythm": "bar",
+        "settings": 10,
+        "changed": 10,
+        "before": {
+          "bassPairs": 150,
+          "bassMotion": 199,
+          "bassExcess": 11,
+          "bassOverFifth": 3,
+          "bassOverOctave": 0,
+          "innerPairs": 277,
+          "innerMotion": 226,
+          "innerCommonPitches": 218,
+          "melodyOnly": 0,
+          "soundingNotes": 686,
+          "innerOpportunities": 322,
+          "commonInnerPitches": 250,
+          "innerPitchEdits": 190,
+          "densityDelta": 46,
+          "densityChanges": 34,
+          "innerNotes": 366,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 150,
+          "bassMotion": 174,
+          "bassExcess": 14,
+          "bassOverFifth": 3,
+          "bassOverOctave": 0,
+          "innerPairs": 237,
+          "innerMotion": 148,
+          "innerCommonPitches": 199,
+          "melodyOnly": 0,
+          "soundingNotes": 696,
+          "innerOpportunities": 324,
+          "commonInnerPitches": 254,
+          "innerPitchEdits": 197,
+          "densityDelta": 57,
+          "densityChanges": 51,
+          "innerNotes": 376,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 103,
+          "opportunities": 219,
+          "beforeEdits": 99,
+          "afterEdits": 97,
+          "beforeCommon": 183,
+          "afterCommon": 184
+        }
+      },
+      {
+        "ending": "open",
+        "id": "jingle-bells-maddock-verse",
+        "rhythm": "beat2",
+        "settings": 10,
+        "changed": 7,
+        "before": {
+          "bassPairs": 130,
+          "bassMotion": 119,
+          "bassExcess": 9,
+          "bassOverFifth": 1,
+          "bassOverOctave": 1,
+          "innerPairs": 122,
+          "innerMotion": 33,
+          "innerCommonPitches": 106,
+          "melodyOnly": 0,
+          "soundingNotes": 450,
+          "innerOpportunities": 141,
+          "commonInnerPitches": 114,
+          "innerPitchEdits": 82,
+          "densityDelta": 28,
+          "densityChanges": 27,
+          "innerNotes": 170,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 130,
+          "bassMotion": 82,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 142,
+          "innerMotion": 52,
+          "innerCommonPitches": 119,
+          "melodyOnly": 0,
+          "soundingNotes": 460,
+          "innerOpportunities": 157,
+          "commonInnerPitches": 124,
+          "innerPitchEdits": 81,
+          "densityDelta": 15,
+          "densityChanges": 14,
+          "innerNotes": 180,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 82,
+          "opportunities": 92,
+          "beforeEdits": 41,
+          "afterEdits": 41,
+          "beforeCommon": 77,
+          "afterCommon": 77
+        }
+      },
+      {
+        "ending": "open",
+        "id": "jingle-bells-maddock-verse",
+        "rhythm": "bar",
+        "settings": 10,
+        "changed": 7,
+        "before": {
+          "bassPairs": 130,
+          "bassMotion": 119,
+          "bassExcess": 9,
+          "bassOverFifth": 1,
+          "bassOverOctave": 1,
+          "innerPairs": 122,
+          "innerMotion": 33,
+          "innerCommonPitches": 106,
+          "melodyOnly": 0,
+          "soundingNotes": 450,
+          "innerOpportunities": 141,
+          "commonInnerPitches": 114,
+          "innerPitchEdits": 82,
+          "densityDelta": 28,
+          "densityChanges": 27,
+          "innerNotes": 170,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 130,
+          "bassMotion": 82,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 142,
+          "innerMotion": 52,
+          "innerCommonPitches": 119,
+          "melodyOnly": 0,
+          "soundingNotes": 460,
+          "innerOpportunities": 157,
+          "commonInnerPitches": 124,
+          "innerPitchEdits": 81,
+          "densityDelta": 15,
+          "densityChanges": 14,
+          "innerNotes": 180,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 82,
+          "opportunities": 92,
+          "beforeEdits": 41,
+          "afterEdits": 41,
+          "beforeCommon": 77,
+          "afterCommon": 77
+        }
+      },
+      {
+        "ending": "open",
+        "id": "ode-to-joy-first-phrase",
+        "rhythm": "beat2",
+        "settings": 10,
+        "changed": 8,
+        "before": {
+          "bassPairs": 140,
+          "bassMotion": 196,
+          "bassExcess": 6,
+          "bassOverFifth": 3,
+          "bassOverOctave": 0,
+          "innerPairs": 201,
+          "innerMotion": 175,
+          "innerCommonPitches": 157,
+          "melodyOnly": 0,
+          "soundingNotes": 595,
+          "innerOpportunities": 250,
+          "commonInnerPitches": 179,
+          "innerPitchEdits": 190,
+          "densityDelta": 48,
+          "densityChanges": 39,
+          "innerNotes": 295,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 140,
+          "bassMotion": 173,
+          "bassExcess": 14,
+          "bassOverFifth": 4,
+          "bassOverOctave": 0,
+          "innerPairs": 214,
+          "innerMotion": 194,
+          "innerCommonPitches": 171,
+          "melodyOnly": 0,
+          "soundingNotes": 621,
+          "innerOpportunities": 277,
+          "commonInnerPitches": 205,
+          "innerPitchEdits": 189,
+          "densityDelta": 45,
+          "densityChanges": 39,
+          "innerNotes": 321,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 107,
+          "opportunities": 208,
+          "beforeEdits": 140,
+          "afterEdits": 140,
+          "beforeCommon": 152,
+          "afterCommon": 152
+        }
+      },
+      {
+        "ending": "open",
+        "id": "ode-to-joy-first-phrase",
+        "rhythm": "bar",
+        "settings": 10,
+        "changed": 6,
+        "before": {
+          "bassPairs": 140,
+          "bassMotion": 111,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 191,
+          "innerMotion": 72,
+          "innerCommonPitches": 174,
+          "melodyOnly": 0,
+          "soundingNotes": 553,
+          "innerOpportunities": 220,
+          "commonInnerPitches": 192,
+          "innerPitchEdits": 83,
+          "densityDelta": 27,
+          "densityChanges": 26,
+          "innerNotes": 253,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 140,
+          "bassMotion": 72,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 199,
+          "innerMotion": 91,
+          "innerCommonPitches": 179,
+          "melodyOnly": 0,
+          "soundingNotes": 546,
+          "innerOpportunities": 216,
+          "commonInnerPitches": 191,
+          "innerPitchEdits": 77,
+          "densityDelta": 27,
+          "densityChanges": 23,
+          "innerNotes": 246,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 104,
+          "opportunities": 185,
+          "beforeEdits": 51,
+          "afterEdits": 51,
+          "beforeCommon": 164,
+          "afterCommon": 164
+        }
+      },
+      {
+        "ending": "open",
+        "id": "earlier-3-2-1",
+        "rhythm": "beat2",
+        "settings": 10,
+        "changed": 6,
+        "before": {
+          "bassPairs": 20,
+          "bassMotion": 28,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 21,
+          "innerMotion": 31,
+          "innerCommonPitches": 10,
+          "melodyOnly": 0,
+          "soundingNotes": 128,
+          "innerOpportunities": 36,
+          "commonInnerPitches": 29,
+          "innerPitchEdits": 30,
+          "densityDelta": 16,
+          "densityChanges": 11,
+          "innerNotes": 68,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 20,
+          "bassMotion": 16,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 21,
+          "innerMotion": 8,
+          "innerCommonPitches": 16,
+          "melodyOnly": 0,
+          "soundingNotes": 136,
+          "innerOpportunities": 43,
+          "commonInnerPitches": 36,
+          "innerPitchEdits": 27,
+          "densityDelta": 13,
+          "densityChanges": 11,
+          "innerNotes": 76,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 10,
+          "opportunities": 22,
+          "beforeEdits": 13,
+          "afterEdits": 13,
+          "beforeCommon": 19,
+          "afterCommon": 19
+        }
+      },
+      {
+        "ending": "open",
+        "id": "earlier-3-2-1",
+        "rhythm": "bar",
+        "settings": 10,
+        "changed": 5,
+        "before": {
+          "bassPairs": 20,
+          "bassMotion": 17,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 17,
+          "innerMotion": 2,
+          "innerCommonPitches": 16,
+          "melodyOnly": 0,
+          "soundingNotes": 106,
+          "innerOpportunities": 22,
+          "commonInnerPitches": 19,
+          "innerPitchEdits": 19,
+          "densityDelta": 13,
+          "densityChanges": 8,
+          "innerNotes": 46,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 20,
+          "bassMotion": 14,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 26,
+          "innerMotion": 2,
+          "innerCommonPitches": 24,
+          "melodyOnly": 0,
+          "soundingNotes": 117,
+          "innerOpportunities": 34,
+          "commonInnerPitches": 28,
+          "innerPitchEdits": 18,
+          "densityDelta": 6,
+          "densityChanges": 5,
+          "innerNotes": 57,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 12,
+          "opportunities": 17,
+          "beforeEdits": 8,
+          "afterEdits": 6,
+          "beforeCommon": 15,
+          "afterCommon": 16
+        }
+      },
+      {
+        "ending": "open",
+        "id": "ode-to-joy-source-cadence-grid",
+        "rhythm": "manual",
+        "settings": 10,
+        "changed": 8,
+        "before": {
+          "bassPairs": 140,
+          "bassMotion": 75,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 114,
+          "innerMotion": 14,
+          "innerCommonPitches": 112,
+          "melodyOnly": 0,
+          "soundingNotes": 447,
+          "innerOpportunities": 123,
+          "commonInnerPitches": 118,
+          "innerPitchEdits": 28,
+          "densityDelta": 18,
+          "densityChanges": 17,
+          "innerNotes": 147,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 140,
+          "bassMotion": 41,
+          "bassExcess": 2,
+          "bassOverFifth": 1,
+          "bassOverOctave": 0,
+          "innerPairs": 59,
+          "innerMotion": 9,
+          "innerCommonPitches": 58,
+          "melodyOnly": 0,
+          "soundingNotes": 381,
+          "innerOpportunities": 59,
+          "commonInnerPitches": 58,
+          "innerPitchEdits": 22,
+          "densityDelta": 20,
+          "densityChanges": 16,
+          "innerNotes": 81,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 72,
+          "opportunities": 56,
+          "beforeEdits": 7,
+          "afterEdits": 7,
+          "beforeCommon": 55,
+          "afterCommon": 55
+        }
+      }
+    ],
+    "references": [
+      {
+        "ending": "home",
+        "id": "ode-to-joy-chubb-opening",
+        "rhythm": "bar",
+        "style": "diatonic",
+        "option": 1,
+        "changed": true,
+        "before": {
+          "bassPairs": 29,
+          "bassMotion": 51,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 34,
+          "innerMotion": 17,
+          "innerCommonPitches": 31,
+          "melodyOnly": 0,
+          "soundingNotes": 110,
+          "innerOpportunities": 44,
+          "commonInnerPitches": 39,
+          "innerPitchEdits": 17,
+          "densityDelta": 7,
+          "densityChanges": 7,
+          "innerNotes": 50,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 29,
+          "bassMotion": 30,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 36,
+          "innerMotion": 25,
+          "innerCommonPitches": 31,
+          "melodyOnly": 0,
+          "soundingNotes": 108,
+          "innerOpportunities": 42,
+          "commonInnerPitches": 33,
+          "innerPitchEdits": 26,
+          "densityDelta": 8,
+          "densityChanges": 7,
+          "innerNotes": 48,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 15,
+          "opportunities": 24,
+          "beforeEdits": 13,
+          "afterEdits": 13,
+          "beforeCommon": 19,
+          "afterCommon": 19
+        },
+        "beforeJoin": {
+          "previousChord": {
+            "at": 24,
+            "bass": 50,
+            "inner": [
+              55,
+              59
+            ],
+            "melody": 67
+          },
+          "lastChord": {
+            "at": 28,
+            "bass": 50,
+            "inner": [
+              55,
+              59
+            ],
+            "melody": 69
+          },
+          "finalMelody": {
+            "at": 30,
+            "bass": 43,
+            "inner": [
+              50,
+              55,
+              59
+            ],
+            "melody": 67
+          }
+        },
+        "afterJoin": {
+          "previousChord": {
+            "at": 24,
+            "bass": 50,
+            "inner": [
+              55,
+              59
+            ],
+            "melody": 67
+          },
+          "lastChord": {
+            "at": 28,
+            "bass": 50,
+            "inner": [
+              55,
+              59
+            ],
+            "melody": 69
+          },
+          "finalMelody": {
+            "at": 30,
+            "bass": 43,
+            "inner": [
+              50,
+              55,
+              59
+            ],
+            "melody": 67
+          }
+        },
+        "phrase": {
+          "onsets": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13.5,
+            14,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29.5,
+            30
+          ],
+          "melody": [
+            71,
+            71,
+            72,
+            74,
+            74,
+            72,
+            71,
+            69,
+            67,
+            67,
+            69,
+            71,
+            71,
+            69,
+            69,
+            71,
+            71,
+            72,
+            74,
+            74,
+            72,
+            71,
+            69,
+            67,
+            67,
+            69,
+            71,
+            69,
+            67,
+            67
+          ],
+          "bassBefore": [
+            50,
+            55,
+            55,
+            55,
+            54,
+            54,
+            54,
+            54,
+            50,
+            50,
+            50,
+            50,
+            45,
+            45,
+            45,
+            50,
+            55,
+            55,
+            55,
+            54,
+            54,
+            54,
+            54,
+            50,
+            43,
+            43,
+            43,
+            50,
+            50,
+            43
+          ],
+          "bassAfter": [
+            55,
+            55,
+            55,
+            55,
+            54,
+            54,
+            54,
+            54,
+            50,
+            50,
+            50,
+            50,
+            45,
+            45,
+            45,
+            50,
+            50,
+            50,
+            50,
+            54,
+            54,
+            54,
+            54,
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            43
+          ],
+          "innerBefore": [
+            [
+              55,
+              66
+            ],
+            [
+              66
+            ],
+            [
+              66
+            ],
+            [
+              66
+            ],
+            [
+              66
+            ],
+            [
+              66
+            ],
+            [
+              66
+            ],
+            [
+              66
+            ],
+            [
+              55,
+              59
+            ],
+            [
+              55,
+              59
+            ],
+            [
+              55,
+              59
+            ],
+            [
+              55,
+              59
+            ],
+            [
+              50,
+              59
+            ],
+            [
+              50,
+              59
+            ],
+            [
+              50,
+              59
+            ],
+            [
+              55,
+              66
+            ],
+            [
+              66
+            ],
+            [
+              66
+            ],
+            [
+              66
+            ],
+            [
+              66
+            ],
+            [
+              66
+            ],
+            [
+              66
+            ],
+            [
+              66
+            ],
+            [
+              55,
+              59
+            ],
+            [
+              50,
+              55,
+              59
+            ],
+            [
+              50,
+              55,
+              59
+            ],
+            [
+              50,
+              55,
+              59
+            ],
+            [
+              55,
+              59
+            ],
+            [
+              55,
+              59
+            ],
+            [
+              50,
+              55,
+              59
+            ]
+          ],
+          "innerAfter": [
+            [
+              66
+            ],
+            [],
+            [],
+            [],
+            [
+              60,
+              69
+            ],
+            [
+              66
+            ],
+            [
+              66
+            ],
+            [
+              66
+            ],
+            [
+              55,
+              59
+            ],
+            [
+              55,
+              59
+            ],
+            [
+              55,
+              59
+            ],
+            [
+              55,
+              59
+            ],
+            [
+              50,
+              59
+            ],
+            [
+              50,
+              59
+            ],
+            [
+              50,
+              59
+            ],
+            [
+              55,
+              66
+            ],
+            [
+              55,
+              66
+            ],
+            [
+              55,
+              66
+            ],
+            [
+              55,
+              66
+            ],
+            [
+              60,
+              69
+            ],
+            [
+              66
+            ],
+            [
+              66
+            ],
+            [
+              66
+            ],
+            [
+              55,
+              59
+            ],
+            [
+              55,
+              59
+            ],
+            [
+              55,
+              59
+            ],
+            [
+              55,
+              59
+            ],
+            [
+              55,
+              59
+            ],
+            [
+              55,
+              59
+            ],
+            [
+              50,
+              55,
+              59
+            ]
+          ]
+        }
+      },
+      {
+        "ending": "home",
+        "id": "amazing-grace-new-britain-dunlop",
+        "rhythm": "bar",
+        "style": "diatonic",
+        "option": 1,
+        "changed": true,
+        "before": {
+          "bassPairs": 15,
+          "bassMotion": 26,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 31,
+          "innerMotion": 38,
+          "innerCommonPitches": 23,
+          "melodyOnly": 0,
+          "soundingNotes": 71,
+          "innerOpportunities": 35,
+          "commonInnerPitches": 29,
+          "innerPitchEdits": 15,
+          "densityDelta": 3,
+          "densityChanges": 3,
+          "innerNotes": 39,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 15,
+          "bassMotion": 14,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 15,
+          "innerMotion": 0,
+          "innerCommonPitches": 15,
+          "melodyOnly": 0,
+          "soundingNotes": 63,
+          "innerOpportunities": 25,
+          "commonInnerPitches": 21,
+          "innerPitchEdits": 15,
+          "densityDelta": 7,
+          "densityChanges": 7,
+          "innerNotes": 31,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 7,
+          "opportunities": 12,
+          "beforeEdits": 2,
+          "afterEdits": 2,
+          "beforeCommon": 12,
+          "afterCommon": 12
+        },
+        "beforeJoin": {
+          "previousChord": {
+            "at": 18,
+            "bass": 40,
+            "inner": [
+              45,
+              50,
+              59
+            ],
+            "melody": 71
+          },
+          "lastChord": {
+            "at": 21,
+            "bass": 47,
+            "inner": [
+              50,
+              55,
+              66
+            ],
+            "melody": 74
+          },
+          "finalMelody": {
+            "at": 21,
+            "bass": 47,
+            "inner": [
+              50,
+              55,
+              66
+            ],
+            "melody": 74
+          }
+        },
+        "afterJoin": {
+          "previousChord": {
+            "at": 18,
+            "bass": 45,
+            "inner": [
+              50,
+              59
+            ],
+            "melody": 71
+          },
+          "lastChord": {
+            "at": 21,
+            "bass": 47,
+            "inner": [
+              50,
+              55,
+              66
+            ],
+            "melody": 74
+          },
+          "finalMelody": {
+            "at": 21,
+            "bass": 47,
+            "inner": [
+              50,
+              55,
+              66
+            ],
+            "melody": 74
+          }
+        },
+        "phrase": {
+          "onsets": [
+            2,
+            3,
+            5,
+            5.5,
+            6,
+            8,
+            9,
+            11,
+            12,
+            14,
+            15,
+            17,
+            17.5,
+            18,
+            20,
+            21
+          ],
+          "melody": [
+            62,
+            67,
+            71,
+            67,
+            71,
+            69,
+            67,
+            64,
+            62,
+            62,
+            67,
+            71,
+            67,
+            71,
+            69,
+            74
+          ],
+          "bassBefore": [
+            43,
+            48,
+            48,
+            48,
+            45,
+            45,
+            40,
+            40,
+            42,
+            42,
+            43,
+            43,
+            43,
+            40,
+            40,
+            47
+          ],
+          "bassAfter": [
+            43,
+            48,
+            48,
+            48,
+            45,
+            45,
+            45,
+            45,
+            45,
+            45,
+            43,
+            43,
+            43,
+            45,
+            45,
+            47
+          ],
+          "innerBefore": [
+            [
+              54,
+              59
+            ],
+            [
+              59
+            ],
+            [
+              59
+            ],
+            [
+              59
+            ],
+            [
+              50,
+              59
+            ],
+            [
+              50,
+              59
+            ],
+            [
+              45,
+              50,
+              60
+            ],
+            [
+              45,
+              50,
+              60
+            ],
+            [
+              45,
+              50,
+              60
+            ],
+            [
+              45,
+              50,
+              60
+            ],
+            [
+              50,
+              55,
+              59
+            ],
+            [
+              50,
+              55,
+              59
+            ],
+            [
+              50,
+              55,
+              59
+            ],
+            [
+              45,
+              50,
+              59
+            ],
+            [
+              45,
+              50,
+              59
+            ],
+            [
+              50,
+              55,
+              66
+            ]
+          ],
+          "innerAfter": [
+            [
+              54,
+              59
+            ],
+            [
+              59
+            ],
+            [
+              59
+            ],
+            [
+              59
+            ],
+            [
+              50,
+              59
+            ],
+            [
+              50,
+              59
+            ],
+            [
+              60
+            ],
+            [
+              60
+            ],
+            [
+              54,
+              60
+            ],
+            [
+              54,
+              60
+            ],
+            [
+              50,
+              55,
+              59
+            ],
+            [
+              50,
+              55,
+              59
+            ],
+            [
+              50,
+              55,
+              59
+            ],
+            [
+              50,
+              59
+            ],
+            [
+              50,
+              59
+            ],
+            [
+              50,
+              55,
+              66
+            ]
+          ]
+        }
+      },
+      {
+        "ending": "home",
+        "id": "jingle-bells-maddock-verse",
+        "rhythm": "bar",
+        "style": "diatonic",
+        "option": 1,
+        "changed": false,
+        "before": {
+          "bassPairs": 13,
+          "bassMotion": 12,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 16,
+          "innerMotion": 2,
+          "innerCommonPitches": 14,
+          "melodyOnly": 0,
+          "soundingNotes": 49,
+          "innerOpportunities": 18,
+          "commonInnerPitches": 15,
+          "innerPitchEdits": 8,
+          "densityDelta": 2,
+          "densityChanges": 2,
+          "innerNotes": 21,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 13,
+          "bassMotion": 12,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 16,
+          "innerMotion": 2,
+          "innerCommonPitches": 14,
+          "melodyOnly": 0,
+          "soundingNotes": 49,
+          "innerOpportunities": 18,
+          "commonInnerPitches": 15,
+          "innerPitchEdits": 8,
+          "densityDelta": 2,
+          "densityChanges": 2,
+          "innerNotes": 21,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 13,
+          "opportunities": 18,
+          "beforeEdits": 8,
+          "afterEdits": 8,
+          "beforeCommon": 15,
+          "afterCommon": 15
+        },
+        "beforeJoin": {
+          "previousChord": {
+            "at": 6,
+            "bass": 46,
+            "inner": [
+              49,
+              55
+            ],
+            "melody": 63
+          },
+          "lastChord": {
+            "at": 8,
+            "bass": 44,
+            "inner": [
+              48,
+              55
+            ],
+            "melody": 63
+          },
+          "finalMelody": {
+            "at": 9.5,
+            "bass": 44,
+            "inner": [
+              48,
+              55
+            ],
+            "melody": 63
+          }
+        },
+        "afterJoin": {
+          "previousChord": {
+            "at": 6,
+            "bass": 46,
+            "inner": [
+              49,
+              55
+            ],
+            "melody": 63
+          },
+          "lastChord": {
+            "at": 8,
+            "bass": 44,
+            "inner": [
+              48,
+              55
+            ],
+            "melody": 63
+          },
+          "finalMelody": {
+            "at": 9.5,
+            "bass": 44,
+            "inner": [
+              48,
+              55
+            ],
+            "melody": 63
+          }
+        },
+        "phrase": {
+          "onsets": [
+            1.5,
+            2,
+            2.5,
+            3,
+            3.5,
+            4,
+            5.5,
+            5.75,
+            6,
+            6.5,
+            7,
+            7.5,
+            8,
+            9.5
+          ],
+          "melody": [
+            63,
+            63,
+            72,
+            70,
+            68,
+            63,
+            63,
+            63,
+            63,
+            72,
+            70,
+            68,
+            63,
+            63
+          ],
+          "bassBefore": [
+            46,
+            44,
+            44,
+            44,
+            44,
+            49,
+            49,
+            49,
+            46,
+            46,
+            46,
+            46,
+            44,
+            44
+          ],
+          "bassAfter": [
+            46,
+            44,
+            44,
+            44,
+            44,
+            49,
+            49,
+            49,
+            46,
+            46,
+            46,
+            46,
+            44,
+            44
+          ],
+          "innerBefore": [
+            [
+              49,
+              55
+            ],
+            [
+              55
+            ],
+            [
+              55
+            ],
+            [
+              55
+            ],
+            [
+              55
+            ],
+            [
+              56
+            ],
+            [
+              56
+            ],
+            [
+              56
+            ],
+            [
+              49,
+              55
+            ],
+            [
+              49,
+              55
+            ],
+            [
+              49,
+              55
+            ],
+            [
+              49,
+              55
+            ],
+            [
+              48,
+              55
+            ],
+            [
+              48,
+              55
+            ]
+          ],
+          "innerAfter": [
+            [
+              49,
+              55
+            ],
+            [
+              55
+            ],
+            [
+              55
+            ],
+            [
+              55
+            ],
+            [
+              55
+            ],
+            [
+              56
+            ],
+            [
+              56
+            ],
+            [
+              56
+            ],
+            [
+              49,
+              55
+            ],
+            [
+              49,
+              55
+            ],
+            [
+              49,
+              55
+            ],
+            [
+              49,
+              55
+            ],
+            [
+              48,
+              55
+            ],
+            [
+              48,
+              55
+            ]
+          ]
+        }
+      },
+      {
+        "ending": "home",
+        "id": "ode-to-joy-first-phrase",
+        "rhythm": "bar",
+        "style": "diatonic",
+        "option": 1,
+        "changed": true,
+        "before": {
+          "bassPairs": 14,
+          "bassMotion": 20,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 16,
+          "innerMotion": 5,
+          "innerCommonPitches": 15,
+          "melodyOnly": 0,
+          "soundingNotes": 52,
+          "innerOpportunities": 19,
+          "commonInnerPitches": 17,
+          "innerPitchEdits": 7,
+          "densityDelta": 3,
+          "densityChanges": 3,
+          "innerNotes": 22,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 14,
+          "bassMotion": 15,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 12,
+          "innerMotion": 5,
+          "innerCommonPitches": 11,
+          "melodyOnly": 0,
+          "soundingNotes": 49,
+          "innerOpportunities": 15,
+          "commonInnerPitches": 12,
+          "innerPitchEdits": 12,
+          "densityDelta": 6,
+          "densityChanges": 5,
+          "innerNotes": 19,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 9,
+          "opportunities": 14,
+          "beforeEdits": 6,
+          "afterEdits": 6,
+          "beforeCommon": 12,
+          "afterCommon": 12
+        },
+        "beforeJoin": {
+          "previousChord": {
+            "at": 8,
+            "bass": 50,
+            "inner": [
+              55,
+              59
+            ],
+            "melody": 67
+          },
+          "lastChord": {
+            "at": 12,
+            "bass": 45,
+            "inner": [
+              50,
+              59
+            ],
+            "melody": 71
+          },
+          "finalMelody": {
+            "at": 14,
+            "bass": 50,
+            "inner": [
+              59
+            ],
+            "melody": 69
+          }
+        },
+        "afterJoin": {
+          "previousChord": {
+            "at": 8,
+            "bass": 50,
+            "inner": [
+              55,
+              59
+            ],
+            "melody": 67
+          },
+          "lastChord": {
+            "at": 12,
+            "bass": 45,
+            "inner": [
+              50,
+              59
+            ],
+            "melody": 71
+          },
+          "finalMelody": {
+            "at": 14,
+            "bass": 50,
+            "inner": [
+              59
+            ],
+            "melody": 69
+          }
+        },
+        "phrase": {
+          "onsets": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13.5,
+            14
+          ],
+          "melody": [
+            71,
+            71,
+            72,
+            74,
+            74,
+            72,
+            71,
+            69,
+            67,
+            67,
+            69,
+            71,
+            71,
+            69,
+            69
+          ],
+          "bassBefore": [
+            50,
+            55,
+            55,
+            55,
+            54,
+            54,
+            54,
+            54,
+            50,
+            50,
+            50,
+            50,
+            45,
+            45,
+            50
+          ],
+          "bassAfter": [
+            55,
+            55,
+            55,
+            55,
+            54,
+            54,
+            54,
+            54,
+            50,
+            50,
+            50,
+            50,
+            45,
+            45,
+            50
+          ],
+          "innerBefore": [
+            [
+              55,
+              66
+            ],
+            [
+              66
+            ],
+            [
+              66
+            ],
+            [
+              66
+            ],
+            [
+              66
+            ],
+            [
+              66
+            ],
+            [
+              66
+            ],
+            [
+              66
+            ],
+            [
+              55,
+              59
+            ],
+            [
+              55,
+              59
+            ],
+            [
+              55,
+              59
+            ],
+            [
+              55,
+              59
+            ],
+            [
+              50,
+              59
+            ],
+            [
+              50,
+              59
+            ],
+            [
+              59
+            ]
+          ],
+          "innerAfter": [
+            [
+              66
+            ],
+            [],
+            [],
+            [],
+            [
+              60,
+              69
+            ],
+            [
+              66
+            ],
+            [
+              66
+            ],
+            [
+              66
+            ],
+            [
+              55,
+              59
+            ],
+            [
+              55,
+              59
+            ],
+            [
+              55,
+              59
+            ],
+            [
+              55,
+              59
+            ],
+            [
+              50,
+              59
+            ],
+            [
+              50,
+              59
+            ],
+            [
+              59
+            ]
+          ]
+        }
+      },
+      {
+        "ending": "home",
+        "id": "earlier-3-2-1",
+        "rhythm": "bar",
+        "style": "diatonic",
+        "option": 1,
+        "changed": true,
+        "before": {
+          "bassPairs": 2,
+          "bassMotion": 4,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 1,
+          "innerMotion": 0,
+          "innerCommonPitches": 1,
+          "melodyOnly": 0,
+          "soundingNotes": 11,
+          "innerOpportunities": 2,
+          "commonInnerPitches": 2,
+          "innerPitchEdits": 2,
+          "densityDelta": 2,
+          "densityChanges": 1,
+          "innerNotes": 5,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 2,
+          "bassMotion": 0,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 1,
+          "innerMotion": 0,
+          "innerCommonPitches": 1,
+          "melodyOnly": 0,
+          "soundingNotes": 11,
+          "innerOpportunities": 2,
+          "commonInnerPitches": 1,
+          "innerPitchEdits": 4,
+          "densityDelta": 2,
+          "densityChanges": 1,
+          "innerNotes": 5,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 2,
+          "opportunities": 2,
+          "beforeEdits": 2,
+          "afterEdits": 4,
+          "beforeCommon": 2,
+          "afterCommon": 1
+        },
+        "beforeJoin": {
+          "previousChord": null,
+          "lastChord": {
+            "at": 0,
+            "bass": 48,
+            "inner": [
+              50,
+              55,
+              59
+            ],
+            "melody": 64
+          },
+          "finalMelody": {
+            "at": 2,
+            "bass": 52,
+            "inner": [
+              55
+            ],
+            "melody": 60
+          }
+        },
+        "afterJoin": {
+          "previousChord": null,
+          "lastChord": {
+            "at": 0,
+            "bass": 48,
+            "inner": [
+              50,
+              55,
+              59
+            ],
+            "melody": 64
+          },
+          "finalMelody": {
+            "at": 2,
+            "bass": 48,
+            "inner": [
+              52
+            ],
+            "melody": 60
+          }
+        },
+        "phrase": {
+          "onsets": [
+            0,
+            1,
+            2
+          ],
+          "melody": [
+            64,
+            62,
+            60
+          ],
+          "bassBefore": [
+            48,
+            52,
+            52
+          ],
+          "bassAfter": [
+            48,
+            48,
+            48
+          ],
+          "innerBefore": [
+            [
+              50,
+              55,
+              59
+            ],
+            [
+              55
+            ],
+            [
+              55
+            ]
+          ],
+          "innerAfter": [
+            [
+              50,
+              55,
+              59
+            ],
+            [
+              52
+            ],
+            [
+              52
+            ]
+          ]
+        }
+      }
+    ],
+    "improvements": [
+      {
+        "ending": "home",
+        "id": "ode-to-joy-chubb-opening",
+        "rhythm": "beat2",
+        "style": "diatonic",
+        "option": 2,
+        "changed": true,
+        "before": {
+          "bassPairs": 29,
+          "bassMotion": 55,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 42,
+          "innerMotion": 36,
+          "innerCommonPitches": 34,
+          "melodyOnly": 0,
+          "soundingNotes": 129,
+          "innerOpportunities": 60,
+          "commonInnerPitches": 47,
+          "innerPitchEdits": 39,
+          "densityDelta": 13,
+          "densityChanges": 11,
+          "innerNotes": 69,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 29,
+          "bassMotion": 49,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 40,
+          "innerMotion": 48,
+          "innerCommonPitches": 32,
+          "melodyOnly": 0,
+          "soundingNotes": 120,
+          "innerOpportunities": 52,
+          "commonInnerPitches": 41,
+          "innerPitchEdits": 33,
+          "densityDelta": 11,
+          "densityChanges": 9,
+          "innerNotes": 60,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 21,
+          "opportunities": 40,
+          "beforeEdits": 29,
+          "afterEdits": 25,
+          "beforeCommon": 29,
+          "afterCommon": 31
+        },
+        "beforeJoin": {
+          "previousChord": {
+            "at": 28,
+            "bass": 42,
+            "inner": [
+              48,
+              50,
+              59
+            ],
+            "melody": 69
+          },
+          "lastChord": {
+            "at": 30,
+            "bass": 43,
+            "inner": [
+              50,
+              55,
+              59
+            ],
+            "melody": 67
+          },
+          "finalMelody": {
+            "at": 30,
+            "bass": 43,
+            "inner": [
+              50,
+              55,
+              59
+            ],
+            "melody": 67
+          }
+        },
+        "afterJoin": {
+          "previousChord": {
+            "at": 28,
+            "bass": 42,
+            "inner": [
+              48,
+              50,
+              59
+            ],
+            "melody": 69
+          },
+          "lastChord": {
+            "at": 30,
+            "bass": 43,
+            "inner": [
+              50,
+              55,
+              59
+            ],
+            "melody": 67
+          },
+          "finalMelody": {
+            "at": 30,
+            "bass": 43,
+            "inner": [
+              50,
+              55,
+              59
+            ],
+            "melody": 67
+          }
+        }
+      },
+      {
+        "ending": "home",
+        "id": "ode-to-joy-chubb-opening",
+        "rhythm": "beat2",
+        "style": "borrowed",
+        "option": 2,
+        "changed": true,
+        "before": {
+          "bassPairs": 29,
+          "bassMotion": 59,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 31,
+          "innerMotion": 38,
+          "innerCommonPitches": 23,
+          "melodyOnly": 0,
+          "soundingNotes": 109,
+          "innerOpportunities": 41,
+          "commonInnerPitches": 29,
+          "innerPitchEdits": 37,
+          "densityDelta": 13,
+          "densityChanges": 11,
+          "innerNotes": 49,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 29,
+          "bassMotion": 37,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 40,
+          "innerMotion": 61,
+          "innerCommonPitches": 29,
+          "melodyOnly": 0,
+          "soundingNotes": 114,
+          "innerOpportunities": 49,
+          "commonInnerPitches": 37,
+          "innerPitchEdits": 31,
+          "densityDelta": 7,
+          "densityChanges": 7,
+          "innerNotes": 54,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 23,
+          "opportunities": 37,
+          "beforeEdits": 27,
+          "afterEdits": 23,
+          "beforeCommon": 26,
+          "afterCommon": 28
+        },
+        "beforeJoin": {
+          "previousChord": {
+            "at": 28,
+            "bass": 54,
+            "inner": [
+              60,
+              62
+            ],
+            "melody": 69
+          },
+          "lastChord": {
+            "at": 30,
+            "bass": 59,
+            "inner": [
+              62
+            ],
+            "melody": 67
+          },
+          "finalMelody": {
+            "at": 30,
+            "bass": 59,
+            "inner": [
+              62
+            ],
+            "melody": 67
+          }
+        },
+        "afterJoin": {
+          "previousChord": {
+            "at": 28,
+            "bass": 54,
+            "inner": [
+              60,
+              62
+            ],
+            "melody": 69
+          },
+          "lastChord": {
+            "at": 30,
+            "bass": 55,
+            "inner": [
+              59
+            ],
+            "melody": 67
+          },
+          "finalMelody": {
+            "at": 30,
+            "bass": 55,
+            "inner": [
+              59
+            ],
+            "melody": 67
+          }
+        }
+      },
+      {
+        "ending": "home",
+        "id": "amazing-grace-new-britain-dunlop",
+        "rhythm": "beat2",
+        "style": "borrowed",
+        "option": 1,
+        "changed": true,
+        "before": {
+          "bassPairs": 15,
+          "bassMotion": 32,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 23,
+          "innerMotion": 40,
+          "innerCommonPitches": 10,
+          "melodyOnly": 0,
+          "soundingNotes": 72,
+          "innerOpportunities": 35,
+          "commonInnerPitches": 20,
+          "innerPitchEdits": 35,
+          "densityDelta": 5,
+          "densityChanges": 5,
+          "innerNotes": 40,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 15,
+          "bassMotion": 27,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 21,
+          "innerMotion": 40,
+          "innerCommonPitches": 9,
+          "melodyOnly": 0,
+          "soundingNotes": 71,
+          "innerOpportunities": 34,
+          "commonInnerPitches": 21,
+          "innerPitchEdits": 32,
+          "densityDelta": 6,
+          "densityChanges": 6,
+          "innerNotes": 39,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 14,
+          "opportunities": 33,
+          "beforeEdits": 35,
+          "afterEdits": 31,
+          "beforeCommon": 18,
+          "afterCommon": 20
+        },
+        "beforeJoin": {
+          "previousChord": {
+            "at": 18,
+            "bass": 50,
+            "inner": [
+              55,
+              66
+            ],
+            "melody": 71
+          },
+          "lastChord": {
+            "at": 20,
+            "bass": 50,
+            "inner": [
+              60,
+              66
+            ],
+            "melody": 69
+          },
+          "finalMelody": {
+            "at": 21,
+            "bass": 45,
+            "inner": [
+              60,
+              66
+            ],
+            "melody": 74
+          }
+        },
+        "afterJoin": {
+          "previousChord": {
+            "at": 18,
+            "bass": 50,
+            "inner": [
+              55,
+              66
+            ],
+            "melody": 71
+          },
+          "lastChord": {
+            "at": 20,
+            "bass": 50,
+            "inner": [
+              60,
+              66
+            ],
+            "melody": 69
+          },
+          "finalMelody": {
+            "at": 21,
+            "bass": 50,
+            "inner": [
+              66
+            ],
+            "melody": 74
+          }
+        }
+      },
+      {
+        "ending": "open",
+        "id": "ode-to-joy-chubb-opening",
+        "rhythm": "beat2",
+        "style": "diatonic",
+        "option": 2,
+        "changed": true,
+        "before": {
+          "bassPairs": 29,
+          "bassMotion": 60,
+          "bassExcess": 3,
+          "bassOverFifth": 1,
+          "bassOverOctave": 0,
+          "innerPairs": 37,
+          "innerMotion": 34,
+          "innerCommonPitches": 29,
+          "melodyOnly": 0,
+          "soundingNotes": 118,
+          "innerOpportunities": 50,
+          "commonInnerPitches": 36,
+          "innerPitchEdits": 41,
+          "densityDelta": 13,
+          "densityChanges": 10,
+          "innerNotes": 58,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 29,
+          "bassMotion": 50,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 44,
+          "innerMotion": 72,
+          "innerCommonPitches": 34,
+          "melodyOnly": 0,
+          "soundingNotes": 125,
+          "innerOpportunities": 58,
+          "commonInnerPitches": 44,
+          "innerPitchEdits": 38,
+          "densityDelta": 10,
+          "densityChanges": 9,
+          "innerNotes": 65,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 19,
+          "opportunities": 35,
+          "beforeEdits": 25,
+          "afterEdits": 21,
+          "beforeCommon": 26,
+          "afterCommon": 28
+        },
+        "beforeJoin": {
+          "previousChord": {
+            "at": 28,
+            "bass": 50,
+            "inner": [
+              60
+            ],
+            "melody": 69
+          },
+          "lastChord": {
+            "at": 30,
+            "bass": 50,
+            "inner": [
+              59
+            ],
+            "melody": 67
+          },
+          "finalMelody": {
+            "at": 30,
+            "bass": 50,
+            "inner": [
+              59
+            ],
+            "melody": 67
+          }
+        },
+        "afterJoin": {
+          "previousChord": {
+            "at": 28,
+            "bass": 50,
+            "inner": [
+              60,
+              66
+            ],
+            "melody": 69
+          },
+          "lastChord": {
+            "at": 30,
+            "bass": 50,
+            "inner": [
+              55,
+              59
+            ],
+            "melody": 67
+          },
+          "finalMelody": {
+            "at": 30,
+            "bass": 50,
+            "inner": [
+              55,
+              59
+            ],
+            "melody": 67
+          }
+        }
+      },
+      {
+        "ending": "open",
+        "id": "ode-to-joy-chubb-opening",
+        "rhythm": "beat2",
+        "style": "borrowed",
+        "option": 2,
+        "changed": true,
+        "before": {
+          "bassPairs": 29,
+          "bassMotion": 51,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 38,
+          "innerMotion": 38,
+          "innerCommonPitches": 31,
+          "melodyOnly": 0,
+          "soundingNotes": 119,
+          "innerOpportunities": 50,
+          "commonInnerPitches": 36,
+          "innerPitchEdits": 40,
+          "densityDelta": 12,
+          "densityChanges": 10,
+          "innerNotes": 59,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 29,
+          "bassMotion": 43,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 43,
+          "innerMotion": 57,
+          "innerCommonPitches": 34,
+          "melodyOnly": 0,
+          "soundingNotes": 123,
+          "innerOpportunities": 56,
+          "commonInnerPitches": 43,
+          "innerPitchEdits": 34,
+          "densityDelta": 8,
+          "densityChanges": 8,
+          "innerNotes": 63,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 25,
+          "opportunities": 48,
+          "beforeEdits": 34,
+          "afterEdits": 30,
+          "beforeCommon": 34,
+          "afterCommon": 36
+        },
+        "beforeJoin": {
+          "previousChord": {
+            "at": 28,
+            "bass": 42,
+            "inner": [
+              45,
+              50,
+              60,
+              62
+            ],
+            "melody": 69
+          },
+          "lastChord": {
+            "at": 30,
+            "bass": 43,
+            "inner": [
+              45,
+              50,
+              55,
+              62
+            ],
+            "melody": 67
+          },
+          "finalMelody": {
+            "at": 30,
+            "bass": 43,
+            "inner": [
+              45,
+              50,
+              55,
+              62
+            ],
+            "melody": 67
+          }
+        },
+        "afterJoin": {
+          "previousChord": {
+            "at": 28,
+            "bass": 42,
+            "inner": [
+              45,
+              50,
+              60,
+              62
+            ],
+            "melody": 69
+          },
+          "lastChord": {
+            "at": 30,
+            "bass": 43,
+            "inner": [
+              45,
+              50,
+              55,
+              62
+            ],
+            "melody": 67
+          },
+          "finalMelody": {
+            "at": 30,
+            "bass": 43,
+            "inner": [
+              45,
+              50,
+              55,
+              62
+            ],
+            "melody": 67
+          }
+        }
+      },
+      {
+        "ending": "open",
+        "id": "amazing-grace-new-britain-dunlop",
+        "rhythm": "beat2",
+        "style": "borrowed",
+        "option": 1,
+        "changed": true,
+        "before": {
+          "bassPairs": 15,
+          "bassMotion": 38,
+          "bassExcess": 3,
+          "bassOverFifth": 1,
+          "bassOverOctave": 0,
+          "innerPairs": 21,
+          "innerMotion": 33,
+          "innerCommonPitches": 10,
+          "melodyOnly": 0,
+          "soundingNotes": 73,
+          "innerOpportunities": 35,
+          "commonInnerPitches": 22,
+          "innerPitchEdits": 33,
+          "densityDelta": 7,
+          "densityChanges": 7,
+          "innerNotes": 41,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 15,
+          "bassMotion": 33,
+          "bassExcess": 3,
+          "bassOverFifth": 1,
+          "bassOverOctave": 0,
+          "innerPairs": 22,
+          "innerMotion": 33,
+          "innerCommonPitches": 12,
+          "melodyOnly": 0,
+          "soundingNotes": 72,
+          "innerOpportunities": 35,
+          "commonInnerPitches": 24,
+          "innerPitchEdits": 28,
+          "densityDelta": 6,
+          "densityChanges": 6,
+          "innerNotes": 40,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 14,
+          "opportunities": 34,
+          "beforeEdits": 32,
+          "afterEdits": 28,
+          "beforeCommon": 21,
+          "afterCommon": 23
+        },
+        "beforeJoin": {
+          "previousChord": {
+            "at": 18,
+            "bass": 50,
+            "inner": [
+              55,
+              64
+            ],
+            "melody": 71
+          },
+          "lastChord": {
+            "at": 20,
+            "bass": 50,
+            "inner": [
+              55
+            ],
+            "melody": 69
+          },
+          "finalMelody": {
+            "at": 21,
+            "bass": 45,
+            "inner": [
+              50,
+              55
+            ],
+            "melody": 74
+          }
+        },
+        "afterJoin": {
+          "previousChord": {
+            "at": 18,
+            "bass": 50,
+            "inner": [
+              55,
+              64
+            ],
+            "melody": 71
+          },
+          "lastChord": {
+            "at": 20,
+            "bass": 50,
+            "inner": [
+              55
+            ],
+            "melody": 69
+          },
+          "finalMelody": {
+            "at": 21,
+            "bass": 50,
+            "inner": [
+              55
+            ],
+            "melody": 74
+          }
+        }
+      },
+      {
+        "ending": "home",
+        "id": "ode-to-joy-chubb-opening",
+        "rhythm": "bar",
+        "style": "jazz",
+        "option": 2,
+        "changed": true,
+        "before": {
+          "bassPairs": 29,
+          "bassMotion": 17,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 95,
+          "innerMotion": 53,
+          "innerCommonPitches": 83,
+          "melodyOnly": 0,
+          "soundingNotes": 167,
+          "innerOpportunities": 102,
+          "commonInnerPitches": 89,
+          "innerPitchEdits": 29,
+          "densityDelta": 3,
+          "densityChanges": 3,
+          "innerNotes": 107,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 29,
+          "bassMotion": 7,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 102,
+          "innerMotion": 60,
+          "innerCommonPitches": 89,
+          "melodyOnly": 0,
+          "soundingNotes": 169,
+          "innerOpportunities": 105,
+          "commonInnerPitches": 92,
+          "innerPitchEdits": 27,
+          "densityDelta": 1,
+          "densityChanges": 1,
+          "innerNotes": 109,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 26,
+          "opportunities": 96,
+          "beforeEdits": 25,
+          "afterEdits": 23,
+          "beforeCommon": 84,
+          "afterCommon": 85
+        },
+        "beforeJoin": {
+          "previousChord": {
+            "at": 24,
+            "bass": 45,
+            "inner": [
+              53,
+              55,
+              63
+            ],
+            "melody": 67
+          },
+          "lastChord": {
+            "at": 28,
+            "bass": 50,
+            "inner": [
+              55,
+              59
+            ],
+            "melody": 69
+          },
+          "finalMelody": {
+            "at": 30,
+            "bass": 43,
+            "inner": [
+              50,
+              55,
+              59
+            ],
+            "melody": 67
+          }
+        },
+        "afterJoin": {
+          "previousChord": {
+            "at": 24,
+            "bass": 45,
+            "inner": [
+              53,
+              55,
+              63
+            ],
+            "melody": 67
+          },
+          "lastChord": {
+            "at": 28,
+            "bass": 43,
+            "inner": [
+              50,
+              55,
+              59
+            ],
+            "melody": 69
+          },
+          "finalMelody": {
+            "at": 30,
+            "bass": 43,
+            "inner": [
+              50,
+              55,
+              59
+            ],
+            "melody": 67
+          }
+        }
+      },
+      {
+        "ending": "home",
+        "id": "ode-to-joy-first-phrase",
+        "rhythm": "bar",
+        "style": "jazz",
+        "option": 2,
+        "changed": true,
+        "before": {
+          "bassPairs": 14,
+          "bassMotion": 15,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 38,
+          "innerMotion": 7,
+          "innerCommonPitches": 37,
+          "melodyOnly": 0,
+          "soundingNotes": 82,
+          "innerOpportunities": 47,
+          "commonInnerPitches": 43,
+          "innerPitchEdits": 11,
+          "densityDelta": 3,
+          "densityChanges": 3,
+          "innerNotes": 52,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 14,
+          "bassMotion": 5,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 31,
+          "innerMotion": 5,
+          "innerCommonPitches": 30,
+          "melodyOnly": 0,
+          "soundingNotes": 70,
+          "innerOpportunities": 35,
+          "commonInnerPitches": 34,
+          "innerPitchEdits": 5,
+          "densityDelta": 3,
+          "densityChanges": 2,
+          "innerNotes": 40,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 5,
+          "opportunities": 17,
+          "beforeEdits": 2,
+          "afterEdits": 0,
+          "beforeCommon": 16,
+          "afterCommon": 17
+        },
+        "beforeJoin": {
+          "previousChord": {
+            "at": 8,
+            "bass": 45,
+            "inner": [
+              50,
+              60,
+              62
+            ],
+            "melody": 67
+          },
+          "lastChord": {
+            "at": 12,
+            "bass": 40,
+            "inner": [
+              45,
+              50,
+              60,
+              66
+            ],
+            "melody": 71
+          },
+          "finalMelody": {
+            "at": 14,
+            "bass": 40,
+            "inner": [
+              45,
+              50,
+              60,
+              66
+            ],
+            "melody": 69
+          }
+        },
+        "afterJoin": {
+          "previousChord": {
+            "at": 8,
+            "bass": 45,
+            "inner": [
+              50,
+              60
+            ],
+            "melody": 67
+          },
+          "lastChord": {
+            "at": 12,
+            "bass": 40,
+            "inner": [
+              45,
+              50,
+              60,
+              66
+            ],
+            "melody": 71
+          },
+          "finalMelody": {
+            "at": 14,
+            "bass": 40,
+            "inner": [
+              45,
+              50,
+              60,
+              66
+            ],
+            "melody": 69
+          }
+        }
+      }
+    ],
+    "regressions": [
+      {
+        "ending": "home",
+        "id": "jingle-bells-maddock-verse",
+        "rhythm": "beat2",
+        "style": "jazz",
+        "option": 1,
+        "changed": true,
+        "before": {
+          "bassPairs": 13,
+          "bassMotion": 14,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 12,
+          "innerMotion": 2,
+          "innerCommonPitches": 11,
+          "melodyOnly": 0,
+          "soundingNotes": 47,
+          "innerOpportunities": 15,
+          "commonInnerPitches": 12,
+          "innerPitchEdits": 10,
+          "densityDelta": 4,
+          "densityChanges": 3,
+          "innerNotes": 19,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 13,
+          "bassMotion": 14,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 12,
+          "innerMotion": 10,
+          "innerCommonPitches": 10,
+          "melodyOnly": 0,
+          "soundingNotes": 47,
+          "innerOpportunities": 15,
+          "commonInnerPitches": 11,
+          "innerPitchEdits": 12,
+          "densityDelta": 4,
+          "densityChanges": 3,
+          "innerNotes": 19,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 13,
+          "opportunities": 15,
+          "beforeEdits": 10,
+          "afterEdits": 12,
+          "beforeCommon": 12,
+          "afterCommon": 11
+        },
+        "beforeJoin": {
+          "previousChord": {
+            "at": 6,
+            "bass": 54,
+            "inner": [
+              58
+            ],
+            "melody": 63
+          },
+          "lastChord": {
+            "at": 8,
+            "bass": 56,
+            "inner": [
+              60
+            ],
+            "melody": 63
+          },
+          "finalMelody": {
+            "at": 9.5,
+            "bass": 56,
+            "inner": [
+              60
+            ],
+            "melody": 63
+          }
+        },
+        "afterJoin": {
+          "previousChord": {
+            "at": 6,
+            "bass": 54,
+            "inner": [
+              58
+            ],
+            "melody": 63
+          },
+          "lastChord": {
+            "at": 8,
+            "bass": 56,
+            "inner": [
+              60
+            ],
+            "melody": 63
+          },
+          "finalMelody": {
+            "at": 9.5,
+            "bass": 56,
+            "inner": [
+              60
+            ],
+            "melody": 63
+          }
+        }
+      },
+      {
+        "ending": "home",
+        "id": "jingle-bells-maddock-verse",
+        "rhythm": "bar",
+        "style": "jazz",
+        "option": 1,
+        "changed": true,
+        "before": {
+          "bassPairs": 13,
+          "bassMotion": 14,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 12,
+          "innerMotion": 2,
+          "innerCommonPitches": 11,
+          "melodyOnly": 0,
+          "soundingNotes": 47,
+          "innerOpportunities": 15,
+          "commonInnerPitches": 12,
+          "innerPitchEdits": 10,
+          "densityDelta": 4,
+          "densityChanges": 3,
+          "innerNotes": 19,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 13,
+          "bassMotion": 14,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 12,
+          "innerMotion": 10,
+          "innerCommonPitches": 10,
+          "melodyOnly": 0,
+          "soundingNotes": 47,
+          "innerOpportunities": 15,
+          "commonInnerPitches": 11,
+          "innerPitchEdits": 12,
+          "densityDelta": 4,
+          "densityChanges": 3,
+          "innerNotes": 19,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 13,
+          "opportunities": 15,
+          "beforeEdits": 10,
+          "afterEdits": 12,
+          "beforeCommon": 12,
+          "afterCommon": 11
+        },
+        "beforeJoin": {
+          "previousChord": {
+            "at": 6,
+            "bass": 54,
+            "inner": [
+              58
+            ],
+            "melody": 63
+          },
+          "lastChord": {
+            "at": 8,
+            "bass": 56,
+            "inner": [
+              60
+            ],
+            "melody": 63
+          },
+          "finalMelody": {
+            "at": 9.5,
+            "bass": 56,
+            "inner": [
+              60
+            ],
+            "melody": 63
+          }
+        },
+        "afterJoin": {
+          "previousChord": {
+            "at": 6,
+            "bass": 54,
+            "inner": [
+              58
+            ],
+            "melody": 63
+          },
+          "lastChord": {
+            "at": 8,
+            "bass": 56,
+            "inner": [
+              60
+            ],
+            "melody": 63
+          },
+          "finalMelody": {
+            "at": 9.5,
+            "bass": 56,
+            "inner": [
+              60
+            ],
+            "melody": 63
+          }
+        }
+      },
+      {
+        "ending": "home",
+        "id": "earlier-3-2-1",
+        "rhythm": "bar",
+        "style": "diatonic",
+        "option": 1,
+        "changed": true,
+        "before": {
+          "bassPairs": 2,
+          "bassMotion": 4,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 1,
+          "innerMotion": 0,
+          "innerCommonPitches": 1,
+          "melodyOnly": 0,
+          "soundingNotes": 11,
+          "innerOpportunities": 2,
+          "commonInnerPitches": 2,
+          "innerPitchEdits": 2,
+          "densityDelta": 2,
+          "densityChanges": 1,
+          "innerNotes": 5,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 2,
+          "bassMotion": 0,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 1,
+          "innerMotion": 0,
+          "innerCommonPitches": 1,
+          "melodyOnly": 0,
+          "soundingNotes": 11,
+          "innerOpportunities": 2,
+          "commonInnerPitches": 1,
+          "innerPitchEdits": 4,
+          "densityDelta": 2,
+          "densityChanges": 1,
+          "innerNotes": 5,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 2,
+          "opportunities": 2,
+          "beforeEdits": 2,
+          "afterEdits": 4,
+          "beforeCommon": 2,
+          "afterCommon": 1
+        },
+        "beforeJoin": {
+          "previousChord": null,
+          "lastChord": {
+            "at": 0,
+            "bass": 48,
+            "inner": [
+              50,
+              55,
+              59
+            ],
+            "melody": 64
+          },
+          "finalMelody": {
+            "at": 2,
+            "bass": 52,
+            "inner": [
+              55
+            ],
+            "melody": 60
+          }
+        },
+        "afterJoin": {
+          "previousChord": null,
+          "lastChord": {
+            "at": 0,
+            "bass": 48,
+            "inner": [
+              50,
+              55,
+              59
+            ],
+            "melody": 64
+          },
+          "finalMelody": {
+            "at": 2,
+            "bass": 48,
+            "inner": [
+              52
+            ],
+            "melody": 60
+          }
+        },
+        "phrase": {
+          "onsets": [
+            0,
+            1,
+            2
+          ],
+          "melody": [
+            64,
+            62,
+            60
+          ],
+          "bassBefore": [
+            48,
+            52,
+            52
+          ],
+          "bassAfter": [
+            48,
+            48,
+            48
+          ],
+          "innerBefore": [
+            [
+              50,
+              55,
+              59
+            ],
+            [
+              55
+            ],
+            [
+              55
+            ]
+          ],
+          "innerAfter": [
+            [
+              50,
+              55,
+              59
+            ],
+            [
+              52
+            ],
+            [
+              52
+            ]
+          ]
+        }
+      },
+      {
+        "ending": "home",
+        "id": "earlier-3-2-1",
+        "rhythm": "bar",
+        "style": "borrowed",
+        "option": 1,
+        "changed": true,
+        "before": {
+          "bassPairs": 2,
+          "bassMotion": 4,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 1,
+          "innerMotion": 0,
+          "innerCommonPitches": 1,
+          "melodyOnly": 0,
+          "soundingNotes": 11,
+          "innerOpportunities": 2,
+          "commonInnerPitches": 2,
+          "innerPitchEdits": 2,
+          "densityDelta": 2,
+          "densityChanges": 1,
+          "innerNotes": 5,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 2,
+          "bassMotion": 0,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 1,
+          "innerMotion": 0,
+          "innerCommonPitches": 1,
+          "melodyOnly": 0,
+          "soundingNotes": 11,
+          "innerOpportunities": 2,
+          "commonInnerPitches": 1,
+          "innerPitchEdits": 4,
+          "densityDelta": 2,
+          "densityChanges": 1,
+          "innerNotes": 5,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 2,
+          "opportunities": 2,
+          "beforeEdits": 2,
+          "afterEdits": 4,
+          "beforeCommon": 2,
+          "afterCommon": 1
+        },
+        "beforeJoin": {
+          "previousChord": null,
+          "lastChord": {
+            "at": 0,
+            "bass": 48,
+            "inner": [
+              50,
+              55,
+              59
+            ],
+            "melody": 64
+          },
+          "finalMelody": {
+            "at": 2,
+            "bass": 52,
+            "inner": [
+              55
+            ],
+            "melody": 60
+          }
+        },
+        "afterJoin": {
+          "previousChord": null,
+          "lastChord": {
+            "at": 0,
+            "bass": 48,
+            "inner": [
+              50,
+              55,
+              59
+            ],
+            "melody": 64
+          },
+          "finalMelody": {
+            "at": 2,
+            "bass": 48,
+            "inner": [
+              52
+            ],
+            "melody": 60
+          }
+        }
+      },
+      {
+        "ending": "home",
+        "id": "earlier-3-2-1",
+        "rhythm": "bar",
+        "style": "jazz",
+        "option": 2,
+        "changed": true,
+        "before": {
+          "bassPairs": 2,
+          "bassMotion": 4,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 1,
+          "innerMotion": 0,
+          "innerCommonPitches": 1,
+          "melodyOnly": 0,
+          "soundingNotes": 11,
+          "innerOpportunities": 2,
+          "commonInnerPitches": 2,
+          "innerPitchEdits": 2,
+          "densityDelta": 2,
+          "densityChanges": 1,
+          "innerNotes": 5,
+          "connectedBassOverOctave": 0
+        },
+        "after": {
+          "bassPairs": 2,
+          "bassMotion": 0,
+          "bassExcess": 0,
+          "bassOverFifth": 0,
+          "bassOverOctave": 0,
+          "innerPairs": 1,
+          "innerMotion": 0,
+          "innerCommonPitches": 1,
+          "melodyOnly": 0,
+          "soundingNotes": 11,
+          "innerOpportunities": 2,
+          "commonInnerPitches": 1,
+          "innerPitchEdits": 4,
+          "densityDelta": 2,
+          "densityChanges": 1,
+          "innerNotes": 5,
+          "connectedBassOverOctave": 0
+        },
+        "controlled": {
+          "pairs": 2,
+          "opportunities": 2,
+          "beforeEdits": 2,
+          "afterEdits": 4,
+          "beforeCommon": 2,
+          "afterCommon": 1
+        },
+        "beforeJoin": {
+          "previousChord": null,
+          "lastChord": {
+            "at": 0,
+            "bass": 48,
+            "inner": [
+              50,
+              55,
+              59
+            ],
+            "melody": 64
+          },
+          "finalMelody": {
+            "at": 2,
+            "bass": 52,
+            "inner": [
+              55
+            ],
+            "melody": 60
+          }
+        },
+        "afterJoin": {
+          "previousChord": null,
+          "lastChord": {
+            "at": 0,
+            "bass": 48,
+            "inner": [
+              50,
+              55,
+              59
+            ],
+            "melody": 64
+          },
+          "finalMelody": {
+            "at": 2,
+            "bass": 48,
+            "inner": [
+              52
+            ],
+            "melody": 60
+          }
+        }
+      }
+    ]
+  }
+}

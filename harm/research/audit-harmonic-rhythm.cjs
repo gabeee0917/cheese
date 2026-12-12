@@ -16,7 +16,7 @@ for (const example of cases) {
       const segOf = o.segs.flatMap((s, i) => s.notes.map((_, k) => ({i, k})));
       const arranged = context.window.GuitarLabArrange.arrange({notes: api.hz.notes, segOf,
         slots: o.slots.map(s => s.ch), K: example.key, mode: example.mode, texture: 'smart', voice: 'top',
-        tuning: C.TUNING, open: true, pedal: o.pedal});
+        tuning: C.TUNING, open: true, pedal: o.pedal, closeBass: true});
       if (!arranged || arranged.shapes.length !== example.notes.length) throw new Error('Missing guitar arrangement: ' + example.id);
       arranged.shapes.forEach((s, i) => {
         const pitches = s.frets.flatMap((f, k) => f == null ? [] : [C.TUNING[k] + f]);

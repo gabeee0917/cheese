@@ -8,9 +8,9 @@
       "title": "Ode to Joy",
       "edition": "Peter Chubb, Mutopia-2009/08/05-528, soprano, first eight bars",
       "source": "https://github.com/MutopiaProject/MutopiaProject/blob/master/ftp/BeethovenLv/ode/ode.ly",
-      "sourceBlob": "715461fc2991939f2dab4d2fa6a6cd2c401f5160",
+      "sourceBlob": "4872ed235211b31fc860add6b539f498b4333d81",
       "credit": "L. V. Beethoven; edition typeset by Peter Chubb",
-      "license": "Public Domain (as declared by the typesetter)",
+      "license": "CC0-1.0 (current source header; public-domain dedication)",
       "key": 7,
       "mode": "major",
       "ts": [
@@ -147,16 +147,16 @@
         }
       ],
       "verification": "Read the soprano part in the cited LilyPond source. The dotted-quarter/eighth patterns in bars 4 and 8 are retained; no simplified quarter-note ending. G major register is unchanged.",
-      "verifiedOn": "2026-12-12"
+      "verifiedOn": "2026-12-13"
     },
     {
       "id": "amazing-grace-new-britain-dunlop",
       "title": "Amazing Grace / New Britain",
       "edition": "Steve Dunlop, Mutopia-2008/02/19-1283, soprano, pickup through the first seven complete bars",
       "source": "https://github.com/MutopiaProject/MutopiaProject/blob/master/ftp/Anonymous/new_britain/new_britain.ly",
-      "sourceBlob": "5ec5b8c20cd412fd24826c50c22680bdb5971fee",
+      "sourceBlob": "8c339799c6cc60bc1244324c245a2464407e5cd2",
       "credit": "Anonymous tune; edition typeset by Steve Dunlop",
-      "license": "Public Domain (as declared by the typesetter)",
+      "license": "CC0-1.0 (current source header; public-domain dedication)",
       "key": 7,
       "mode": "major",
       "ts": [
@@ -237,7 +237,7 @@
         }
       ],
       "verification": "Read the Soprano and parallel ABC voice 1 in the cited source. Two leading alignment beats place the quarter-note pickup on beat 3; they are not part of the source melody. Preserve the 3/4 metre and eighth-note pairs. Phrase-end times are absolute on this aligned timeline.",
-      "verifiedOn": "2026-12-12"
+      "verifiedOn": "2026-12-13"
     },
     {
       "id": "jingle-bells-maddock-verse",

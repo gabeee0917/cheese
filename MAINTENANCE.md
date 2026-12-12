@@ -161,3 +161,21 @@ dated research record and persistent plan. Build, 94 focused/bridge checks,
 113 writing checks and 49 script parses pass. Native ds1/hz28, layouts, audio
 and listening remain pending: matching Chromium is missing and its official
 download returned HTTP 403. Continue draft PR 2 for Claude; no live release.
+
+## 13 December 2026 · Inner pitches, density and home bass
+
+Ordered accompaniment-pitch matching now handles changes of grip size with
+explicit voice-entry/release costs and separate bass identity. Automatically
+generated tonal Top home arrivals prefer supported root/third bass grips;
+open/modal, explicit bass/pedal, written/locked and edited/saved choices remain
+available. Matching saved grips still bypass generation. The native adapter
+now forwards written rests and scoped ending intent to the arranger.
+
+All 217 harmonic routes, exact melody/playback events and 3,182 accompanied-note
+pairs remain across 3,399 grips. Density changes fall 713 → 654, with modest
+pitch-retention gains on joins with equal before/after voice counts. Record
+counterexamples and density/bass tradeoffs in the dated research note and plan.
+Build, 116 focused/bridge checks, 113 writing checks, 49 script parses and earlier
+rhythm/context audits pass. Native ds1/hz28, rendered layouts, audio and listening
+remain pending: Chromium is missing and its matching official download returned
+HTTP 403. Continue the existing harmonizer branch/draft PR 2 for Claude review.
