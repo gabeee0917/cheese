@@ -19,6 +19,7 @@ Guitar Lab is Maddie's guitar practice and songwriting site. Three of us work on
 | What's new entries | `harm/inject.py`: copy the newest `{v:'YYYY-MM-DDx',…}` entry. No apostrophes in the text. |
 | Fingerpick it | `pick/` |
 | Ear training, Theory quizzer, Key chain | `apps/` |
+| Fretboard Explorer Real neck look (ebony neck, 3D, string rings) | `neck/` (`neck.css`, `neck.js`) on top of the Explorer in `pre-vault.html` |
 | Fonts and UI polish | `font/` (`ui.css`, `ui.js`) |
 | Reset buttons | `reset/` |
 | Backup and restore | `safe/inject.py` |

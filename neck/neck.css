@@ -1,0 +1,59 @@
+/* Real neck look for the Fretboard Explorer (13 Dec 2026). Everything is scoped to .fx-neck-scroll.nk-real. */
+.nk-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 12px}
+.nk-seg{display:inline-flex;border:1px solid var(--hair-solid);border-radius:8px;overflow:hidden;background:var(--surface)}
+.nk-seg button{border:0;background:transparent;color:var(--ink-2);font-size:11px;padding:7px 11px;min-height:32px;cursor:pointer}
+.nk-seg button+button{border-left:1px solid var(--hair-solid)}
+.nk-seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.nk-check{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-2)}
+#fretExplorer .fx-neck-scroll.nk-real{background:linear-gradient(180deg,#221d1a 0,#141110 60%,#100d0c);border-color:#2b2522;padding:22px 0 26px;--nkH:52px;--nkSh:3px}
+#fretExplorer .nk-real.nk-flip{--nkSh:-3px}
+#fretExplorer .nk-real .fx-neck{grid-template-columns:@COLS@;min-width:@MINW@px;padding:6px 14px 10px 0;margin-left:34px;transform:perspective(1500px) rotateX(13deg);transform-origin:50% 50%;filter:drop-shadow(0 16px 14px rgba(0,0,0,.55))}
+#fretExplorer .nk-real.nk-flip .fx-neck{transform:perspective(1500px) rotateX(13deg) scaleY(-1)}
+#fretExplorer .nk-real.nk-flip .fx-cell{flex-direction:column-reverse}
+#fretExplorer .nk-real.nk-flip .fx-cell>span,#fretExplorer .nk-real.nk-flip .fx-cell>small,#fretExplorer .nk-real.nk-flip .fx-fret,#fretExplorer .nk-real.nk-flip .fx-string{transform:scaleY(-1)}
+#fretExplorer .nk-real .fx-fret{color:#a99f92;font-size:10px;padding:4px 0 8px}
+#fretExplorer .nk-real .fx-string{color:#d8ccba;font-size:11px;font-weight:650;justify-items:end;padding-right:8px;background:linear-gradient(90deg,rgba(17,14,12,.96) 65%,rgba(17,14,12,0))!important;box-shadow:none!important}
+#fretExplorer .nk-real .fx-inlay{display:none}
+/* the board: ebony with grain, rounded at the edges, binding top and bottom */
+#fretExplorer .nk-real .fx-cell{height:var(--nkH);border:0;border-radius:0;overflow:visible;color:#f1e8da;cursor:pointer;
+ --nkInlay:linear-gradient(transparent,transparent);--nkShade:linear-gradient(transparent,transparent);
+ --nkFret:linear-gradient(90deg,rgba(0,0,0,.55) 0,#575757 1px,#cfcfcf 2.4px,#fff 3.1px,#aaa 4.1px,#3b3b3b 5px,rgba(0,0,0,.35) 6px);--nkFretW:6px;
+ --nkStr2:linear-gradient(transparent,transparent);
+ background:
+  var(--nkStr2) 0 50%/100% var(--nkG) no-repeat,
+  var(--nkStr) 0 50%/100% var(--nkG) no-repeat,
+  linear-gradient(rgba(0,0,0,.65),rgba(0,0,0,0)) 0 calc(50% + var(--nkSh))/100% calc(var(--nkG) + 3px) no-repeat,
+  var(--nkFret) 100% 0/var(--nkFretW) 100% no-repeat,
+  linear-gradient(90deg,rgba(0,0,0,.5),rgba(0,0,0,0)) 0 0/8px 100% no-repeat,
+  var(--nkInlay) 0 0/100% 100% no-repeat,
+  var(--nkShade) 0 0/100% 100% no-repeat,
+  linear-gradient(180deg,rgba(0,0,0,.62) 0,rgba(0,0,0,.12) 8%,rgba(255,255,255,.04) 32%,rgba(255,255,255,.07) 50%,rgba(0,0,0,.04) 70%,rgba(0,0,0,.28) 90%,rgba(0,0,0,.72) 100%) 0 calc(var(--nkRow) * var(--nkH) * -1)/100% calc(var(--nkH) * 6),
+  repeating-linear-gradient(180deg,rgba(255,236,214,.035) 0 1px,transparent 1px 5px,rgba(0,0,0,.24) 5px 6px,transparent 6px 11px,rgba(255,236,214,.022) 11px 13px,transparent 13px 19px,rgba(0,0,0,.14) 19px 21px,transparent 21px 29px) 0 calc(var(--nkRow) * var(--nkH) * -1)/100% calc(var(--nkH) * 6),
+  repeating-linear-gradient(180deg,transparent 0 37px,rgba(120,80,50,.10) 37px 40px,transparent 40px 61px,rgba(255,255,255,.025) 61px 62px,transparent 62px 83px) 0 calc(var(--nkRow) * var(--nkH) * -1)/100% calc(var(--nkH) * 6),
+  #1a1411}
+#fretExplorer .nk-real .fx-cell.nut{--nkFret:linear-gradient(90deg,#4d473a 0,#bdb398 1.5px,#efe8d6 3.5px,#fbf7ec 5px,#ddd4bd 7.5px,#958c74 9px,#3e3a30 10px);--nkFretW:10px;--nkShade:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.3))}
+#fretExplorer .nk-real .fx-cell:hover{box-shadow:none}
+#fretExplorer .nk-real .fx-cell:focus-visible{outline:0}#fretExplorer .nk-real .fx-cell:focus-visible>span{opacity:1;outline:2px solid #9be7bb;outline-offset:3px}
+/* the note beads */
+#fretExplorer .nk-real .fx-cell>span{position:relative;z-index:2;display:grid;place-items:center;box-sizing:border-box;min-width:28px;height:28px;padding:0 4px;border-radius:999px;font-size:11px;font-weight:650;line-height:1;color:#f4ecdf;background:rgba(18,14,12,.78);border:1px solid rgba(255,255,255,.16);opacity:0;transition:opacity .15s,transform .15s}
+#fretExplorer .nk-real .fx-cell>small{position:relative;z-index:2;font-size:9px;line-height:1.3;margin-top:2px;padding:0 4px;border-radius:4px;background:rgba(10,8,7,.72);color:#efe5d5;opacity:0}
+#fretExplorer .nk-real .fx-cell:hover>span,#fretExplorer .nk-real .fx-cell:focus-visible>span{opacity:.92}
+#fretExplorer .nk-real.nk-names .fx-cell>span{opacity:.82}
+#fretExplorer .nk-real .fx-cell.in-scale:not(.selected)>span{opacity:1;color:#fff;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.42),rgba(255,255,255,.1) 58%,rgba(255,255,255,.05));border-color:rgba(255,255,255,.34);box-shadow:0 2px 6px rgba(0,0,0,.5)}
+#fretExplorer .nk-real .fx-cell.fl-candidate-tone:not(.selected)>span{opacity:1;color:#f6d98f;background:rgba(232,190,98,.16);border:1px dashed #e6be62;outline:0}
+#fretExplorer .nk-real .fx-cell.fx-root:not(.selected)>span{opacity:1;color:#f6d98f;background:rgba(20,15,10,.82);border:2px solid #e3b955;outline:0}
+#fretExplorer .nk-real .fx-cell.selected>span{opacity:1;min-width:32px;height:32px;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.65);border:0;background:radial-gradient(circle at 34% 27%,#e2ffef 0,#79e3a6 20%,#25a862 55%,#0d532f 100%);box-shadow:0 2px 0 rgba(0,0,0,.35),0 6px 12px rgba(0,0,0,.65),0 0 18px rgba(95,220,149,.5)}
+#fretExplorer .nk-real .fx-cell.selected.fx-root>span{outline:2px solid #f0c75e;outline-offset:2px}
+#fretExplorer .nk-real .fx-cell.selected>small,#fretExplorer .nk-real .fx-cell.fx-root>small,#fretExplorer .nk-real .fx-cell.in-scale>small,#fretExplorer .nk-real.nk-names .fx-cell>small{opacity:1}
+#fretExplorer .nk-real .fx-cell.selected>small{background:#0d3d24;color:#d9ffe9}
+/* a tapped string rings from the fret to the bridge */
+#fretExplorer .nk-real .fx-cell.nkx-ring::after{content:'';position:absolute;left:0;right:0;top:50%;height:calc(var(--nkG) + 6px);margin-top:calc((var(--nkG) + 6px) / -2);pointer-events:none;z-index:1;border-radius:3px;
+ background:linear-gradient(180deg,transparent,rgba(255,255,255,.5) 42%,rgba(214,255,232,.65) 50%,rgba(255,255,255,.5) 58%,transparent);animation:nkRing 1.7s ease-out forwards}
+@keyframes nkRing{0%{opacity:.95;transform:scaleY(1.9)}6%{transform:scaleY(.5)}12%{transform:scaleY(1.6)}18%{transform:scaleY(.6)}26%{transform:scaleY(1.35)}36%{transform:scaleY(.75)}50%{transform:scaleY(1.15)}70%{opacity:.35;transform:scaleY(.9)}100%{opacity:0;transform:scaleY(1)}}
+#fretExplorer .nk-real .fx-cell.nkx-hit>span{animation:nkHit .45s ease-out}
+@keyframes nkHit{0%{transform:scale(1.25)}100%{transform:scale(1)}}
+#fretExplorer .nk-real.nk-flip .fx-cell.nkx-hit>span{animation-name:nkHitF}
+@keyframes nkHitF{0%{transform:scaleY(-1) scale(1.25)}100%{transform:scaleY(-1) scale(1)}}
+@media (prefers-reduced-motion:reduce){#fretExplorer .nk-real .fx-cell.nkx-ring::after,#fretExplorer .nk-real .fx-cell.nkx-hit>span{animation:none}}
+@media(max-width:900px){#fretExplorer .nk-real .fx-neck{transform:perspective(1100px) rotateX(9deg)}#fretExplorer .nk-real.nk-flip .fx-neck{transform:perspective(1100px) rotateX(9deg) scaleY(-1)}#fretExplorer .fx-neck-scroll.nk-real{--nkH:50px}}
+@media(max-width:600px){.nk-seg button{padding:7px 9px;font-size:11px}.nk-bar{gap:8px}}

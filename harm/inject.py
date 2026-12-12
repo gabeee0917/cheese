@@ -98,7 +98,11 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-13-inner-voices',date:'13 Dec 2026',title:'Inner notes that stay connected',items:[
+s=s.replace(a,a+""" {v:'2026-12-13-real-neck',date:'13 Dec 2026',title:'A real guitar neck in the Fretboard Explorer',items:[
+  ['Real neck','Fretboard Explorer now shows the neck as a real guitar: a black ebony board, nickel frets, a bone nut, pearl dots, real string sizes and a slight 3D tilt. Tap a fret and the string rings from that fret to the bridge while the note plays.'],
+  ['Same tools, easier to see','Everything works as before: the note beads show the names and degrees, the gold ring is the reference root, glass beads are the scale overlay. Note names stay hidden until you mark a note, so you can find notes by ear like on your guitar, or tick Show every note name.'],
+  ['Turn it the way you see it','Like tab puts the high e string on top. As you look down at it puts the low E on top, the way you see the neck while playing. Diagram brings back the old view.']]},
+ {v:'2026-12-13-inner-voices',date:'13 Dec 2026',title:'Inner notes that stay connected',items:[
   ['Connect the notes inside a chord','Melody harmonizer now recognises repeated inner pitches when the next grip adds or releases a voice. Changes of density have a small cost, helping the notes inside the chords connect. Your melody and chosen harmony stay fixed.'],
   ['Keep your own choices','A requested home ending also prefers a supported root or third in the bass. Open endings, explicit bass notes, written notes and locked grips stay available. Bottom melody keeps its existing upper-voice approach.']]},
  {v:'2026-12-12-bass-register',date:'12 Dec 2026',title:'A steadier bass under your melody',items:[
