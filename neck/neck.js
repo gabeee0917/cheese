@@ -2,47 +2,50 @@
    pearl inlays, real string gauges, a 3D tilt, glowing note beads and the string ringing from where you fret it.
    It is a look on the same buttons, so tapping, keyboard, labels, the scale overlay and every analysis work exactly as before.
    Full screen: the neck fills the screen (made for a phone held sideways; on a phone held upright it turns sideways so it still
-   works with the screen locked upright), fitting as many frets as the width allows, with ‹ › or a swipe to move along the neck.
+   works with the screen locked upright), fitting as many frets as the width allows (− + zoom), with ‹ › to move along the neck.
+   Play: the neck as a touch guitar — tap, hold several notes at once, or drag across the strings to strum; marked notes stay.
    Sound: volume, let ring, tone, echo, reverb for the notes you tap, and a drone on the root.
    All choices are settings (guitarlab-neck-look-v1); the Explorer's own saved notes and discoveries are never touched. */
 (()=>{'use strict';const W=window,D=document,KEY='guitarlab-neck-look-v1';
 const FX0={vol:1,sus:'normal',tone:.7,echo:0,verb:.25,dNote:'root',dFifth:true,dVol:.5};
-let o={look:'real',flip:false,names:false,fx:{...FX0}};
-try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&typeof x==='object'){if(x.look==='diagram'||x.look==='real')o.look=x.look;o.flip=!!x.flip;o.names=!!x.names;
+let o={look:'real',flip:false,names:false,mode:'mark',zoom:1,fx:{...FX0}};
+try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&typeof x==='object'){if(x.look==='diagram'||x.look==='real')o.look=x.look;o.flip=!!x.flip;o.names=!!x.names;if(x.mode==='play'||x.mode==='mark')o.mode=x.mode;if(typeof x.zoom==='number'&&x.zoom>=.6&&x.zoom<=1.8)o.zoom=x.zoom;
  if(x.fx&&typeof x.fx==='object')for(const k of Object.keys(FX0)){const v=x.fx[k];if(typeof v===typeof FX0[k])o.fx[k]=v}}}catch(e){}
 const ui={full:false,win:0,n:12,panel:'',last:null,drone:false};   // this visit only
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
 const real=()=>o.look==='real'||ui.full;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const M=()=>W.GuitarLabFretModel,NN=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
-function cls(){return real()?'nk-real'+(o.flip?' nk-flip':'')+(o.names?' nk-names':''):''}
-const seg=(name,items,cur)=>`<div class="nk-seg" role="group" aria-label="${name}">${items.map(([v,t,tip])=>`<button type="button" data-nk="${v}" aria-pressed="${v===cur}"${tip?` title="${tip}"`:''}>${t}</button>`).join('')}</div>`;
+function cls(){return (real()?'rn-real'+(o.flip?' rn-flip':'')+(o.names?' rn-names':''):'')+(o.mode==='play'?' rn-play':'')}
+const ZOOMS=[.7,.85,1,1.2,1.45,1.75],zi=()=>{let i=ZOOMS.findIndex(z=>Math.abs(z-o.zoom)<.01);return i<0?2:i};
+const modeSeg=()=>seg('What a tap does',[['mode:mark','Mark','Tap to mark notes and see what they are'],['mode:play','Play','Play it like a guitar: tap or hold several notes at once, drag across the strings to strum']],'mode:'+o.mode);
+const zoomBtns=()=>`<span class="rn-zoom" role="group" aria-label="Zoom"><button type="button" class="rn-btn" data-nk="zoom:-1" aria-label="Zoom out" ${zi()<=0?'disabled':''}>−</button><button type="button" class="rn-btn" data-nk="zoom:1" aria-label="Zoom in" ${zi()>=ZOOMS.length-1?'disabled':''}>+</button></span>`;
+const seg=(name,items,cur)=>`<div class="rn-seg" role="group" aria-label="${name}">${items.map(([v,t,tip])=>`<button type="button" data-nk="${v}" aria-pressed="${v===cur}"${tip?` title="${tip}"`:''}>${t}</button>`).join('')}</div>`;
 /* ---------- the bar above the neck ---------- */
 function bar(){if(ui.full)return fsBar();
- return `<div class="nk-bar">${seg('How the neck looks',[['look:real','Real neck'],['look:diagram','Diagram']],'look:'+o.look)}`+
-  (real()?seg('Which string is on top',[['flip:0','Like tab','High e string on top, as in tab'],['flip:1','As you look down at it','Low E string on top, as you see the neck when you look down at your guitar']],'flip:'+(o.flip?1:0))+`<label class="nk-check"><input type="checkbox" id="nkNames" ${o.names?'checked':''}> Show every note name</label>`:'')+
-  `<button type="button" class="nk-btn" data-nk="panel:sound" aria-expanded="${ui.panel==='sound'}">♪ Sound${ui.drone?' · drone on':''}</button><button type="button" class="nk-btn nk-go" data-nk="full:1">⤢ Full screen</button></div>`+(ui.panel==='sound'?soundPanel():'')}
+ return `<div class="rn-bar">${seg('How the neck looks',[['look:real','Real neck'],['look:diagram','Diagram']],'look:'+o.look)}`+
+  (real()?seg('Which string is on top',[['flip:0','Like tab','High e string on top, as in tab'],['flip:1','As you look down at it','Low E string on top, as you see the neck when you look down at your guitar']],'flip:'+(o.flip?1:0))+`<label class="rn-check"><input type="checkbox" id="nkNames" ${o.names?'checked':''}> Show every note name</label>`:'')+
+  (real()?modeSeg()+zoomBtns():'')+`<button type="button" class="rn-btn" data-nk="panel:sound" aria-expanded="${ui.panel==='sound'}">♪ Sound${ui.drone?' · drone on':''}</button><button type="button" class="rn-btn rn-go" data-nk="full:1">⤢ Full screen</button></div>`+(ui.panel==='sound'?soundPanel():'')}
 function fsBar(){const end=winEnd();
- return `<div class="nk-fsbar"><button type="button" class="nk-btn nk-x" data-nk="full:0" aria-label="Close full screen">✕</button>
- <div class="nk-win"><button type="button" class="nk-btn" data-nk="win:-1" aria-label="Lower frets" ${ui.win<=0?'disabled':''}>‹</button><span class="nk-wl">${ui.win===0?'Open–'+end:'Frets '+ui.win+'–'+end}</span><button type="button" class="nk-btn" data-nk="win:1" aria-label="Higher frets" ${end>=24?'disabled':''}>›</button></div>
- ${seg('Which string is on top',[['flip:0','e on top','High e string on top, as in tab'],['flip:1','E on top','Low E string on top, as you look down at your guitar']],'flip:'+(o.flip?1:0))}
- <button type="button" class="nk-btn" data-nk="names" aria-pressed="${o.names}" title="Show every note name">Aa</button>
- <button type="button" class="nk-btn" data-nk="panel:root" aria-expanded="${ui.panel==='root'}">Root: ${esc(rootName())}</button>
- <span class="nk-sp"></span>
- <button type="button" class="nk-btn" data-fx-action="chord" title="Hear the marked notes together">▶</button>
- <button type="button" class="nk-btn" data-fx-action="undo" title="Undo">↶</button>
- <button type="button" class="nk-btn" data-fx-action="clear" title="Clear the notes">Clear</button>
- <button type="button" class="nk-btn${ui.drone?' nk-on':''}" data-nk="panel:sound" aria-expanded="${ui.panel==='sound'}" title="Sound: volume, echo, reverb, drone">♪</button></div>
- <div class="nk-read" aria-live="polite">${readout()}</div>${ui.panel==='sound'?soundPanel(true):ui.panel==='root'?rootPanel():''}<div class="nk-turn">Turn your phone sideways</div>`}
+ return `<div class="rn-fsbar"><button type="button" class="rn-btn rn-x" data-nk="full:0" aria-label="Close full screen">✕</button>
+ <div class="rn-win"><button type="button" class="rn-btn" data-nk="win:-1" aria-label="Lower frets" ${ui.win<=0?'disabled':''}>‹</button><span class="rn-wl">${ui.win===0?'Open–'+end:'Frets '+ui.win+'–'+end}</span><button type="button" class="rn-btn" data-nk="win:1" aria-label="Higher frets" ${end>=24?'disabled':''}>›</button></div>
+ ${zoomBtns()}${modeSeg()}
+ <button type="button" class="rn-btn" data-nk="panel:root" aria-expanded="${ui.panel==='root'}">Root: ${esc(rootName())}</button>
+ <span class="rn-sp"></span>
+ <button type="button" class="rn-btn" data-fx-action="chord" title="Hear the marked notes together">▶</button>
+ <button type="button" class="rn-btn" data-fx-action="undo" title="Undo">↶</button>
+ <button type="button" class="rn-btn" data-fx-action="clear" title="Clear the notes">Clear</button>
+ <button type="button" class="rn-btn${ui.drone?' rn-on':''}" data-nk="panel:sound" aria-expanded="${ui.panel==='sound'}" title="View and sound: string order, note names, volume, echo, reverb, drone">♪</button></div>
+ <div class="rn-read" aria-live="polite">${readout()}</div>${ui.panel==='sound'?soundPanel(true):ui.panel==='root'?rootPanel():''}<div class="rn-turn">Turn your phone sideways</div>`}
 function rootSel(){return D.getElementById('fx-root')}
 function rootPc(){const s=rootSel();if(s&&s.value!=='auto')return +s.value;const a=analysis();return a&&a.root!=null?a.root:null}
 function rootName(){const s=rootSel();if(!s||s.value==='auto'){const r=rootPc();return 'Auto'+(r==null?'':' ('+NN[r]+')')}return NN[+s.value]}
-function rootPanel(){const s=rootSel(),cur=s?s.value:'auto';return `<div class="nk-pop nk-rootpop" role="group" aria-label="Reference root"><p>Reference root: the note everything is measured from.</p><div class="nk-grid">${[['auto','Auto']].concat(NN.map((n,i)=>[String(i),n])).map(([v,t])=>`<button type="button" class="nk-btn" data-nk="root:${v}" aria-pressed="${v===cur}">${t}</button>`).join('')}</div></div>`}
+function rootPanel(){const s=rootSel(),cur=s?s.value:'auto';return `<div class="rn-pop rn-rootpop" role="group" aria-label="Reference root"><p>Reference root: the note everything is measured from.</p><div class="rn-grid">${[['auto','Auto']].concat(NN.map((n,i)=>[String(i),n])).map(([v,t])=>`<button type="button" class="rn-btn" data-nk="root:${v}" aria-pressed="${v===cur}">${t}</button>`).join('')}</div></div>`}
 /* what the marked notes are */
 const midiOf=(()=>{let map=null;return name=>{if(!map){map={};const m=M();if(m)for(let k=16;k<=112;k++)map[m.note(k)]=k}return map[name]}})();
 function points(){return [...D.querySelectorAll('#fretExplorer .fx-cell.selected')].map(c=>({k:c.dataset.fxPoint,lab:c.getAttribute('aria-label')||''}))}
 function analysis(){const m=M();if(!m)return null;const ms=points().map(p=>midiOf(p.lab.split(',')[0])).filter(v=>v!=null);if(!ms.length)return null;const s=rootSel(),r=s&&s.value!=='auto'?+s.value:null;try{return m.analyze(ms,r)}catch(e){return null}}
-function readout(){const pts=points(),m=M();if(!pts.length)return 'Tap a string to play a note. Tap a marked note again to take it off.';
+function readout(){if(o.mode==='play')return playRead();const pts=points(),m=M();if(!pts.length)return 'Tap a string to play a note. Tap a marked note again to take it off.';
  const p=pts.find(x=>x.k===ui.last)||pts[pts.length-1],bits=p.lab.split(','),nm=bits[0].trim(),where=(bits[1]||'').trim()+(bits[2]?', '+bits[2].trim():''),rel=bits.slice(3).join(',').trim();
  const a=analysis(),top=a&&a.matches&&a.matches[0];let s=`<b>${esc(nm)}</b> · ${esc(where)}`+(rel?` · ${esc(rel.replace(/ relative to /,' of '))}`:'');
  if(pts.length>1)s+=` <span>· ${pts.length} notes${top&&!(top.missing||[]).length?' · '+esc(top.symbol):''}</span>`;return s}
@@ -51,7 +54,7 @@ const TAPER=f=>76*Math.pow(2,-(f-1)/24);
 function winEnd(){return Math.min(24,ui.win===0?ui.n:ui.win+ui.n-1)}
 let undo=[];
 function fsOn(on){const el=D.getElementById('fretExplorer');if(!el)return;ui.full=on;ui.panel='';
- D.documentElement.classList.toggle('nk-fs-on',on);el.classList.toggle('nk-fs',on);
+ D.documentElement.classList.toggle('rn-fs-on',on);el.classList.toggle('rn-fs',on);
  if(on){undo=[];for(let a=el;a&&a!==D.documentElement;a=a.parentElement){const cs=getComputedStyle(a);if(cs.transform!=='none'||cs.filter!=='none'||cs.perspective!=='none'||(cs.backdropFilter&&cs.backdropFilter!=='none')||/transform|filter/.test(cs.willChange)||/paint|layout|strict|content/.test(cs.contain)||(cs.containerType&&cs.containerType!=='normal')){undo.push([a,a.getAttribute('style')]);a.style.setProperty('transform','none','important');a.style.setProperty('filter','none','important');a.style.setProperty('perspective','none','important');a.style.setProperty('will-change','auto','important');a.style.setProperty('contain','none','important');a.style.setProperty('animation','none','important')}}}
  else{undo.forEach(([a,s])=>s==null?a.removeAttribute('style'):a.setAttribute('style',s));undo=[];D.getElementById('nkWinStyle')?.remove()}
  clearInterval(fsT);if(on)fsT=setInterval(()=>{const e=D.getElementById('fretExplorer');if(!e||getComputedStyle(e).display==='none'||e.closest('[hidden]'))fsOn(false)},700);
@@ -60,26 +63,26 @@ let fsT=0;
 function fit(){const el=D.getElementById('fretExplorer');if(!el||!ui.full)return;const sc=el.querySelector('.fx-neck-scroll');if(!sc)return;
  const Wd=sc.clientWidth-16,Hd=sc.clientHeight,lab=32,open=46;
  const rowH=Math.max(30,Math.min(66,Math.floor((Hd-34)/6.3)));el.style.setProperty('--nkFsH',rowH+'px');
- const avail0=Wd-lab-(ui.win===0?open:0);let n=Math.max(4,Math.min(24,Math.round(avail0/58)));
+ const avail0=Wd-lab-(ui.win===0?open:0);let n=Math.max(3,Math.min(24,Math.round(avail0/(58*o.zoom))));
  if(ui.win>0){n=Math.min(n,25-ui.win);if(ui.win+n-1>24)ui.win=Math.max(1,25-n)}ui.n=n;
  const fr=[];if(ui.win===0)for(let f=1;f<=Math.min(24,n);f++)fr.push(f);else for(let f=ui.win;f<=Math.min(24,ui.win+n-1);f++)fr.push(f);
  const sum=fr.reduce((a,f)=>a+TAPER(f),0),k=avail0/sum,cols=[lab+'px'].concat(ui.win===0?[open+'px']:[]).concat(fr.map(f=>(TAPER(f)*k).toFixed(1)+'px')).join(' ');
  const show=new Set(fr);if(ui.win===0)show.add(0);
- let css=`#fretExplorer.nk-fs .fx-neck{grid-template-columns:${cols}!important}`;for(let f=0;f<=24;f++)if(!show.has(f))css+=`#fretExplorer.nk-fs .fx-neck>:nth-child(26n+${2+f}){display:none}`;
+ let css=`#fretExplorer.rn-fs .fx-neck{grid-template-columns:${cols}!important}`;for(let f=0;f<=24;f++)if(!show.has(f))css+=`#fretExplorer.rn-fs .fx-neck>:nth-child(26n+${2+f}){display:none}`;
  let st=D.getElementById('nkWinStyle');if(!st){st=D.createElement('style');st.id='nkWinStyle';D.head.appendChild(st)}st.textContent=css;
- const wl=el.querySelector('.nk-wl');if(wl)wl.textContent=ui.win===0?'Open–'+winEnd():'Frets '+ui.win+'–'+winEnd();
+ const wl=el.querySelector('.rn-wl');if(wl)wl.textContent=ui.win===0?'Open–'+winEnd():'Frets '+ui.win+'–'+winEnd();
  el.querySelectorAll('[data-nk="win:1"]').forEach(b=>b.disabled=winEnd()>=24);el.querySelectorAll('[data-nk="win:-1"]').forEach(b=>b.disabled=ui.win<=0)}
 function move(dir){const step=Math.max(3,ui.n-3);if(dir>0)ui.win=ui.win===0?Math.min(24,Math.max(1,ui.n-1)):Math.min(25-ui.n,ui.win+step);else ui.win=ui.win-step<=1?0:ui.win-step;ui.win=Math.max(0,ui.win);redraw()}
 function redraw(){W.GuitarLabFretExplorer?.render?.()}
-function after(el){if(ui.full){if(!el.classList.contains('nk-fs'))el.classList.add('nk-fs');fit()}
+function after(el){el.style.setProperty('--nkZ',String(o.zoom));if(ui.full){if(!el.classList.contains('rn-fs'))el.classList.add('rn-fs');fit()}
  /* the bar is drawn before the new neck exists, so the parts that read the neck are filled in now */
- const rb=el.querySelector('[data-nk="panel:root"]');if(rb)rb.textContent='Root: '+rootName();refreshRead();const dl=el.querySelector('.nk-dnl');if(dl)dl.textContent=o.fx.dNote==='root'?'Root ('+NN[droneNote()]+')':NN[+o.fx.dNote];
+ const rb=el.querySelector('[data-nk="panel:root"]');if(rb)rb.textContent='Root: '+rootName();refreshRead();const dl=el.querySelector('.rn-dnl');if(dl)dl.textContent=o.fx.dNote==='root'?'Root ('+NN[droneNote()]+')':NN[+o.fx.dNote];
  el.querySelectorAll('[data-nk^="root:"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.nk.slice(5)===(rootSel()?.value||'auto'))));droneFollow()}
 /* ---------- the string rings from where it is fretted to the bridge ---------- */
 const timers=new Map();
-function ring(s,f,delay=0){if(!real())return;const go=()=>{const cells=[];for(let k=Math.max(1,f+1);k<=24;k++){const c=D.querySelector(`.nk-real [data-fx-point="${s}:${k}"]`);if(c)cells.push(c)}
-  const hit=D.querySelector(`.nk-real [data-fx-point="${s}:${f}"]`);[...cells,hit].forEach(c=>{if(!c)return;c.classList.remove('nkx-ring','nkx-hit');void c.offsetWidth});cells.forEach(c=>c.classList.add('nkx-ring'));hit?.classList.add('nkx-hit');
-  clearTimeout(timers.get(s));timers.set(s,setTimeout(()=>D.querySelectorAll(`.nk-real [data-fx-point^="${s}:"]`).forEach(c=>c.classList.remove('nkx-ring','nkx-hit')),1800))};
+function ring(s,f,delay=0){if(!real())return;const go=()=>{const cells=[];for(let k=Math.max(1,f+1);k<=24;k++){const c=D.querySelector(`.rn-real [data-fx-point="${s}:${k}"]`);if(c)cells.push(c)}
+  const hit=D.querySelector(`.rn-real [data-fx-point="${s}:${f}"]`);[...cells,hit].forEach(c=>{if(!c)return;c.classList.remove('nkx-ring','nkx-hit');void c.offsetWidth});cells.forEach(c=>c.classList.add('nkx-ring'));hit?.classList.add('nkx-hit');
+  clearTimeout(timers.get(s));timers.set(s,setTimeout(()=>D.querySelectorAll(`.rn-real [data-fx-point^="${s}:"]`).forEach(c=>c.classList.remove('nkx-ring','nkx-hit')),1800))};
  delay?setTimeout(go,delay):go()}
 /* ---------- sound: volume, let ring, tone, echo, reverb, drone ---------- */
 const A={c:null};
@@ -114,25 +117,42 @@ function droneStop(quick){const n=A.dn;if(!n)return;A.dn=null;A.dg=null;const c=
 function droneFollow(){if(!A.dn)return;if(A.dn.pc!==droneNote()||A.dn.fifth!==o.fx.dFifth)droneStart()}
 let watchT=0;function watch(){clearInterval(watchT);watchT=setInterval(()=>{const el=D.getElementById('fretExplorer');if(!A.dn){clearInterval(watchT);return}if(!el||!el.offsetParent&&!ui.full){droneStop();refreshBar()}},600)}
 function refreshBar(){if(D.getElementById('fretExplorer')?.offsetParent||ui.full)redraw()}
-function soundPanel(compact){const f=o.fx,sl=(k,lab,min,max,step,val,tip)=>`<label class="nk-sl"><span>${lab}</span><input type="range" data-nks="${k}" min="${min}" max="${max}" step="${step}" value="${val}" aria-label="${lab}"${tip?` title="${tip}"`:''}></label>`;
+function soundPanel(compact){const f=o.fx,sl=(k,lab,min,max,step,val,tip)=>`<label class="rn-sl"><span>${lab}</span><input type="range" data-nks="${k}" min="${min}" max="${max}" step="${step}" value="${val}" aria-label="${lab}"${tip?` title="${tip}"`:''}></label>`;
  const dn=f.dNote==='root'?'Root ('+NN[droneNote()]+')':NN[+f.dNote];
- return `<div class="nk-pop nk-sound${compact?' nk-fspop':''}" role="group" aria-label="Sound for the notes">
- <div class="nk-sgrid">${sl('vol','Volume',0,1.6,.05,f.vol)}${sl('tone','Tone · warm to bright',0,1,.02,f.tone)}${sl('echo','Echo · follows the metronome',0,1,.02,f.echo,'Dotted 8ths at the metronome tempo')}${sl('verb','Reverb',0,1,.02,f.verb)}
- <div class="nk-sl"><span>Let ring</span>${seg('Let ring',[['sus:short','Short'],['sus:normal','Normal'],['sus:long','Long']],'sus:'+f.sus)}</div></div>
- <div class="nk-drone"><button type="button" class="nk-btn${ui.drone?' nk-on':''}" data-nk="drone" aria-pressed="${ui.drone}">${ui.drone?'■ Drone on':'▶ Drone'}</button>
- <span class="nk-dn"><button type="button" class="nk-btn" data-nk="dnote:-1" aria-label="Drone note down">‹</button><span class="nk-dnl">${esc(dn)}</span><button type="button" class="nk-btn" data-nk="dnote:1" aria-label="Drone note up">›</button></span>
- <button type="button" class="nk-btn" data-nk="dfifth" aria-pressed="${f.dFifth}">+ 5th</button>${sl('dVol','Drone volume',0,1,.02,f.dVol)}</div>
- <p class="nk-hint">Hum or sing over the drone, then find the note on the neck.</p></div>`}
+ return `<div class="rn-pop rn-sound${compact?' rn-fspop':''}" role="group" aria-label="Sound for the notes">`+(compact?`<div class="rn-view">${seg('Which string is on top',[['flip:0','e on top','High e string on top, as in tab'],['flip:1','E on top','Low E string on top, as you look down at your guitar']],'flip:'+(o.flip?1:0))}<button type="button" class="rn-btn" data-nk="names" aria-pressed="${o.names}">Show every note name</button></div>`:'')+`
+ <div class="rn-sgrid">${sl('vol','Volume',0,1.6,.05,f.vol)}${sl('tone','Tone · warm to bright',0,1,.02,f.tone)}${sl('echo','Echo · follows the metronome',0,1,.02,f.echo,'Dotted 8ths at the metronome tempo')}${sl('verb','Reverb',0,1,.02,f.verb)}
+ <div class="rn-sl"><span>Let ring</span>${seg('Let ring',[['sus:short','Short'],['sus:normal','Normal'],['sus:long','Long']],'sus:'+f.sus)}</div></div>
+ <div class="rn-drone"><button type="button" class="rn-btn${ui.drone?' rn-on':''}" data-nk="drone" aria-pressed="${ui.drone}">${ui.drone?'■ Drone on':'▶ Drone'}</button>
+ <span class="rn-dn"><button type="button" class="rn-btn" data-nk="dnote:-1" aria-label="Drone note down">‹</button><span class="rn-dnl">${esc(dn)}</span><button type="button" class="rn-btn" data-nk="dnote:1" aria-label="Drone note up">›</button></span>
+ <button type="button" class="rn-btn" data-nk="dfifth" aria-pressed="${f.dFifth}">+ 5th</button>${sl('dVol','Drone volume',0,1,.02,f.dVol)}</div>
+ <p class="rn-hint">Hum or sing over the drone, then find the note on the neck.</p></div>`}
 /* ---------- events ---------- */
-let swipe=null,noClick=0;
-D.addEventListener('pointerdown',e=>{if(!ui.full)return;const sc=e.target.closest&&e.target.closest('#fretExplorer.nk-fs .fx-neck-scroll');if(!sc)return;swipe={x:e.clientX,y:e.clientY}},true);
-D.addEventListener('pointerup',e=>{if(!swipe)return;const rot=matchMedia('(orientation: portrait)').matches,dx=rot?e.clientY-swipe.y:e.clientX-swipe.x,dy=rot?swipe.x-e.clientX:e.clientY-swipe.y;swipe=null;
- if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4){noClick=Date.now();move(dx<0?1:-1)}},true);
-D.addEventListener('click',e=>{if(noClick&&Date.now()-noClick<500&&e.target.closest&&e.target.closest('[data-fx-point]')){e.stopPropagation();e.preventDefault();noClick=0}},true);
+/* ---------- Play: the neck as a touch guitar ---------- */
+const ptr=new Map(),strSrc=new Map();let played=[],lastPT='mouse';
+const cellOf=t=>t&&t.closest&&t.closest('#fretExplorer .fx-cell[data-fx-point]');
+function playCell(c){const k=c.dataset.fxPoint,[s,f]=k.split(':').map(Number),lab=c.getAttribute('aria-label')||'',m=midiOf(lab.split(',')[0]);if(m==null)return;const C=W.GuitarLabCore;
+ const go=()=>{const cx=C.getAudioCtx();if(!cx)return;const t=cx.currentTime+.005,old=strSrc.get(s);if(old){try{old.stop(t+.025)}catch(e){}}const src=pluck(m,t,1.2,.24);if(src)strSrc.set(s,src)};
+ try{const cx=C.getAudioCtx();if(cx&&cx.state==='running')go();else C.prepareAudio().then(go).catch(()=>{})}catch(e){}
+ c.classList.remove('nkx-press');void c.offsetWidth;c.classList.add('nkx-press');clearTimeout(c._nkT);c._nkT=setTimeout(()=>c.classList.remove('nkx-press'),480);ring(s,f);
+ const now=performance.now();played=played.filter(p=>now-p.t<1200&&p.s!==s);played.push({s,lab,m,t:now});refreshRead()}
+function playRead(){const now=performance.now(),ps=played.filter(p=>now-p.t<1200).sort((a,b)=>a.m-b.m);if(!ps.length)return 'Play: tap a note, hold several at once, or drag across the strings to strum. Your marked notes stay as they are.';
+ const m=M(),r=rootSel(),root=r&&r.value!=='auto'?+r.value:null;let chord='';if(m&&new Set(ps.map(p=>p.m%12)).size>=3){try{const a=m.analyze(ps.map(p=>p.m),root),top=a&&a.matches&&a.matches[0];if(top&&!(top.missing||[]).length)chord=top.symbol}catch(e){}}
+ const deg=p=>{const rel=p.lab.split(',').slice(3).join(',').trim();return rel?' ('+rel.replace(/ relative to .*/,'')+')':''};
+ return '♪ '+ps.map(p=>`<b>${esc(p.lab.split(',')[0])}</b>${esc(deg(p))}`).join(' · ')+(chord?` <span>· ${esc(chord)}</span>`:'')}
+D.addEventListener('pointerdown',e=>{lastPT=e.pointerType||'mouse';const c=cellOf(e.target);if(!c)return;
+ if(o.mode==='play'){if(e.button>0)return;e.preventDefault();ptr.set(e.pointerId,c.dataset.fxPoint);playCell(c);return}
+ /* Mark on a touch screen in full screen: every finger counts at once, as it lands */
+ if(ui.full&&e.pointerType!=='mouse'){e.preventDefault();c.click()}},true);
+D.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const c=cellOf(D.elementFromPoint(e.clientX,e.clientY));if(!c||c.dataset.fxPoint===ptr.get(e.pointerId))return;ptr.set(e.pointerId,c.dataset.fxPoint);playCell(c)},true);
+const up=e=>ptr.delete(e.pointerId);D.addEventListener('pointerup',up,true);D.addEventListener('pointercancel',up,true);
+D.addEventListener('click',e=>{const c=cellOf(e.target);if(!c)return;
+ if(o.mode==='play'){e.stopPropagation();e.preventDefault();if(e.detail===0)playCell(c);return}   // a keyboard press plays it too
+ if(ui.full&&e.isTrusted&&lastPT!=='mouse'){e.stopPropagation();e.preventDefault()}},true);
 D.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  const k=b.dataset.nk;if(k){const [n,v]=k.split(':');
   if(n==='look')o.look=v;if(n==='flip')o.flip=v==='1';if(n==='names')o.names=!o.names;if(n==='panel')ui.panel=ui.panel===v?'':v;
   if(n==='full'){fsOn(v==='1');return}if(n==='win'){move(+v);return}
+  if(n==='mode'){o.mode=v;played=[];ptr.clear()}if(n==='zoom'){const i=Math.max(0,Math.min(ZOOMS.length-1,zi()+(+v)));o.zoom=ZOOMS[i];if(ui.full&&ui.win>0)ui.win=Math.max(1,ui.win)}
   if(n==='root'){ui.panel='';W.GuitarLabFretExplorer?.setRoot?.(v==='auto'?null:+v);save();droneFollow();return}
   if(n==='sus')o.fx.sus=v;if(n==='drone'){A.dn?droneStop():droneStart()}if(n==='dfifth'){o.fx.dFifth=!o.fx.dFifth;droneFollow()}
   if(n==='dnote'){const order=['root',...NN.map((x,i)=>String(i))];let i=order.indexOf(String(o.fx.dNote));i=(i+(+v)+order.length)%order.length;o.fx.dNote=order[i];droneFollow()}
@@ -140,9 +160,9 @@ D.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(!real())return;
  if(b.dataset.fxPoint){const [s,f]=b.dataset.fxPoint.split(':').map(Number);ui.last=b.dataset.fxPoint;if(D.querySelector(`[data-fx-point="${s}:${f}"]`)?.classList.contains('selected'))ring(s,f);if(ui.full)refreshRead();return}
  if(b.dataset.fxInspect){const [s,f]=b.dataset.fxInspect.split(':').map(Number);ring(s,f);return}
- const act=b.dataset.fxAction;if(act==='chord'||act==='arp'){const tun=[...D.querySelectorAll('.nk-real .fx-cell.selected')].map(c=>c.dataset.fxPoint.split(':').map(Number)).sort((a,c)=>a[0]-c[0]||a[1]-c[1]);tun.forEach(([s,f],i)=>ring(s,f,act==='arp'?i*260:i*18))}
+ const act=b.dataset.fxAction;if(act==='chord'||act==='arp'){const tun=[...D.querySelectorAll('.rn-real .fx-cell.selected')].map(c=>c.dataset.fxPoint.split(':').map(Number)).sort((a,c)=>a[0]-c[0]||a[1]-c[1]);tun.forEach(([s,f],i)=>ring(s,f,act==='arp'?i*260:i*18))}
 });
-function refreshRead(){const r=D.querySelector('#fretExplorer .nk-read');if(r)r.innerHTML=readout()}
+function refreshRead(){const r=D.querySelector('#fretExplorer .rn-read');if(r)r.innerHTML=readout()}
 let saveT=0;D.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.nks;if(!k)return;o.fx[k]=+e.target.value;chain();apply();clearTimeout(saveT);saveT=setTimeout(save,250)});
 D.addEventListener('change',e=>{if(e.target.id==='nkNames'){o.names=e.target.checked;save();redraw()}if(e.target.id==='fx-root')setTimeout(droneFollow,0)});
 D.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#stop-all')){droneStop();setTimeout(refreshBar,0)}},true);
@@ -151,5 +171,5 @@ D.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.full){fsOn(false);retur
  if(!real()||!o.flip||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;const b=e.target.closest&&e.target.closest('[data-fx-point]');if(!b)return;
  let [s,f]=b.dataset.fxPoint.split(':').map(Number);s=e.key==='ArrowUp'?Math.max(0,s-1):Math.min(5,s+1);e.preventDefault();e.stopPropagation();D.querySelector(`[data-fx-point="${s}:${f}"]`)?.focus()},true);
 let rz=0;W.addEventListener('resize',()=>{if(!ui.full)return;clearTimeout(rz);rz=setTimeout(fit,80)});
-W.GuitarLabNeckLook={cls,bar,after,pluck,ring,get:()=>({...o,fx:{...o.fx},full:ui.full,win:ui.win,n:ui.n,drone:A.dn?A.dn.pc:null}),full:fsOn,droneStop};
+W.GuitarLabNeckLook={cls,bar,after,pluck,ring,playCell,get:()=>({...o,fx:{...o.fx},full:ui.full,win:ui.win,n:ui.n,drone:A.dn?A.dn.pc:null}),full:fsOn,droneStop};
 })();

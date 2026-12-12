@@ -8,7 +8,7 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
  const open=async()=>{await H(()=>window.GuitarLabStudio.navigate('fretExplorer'));await p.waitForTimeout(600)};await open();
  await H(()=>{window.__plucks=0;const C=window.GuitarLabCore,o=C.pluck;C.pluck=function(){window.__plucks++;return o.apply(this,arguments)}});
  const st=()=>H(()=>{const sc=document.querySelector('.fx-neck-scroll'),pr=[...document.querySelectorAll('[data-nk]')].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.textContent);return {cls:sc.className,pressed:pr,undo:document.querySelector('[data-fx-action="undo"]').disabled,store:localStorage.getItem('guitarlab-fret-explorer-v1')}});
- let s=await st();ok(/nk-real/.test(s.cls)&&s.pressed.join('|')==='Real neck|Like tab',`${nm}: opens on the real neck, high e on top like tab (${s.pressed.join(' · ')})`);
+ let s=await st();ok(/rn-real/.test(s.cls)&&s.pressed.join('|')==='Real neck|Like tab|Mark',`${nm}: opens on the real neck, high e on top like tab (${s.pressed.join(' · ')})`);
  const look=await H(()=>{const c=document.querySelector('[data-fx-point="2:5"]'),cs=getComputedStyle(c),n=document.querySelector('.fx-neck'),wd=f=>document.querySelector(`[data-fx-point="0:${f}"]`).getBoundingClientRect().width;
   return {bg:cs.backgroundImage.split('gradient').length-1,base:cs.backgroundColor,tf:getComputedStyle(n).transform,w1:wd(1),w12:wd(12),w24:wd(24),cells:document.querySelectorAll('.fx-cell').length,inlay:getComputedStyle(document.querySelector('[data-fx-point="3:5"]')).backgroundImage.includes('radial')}});
  ok(look.cells===150&&look.bg>=8&&look.base==='rgb(26, 20, 17)'&&look.tf!=='none'&&look.inlay,`${nm}: ebony board with strings, frets, grain and a pearl dot at the 5th, tilted in 3D (${look.bg} layers, ${look.base})`);
@@ -27,16 +27,16 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
  // As you look down at it: low E on top
  await H(()=>document.querySelector('[data-nk="flip:1"]').click());await p.waitForTimeout(250);
  const fl=await H(()=>({cls:document.querySelector('.fx-neck-scroll').className,lowTop:document.querySelector('[data-fx-point="0:5"]').getBoundingClientRect().top<document.querySelector('[data-fx-point="5:5"]').getBoundingClientRect().top}));
- ok(/nk-flip/.test(fl.cls)&&fl.lowTop,`${nm}: As you look down at it puts the low E string on top`);
+ ok(/rn-flip/.test(fl.cls)&&fl.lowTop,`${nm}: As you look down at it puts the low E string on top`);
  if(nm==='d'){await p.focus('[data-fx-point="2:5"]');await p.keyboard.press('ArrowUp');ok(await H(()=>document.activeElement.dataset.fxPoint)==='1:5',`${nm}: the up arrow still moves up on the screen (to the A string)`)}
  await H(()=>document.querySelector('[data-nk="flip:0"]').click());await p.waitForTimeout(250);
  ok(await H(()=>document.querySelector('[data-fx-point="5:5"]').getBoundingClientRect().top<document.querySelector('[data-fx-point="0:5"]').getBoundingClientRect().top),`${nm}: Like tab puts the high e back on top`);
  // switches never touch the Explorer's saved notes or its undo
  const before=await st();await H(()=>{document.querySelector('[data-nk="flip:1"]').click()});await p.waitForTimeout(150);await H(()=>{document.querySelector('[data-nk="look:diagram"]').click()});await p.waitForTimeout(250);
  const after=await st();ok(after.store===before.store&&after.undo===before.undo,`${nm}: the look switches leave your notes, saved discoveries and Undo alone`);
- ok(!/nk-real/.test(after.cls)&&await H(()=>getComputedStyle(document.querySelector('[data-fx-point="2:5"]')).backgroundColor!=='rgb(26, 20, 17)'),`${nm}: Diagram brings back the old view`);
- await p.reload();await p.waitForTimeout(1300);await open();s=await st();ok(!/nk-real/.test(s.cls)&&s.pressed.join('|')==='Diagram',`${nm}: the choice is remembered after reloading (${s.pressed.join(' · ')})`);
- await H(()=>document.querySelector('[data-nk="look:real"]').click());await p.waitForTimeout(250);s=await st();ok(/nk-real/.test(s.cls)&&/nk-flip/.test(s.cls)&&/nk-names/.test(s.cls),`${nm}: back to Real neck keeps As you look down at it and note names`);
+ ok(!/rn-real/.test(after.cls)&&await H(()=>getComputedStyle(document.querySelector('[data-fx-point="2:5"]')).backgroundColor!=='rgb(26, 20, 17)'),`${nm}: Diagram brings back the old view`);
+ await p.reload();await p.waitForTimeout(1300);await open();s=await st();ok(!/rn-real/.test(s.cls)&&s.pressed.join('|')==='Diagram',`${nm}: the choice is remembered after reloading (${s.pressed.join(' · ')})`);
+ await H(()=>document.querySelector('[data-nk="look:real"]').click());await p.waitForTimeout(250);s=await st();ok(/rn-real/.test(s.cls)&&/rn-flip/.test(s.cls)&&/rn-names/.test(s.cls),`${nm}: back to Real neck keeps As you look down at it and note names`);
  ok(await H(()=>document.querySelector('[data-fx-point="2:2"]').classList.contains('selected')),`${nm}: your selected note is still there`);
  ok(!await H(()=>document.documentElement.scrollWidth>innerWidth+1),`${nm}: no sideways scroll`);
  await ctx.close()}
@@ -46,7 +46,7 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
  await H(()=>{window.__pl=[];const C=window.GuitarLabCore,o=C.pluck;C.pluck=function(){window.__pl.push([...arguments]);return o.apply(this,arguments)}});
  // Sound panel: volume, let ring, echo, reverb reach the notes you tap
  await H(()=>document.querySelector('[data-nk="panel:sound"]').click());await p.waitForTimeout(200);
- ok(await H(()=>document.querySelectorAll('.nk-sound input[type=range]').length)===5,'Sound: volume, tone, echo, reverb and drone volume sliders');
+ ok(await H(()=>document.querySelectorAll('.rn-sound input[type=range]').length)===5,'Sound: volume, tone, echo, reverb and drone volume sliders');
  await H(()=>{const set=(k,v)=>{const r=document.querySelector(`[data-nks="${k}"]`);r.value=v;r.dispatchEvent(new Event('input',{bubbles:true}))};set('vol',.5);set('echo',.6);set('verb',.5)});
  await H(()=>document.querySelector('[data-nk="sus:long"]').click());await p.waitForTimeout(150);
  await H(()=>document.querySelector('[data-fx-action="clear"]').click());await p.waitForTimeout(150);
@@ -60,19 +60,27 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
  await H(()=>{const s=document.getElementById('fx-root');s.value='2';s.dispatchEvent(new Event('change',{bubbles:true}))});await p.waitForTimeout(300);
  ok(await H(()=>window.GuitarLabNeckLook.get().drone)===2,'the drone follows when you change the root (D)');
  await H(()=>document.getElementById('stop-all').click());await p.waitForTimeout(300);ok(await H(()=>window.GuitarLabNeckLook.get().drone)===null,'Stop all stops the drone');
+ // zoom and Play in the normal view (mouse)
+ const w0=await H(()=>document.querySelector('[data-fx-point="0:5"]').getBoundingClientRect().width);await H(()=>document.querySelector('[data-nk="zoom:1"]').click());await p.waitForTimeout(200);
+ const w1=await H(()=>document.querySelector('[data-fx-point="0:5"]').getBoundingClientRect().width);ok(w1>w0*1.1,`+ makes the neck bigger (${w0.toFixed(0)} → ${w1.toFixed(0)} px a fret)`);
+ await H(()=>document.querySelector('[data-nk="zoom:-1"]').click());await p.waitForTimeout(150);
+ await H(()=>document.querySelector('[data-nk="mode:play"]').click());await p.waitForTimeout(150);await H(()=>{window.__pl=[]});
+ const pc=await p.$('[data-fx-point="4:5"]');await pc.scrollIntoViewIfNeeded();await pc.click();await p.waitForTimeout(200);
+ ok(await H(()=>window.__pl.length===1&&!document.querySelector('[data-fx-point="4:5"]').classList.contains('selected')),'Play with a mouse: a click plays the note without marking it');
+ await H(()=>document.querySelector('[data-nk="mode:mark"]').click());await p.waitForTimeout(150);
  // full screen on a desktop
  await H(()=>document.querySelector('[data-nk="full:1"]').click());await p.waitForTimeout(400);
- let fs=await H(()=>{const r=document.querySelector('#fretExplorer.nk-fs .fl-neck-column').getBoundingClientRect(),g=window.GuitarLabNeckLook.get();return {r:[r.x,r.y,r.width,r.height].map(Math.round),n:g.n,win:g.win,lock:document.documentElement.classList.contains('nk-fs-on')}});
+ let fs=await H(()=>{const r=document.querySelector('#fretExplorer.rn-fs .fl-neck-column').getBoundingClientRect(),g=window.GuitarLabNeckLook.get();return {r:[r.x,r.y,r.width,r.height].map(Math.round),n:g.n,win:g.win,lock:document.documentElement.classList.contains('rn-fs-on')}});
  ok(fs.r.join()==='0,0,1440,1000'&&fs.lock&&fs.n>=12,`⤢ Full screen fills the window (${fs.r.join(' ')}, frets open–${fs.n})`);
  await H(()=>document.querySelector('[data-nk="win:1"]').click());await p.waitForTimeout(200);fs=await H(()=>window.GuitarLabNeckLook.get());ok(fs.win>0,`› moves up the neck (from fret ${fs.win})`);
- await p.keyboard.press('Escape');await p.waitForTimeout(250);ok(await H(()=>!document.querySelector('#fretExplorer.nk-fs')&&!document.documentElement.classList.contains('nk-fs-on')),'Esc leaves full screen');
+ await p.keyboard.press('Escape');await p.waitForTimeout(250);ok(await H(()=>!document.querySelector('#fretExplorer.rn-fs')&&!document.documentElement.classList.contains('rn-fs-on')),'Esc leaves full screen');
  await p.reload();await p.waitForTimeout(1300);ok(await H(()=>JSON.parse(localStorage.getItem('guitarlab-neck-look-v1')).fx.vol)===.5,'sound settings are remembered');
  await ctx.close()}
 for(const dev of ['iPhone 14 landscape','iPhone 14']){const ctx=await b.newContext({...devices[dev]});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(dev+' PAGEERR '+e.message));
  await p.goto('file://'+__dirname+'/current.html');await p.waitForTimeout(1300);const H=(f,a)=>p.evaluate(f,a);await H(()=>window.GuitarLabStudio.navigate('fretExplorer'));await p.waitForTimeout(600);
  await H(()=>document.querySelector('[data-fx-action="clear"]').click());await p.waitForTimeout(150);
  await H(()=>document.querySelector('[data-nk="full:1"]').click());await p.waitForTimeout(400);
- const g=await H(()=>{const col=document.querySelector('#fretExplorer.nk-fs .fl-neck-column'),r=col.getBoundingClientRect(),cells=[...document.querySelectorAll('.fx-cell')].filter(c=>c.offsetParent).map(c=>c.getBoundingClientRect()),bar=document.querySelector('.nk-fsbar');
+ const g=await H(()=>{const col=document.querySelector('#fretExplorer.rn-fs .fl-neck-column'),r=col.getBoundingClientRect(),cells=[...document.querySelectorAll('.fx-cell')].filter(c=>c.offsetParent).map(c=>c.getBoundingClientRect()),bar=document.querySelector('.rn-fsbar');
   return {r:[r.x,r.y,r.width,r.height].map(Math.round),vw:innerWidth,vh:innerHeight,rot:getComputedStyle(col).transform!=='none',n:window.GuitarLabNeckLook.get().n,cells:cells.length,min:Math.round(Math.min(...cells.map(c=>Math.min(c.width,c.height)))),barFits:bar.scrollWidth<=bar.clientWidth+1,sw:document.documentElement.scrollWidth}});
  ok(g.r.join()===[0,0,g.vw,g.vh].join()&&g.sw<=g.vw+1,`${dev}: full screen covers the whole screen (${g.vw}×${g.vh}), no sideways scroll`);
  ok(g.n>=8&&g.cells===(g.n+1)*6&&g.min>=33,`${dev}: open to fret ${g.n} on screen, every fret at least ${g.min} px to tap`);
@@ -80,11 +88,32 @@ for(const dev of ['iPhone 14 landscape','iPhone 14']){const ctx=await b.newConte
  ok(dev==='iPhone 14'?g.rot:!g.rot,`${dev}: ${dev==='iPhone 14'?'held upright it turns sideways, so it works even with the screen locked':'sideways it sits straight'}`);
  await H(()=>{window.__n=0;const C=window.GuitarLabCore,o=C.pluck;C.pluck=function(){window.__n++;return o.apply(this,arguments)}});
  await (await p.$('[data-fx-point="3:4"]')).tap();await p.waitForTimeout(200);
- const t=await H(()=>({n:window.__n,read:document.querySelector('.nk-read').textContent,sel:document.querySelector('[data-fx-point="3:4"]').classList.contains('selected')}));
+ const t=await H(()=>({n:window.__n,read:document.querySelector('.rn-read').textContent,sel:document.querySelector('[data-fx-point="3:4"]').classList.contains('selected')}));
  ok(t.n===1&&t.sel&&/^B3 · string 3, fret 4/.test(t.read),`${dev}: tapping the G string at fret 4 plays B3 and says so (${t.read})`);
  await H(()=>document.querySelector('[data-nk="panel:root"]').click());await p.waitForTimeout(150);await H(()=>document.querySelector('[data-nk="root:7"]').click());await p.waitForTimeout(250);
- ok(await H(()=>document.getElementById('fx-root').value)==='7'&&/3 of G/.test(await H(()=>document.querySelector('.nk-read').textContent)),`${dev}: Root: G from full screen (B is the 3 of G)`);
- await H(()=>document.querySelector('[data-nk="full:0"]').click());await p.waitForTimeout(250);ok(await H(()=>!document.querySelector('#fretExplorer.nk-fs')),`${dev}: ✕ closes full screen`);
+ ok(await H(()=>document.getElementById('fx-root').value)==='7'&&/3 of G/.test(await H(()=>document.querySelector('.rn-read').textContent)),`${dev}: Root: G from full screen (B is the 3 of G)`);
+ // several fingers at once mark several notes (Mark)
+ const tp=(sel,id,type='pointerdown')=>H(([sel,id,type])=>{const c=document.querySelector(sel),r=c.getBoundingClientRect();const ev=new PointerEvent(type,{pointerId:id,pointerType:'touch',isPrimary:id===1,clientX:r.x+r.width/2,clientY:r.y+r.height/2,bubbles:true,cancelable:true});(type==='pointermove'?document:c).dispatchEvent(ev)},[sel,id,type]);
+ await H(()=>document.querySelector('[data-fx-action="clear"]').click());await p.waitForTimeout(150);
+ await tp('[data-fx-point="1:3"]',1);await tp('[data-fx-point="2:2"]',2);await tp('[data-fx-point="3:0"]',3);await p.waitForTimeout(200);
+ ok(await H(()=>['1:3','2:2','3:0'].every(k=>document.querySelector(`[data-fx-point="${k}"]`).classList.contains('selected'))),`${dev}: three fingers at once mark three notes`);
+ // Play: a touch guitar
+ await H(()=>document.querySelector('[data-nk="mode:play"]').click());await p.waitForTimeout(200);
+ await H(()=>document.querySelector('[data-fx-action="clear"]').click());await p.waitForTimeout(150);
+ await H(()=>{window.__n=0});const before=await H(()=>localStorage.getItem('guitarlab-fret-explorer-v1'));
+ await tp('[data-fx-point="1:3"]',11);await tp('[data-fx-point="2:2"]',12);await tp('[data-fx-point="3:0"]',13);await p.waitForTimeout(250);
+ const pl=await H(()=>({n:window.__n,read:document.querySelector('.rn-read').textContent,press:document.querySelectorAll('.nkx-press').length,sel:document.querySelectorAll('.fx-cell.selected').length}));
+ ok(pl.n===3&&pl.press===3&&pl.sel===0&&/C3/.test(pl.read)&&/E3/.test(pl.read)&&/G3/.test(pl.read)&&/· C\b/.test(pl.read),`${dev}: Play: three fingers sound a C chord together and it says so, nothing gets marked (${pl.read})`);
+ ok(await H(()=>localStorage.getItem('guitarlab-fret-explorer-v1'))===before,`${dev}: Play leaves your marked notes and saved discoveries alone`);
+ ['pointerup'].forEach(()=>{});await tp('[data-fx-point="1:3"]',11,'pointerup');await tp('[data-fx-point="2:2"]',12,'pointerup');await tp('[data-fx-point="3:0"]',13,'pointerup');
+ await H(()=>{window.__n=0});await tp('[data-fx-point="0:3"]',21);for(const k of ['1:3','2:2','3:0','4:1','5:0'])await tp(`[data-fx-point="${k}"]`,21,'pointermove');await tp('[data-fx-point="5:0"]',21,'pointerup');await p.waitForTimeout(150);
+ ok(await H(()=>window.__n)===6,`${dev}: dragging across the strings strums all six (${await H(()=>window.__n)})`);
+ // zoom
+ const n0=await H(()=>window.GuitarLabNeckLook.get().n);await H(()=>document.querySelector('[data-nk="zoom:1"]').click());await p.waitForTimeout(200);const n1=await H(()=>window.GuitarLabNeckLook.get().n);
+ await H(()=>document.querySelector('[data-nk="zoom:-1"]').click());await p.waitForTimeout(100);await H(()=>document.querySelector('[data-nk="zoom:-1"]').click());await p.waitForTimeout(200);const n2=await H(()=>window.GuitarLabNeckLook.get().n);
+ ok(n1<n0&&n2>n0,`${dev}: + zooms in (${n0} → ${n1} frets), − zooms out (${n2} frets)`);
+ await H(()=>document.querySelector('[data-nk="zoom:1"]').click());await H(()=>document.querySelector('[data-nk="mode:mark"]').click());await p.waitForTimeout(150);
+ await H(()=>document.querySelector('[data-nk="full:0"]').click());await p.waitForTimeout(250);ok(await H(()=>!document.querySelector('#fretExplorer.rn-fs')),`${dev}: ✕ closes full screen`);
  await ctx.close()}
 ok(!errs.length,'no errors'+(errs.length?' · '+errs.slice(0,4).join(' | '):''));
 console.log(fails?'ERRORS: '+fails:'ERRORS: none');await b.close()})();
