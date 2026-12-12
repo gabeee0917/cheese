@@ -17524,6 +17524,8 @@ window.GL_UPDATES=[
   ['Same tools, easier to see','Everything works as before: the note beads show the names and degrees, the gold ring is the reference root, glass beads are the scale overlay. Note names stay hidden until you mark a note, so you can find notes by ear like on your guitar, or tick Show every note name.'],
   ['Turn it the way you see it','Like tab puts the high e string on top. As you look down at it puts the low E on top, the way you see the neck while playing. Diagram brings back the old view.'],
   ['Full screen on your phone','Full screen fills the screen with the neck, made for a phone held sideways: as many frets as fit, big enough to tap, with arrows or a swipe to move along the neck, and a line saying what you tapped. Held upright it turns sideways, so it works even with the screen locked upright.'],
+  ['Play it like a guitar','Play turns the neck into a touch guitar: tap a note, hold several at once for a chord, or drag across the strings to strum. The line above the neck names what you played and the chord it makes. Mark goes back to marking notes, and in full screen every finger marks a note as it lands.'],
+  ['Zoom','Minus and plus zoom the neck out and in, so you see more frets or bigger ones.'],
   ['Sound for the notes','Sound gives the notes a volume, how long they ring, a warm or bright tone, an echo that follows the metronome and reverb. Drone plays a soft pad on the root, with its 5th if you like, so you can hum over it and find the notes on the neck. Stop all stops it.']]},
  {v:'2026-12-13-inner-voices',date:'13 Dec 2026',title:'Inner notes that stay connected',items:[
   ['Connect the notes inside a chord','Melody harmonizer now recognises repeated inner pitches when the next grip adds or releases a voice. Changes of density have a small cost, helping the notes inside the chords connect. Your melody and chosen harmony stay fixed.'],
@@ -18200,24 +18202,24 @@ window.GL_UI={openPick,closePick,get open(){return pick&&pick.s}};
 <script>document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-open-tab]');if(!b)return;e.preventDefault();const n=document.querySelector('#lab nav button[data-tab="'+b.dataset.openTab+'"]');if(n){n.click();window.scrollTo({top:0})}});</script>
 <script data-source="chords/group.js">(()=>{const run=()=>{const C=window.GuitarLabCore;if(!C||!C.groupQualitySelect)return;document.querySelectorAll('select').forEach(el=>{try{C.groupQualitySelect(el)}catch(e){}})};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();setTimeout(run,1500)})();</script>
 <style data-source="neck/neck.css">
-/* Real neck look for the Fretboard Explorer (13 Dec 2026). Everything is scoped to .fx-neck-scroll.nk-real. */
-.nk-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 12px}
-.nk-seg{display:inline-flex;border:1px solid var(--hair-solid);border-radius:8px;overflow:hidden;background:var(--surface)}
-.nk-seg button{border:0;background:transparent;color:var(--ink-2);font-size:11px;padding:7px 11px;min-height:32px;cursor:pointer}
-.nk-seg button+button{border-left:1px solid var(--hair-solid)}
-.nk-seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
-.nk-check{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-2)}
-#fretExplorer .fx-neck-scroll.nk-real{background:linear-gradient(180deg,#221d1a 0,#141110 60%,#100d0c);border-color:#2b2522;padding:22px 0 26px;--nkH:52px;--nkSh:3px}
-#fretExplorer .nk-real.nk-flip{--nkSh:-3px}
-#fretExplorer .nk-real .fx-neck{grid-template-columns:40px 56px 76px 74px 72px 70px 68px 66px 64px 62px 60px 59px 57px 55px 54px 52px 51px 49px 48px 47px 45px 44px 43px 41px 40px 39px;min-width:1446px;padding:6px 14px 10px 0;margin-left:34px;transform:perspective(1500px) rotateX(13deg);transform-origin:50% 50%;filter:drop-shadow(0 16px 14px rgba(0,0,0,.55))}
-#fretExplorer .nk-real.nk-flip .fx-neck{transform:perspective(1500px) rotateX(13deg) scaleY(-1)}
-#fretExplorer .nk-real.nk-flip .fx-cell{flex-direction:column-reverse}
-#fretExplorer .nk-real.nk-flip .fx-cell>span,#fretExplorer .nk-real.nk-flip .fx-cell>small,#fretExplorer .nk-real.nk-flip .fx-fret,#fretExplorer .nk-real.nk-flip .fx-string{transform:scaleY(-1)}
-#fretExplorer .nk-real .fx-fret{color:#a99f92;font-size:10px;padding:4px 0 8px}
-#fretExplorer .nk-real .fx-string{color:#d8ccba;font-size:11px;font-weight:650;justify-items:end;padding-right:8px;background:linear-gradient(90deg,rgba(17,14,12,.96) 65%,rgba(17,14,12,0))!important;box-shadow:none!important}
-#fretExplorer .nk-real .fx-inlay{display:none}
+/* Real neck look for the Fretboard Explorer (13 Dec 2026). Everything is scoped to .fx-neck-scroll.rn-real. */
+.rn-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 12px}
+.rn-seg{display:inline-flex;border:1px solid var(--hair-solid);border-radius:8px;overflow:hidden;background:var(--surface)}
+.rn-seg button{border:0;background:transparent;color:var(--ink-2);font-size:11px;padding:7px 11px;min-height:32px;cursor:pointer}
+.rn-seg button+button{border-left:1px solid var(--hair-solid)}
+.rn-seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.rn-check{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-2)}
+#fretExplorer .fx-neck-scroll.rn-real{background:linear-gradient(180deg,#221d1a 0,#141110 60%,#100d0c);border-color:#2b2522;padding:22px 0 26px;--nkH:calc(52px * var(--nkZ,1));--nkSh:3px}
+#fretExplorer .rn-real.rn-flip{--nkSh:-3px}
+#fretExplorer .rn-real .fx-neck{grid-template-columns:40px calc(56px * var(--nkZ,1)) calc(76px * var(--nkZ,1)) calc(74px * var(--nkZ,1)) calc(72px * var(--nkZ,1)) calc(70px * var(--nkZ,1)) calc(68px * var(--nkZ,1)) calc(66px * var(--nkZ,1)) calc(64px * var(--nkZ,1)) calc(62px * var(--nkZ,1)) calc(60px * var(--nkZ,1)) calc(59px * var(--nkZ,1)) calc(57px * var(--nkZ,1)) calc(55px * var(--nkZ,1)) calc(54px * var(--nkZ,1)) calc(52px * var(--nkZ,1)) calc(51px * var(--nkZ,1)) calc(49px * var(--nkZ,1)) calc(48px * var(--nkZ,1)) calc(47px * var(--nkZ,1)) calc(45px * var(--nkZ,1)) calc(44px * var(--nkZ,1)) calc(43px * var(--nkZ,1)) calc(41px * var(--nkZ,1)) calc(40px * var(--nkZ,1)) calc(39px * var(--nkZ,1));min-width:calc(54px + 1392px * var(--nkZ,1));padding:6px 14px 10px 0;margin-left:34px;transform:perspective(1500px) rotateX(13deg);transform-origin:50% 50%;filter:drop-shadow(0 16px 14px rgba(0,0,0,.55))}
+#fretExplorer .rn-real.rn-flip .fx-neck{transform:perspective(1500px) rotateX(13deg) scaleY(-1)}
+#fretExplorer .rn-real.rn-flip .fx-cell{flex-direction:column-reverse}
+#fretExplorer .rn-real.rn-flip .fx-cell>span,#fretExplorer .rn-real.rn-flip .fx-cell>small,#fretExplorer .rn-real.rn-flip .fx-fret,#fretExplorer .rn-real.rn-flip .fx-string{transform:scaleY(-1)}
+#fretExplorer .rn-real .fx-fret{color:#a99f92;font-size:10px;padding:4px 0 8px}
+#fretExplorer .rn-real .fx-string{color:#d8ccba;font-size:11px;font-weight:650;justify-items:end;padding-right:8px;background:linear-gradient(90deg,rgba(17,14,12,.96) 65%,rgba(17,14,12,0))!important;box-shadow:none!important}
+#fretExplorer .rn-real .fx-inlay{display:none}
 /* the board: ebony with grain, rounded at the edges, binding top and bottom */
-#fretExplorer .nk-real .fx-cell{height:var(--nkH);border:0;border-radius:0;overflow:visible;color:#f1e8da;cursor:pointer;
+#fretExplorer .rn-real .fx-cell{height:var(--nkH);border:0;border-radius:0;overflow:visible;color:#f1e8da;cursor:pointer;
  --nkInlay:linear-gradient(transparent,transparent);--nkShade:linear-gradient(transparent,transparent);
  --nkFret:linear-gradient(90deg,rgba(0,0,0,.55) 0,#575757 1px,#cfcfcf 2.4px,#fff 3.1px,#aaa 4.1px,#3b3b3b 5px,rgba(0,0,0,.35) 6px);--nkFretW:6px;
  --nkStr2:linear-gradient(transparent,transparent);
@@ -18233,169 +18235,182 @@ window.GL_UI={openPick,closePick,get open(){return pick&&pick.s}};
   repeating-linear-gradient(180deg,rgba(255,236,214,.035) 0 1px,transparent 1px 5px,rgba(0,0,0,.24) 5px 6px,transparent 6px 11px,rgba(255,236,214,.022) 11px 13px,transparent 13px 19px,rgba(0,0,0,.14) 19px 21px,transparent 21px 29px) 0 calc(var(--nkRow) * var(--nkH) * -1)/100% calc(var(--nkH) * 6),
   repeating-linear-gradient(180deg,transparent 0 37px,rgba(120,80,50,.10) 37px 40px,transparent 40px 61px,rgba(255,255,255,.025) 61px 62px,transparent 62px 83px) 0 calc(var(--nkRow) * var(--nkH) * -1)/100% calc(var(--nkH) * 6),
   #1a1411}
-#fretExplorer .nk-real .fx-cell.nut{--nkFret:linear-gradient(90deg,#4d473a 0,#bdb398 1.5px,#efe8d6 3.5px,#fbf7ec 5px,#ddd4bd 7.5px,#958c74 9px,#3e3a30 10px);--nkFretW:10px;--nkShade:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.3))}
-#fretExplorer .nk-real .fx-cell:hover{box-shadow:none}
-#fretExplorer .nk-real .fx-cell:focus-visible{outline:0}#fretExplorer .nk-real .fx-cell:focus-visible>span{opacity:1;outline:2px solid #9be7bb;outline-offset:3px}
+#fretExplorer .rn-real .fx-cell.nut{--nkFret:linear-gradient(90deg,#4d473a 0,#bdb398 1.5px,#efe8d6 3.5px,#fbf7ec 5px,#ddd4bd 7.5px,#958c74 9px,#3e3a30 10px);--nkFretW:10px;--nkShade:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.3))}
+#fretExplorer .rn-real .fx-cell:hover{box-shadow:none}
+#fretExplorer .rn-real .fx-cell:focus-visible{outline:0}#fretExplorer .rn-real .fx-cell:focus-visible>span{opacity:1;outline:2px solid #9be7bb;outline-offset:3px}
 /* the note beads */
-#fretExplorer .nk-real .fx-cell>span{position:relative;z-index:2;display:grid;place-items:center;box-sizing:border-box;min-width:28px;height:28px;padding:0 4px;border-radius:999px;font-size:11px;font-weight:650;line-height:1;color:#f4ecdf;background:rgba(18,14,12,.78);border:1px solid rgba(255,255,255,.16);opacity:0;transition:opacity .15s,transform .15s}
-#fretExplorer .nk-real .fx-cell>small{position:relative;z-index:2;font-size:9px;line-height:1.3;margin-top:2px;padding:0 4px;border-radius:4px;background:rgba(10,8,7,.72);color:#efe5d5;opacity:0}
-#fretExplorer .nk-real .fx-cell:hover>span,#fretExplorer .nk-real .fx-cell:focus-visible>span{opacity:.92}
-#fretExplorer .nk-real.nk-names .fx-cell>span{opacity:.82}
-#fretExplorer .nk-real .fx-cell.in-scale:not(.selected)>span{opacity:1;color:#fff;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.42),rgba(255,255,255,.1) 58%,rgba(255,255,255,.05));border-color:rgba(255,255,255,.34);box-shadow:0 2px 6px rgba(0,0,0,.5)}
-#fretExplorer .nk-real .fx-cell.fl-candidate-tone:not(.selected)>span{opacity:1;color:#f6d98f;background:rgba(232,190,98,.16);border:1px dashed #e6be62;outline:0}
-#fretExplorer .nk-real .fx-cell.fx-root:not(.selected)>span{opacity:1;color:#f6d98f;background:rgba(20,15,10,.82);border:2px solid #e3b955;outline:0}
-#fretExplorer .nk-real .fx-cell.selected>span{opacity:1;min-width:32px;height:32px;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.65);border:0;background:radial-gradient(circle at 34% 27%,#e2ffef 0,#79e3a6 20%,#25a862 55%,#0d532f 100%);box-shadow:0 2px 0 rgba(0,0,0,.35),0 6px 12px rgba(0,0,0,.65),0 0 18px rgba(95,220,149,.5)}
-#fretExplorer .nk-real .fx-cell.selected.fx-root>span{outline:2px solid #f0c75e;outline-offset:2px}
-#fretExplorer .nk-real .fx-cell.selected>small,#fretExplorer .nk-real .fx-cell.fx-root>small,#fretExplorer .nk-real .fx-cell.in-scale>small,#fretExplorer .nk-real.nk-names .fx-cell>small{opacity:1}
-#fretExplorer .nk-real .fx-cell.selected>small{background:#0d3d24;color:#d9ffe9}
+#fretExplorer .rn-real .fx-cell>span{position:relative;z-index:2;display:grid;place-items:center;box-sizing:border-box;min-width:28px;height:28px;padding:0 4px;border-radius:999px;font-size:11px;font-weight:650;line-height:1;color:#f4ecdf;background:rgba(18,14,12,.78);border:1px solid rgba(255,255,255,.16);opacity:0;transition:opacity .15s,transform .15s}
+#fretExplorer .rn-real .fx-cell>small{position:relative;z-index:2;font-size:9px;line-height:1.3;margin-top:2px;padding:0 4px;border-radius:4px;background:rgba(10,8,7,.72);color:#efe5d5;opacity:0}
+#fretExplorer .rn-real .fx-cell:hover>span,#fretExplorer .rn-real .fx-cell:focus-visible>span{opacity:.92}
+#fretExplorer .rn-real.rn-names .fx-cell>span{opacity:.82}
+#fretExplorer .rn-real .fx-cell.in-scale:not(.selected)>span{opacity:1;color:#fff;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.42),rgba(255,255,255,.1) 58%,rgba(255,255,255,.05));border-color:rgba(255,255,255,.34);box-shadow:0 2px 6px rgba(0,0,0,.5)}
+#fretExplorer .rn-real .fx-cell.fl-candidate-tone:not(.selected)>span{opacity:1;color:#f6d98f;background:rgba(232,190,98,.16);border:1px dashed #e6be62;outline:0}
+#fretExplorer .rn-real .fx-cell.fx-root:not(.selected)>span{opacity:1;color:#f6d98f;background:rgba(20,15,10,.82);border:2px solid #e3b955;outline:0}
+#fretExplorer .rn-real .fx-cell.selected>span{opacity:1;min-width:32px;height:32px;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.65);border:0;background:radial-gradient(circle at 34% 27%,#e2ffef 0,#79e3a6 20%,#25a862 55%,#0d532f 100%);box-shadow:0 2px 0 rgba(0,0,0,.35),0 6px 12px rgba(0,0,0,.65),0 0 18px rgba(95,220,149,.5)}
+#fretExplorer .rn-real .fx-cell.selected.fx-root>span{outline:2px solid #f0c75e;outline-offset:2px}
+#fretExplorer .rn-real .fx-cell.selected>small,#fretExplorer .rn-real .fx-cell.fx-root>small,#fretExplorer .rn-real .fx-cell.in-scale>small,#fretExplorer .rn-real.rn-names .fx-cell>small{opacity:1}
+#fretExplorer .rn-real .fx-cell.selected>small{background:#0d3d24;color:#d9ffe9}
 /* a tapped string rings from the fret to the bridge */
-#fretExplorer .nk-real .fx-cell.nkx-ring::after{content:'';position:absolute;left:0;right:0;top:50%;height:calc(var(--nkG) + 6px);margin-top:calc((var(--nkG) + 6px) / -2);pointer-events:none;z-index:1;border-radius:3px;
+#fretExplorer .rn-real .fx-cell.nkx-ring::after{content:'';position:absolute;left:0;right:0;top:50%;height:calc(var(--nkG) + 6px);margin-top:calc((var(--nkG) + 6px) / -2);pointer-events:none;z-index:1;border-radius:3px;
  background:linear-gradient(180deg,transparent,rgba(255,255,255,.5) 42%,rgba(214,255,232,.65) 50%,rgba(255,255,255,.5) 58%,transparent);animation:nkRing 1.7s ease-out forwards}
 @keyframes nkRing{0%{opacity:.95;transform:scaleY(1.9)}6%{transform:scaleY(.5)}12%{transform:scaleY(1.6)}18%{transform:scaleY(.6)}26%{transform:scaleY(1.35)}36%{transform:scaleY(.75)}50%{transform:scaleY(1.15)}70%{opacity:.35;transform:scaleY(.9)}100%{opacity:0;transform:scaleY(1)}}
-#fretExplorer .nk-real .fx-cell.nkx-hit>span{animation:nkHit .45s ease-out}
+#fretExplorer .rn-real .fx-cell.nkx-hit>span{animation:nkHit .45s ease-out}
 @keyframes nkHit{0%{transform:scale(1.25)}100%{transform:scale(1)}}
-#fretExplorer .nk-real.nk-flip .fx-cell.nkx-hit>span{animation-name:nkHitF}
+#fretExplorer .rn-real.rn-flip .fx-cell.nkx-hit>span{animation-name:nkHitF}
 @keyframes nkHitF{0%{transform:scaleY(-1) scale(1.25)}100%{transform:scaleY(-1) scale(1)}}
-@media (prefers-reduced-motion:reduce){#fretExplorer .nk-real .fx-cell.nkx-ring::after,#fretExplorer .nk-real .fx-cell.nkx-hit>span{animation:none}}
-@media(max-width:900px){#fretExplorer .nk-real .fx-neck{transform:perspective(1100px) rotateX(9deg)}#fretExplorer .nk-real.nk-flip .fx-neck{transform:perspective(1100px) rotateX(9deg) scaleY(-1)}#fretExplorer .fx-neck-scroll.nk-real{--nkH:50px}}
-@media(max-width:600px){.nk-seg button{padding:7px 9px;font-size:11px}.nk-bar{gap:8px}}
+@media (prefers-reduced-motion:reduce){#fretExplorer .rn-real .fx-cell.nkx-ring::after,#fretExplorer .rn-real .fx-cell.nkx-hit>span{animation:none}}
+@media(max-width:900px){#fretExplorer .rn-real .fx-neck{transform:perspective(1100px) rotateX(9deg)}#fretExplorer .rn-real.rn-flip .fx-neck{transform:perspective(1100px) rotateX(9deg) scaleY(-1)}#fretExplorer .fx-neck-scroll.rn-real{--nkH:calc(50px * var(--nkZ,1))}}
+@media(max-width:600px){.rn-seg button{padding:7px 9px;font-size:11px}.rn-bar{gap:8px}}
 /* ---------- buttons and the sound panel ---------- */
-.nk-btn{border:1px solid var(--hair-solid);background:var(--surface);color:var(--ink);border-radius:8px;font-size:11px;padding:7px 11px;min-height:32px;cursor:pointer;white-space:nowrap}
-.nk-btn[aria-pressed="true"],.nk-btn.nk-on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.nk-btn:disabled{opacity:.4;cursor:default}
-.nk-go{font-weight:650}
-.nk-pop{border:1px solid var(--hair-solid);background:var(--surface);color:var(--ink);border-radius:12px;padding:14px 16px;margin:0 0 12px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
-.nk-sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 18px;align-items:end}
-.nk-sl{display:grid;gap:5px;font-size:11px;color:var(--ink-2)}
-.nk-sl input[type=range]{width:100%;accent-color:var(--accent);min-height:24px}
-.nk-drone{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--hair)}
-.nk-drone .nk-sl{flex:1;min-width:150px}
-.nk-dn{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
-.nk-dn>span{min-width:76px;text-align:center}
-.nk-hint{font-size:11px;color:var(--ink-2);margin:10px 0 0}
-.nk-rootpop p{font-size:11px;color:var(--ink-2);margin:0 0 8px}
-.nk-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.nk-turn,.nk-fsbar,.nk-read{display:none}
+.rn-btn{border:1px solid var(--hair-solid);background:var(--surface);color:var(--ink);border-radius:8px;font-size:11px;padding:7px 11px;min-height:32px;cursor:pointer;white-space:nowrap}
+.rn-btn[aria-pressed="true"],.rn-btn.rn-on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.rn-btn:disabled{opacity:.4;cursor:default}
+.rn-go{font-weight:650}
+.rn-pop{border:1px solid var(--hair-solid);background:var(--surface);color:var(--ink);border-radius:12px;padding:14px 16px;margin:0 0 12px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.rn-sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 18px;align-items:end}
+.rn-sl{display:grid;gap:5px;font-size:11px;color:var(--ink-2)}
+.rn-sl input[type=range]{width:100%;accent-color:var(--accent);min-height:24px}
+.rn-drone{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--hair)}
+.rn-drone .rn-sl{flex:1;min-width:150px}
+.rn-dn{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.rn-dn>span{min-width:76px;text-align:center}
+.rn-hint{font-size:11px;color:var(--ink-2);margin:10px 0 0}
+.rn-rootpop p{font-size:11px;color:var(--ink-2);margin:0 0 8px}
+.rn-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.rn-turn,.rn-fsbar,.rn-read{display:none}
 /* ---------- full screen: the neck fills the screen ---------- */
-html.nk-fs-on,html.nk-fs-on body{overflow:hidden!important;overscroll-behavior:none}
-#fretExplorer.nk-fs .fl-neck-column{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;gap:0;background:#100d0c;color:#efe5d5;
+html.rn-fs-on,html.rn-fs-on body{overflow:hidden!important;overscroll-behavior:none}
+#fretExplorer.rn-fs .fl-neck-column{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;gap:0;background:#100d0c;color:#efe5d5;
  padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));box-sizing:border-box;width:100vw;height:100vh;height:100dvh}
-#fretExplorer.nk-fs .fl-neck-column>.fx-legend{display:none}
-#fretExplorer.nk-fs .nk-fsbar{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-height:38px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0 0 4px}
-#fretExplorer.nk-fs .nk-fsbar::-webkit-scrollbar{display:none}
-#fretExplorer.nk-fs .nk-fsbar .nk-btn,#fretExplorer.nk-fs .nk-fsbar .nk-seg button{background:#231d1a;color:#efe5d5;border-color:#3a322d;min-height:34px;min-width:34px;padding:6px 10px;font-size:12px}
-#fretExplorer.nk-fs .nk-fsbar .nk-seg{background:#231d1a;border-color:#3a322d}
-#fretExplorer.nk-fs .nk-fsbar .nk-seg button+button{border-left-color:#3a322d}
-#fretExplorer.nk-fs .nk-fsbar [aria-pressed="true"],#fretExplorer.nk-fs .nk-fsbar .nk-on,#fretExplorer.nk-fs .nk-fsbar [aria-expanded="true"]{background:#2f8f5b!important;color:#fff!important;border-color:#2f8f5b!important}
-#fretExplorer.nk-fs .nk-fsbar .nk-x{font-size:15px;padding:4px 11px}
-#fretExplorer.nk-fs .nk-win{display:inline-flex;align-items:center;gap:4px}
-#fretExplorer.nk-fs .nk-wl{min-width:74px;text-align:center;font-size:12px;font-weight:650;color:#e9dcc6}
-#fretExplorer.nk-fs .nk-sp{flex:1}
-#fretExplorer.nk-fs .nk-read{display:block;font-size:12px;line-height:1.4;color:#cdbfa9;padding:0 4px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:17px}
-#fretExplorer.nk-fs .nk-read b{color:#fff}#fretExplorer.nk-fs .nk-read span{color:#9fe0bb}
-#fretExplorer.nk-fs .fx-neck-scroll{flex:1;min-height:0;overflow:hidden;border-radius:12px;padding:6px 0 4px;touch-action:none;-webkit-user-select:none;user-select:none}
-#fretExplorer.nk-fs .fx-neck-scroll.nk-real{--nkH:var(--nkFsH,46px)}
-#fretExplorer.nk-fs .nk-real .fx-neck{min-width:0!important;width:100%;margin-left:0;padding:2px 6px 0 0;box-sizing:border-box;transform:perspective(1300px) rotateX(7deg);transform-origin:50% 50%}
-#fretExplorer.nk-fs .nk-real.nk-flip .fx-neck{transform:perspective(1300px) rotateX(7deg) scaleY(-1)}
-#fretExplorer.nk-fs .nk-real .fx-fret{padding:0 0 4px;font-size:10px}
-#fretExplorer.nk-fs .nk-real .fx-string{font-size:10px;padding-right:5px}
-#fretExplorer.nk-fs .nk-real .fx-cell>span{min-width:26px;height:26px;font-size:11px}
-#fretExplorer.nk-fs .nk-real .fx-cell.selected>span{min-width:30px;height:30px}
-#fretExplorer.nk-fs .nk-real .fx-cell>small{font-size:9px;margin-top:1px}
-#fretExplorer.nk-fs .nk-pop{position:absolute;z-index:5;top:52px;right:max(10px,env(safe-area-inset-right));width:min(560px,calc(100% - 20px));max-height:calc(100% - 64px);overflow:auto;margin:0;background:#1d1815;color:#efe5d5;border-color:#3a322d;box-shadow:0 18px 40px rgba(0,0,0,.6)}
-#fretExplorer.nk-fs .nk-pop .nk-btn,#fretExplorer.nk-fs .nk-pop .nk-seg button{background:#2a231f;color:#efe5d5;border-color:#40372f}
-#fretExplorer.nk-fs .nk-pop .nk-seg{background:#2a231f;border-color:#40372f}
-#fretExplorer.nk-fs .nk-pop [aria-pressed="true"],#fretExplorer.nk-fs .nk-pop .nk-on{background:#2f8f5b!important;color:#fff!important;border-color:#2f8f5b!important}
-#fretExplorer.nk-fs .nk-pop .nk-sl,#fretExplorer.nk-fs .nk-pop p,#fretExplorer.nk-fs .nk-pop .nk-hint{color:#cdbfa9}
-#fretExplorer.nk-fs .nk-pop .nk-drone{border-top-color:#3a322d}
-#fretExplorer.nk-fs .nk-pop input[type=range]{accent-color:#4cc982}
+#fretExplorer.rn-fs .fl-neck-column>.fx-legend{display:none}
+#fretExplorer.rn-fs .rn-fsbar{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-height:38px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0 0 4px}
+#fretExplorer.rn-fs .rn-fsbar::-webkit-scrollbar{display:none}
+#fretExplorer.rn-fs .rn-fsbar .rn-btn,#fretExplorer.rn-fs .rn-fsbar .rn-seg button{background:#231d1a;color:#efe5d5;border-color:#3a322d;min-height:34px;min-width:34px;padding:6px 10px;font-size:12px}
+#fretExplorer.rn-fs .rn-fsbar .rn-seg{background:#231d1a;border-color:#3a322d}
+#fretExplorer.rn-fs .rn-fsbar .rn-seg button+button{border-left-color:#3a322d}
+#fretExplorer.rn-fs .rn-fsbar [aria-pressed="true"],#fretExplorer.rn-fs .rn-fsbar .rn-on,#fretExplorer.rn-fs .rn-fsbar [aria-expanded="true"]{background:#2f8f5b!important;color:#fff!important;border-color:#2f8f5b!important}
+#fretExplorer.rn-fs .rn-fsbar .rn-x{font-size:15px;padding:4px 11px}
+#fretExplorer.rn-fs .rn-win{display:inline-flex;align-items:center;gap:4px}
+#fretExplorer.rn-fs .rn-wl{min-width:74px;text-align:center;font-size:12px;font-weight:650;color:#e9dcc6}
+#fretExplorer.rn-fs .rn-sp{flex:1}
+#fretExplorer.rn-fs .rn-read{display:block;font-size:12px;line-height:1.4;color:#cdbfa9;padding:0 4px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:17px}
+#fretExplorer.rn-fs .rn-read b{color:#fff}#fretExplorer.rn-fs .rn-read span{color:#9fe0bb}
+#fretExplorer.rn-fs .fx-neck-scroll{flex:1;min-height:0;overflow:hidden;border-radius:12px;padding:6px 0 4px;touch-action:none;-webkit-user-select:none;user-select:none}
+#fretExplorer.rn-fs .fx-neck-scroll.rn-real{--nkH:var(--nkFsH,46px)}
+#fretExplorer.rn-fs .rn-real .fx-neck{min-width:0!important;width:100%;margin-left:0;padding:2px 6px 0 0;box-sizing:border-box;transform:perspective(1300px) rotateX(7deg);transform-origin:50% 50%}
+#fretExplorer.rn-fs .rn-real.rn-flip .fx-neck{transform:perspective(1300px) rotateX(7deg) scaleY(-1)}
+#fretExplorer.rn-fs .rn-real .fx-fret{padding:0 0 4px;font-size:10px}
+#fretExplorer.rn-fs .rn-real .fx-string{font-size:10px;padding-right:5px}
+#fretExplorer.rn-fs .rn-real .fx-cell>span{min-width:26px;height:26px;font-size:11px}
+#fretExplorer.rn-fs .rn-real .fx-cell.selected>span{min-width:30px;height:30px}
+#fretExplorer.rn-fs .rn-real .fx-cell>small{font-size:9px;margin-top:1px}
+#fretExplorer.rn-fs .rn-pop{position:absolute;z-index:5;top:52px;right:max(10px,env(safe-area-inset-right));width:min(560px,calc(100% - 20px));max-height:calc(100% - 64px);overflow:auto;margin:0;background:#1d1815;color:#efe5d5;border-color:#3a322d;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+#fretExplorer.rn-fs .rn-pop .rn-btn,#fretExplorer.rn-fs .rn-pop .rn-seg button{background:#2a231f;color:#efe5d5;border-color:#40372f}
+#fretExplorer.rn-fs .rn-pop .rn-seg{background:#2a231f;border-color:#40372f}
+#fretExplorer.rn-fs .rn-pop [aria-pressed="true"],#fretExplorer.rn-fs .rn-pop .rn-on{background:#2f8f5b!important;color:#fff!important;border-color:#2f8f5b!important}
+#fretExplorer.rn-fs .rn-pop .rn-sl,#fretExplorer.rn-fs .rn-pop p,#fretExplorer.rn-fs .rn-pop .rn-hint{color:#cdbfa9}
+#fretExplorer.rn-fs .rn-pop .rn-drone{border-top-color:#3a322d}
+#fretExplorer.rn-fs .rn-pop input[type=range]{accent-color:#4cc982}
 /* a phone held upright: the whole full-screen view turns sideways, so it works even with the screen locked upright */
 @media (orientation:portrait) and (max-width:700px){
- #fretExplorer.nk-fs .fl-neck-column{inset:auto;top:0;left:100vw;width:100vh;height:100vw;width:100dvh;height:100dvw;left:100dvw;transform-origin:0 0;transform:rotate(90deg);
+ #fretExplorer.rn-fs .fl-neck-column{inset:auto;top:0;left:100vw;width:100vh;height:100vw;width:100dvh;height:100dvw;left:100dvw;transform-origin:0 0;transform:rotate(90deg);
   padding:max(6px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom))}
- #fretExplorer.nk-fs .nk-turn{display:block;position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:11px;color:#a99f92;background:rgba(0,0,0,.5);padding:3px 10px;border-radius:999px;pointer-events:none}
+ #fretExplorer.rn-fs .rn-turn{display:block;position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:11px;color:#a99f92;background:rgba(0,0,0,.5);padding:3px 10px;border-radius:999px;pointer-events:none}
 }
-@media(max-width:600px){.nk-grid{grid-template-columns:repeat(5,1fr)}.nk-sgrid{grid-template-columns:1fr}}
+@media(max-width:600px){.rn-grid{grid-template-columns:repeat(5,1fr)}.rn-sgrid{grid-template-columns:1fr}}
 
-#fretExplorer .nk-real [data-fx-point^="0:"]{--nkRow:5;--nkG:3.6px;--nkStr:repeating-linear-gradient(90deg,#c7b48c 0 1px,#7a6847 1px 2px);--nkStr2:linear-gradient(180deg,rgba(0,0,0,.35),rgba(255,255,255,.55) 38%,rgba(255,255,255,.1) 62%,rgba(0,0,0,.45))}
-#fretExplorer .nk-real [data-fx-point^="1:"]{--nkRow:4;--nkG:3.0px;--nkStr:repeating-linear-gradient(90deg,#c7b48c 0 1px,#7a6847 1px 2px);--nkStr2:linear-gradient(180deg,rgba(0,0,0,.35),rgba(255,255,255,.55) 38%,rgba(255,255,255,.1) 62%,rgba(0,0,0,.45))}
-#fretExplorer .nk-real [data-fx-point^="2:"]{--nkRow:3;--nkG:2.5px;--nkStr:repeating-linear-gradient(90deg,#c7b48c 0 1px,#7a6847 1px 2px);--nkStr2:linear-gradient(180deg,rgba(0,0,0,.35),rgba(255,255,255,.55) 38%,rgba(255,255,255,.1) 62%,rgba(0,0,0,.45))}
-#fretExplorer .nk-real [data-fx-point^="3:"]{--nkRow:2;--nkG:1.9px;--nkStr:linear-gradient(180deg,#7d7d7d,#f7f7f7 38%,#c9c9c9 62%,#5f5f5f);}
-#fretExplorer .nk-real [data-fx-point^="4:"]{--nkRow:1;--nkG:1.4px;--nkStr:linear-gradient(180deg,#7d7d7d,#f7f7f7 38%,#c9c9c9 62%,#5f5f5f);}
-#fretExplorer .nk-real [data-fx-point^="5:"]{--nkRow:0;--nkG:1.1px;--nkStr:linear-gradient(180deg,#7d7d7d,#f7f7f7 38%,#c9c9c9 62%,#5f5f5f);}
-#fretExplorer .nk-real [data-fx-point="3:3"]{--nkInlay:radial-gradient(circle at 50% 100%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
-#fretExplorer .nk-real [data-fx-point="2:3"]{--nkInlay:radial-gradient(circle at 50% 0%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
-#fretExplorer .nk-real [data-fx-point="3:5"]{--nkInlay:radial-gradient(circle at 50% 100%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
-#fretExplorer .nk-real [data-fx-point="2:5"]{--nkInlay:radial-gradient(circle at 50% 0%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
-#fretExplorer .nk-real [data-fx-point="3:7"]{--nkInlay:radial-gradient(circle at 50% 100%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
-#fretExplorer .nk-real [data-fx-point="2:7"]{--nkInlay:radial-gradient(circle at 50% 0%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
-#fretExplorer .nk-real [data-fx-point="3:9"]{--nkInlay:radial-gradient(circle at 50% 100%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
-#fretExplorer .nk-real [data-fx-point="2:9"]{--nkInlay:radial-gradient(circle at 50% 0%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
-#fretExplorer .nk-real [data-fx-point="3:15"]{--nkInlay:radial-gradient(circle at 50% 100%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
-#fretExplorer .nk-real [data-fx-point="2:15"]{--nkInlay:radial-gradient(circle at 50% 0%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
-#fretExplorer .nk-real [data-fx-point="3:17"]{--nkInlay:radial-gradient(circle at 50% 100%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
-#fretExplorer .nk-real [data-fx-point="2:17"]{--nkInlay:radial-gradient(circle at 50% 0%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
-#fretExplorer .nk-real [data-fx-point="3:19"]{--nkInlay:radial-gradient(circle at 50% 100%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
-#fretExplorer .nk-real [data-fx-point="2:19"]{--nkInlay:radial-gradient(circle at 50% 0%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
-#fretExplorer .nk-real [data-fx-point="3:21"]{--nkInlay:radial-gradient(circle at 50% 100%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
-#fretExplorer .nk-real [data-fx-point="2:21"]{--nkInlay:radial-gradient(circle at 50% 0%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
-#fretExplorer .nk-real [data-fx-point="4:12"]{--nkInlay:radial-gradient(circle at 50% 100%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
-#fretExplorer .nk-real [data-fx-point="3:12"]{--nkInlay:radial-gradient(circle at 50% 0%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
-#fretExplorer .nk-real [data-fx-point="2:12"]{--nkInlay:radial-gradient(circle at 50% 100%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
-#fretExplorer .nk-real [data-fx-point="1:12"]{--nkInlay:radial-gradient(circle at 50% 0%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
-#fretExplorer .nk-real [data-fx-point="4:24"]{--nkInlay:radial-gradient(circle at 50% 100%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
-#fretExplorer .nk-real [data-fx-point="3:24"]{--nkInlay:radial-gradient(circle at 50% 0%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
-#fretExplorer .nk-real [data-fx-point="2:24"]{--nkInlay:radial-gradient(circle at 50% 100%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
-#fretExplorer .nk-real [data-fx-point="1:24"]{--nkInlay:radial-gradient(circle at 50% 0%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
-#fretExplorer .nk-real [data-fx-point^="5:"]{box-shadow:inset 0 2px 0 #d9ceb2,inset 0 3px 0 rgba(0,0,0,.5)}#fretExplorer .nk-real [data-fx-point^="0:"]{box-shadow:inset 0 -2px 0 #d9ceb2,inset 0 -3px 0 rgba(0,0,0,.5)}
-#fretExplorer .nk-real [data-fx-point^="5:"]:hover{box-shadow:inset 0 2px 0 #d9ceb2,inset 0 3px 0 rgba(0,0,0,.5)}#fretExplorer .nk-real [data-fx-point^="0:"]:hover{box-shadow:inset 0 -2px 0 #d9ceb2,inset 0 -3px 0 rgba(0,0,0,.5)}
+/* zoom, Play */
+.rn-zoom{display:inline-flex;gap:4px}
+.rn-zoom .rn-btn{min-width:34px;font-size:15px;line-height:1;padding:5px 9px}
+.rn-view{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid var(--hair)}
+#fretExplorer.rn-fs .rn-view{border-bottom-color:#3a322d}
+#fretExplorer .rn-play .fx-cell{touch-action:pan-x;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#fretExplorer.rn-fs .rn-play .fx-cell{touch-action:none}
+#fretExplorer .rn-real .fx-cell.nkx-press>span{opacity:1!important;min-width:32px;height:32px;color:#2a1902;text-shadow:none;border:0;outline:0;background:radial-gradient(circle at 34% 27%,#fffbea 0,#ffd979 24%,#e7a531 58%,#7a4b06 100%);box-shadow:0 2px 0 rgba(0,0,0,.35),0 6px 12px rgba(0,0,0,.6),0 0 20px rgba(255,205,100,.7)}
+#fretExplorer .fx-neck-scroll:not(.rn-real) .fx-cell.nkx-press span{background:#e7a531;color:#2a1902}
+
+#fretExplorer .rn-real [data-fx-point^="0:"]{--nkRow:5;--nkG:3.6px;--nkStr:repeating-linear-gradient(90deg,#c7b48c 0 1px,#7a6847 1px 2px);--nkStr2:linear-gradient(180deg,rgba(0,0,0,.35),rgba(255,255,255,.55) 38%,rgba(255,255,255,.1) 62%,rgba(0,0,0,.45))}
+#fretExplorer .rn-real [data-fx-point^="1:"]{--nkRow:4;--nkG:3.0px;--nkStr:repeating-linear-gradient(90deg,#c7b48c 0 1px,#7a6847 1px 2px);--nkStr2:linear-gradient(180deg,rgba(0,0,0,.35),rgba(255,255,255,.55) 38%,rgba(255,255,255,.1) 62%,rgba(0,0,0,.45))}
+#fretExplorer .rn-real [data-fx-point^="2:"]{--nkRow:3;--nkG:2.5px;--nkStr:repeating-linear-gradient(90deg,#c7b48c 0 1px,#7a6847 1px 2px);--nkStr2:linear-gradient(180deg,rgba(0,0,0,.35),rgba(255,255,255,.55) 38%,rgba(255,255,255,.1) 62%,rgba(0,0,0,.45))}
+#fretExplorer .rn-real [data-fx-point^="3:"]{--nkRow:2;--nkG:1.9px;--nkStr:linear-gradient(180deg,#7d7d7d,#f7f7f7 38%,#c9c9c9 62%,#5f5f5f);}
+#fretExplorer .rn-real [data-fx-point^="4:"]{--nkRow:1;--nkG:1.4px;--nkStr:linear-gradient(180deg,#7d7d7d,#f7f7f7 38%,#c9c9c9 62%,#5f5f5f);}
+#fretExplorer .rn-real [data-fx-point^="5:"]{--nkRow:0;--nkG:1.1px;--nkStr:linear-gradient(180deg,#7d7d7d,#f7f7f7 38%,#c9c9c9 62%,#5f5f5f);}
+#fretExplorer .rn-real [data-fx-point="3:3"]{--nkInlay:radial-gradient(circle at 50% 100%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
+#fretExplorer .rn-real [data-fx-point="2:3"]{--nkInlay:radial-gradient(circle at 50% 0%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
+#fretExplorer .rn-real [data-fx-point="3:5"]{--nkInlay:radial-gradient(circle at 50% 100%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
+#fretExplorer .rn-real [data-fx-point="2:5"]{--nkInlay:radial-gradient(circle at 50% 0%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
+#fretExplorer .rn-real [data-fx-point="3:7"]{--nkInlay:radial-gradient(circle at 50% 100%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
+#fretExplorer .rn-real [data-fx-point="2:7"]{--nkInlay:radial-gradient(circle at 50% 0%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
+#fretExplorer .rn-real [data-fx-point="3:9"]{--nkInlay:radial-gradient(circle at 50% 100%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
+#fretExplorer .rn-real [data-fx-point="2:9"]{--nkInlay:radial-gradient(circle at 50% 0%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
+#fretExplorer .rn-real [data-fx-point="3:15"]{--nkInlay:radial-gradient(circle at 50% 100%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
+#fretExplorer .rn-real [data-fx-point="2:15"]{--nkInlay:radial-gradient(circle at 50% 0%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
+#fretExplorer .rn-real [data-fx-point="3:17"]{--nkInlay:radial-gradient(circle at 50% 100%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
+#fretExplorer .rn-real [data-fx-point="2:17"]{--nkInlay:radial-gradient(circle at 50% 0%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
+#fretExplorer .rn-real [data-fx-point="3:19"]{--nkInlay:radial-gradient(circle at 50% 100%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
+#fretExplorer .rn-real [data-fx-point="2:19"]{--nkInlay:radial-gradient(circle at 50% 0%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
+#fretExplorer .rn-real [data-fx-point="3:21"]{--nkInlay:radial-gradient(circle at 50% 100%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
+#fretExplorer .rn-real [data-fx-point="2:21"]{--nkInlay:radial-gradient(circle at 50% 0%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
+#fretExplorer .rn-real [data-fx-point="4:12"]{--nkInlay:radial-gradient(circle at 50% 100%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
+#fretExplorer .rn-real [data-fx-point="3:12"]{--nkInlay:radial-gradient(circle at 50% 0%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
+#fretExplorer .rn-real [data-fx-point="2:12"]{--nkInlay:radial-gradient(circle at 50% 100%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
+#fretExplorer .rn-real [data-fx-point="1:12"]{--nkInlay:radial-gradient(circle at 50% 0%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
+#fretExplorer .rn-real [data-fx-point="4:24"]{--nkInlay:radial-gradient(circle at 50% 100%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
+#fretExplorer .rn-real [data-fx-point="3:24"]{--nkInlay:radial-gradient(circle at 50% 0%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
+#fretExplorer .rn-real [data-fx-point="2:24"]{--nkInlay:radial-gradient(circle at 50% 100%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
+#fretExplorer .rn-real [data-fx-point="1:24"]{--nkInlay:radial-gradient(circle at 50% 0%,#fbf8f1 0,#ebe5d8 3px,#d2cab8 6px,#ada593 8px,rgba(0,0,0,.4) 9px,transparent 10.5px)}
+#fretExplorer .rn-real [data-fx-point^="5:"]{box-shadow:inset 0 2px 0 #d9ceb2,inset 0 3px 0 rgba(0,0,0,.5)}#fretExplorer .rn-real [data-fx-point^="0:"]{box-shadow:inset 0 -2px 0 #d9ceb2,inset 0 -3px 0 rgba(0,0,0,.5)}
+#fretExplorer .rn-real [data-fx-point^="5:"]:hover{box-shadow:inset 0 2px 0 #d9ceb2,inset 0 3px 0 rgba(0,0,0,.5)}#fretExplorer .rn-real [data-fx-point^="0:"]:hover{box-shadow:inset 0 -2px 0 #d9ceb2,inset 0 -3px 0 rgba(0,0,0,.5)}
 </style>
 <script data-source="neck/neck.js">
 /* Real neck (13 Dec 2026, Maddie): the Fretboard Explorer drawn as a real guitar neck — ebony board, nickel frets, a bone nut,
    pearl inlays, real string gauges, a 3D tilt, glowing note beads and the string ringing from where you fret it.
    It is a look on the same buttons, so tapping, keyboard, labels, the scale overlay and every analysis work exactly as before.
    Full screen: the neck fills the screen (made for a phone held sideways; on a phone held upright it turns sideways so it still
-   works with the screen locked upright), fitting as many frets as the width allows, with ‹ › or a swipe to move along the neck.
+   works with the screen locked upright), fitting as many frets as the width allows (− + zoom), with ‹ › to move along the neck.
+   Play: the neck as a touch guitar — tap, hold several notes at once, or drag across the strings to strum; marked notes stay.
    Sound: volume, let ring, tone, echo, reverb for the notes you tap, and a drone on the root.
    All choices are settings (guitarlab-neck-look-v1); the Explorer's own saved notes and discoveries are never touched. */
 (()=>{'use strict';const W=window,D=document,KEY='guitarlab-neck-look-v1';
 const FX0={vol:1,sus:'normal',tone:.7,echo:0,verb:.25,dNote:'root',dFifth:true,dVol:.5};
-let o={look:'real',flip:false,names:false,fx:{...FX0}};
-try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&typeof x==='object'){if(x.look==='diagram'||x.look==='real')o.look=x.look;o.flip=!!x.flip;o.names=!!x.names;
+let o={look:'real',flip:false,names:false,mode:'mark',zoom:1,fx:{...FX0}};
+try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&typeof x==='object'){if(x.look==='diagram'||x.look==='real')o.look=x.look;o.flip=!!x.flip;o.names=!!x.names;if(x.mode==='play'||x.mode==='mark')o.mode=x.mode;if(typeof x.zoom==='number'&&x.zoom>=.6&&x.zoom<=1.8)o.zoom=x.zoom;
  if(x.fx&&typeof x.fx==='object')for(const k of Object.keys(FX0)){const v=x.fx[k];if(typeof v===typeof FX0[k])o.fx[k]=v}}}catch(e){}
 const ui={full:false,win:0,n:12,panel:'',last:null,drone:false};   // this visit only
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
 const real=()=>o.look==='real'||ui.full;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const M=()=>W.GuitarLabFretModel,NN=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
-function cls(){return real()?'nk-real'+(o.flip?' nk-flip':'')+(o.names?' nk-names':''):''}
-const seg=(name,items,cur)=>`<div class="nk-seg" role="group" aria-label="${name}">${items.map(([v,t,tip])=>`<button type="button" data-nk="${v}" aria-pressed="${v===cur}"${tip?` title="${tip}"`:''}>${t}</button>`).join('')}</div>`;
+function cls(){return (real()?'rn-real'+(o.flip?' rn-flip':'')+(o.names?' rn-names':''):'')+(o.mode==='play'?' rn-play':'')}
+const ZOOMS=[.7,.85,1,1.2,1.45,1.75],zi=()=>{let i=ZOOMS.findIndex(z=>Math.abs(z-o.zoom)<.01);return i<0?2:i};
+const modeSeg=()=>seg('What a tap does',[['mode:mark','Mark','Tap to mark notes and see what they are'],['mode:play','Play','Play it like a guitar: tap or hold several notes at once, drag across the strings to strum']],'mode:'+o.mode);
+const zoomBtns=()=>`<span class="rn-zoom" role="group" aria-label="Zoom"><button type="button" class="rn-btn" data-nk="zoom:-1" aria-label="Zoom out" ${zi()<=0?'disabled':''}>−</button><button type="button" class="rn-btn" data-nk="zoom:1" aria-label="Zoom in" ${zi()>=ZOOMS.length-1?'disabled':''}>+</button></span>`;
+const seg=(name,items,cur)=>`<div class="rn-seg" role="group" aria-label="${name}">${items.map(([v,t,tip])=>`<button type="button" data-nk="${v}" aria-pressed="${v===cur}"${tip?` title="${tip}"`:''}>${t}</button>`).join('')}</div>`;
 /* ---------- the bar above the neck ---------- */
 function bar(){if(ui.full)return fsBar();
- return `<div class="nk-bar">${seg('How the neck looks',[['look:real','Real neck'],['look:diagram','Diagram']],'look:'+o.look)}`+
-  (real()?seg('Which string is on top',[['flip:0','Like tab','High e string on top, as in tab'],['flip:1','As you look down at it','Low E string on top, as you see the neck when you look down at your guitar']],'flip:'+(o.flip?1:0))+`<label class="nk-check"><input type="checkbox" id="nkNames" ${o.names?'checked':''}> Show every note name</label>`:'')+
-  `<button type="button" class="nk-btn" data-nk="panel:sound" aria-expanded="${ui.panel==='sound'}">♪ Sound${ui.drone?' · drone on':''}</button><button type="button" class="nk-btn nk-go" data-nk="full:1">⤢ Full screen</button></div>`+(ui.panel==='sound'?soundPanel():'')}
+ return `<div class="rn-bar">${seg('How the neck looks',[['look:real','Real neck'],['look:diagram','Diagram']],'look:'+o.look)}`+
+  (real()?seg('Which string is on top',[['flip:0','Like tab','High e string on top, as in tab'],['flip:1','As you look down at it','Low E string on top, as you see the neck when you look down at your guitar']],'flip:'+(o.flip?1:0))+`<label class="rn-check"><input type="checkbox" id="nkNames" ${o.names?'checked':''}> Show every note name</label>`:'')+
+  (real()?modeSeg()+zoomBtns():'')+`<button type="button" class="rn-btn" data-nk="panel:sound" aria-expanded="${ui.panel==='sound'}">♪ Sound${ui.drone?' · drone on':''}</button><button type="button" class="rn-btn rn-go" data-nk="full:1">⤢ Full screen</button></div>`+(ui.panel==='sound'?soundPanel():'')}
 function fsBar(){const end=winEnd();
- return `<div class="nk-fsbar"><button type="button" class="nk-btn nk-x" data-nk="full:0" aria-label="Close full screen">✕</button>
- <div class="nk-win"><button type="button" class="nk-btn" data-nk="win:-1" aria-label="Lower frets" ${ui.win<=0?'disabled':''}>‹</button><span class="nk-wl">${ui.win===0?'Open–'+end:'Frets '+ui.win+'–'+end}</span><button type="button" class="nk-btn" data-nk="win:1" aria-label="Higher frets" ${end>=24?'disabled':''}>›</button></div>
- ${seg('Which string is on top',[['flip:0','e on top','High e string on top, as in tab'],['flip:1','E on top','Low E string on top, as you look down at your guitar']],'flip:'+(o.flip?1:0))}
- <button type="button" class="nk-btn" data-nk="names" aria-pressed="${o.names}" title="Show every note name">Aa</button>
- <button type="button" class="nk-btn" data-nk="panel:root" aria-expanded="${ui.panel==='root'}">Root: ${esc(rootName())}</button>
- <span class="nk-sp"></span>
- <button type="button" class="nk-btn" data-fx-action="chord" title="Hear the marked notes together">▶</button>
- <button type="button" class="nk-btn" data-fx-action="undo" title="Undo">↶</button>
- <button type="button" class="nk-btn" data-fx-action="clear" title="Clear the notes">Clear</button>
- <button type="button" class="nk-btn${ui.drone?' nk-on':''}" data-nk="panel:sound" aria-expanded="${ui.panel==='sound'}" title="Sound: volume, echo, reverb, drone">♪</button></div>
- <div class="nk-read" aria-live="polite">${readout()}</div>${ui.panel==='sound'?soundPanel(true):ui.panel==='root'?rootPanel():''}<div class="nk-turn">Turn your phone sideways</div>`}
+ return `<div class="rn-fsbar"><button type="button" class="rn-btn rn-x" data-nk="full:0" aria-label="Close full screen">✕</button>
+ <div class="rn-win"><button type="button" class="rn-btn" data-nk="win:-1" aria-label="Lower frets" ${ui.win<=0?'disabled':''}>‹</button><span class="rn-wl">${ui.win===0?'Open–'+end:'Frets '+ui.win+'–'+end}</span><button type="button" class="rn-btn" data-nk="win:1" aria-label="Higher frets" ${end>=24?'disabled':''}>›</button></div>
+ ${zoomBtns()}${modeSeg()}
+ <button type="button" class="rn-btn" data-nk="panel:root" aria-expanded="${ui.panel==='root'}">Root: ${esc(rootName())}</button>
+ <span class="rn-sp"></span>
+ <button type="button" class="rn-btn" data-fx-action="chord" title="Hear the marked notes together">▶</button>
+ <button type="button" class="rn-btn" data-fx-action="undo" title="Undo">↶</button>
+ <button type="button" class="rn-btn" data-fx-action="clear" title="Clear the notes">Clear</button>
+ <button type="button" class="rn-btn${ui.drone?' rn-on':''}" data-nk="panel:sound" aria-expanded="${ui.panel==='sound'}" title="View and sound: string order, note names, volume, echo, reverb, drone">♪</button></div>
+ <div class="rn-read" aria-live="polite">${readout()}</div>${ui.panel==='sound'?soundPanel(true):ui.panel==='root'?rootPanel():''}<div class="rn-turn">Turn your phone sideways</div>`}
 function rootSel(){return D.getElementById('fx-root')}
 function rootPc(){const s=rootSel();if(s&&s.value!=='auto')return +s.value;const a=analysis();return a&&a.root!=null?a.root:null}
 function rootName(){const s=rootSel();if(!s||s.value==='auto'){const r=rootPc();return 'Auto'+(r==null?'':' ('+NN[r]+')')}return NN[+s.value]}
-function rootPanel(){const s=rootSel(),cur=s?s.value:'auto';return `<div class="nk-pop nk-rootpop" role="group" aria-label="Reference root"><p>Reference root: the note everything is measured from.</p><div class="nk-grid">${[['auto','Auto']].concat(NN.map((n,i)=>[String(i),n])).map(([v,t])=>`<button type="button" class="nk-btn" data-nk="root:${v}" aria-pressed="${v===cur}">${t}</button>`).join('')}</div></div>`}
+function rootPanel(){const s=rootSel(),cur=s?s.value:'auto';return `<div class="rn-pop rn-rootpop" role="group" aria-label="Reference root"><p>Reference root: the note everything is measured from.</p><div class="rn-grid">${[['auto','Auto']].concat(NN.map((n,i)=>[String(i),n])).map(([v,t])=>`<button type="button" class="rn-btn" data-nk="root:${v}" aria-pressed="${v===cur}">${t}</button>`).join('')}</div></div>`}
 /* what the marked notes are */
 const midiOf=(()=>{let map=null;return name=>{if(!map){map={};const m=M();if(m)for(let k=16;k<=112;k++)map[m.note(k)]=k}return map[name]}})();
 function points(){return [...D.querySelectorAll('#fretExplorer .fx-cell.selected')].map(c=>({k:c.dataset.fxPoint,lab:c.getAttribute('aria-label')||''}))}
 function analysis(){const m=M();if(!m)return null;const ms=points().map(p=>midiOf(p.lab.split(',')[0])).filter(v=>v!=null);if(!ms.length)return null;const s=rootSel(),r=s&&s.value!=='auto'?+s.value:null;try{return m.analyze(ms,r)}catch(e){return null}}
-function readout(){const pts=points(),m=M();if(!pts.length)return 'Tap a string to play a note. Tap a marked note again to take it off.';
+function readout(){if(o.mode==='play')return playRead();const pts=points(),m=M();if(!pts.length)return 'Tap a string to play a note. Tap a marked note again to take it off.';
  const p=pts.find(x=>x.k===ui.last)||pts[pts.length-1],bits=p.lab.split(','),nm=bits[0].trim(),where=(bits[1]||'').trim()+(bits[2]?', '+bits[2].trim():''),rel=bits.slice(3).join(',').trim();
  const a=analysis(),top=a&&a.matches&&a.matches[0];let s=`<b>${esc(nm)}</b> · ${esc(where)}`+(rel?` · ${esc(rel.replace(/ relative to /,' of '))}`:'');
  if(pts.length>1)s+=` <span>· ${pts.length} notes${top&&!(top.missing||[]).length?' · '+esc(top.symbol):''}</span>`;return s}
@@ -18404,7 +18419,7 @@ const TAPER=f=>76*Math.pow(2,-(f-1)/24);
 function winEnd(){return Math.min(24,ui.win===0?ui.n:ui.win+ui.n-1)}
 let undo=[];
 function fsOn(on){const el=D.getElementById('fretExplorer');if(!el)return;ui.full=on;ui.panel='';
- D.documentElement.classList.toggle('nk-fs-on',on);el.classList.toggle('nk-fs',on);
+ D.documentElement.classList.toggle('rn-fs-on',on);el.classList.toggle('rn-fs',on);
  if(on){undo=[];for(let a=el;a&&a!==D.documentElement;a=a.parentElement){const cs=getComputedStyle(a);if(cs.transform!=='none'||cs.filter!=='none'||cs.perspective!=='none'||(cs.backdropFilter&&cs.backdropFilter!=='none')||/transform|filter/.test(cs.willChange)||/paint|layout|strict|content/.test(cs.contain)||(cs.containerType&&cs.containerType!=='normal')){undo.push([a,a.getAttribute('style')]);a.style.setProperty('transform','none','important');a.style.setProperty('filter','none','important');a.style.setProperty('perspective','none','important');a.style.setProperty('will-change','auto','important');a.style.setProperty('contain','none','important');a.style.setProperty('animation','none','important')}}}
  else{undo.forEach(([a,s])=>s==null?a.removeAttribute('style'):a.setAttribute('style',s));undo=[];D.getElementById('nkWinStyle')?.remove()}
  clearInterval(fsT);if(on)fsT=setInterval(()=>{const e=D.getElementById('fretExplorer');if(!e||getComputedStyle(e).display==='none'||e.closest('[hidden]'))fsOn(false)},700);
@@ -18413,26 +18428,26 @@ let fsT=0;
 function fit(){const el=D.getElementById('fretExplorer');if(!el||!ui.full)return;const sc=el.querySelector('.fx-neck-scroll');if(!sc)return;
  const Wd=sc.clientWidth-16,Hd=sc.clientHeight,lab=32,open=46;
  const rowH=Math.max(30,Math.min(66,Math.floor((Hd-34)/6.3)));el.style.setProperty('--nkFsH',rowH+'px');
- const avail0=Wd-lab-(ui.win===0?open:0);let n=Math.max(4,Math.min(24,Math.round(avail0/58)));
+ const avail0=Wd-lab-(ui.win===0?open:0);let n=Math.max(3,Math.min(24,Math.round(avail0/(58*o.zoom))));
  if(ui.win>0){n=Math.min(n,25-ui.win);if(ui.win+n-1>24)ui.win=Math.max(1,25-n)}ui.n=n;
  const fr=[];if(ui.win===0)for(let f=1;f<=Math.min(24,n);f++)fr.push(f);else for(let f=ui.win;f<=Math.min(24,ui.win+n-1);f++)fr.push(f);
  const sum=fr.reduce((a,f)=>a+TAPER(f),0),k=avail0/sum,cols=[lab+'px'].concat(ui.win===0?[open+'px']:[]).concat(fr.map(f=>(TAPER(f)*k).toFixed(1)+'px')).join(' ');
  const show=new Set(fr);if(ui.win===0)show.add(0);
- let css=`#fretExplorer.nk-fs .fx-neck{grid-template-columns:${cols}!important}`;for(let f=0;f<=24;f++)if(!show.has(f))css+=`#fretExplorer.nk-fs .fx-neck>:nth-child(26n+${2+f}){display:none}`;
+ let css=`#fretExplorer.rn-fs .fx-neck{grid-template-columns:${cols}!important}`;for(let f=0;f<=24;f++)if(!show.has(f))css+=`#fretExplorer.rn-fs .fx-neck>:nth-child(26n+${2+f}){display:none}`;
  let st=D.getElementById('nkWinStyle');if(!st){st=D.createElement('style');st.id='nkWinStyle';D.head.appendChild(st)}st.textContent=css;
- const wl=el.querySelector('.nk-wl');if(wl)wl.textContent=ui.win===0?'Open–'+winEnd():'Frets '+ui.win+'–'+winEnd();
+ const wl=el.querySelector('.rn-wl');if(wl)wl.textContent=ui.win===0?'Open–'+winEnd():'Frets '+ui.win+'–'+winEnd();
  el.querySelectorAll('[data-nk="win:1"]').forEach(b=>b.disabled=winEnd()>=24);el.querySelectorAll('[data-nk="win:-1"]').forEach(b=>b.disabled=ui.win<=0)}
 function move(dir){const step=Math.max(3,ui.n-3);if(dir>0)ui.win=ui.win===0?Math.min(24,Math.max(1,ui.n-1)):Math.min(25-ui.n,ui.win+step);else ui.win=ui.win-step<=1?0:ui.win-step;ui.win=Math.max(0,ui.win);redraw()}
 function redraw(){W.GuitarLabFretExplorer?.render?.()}
-function after(el){if(ui.full){if(!el.classList.contains('nk-fs'))el.classList.add('nk-fs');fit()}
+function after(el){el.style.setProperty('--nkZ',String(o.zoom));if(ui.full){if(!el.classList.contains('rn-fs'))el.classList.add('rn-fs');fit()}
  /* the bar is drawn before the new neck exists, so the parts that read the neck are filled in now */
- const rb=el.querySelector('[data-nk="panel:root"]');if(rb)rb.textContent='Root: '+rootName();refreshRead();const dl=el.querySelector('.nk-dnl');if(dl)dl.textContent=o.fx.dNote==='root'?'Root ('+NN[droneNote()]+')':NN[+o.fx.dNote];
+ const rb=el.querySelector('[data-nk="panel:root"]');if(rb)rb.textContent='Root: '+rootName();refreshRead();const dl=el.querySelector('.rn-dnl');if(dl)dl.textContent=o.fx.dNote==='root'?'Root ('+NN[droneNote()]+')':NN[+o.fx.dNote];
  el.querySelectorAll('[data-nk^="root:"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.nk.slice(5)===(rootSel()?.value||'auto'))));droneFollow()}
 /* ---------- the string rings from where it is fretted to the bridge ---------- */
 const timers=new Map();
-function ring(s,f,delay=0){if(!real())return;const go=()=>{const cells=[];for(let k=Math.max(1,f+1);k<=24;k++){const c=D.querySelector(`.nk-real [data-fx-point="${s}:${k}"]`);if(c)cells.push(c)}
-  const hit=D.querySelector(`.nk-real [data-fx-point="${s}:${f}"]`);[...cells,hit].forEach(c=>{if(!c)return;c.classList.remove('nkx-ring','nkx-hit');void c.offsetWidth});cells.forEach(c=>c.classList.add('nkx-ring'));hit?.classList.add('nkx-hit');
-  clearTimeout(timers.get(s));timers.set(s,setTimeout(()=>D.querySelectorAll(`.nk-real [data-fx-point^="${s}:"]`).forEach(c=>c.classList.remove('nkx-ring','nkx-hit')),1800))};
+function ring(s,f,delay=0){if(!real())return;const go=()=>{const cells=[];for(let k=Math.max(1,f+1);k<=24;k++){const c=D.querySelector(`.rn-real [data-fx-point="${s}:${k}"]`);if(c)cells.push(c)}
+  const hit=D.querySelector(`.rn-real [data-fx-point="${s}:${f}"]`);[...cells,hit].forEach(c=>{if(!c)return;c.classList.remove('nkx-ring','nkx-hit');void c.offsetWidth});cells.forEach(c=>c.classList.add('nkx-ring'));hit?.classList.add('nkx-hit');
+  clearTimeout(timers.get(s));timers.set(s,setTimeout(()=>D.querySelectorAll(`.rn-real [data-fx-point^="${s}:"]`).forEach(c=>c.classList.remove('nkx-ring','nkx-hit')),1800))};
  delay?setTimeout(go,delay):go()}
 /* ---------- sound: volume, let ring, tone, echo, reverb, drone ---------- */
 const A={c:null};
@@ -18467,25 +18482,42 @@ function droneStop(quick){const n=A.dn;if(!n)return;A.dn=null;A.dg=null;const c=
 function droneFollow(){if(!A.dn)return;if(A.dn.pc!==droneNote()||A.dn.fifth!==o.fx.dFifth)droneStart()}
 let watchT=0;function watch(){clearInterval(watchT);watchT=setInterval(()=>{const el=D.getElementById('fretExplorer');if(!A.dn){clearInterval(watchT);return}if(!el||!el.offsetParent&&!ui.full){droneStop();refreshBar()}},600)}
 function refreshBar(){if(D.getElementById('fretExplorer')?.offsetParent||ui.full)redraw()}
-function soundPanel(compact){const f=o.fx,sl=(k,lab,min,max,step,val,tip)=>`<label class="nk-sl"><span>${lab}</span><input type="range" data-nks="${k}" min="${min}" max="${max}" step="${step}" value="${val}" aria-label="${lab}"${tip?` title="${tip}"`:''}></label>`;
+function soundPanel(compact){const f=o.fx,sl=(k,lab,min,max,step,val,tip)=>`<label class="rn-sl"><span>${lab}</span><input type="range" data-nks="${k}" min="${min}" max="${max}" step="${step}" value="${val}" aria-label="${lab}"${tip?` title="${tip}"`:''}></label>`;
  const dn=f.dNote==='root'?'Root ('+NN[droneNote()]+')':NN[+f.dNote];
- return `<div class="nk-pop nk-sound${compact?' nk-fspop':''}" role="group" aria-label="Sound for the notes">
- <div class="nk-sgrid">${sl('vol','Volume',0,1.6,.05,f.vol)}${sl('tone','Tone · warm to bright',0,1,.02,f.tone)}${sl('echo','Echo · follows the metronome',0,1,.02,f.echo,'Dotted 8ths at the metronome tempo')}${sl('verb','Reverb',0,1,.02,f.verb)}
- <div class="nk-sl"><span>Let ring</span>${seg('Let ring',[['sus:short','Short'],['sus:normal','Normal'],['sus:long','Long']],'sus:'+f.sus)}</div></div>
- <div class="nk-drone"><button type="button" class="nk-btn${ui.drone?' nk-on':''}" data-nk="drone" aria-pressed="${ui.drone}">${ui.drone?'■ Drone on':'▶ Drone'}</button>
- <span class="nk-dn"><button type="button" class="nk-btn" data-nk="dnote:-1" aria-label="Drone note down">‹</button><span class="nk-dnl">${esc(dn)}</span><button type="button" class="nk-btn" data-nk="dnote:1" aria-label="Drone note up">›</button></span>
- <button type="button" class="nk-btn" data-nk="dfifth" aria-pressed="${f.dFifth}">+ 5th</button>${sl('dVol','Drone volume',0,1,.02,f.dVol)}</div>
- <p class="nk-hint">Hum or sing over the drone, then find the note on the neck.</p></div>`}
+ return `<div class="rn-pop rn-sound${compact?' rn-fspop':''}" role="group" aria-label="Sound for the notes">`+(compact?`<div class="rn-view">${seg('Which string is on top',[['flip:0','e on top','High e string on top, as in tab'],['flip:1','E on top','Low E string on top, as you look down at your guitar']],'flip:'+(o.flip?1:0))}<button type="button" class="rn-btn" data-nk="names" aria-pressed="${o.names}">Show every note name</button></div>`:'')+`
+ <div class="rn-sgrid">${sl('vol','Volume',0,1.6,.05,f.vol)}${sl('tone','Tone · warm to bright',0,1,.02,f.tone)}${sl('echo','Echo · follows the metronome',0,1,.02,f.echo,'Dotted 8ths at the metronome tempo')}${sl('verb','Reverb',0,1,.02,f.verb)}
+ <div class="rn-sl"><span>Let ring</span>${seg('Let ring',[['sus:short','Short'],['sus:normal','Normal'],['sus:long','Long']],'sus:'+f.sus)}</div></div>
+ <div class="rn-drone"><button type="button" class="rn-btn${ui.drone?' rn-on':''}" data-nk="drone" aria-pressed="${ui.drone}">${ui.drone?'■ Drone on':'▶ Drone'}</button>
+ <span class="rn-dn"><button type="button" class="rn-btn" data-nk="dnote:-1" aria-label="Drone note down">‹</button><span class="rn-dnl">${esc(dn)}</span><button type="button" class="rn-btn" data-nk="dnote:1" aria-label="Drone note up">›</button></span>
+ <button type="button" class="rn-btn" data-nk="dfifth" aria-pressed="${f.dFifth}">+ 5th</button>${sl('dVol','Drone volume',0,1,.02,f.dVol)}</div>
+ <p class="rn-hint">Hum or sing over the drone, then find the note on the neck.</p></div>`}
 /* ---------- events ---------- */
-let swipe=null,noClick=0;
-D.addEventListener('pointerdown',e=>{if(!ui.full)return;const sc=e.target.closest&&e.target.closest('#fretExplorer.nk-fs .fx-neck-scroll');if(!sc)return;swipe={x:e.clientX,y:e.clientY}},true);
-D.addEventListener('pointerup',e=>{if(!swipe)return;const rot=matchMedia('(orientation: portrait)').matches,dx=rot?e.clientY-swipe.y:e.clientX-swipe.x,dy=rot?swipe.x-e.clientX:e.clientY-swipe.y;swipe=null;
- if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4){noClick=Date.now();move(dx<0?1:-1)}},true);
-D.addEventListener('click',e=>{if(noClick&&Date.now()-noClick<500&&e.target.closest&&e.target.closest('[data-fx-point]')){e.stopPropagation();e.preventDefault();noClick=0}},true);
+/* ---------- Play: the neck as a touch guitar ---------- */
+const ptr=new Map(),strSrc=new Map();let played=[],lastPT='mouse';
+const cellOf=t=>t&&t.closest&&t.closest('#fretExplorer .fx-cell[data-fx-point]');
+function playCell(c){const k=c.dataset.fxPoint,[s,f]=k.split(':').map(Number),lab=c.getAttribute('aria-label')||'',m=midiOf(lab.split(',')[0]);if(m==null)return;const C=W.GuitarLabCore;
+ const go=()=>{const cx=C.getAudioCtx();if(!cx)return;const t=cx.currentTime+.005,old=strSrc.get(s);if(old){try{old.stop(t+.025)}catch(e){}}const src=pluck(m,t,1.2,.24);if(src)strSrc.set(s,src)};
+ try{const cx=C.getAudioCtx();if(cx&&cx.state==='running')go();else C.prepareAudio().then(go).catch(()=>{})}catch(e){}
+ c.classList.remove('nkx-press');void c.offsetWidth;c.classList.add('nkx-press');clearTimeout(c._nkT);c._nkT=setTimeout(()=>c.classList.remove('nkx-press'),480);ring(s,f);
+ const now=performance.now();played=played.filter(p=>now-p.t<1200&&p.s!==s);played.push({s,lab,m,t:now});refreshRead()}
+function playRead(){const now=performance.now(),ps=played.filter(p=>now-p.t<1200).sort((a,b)=>a.m-b.m);if(!ps.length)return 'Play: tap a note, hold several at once, or drag across the strings to strum. Your marked notes stay as they are.';
+ const m=M(),r=rootSel(),root=r&&r.value!=='auto'?+r.value:null;let chord='';if(m&&new Set(ps.map(p=>p.m%12)).size>=3){try{const a=m.analyze(ps.map(p=>p.m),root),top=a&&a.matches&&a.matches[0];if(top&&!(top.missing||[]).length)chord=top.symbol}catch(e){}}
+ const deg=p=>{const rel=p.lab.split(',').slice(3).join(',').trim();return rel?' ('+rel.replace(/ relative to .*/,'')+')':''};
+ return '♪ '+ps.map(p=>`<b>${esc(p.lab.split(',')[0])}</b>${esc(deg(p))}`).join(' · ')+(chord?` <span>· ${esc(chord)}</span>`:'')}
+D.addEventListener('pointerdown',e=>{lastPT=e.pointerType||'mouse';const c=cellOf(e.target);if(!c)return;
+ if(o.mode==='play'){if(e.button>0)return;e.preventDefault();ptr.set(e.pointerId,c.dataset.fxPoint);playCell(c);return}
+ /* Mark on a touch screen in full screen: every finger counts at once, as it lands */
+ if(ui.full&&e.pointerType!=='mouse'){e.preventDefault();c.click()}},true);
+D.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const c=cellOf(D.elementFromPoint(e.clientX,e.clientY));if(!c||c.dataset.fxPoint===ptr.get(e.pointerId))return;ptr.set(e.pointerId,c.dataset.fxPoint);playCell(c)},true);
+const up=e=>ptr.delete(e.pointerId);D.addEventListener('pointerup',up,true);D.addEventListener('pointercancel',up,true);
+D.addEventListener('click',e=>{const c=cellOf(e.target);if(!c)return;
+ if(o.mode==='play'){e.stopPropagation();e.preventDefault();if(e.detail===0)playCell(c);return}   // a keyboard press plays it too
+ if(ui.full&&e.isTrusted&&lastPT!=='mouse'){e.stopPropagation();e.preventDefault()}},true);
 D.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  const k=b.dataset.nk;if(k){const [n,v]=k.split(':');
   if(n==='look')o.look=v;if(n==='flip')o.flip=v==='1';if(n==='names')o.names=!o.names;if(n==='panel')ui.panel=ui.panel===v?'':v;
   if(n==='full'){fsOn(v==='1');return}if(n==='win'){move(+v);return}
+  if(n==='mode'){o.mode=v;played=[];ptr.clear()}if(n==='zoom'){const i=Math.max(0,Math.min(ZOOMS.length-1,zi()+(+v)));o.zoom=ZOOMS[i];if(ui.full&&ui.win>0)ui.win=Math.max(1,ui.win)}
   if(n==='root'){ui.panel='';W.GuitarLabFretExplorer?.setRoot?.(v==='auto'?null:+v);save();droneFollow();return}
   if(n==='sus')o.fx.sus=v;if(n==='drone'){A.dn?droneStop():droneStart()}if(n==='dfifth'){o.fx.dFifth=!o.fx.dFifth;droneFollow()}
   if(n==='dnote'){const order=['root',...NN.map((x,i)=>String(i))];let i=order.indexOf(String(o.fx.dNote));i=(i+(+v)+order.length)%order.length;o.fx.dNote=order[i];droneFollow()}
@@ -18493,9 +18525,9 @@ D.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(!real())return;
  if(b.dataset.fxPoint){const [s,f]=b.dataset.fxPoint.split(':').map(Number);ui.last=b.dataset.fxPoint;if(D.querySelector(`[data-fx-point="${s}:${f}"]`)?.classList.contains('selected'))ring(s,f);if(ui.full)refreshRead();return}
  if(b.dataset.fxInspect){const [s,f]=b.dataset.fxInspect.split(':').map(Number);ring(s,f);return}
- const act=b.dataset.fxAction;if(act==='chord'||act==='arp'){const tun=[...D.querySelectorAll('.nk-real .fx-cell.selected')].map(c=>c.dataset.fxPoint.split(':').map(Number)).sort((a,c)=>a[0]-c[0]||a[1]-c[1]);tun.forEach(([s,f],i)=>ring(s,f,act==='arp'?i*260:i*18))}
+ const act=b.dataset.fxAction;if(act==='chord'||act==='arp'){const tun=[...D.querySelectorAll('.rn-real .fx-cell.selected')].map(c=>c.dataset.fxPoint.split(':').map(Number)).sort((a,c)=>a[0]-c[0]||a[1]-c[1]);tun.forEach(([s,f],i)=>ring(s,f,act==='arp'?i*260:i*18))}
 });
-function refreshRead(){const r=D.querySelector('#fretExplorer .nk-read');if(r)r.innerHTML=readout()}
+function refreshRead(){const r=D.querySelector('#fretExplorer .rn-read');if(r)r.innerHTML=readout()}
 let saveT=0;D.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.nks;if(!k)return;o.fx[k]=+e.target.value;chain();apply();clearTimeout(saveT);saveT=setTimeout(save,250)});
 D.addEventListener('change',e=>{if(e.target.id==='nkNames'){o.names=e.target.checked;save();redraw()}if(e.target.id==='fx-root')setTimeout(droneFollow,0)});
 D.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#stop-all')){droneStop();setTimeout(refreshBar,0)}},true);
@@ -18504,7 +18536,7 @@ D.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.full){fsOn(false);retur
  if(!real()||!o.flip||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;const b=e.target.closest&&e.target.closest('[data-fx-point]');if(!b)return;
  let [s,f]=b.dataset.fxPoint.split(':').map(Number);s=e.key==='ArrowUp'?Math.max(0,s-1):Math.min(5,s+1);e.preventDefault();e.stopPropagation();D.querySelector(`[data-fx-point="${s}:${f}"]`)?.focus()},true);
 let rz=0;W.addEventListener('resize',()=>{if(!ui.full)return;clearTimeout(rz);rz=setTimeout(fit,80)});
-W.GuitarLabNeckLook={cls,bar,after,pluck,ring,get:()=>({...o,fx:{...o.fx},full:ui.full,win:ui.win,n:ui.n,drone:A.dn?A.dn.pc:null}),full:fsOn,droneStop};
+W.GuitarLabNeckLook={cls,bar,after,pluck,ring,playCell,get:()=>({...o,fx:{...o.fx},full:ui.full,win:ui.win,n:ui.n,drone:A.dn?A.dn.pc:null}),full:fsOn,droneStop};
 })();
 
 </script>
