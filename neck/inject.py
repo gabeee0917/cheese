@@ -32,6 +32,12 @@ css+='\n#fretExplorer .nk-real [data-fx-point^="5:"]:hover{box-shadow:inset 0 2p
 js=open(D+'/neck.js',encoding='utf-8').read()
 # site search finds it
 rep("fretExplorer:'fretboard explorer note inspector relationships combinations interval chords scale catalogue learn shape'","fretExplorer:'fretboard explorer note inspector relationships combinations interval chords scale catalogue learn shape real neck guitar neck 3d ebony fretboard without my guitar'")
+# notes the Explorer plays go through the neck's sound (volume, let ring, tone, echo, reverb); the shared guitar engine
+# gains an optional output (old callers unchanged). The writing studio copy, added later in the build, keeps its own.
+rep("function pluck(midi,at,duration=.85,gain=.34){","function pluck(midi,at,duration=.85,gain=.34,dest){")
+rep("source.connect(amp).connect(audioCtx.destination);source.start(t);source.stop(t+duration+1.3);return source}","source.connect(amp).connect(dest||audioCtx.destination);source.start(t);source.stop(t+duration+1.3);return source}")
+rep("notes.forEach((m,i)=>W.GuitarLabCore.pluck(m,t+(arp?i*.26:i*.018),1.2,.22))","notes.forEach((m,i)=>(W.GuitarLabNeckLook?.pluck||W.GuitarLabCore.pluck)(m,t+(arp?i*.26:i*.018),1.2,.22))")
+rep("el.querySelector('.fx-neck-scroll').scrollLeft=neckScroll;","el.querySelector('.fx-neck-scroll').scrollLeft=neckScroll;W.GuitarLabNeckLook?.after?.(el);")
 # the Explorer draws the look and its switches on every render
 rep('<div class="fx-neck-scroll"><div class="fx-neck">','${W.GuitarLabNeckLook?W.GuitarLabNeckLook.bar():\'\'}<div class="fx-neck-scroll ${W.GuitarLabNeckLook?W.GuitarLabNeckLook.cls():\'\'}"><div class="fx-neck">')
 rep('</body>','<style data-source="neck/neck.css">\n'+css+'\n</style>\n<script data-source="neck/neck.js">\n'+js+'\n</script>\n</body>')

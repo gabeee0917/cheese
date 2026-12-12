@@ -1,6 +1,6 @@
 // nk1 — 13 Dec 2026 (Maddie): Fretboard Explorer "Real neck": a black ebony neck with frets, nut, inlays, string gauges and a 3D tilt,
 // on the same buttons (tap, labels, analysis unchanged); Like tab / As you look down at it; Show every note name; Diagram. Desktop + phone.
-const {chromium}=require('playwright');let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
+const {chromium,devices}=require('playwright');let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 (async()=>{const b=await chromium.launch();const errs=[];
 for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newContext({viewport:{width:w,height:h}});const p=await ctx.newPage();
  p.on('pageerror',e=>errs.push(nm+' PAGEERR '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/file:|net::/.test(m.text()))errs.push(nm+' console '+m.text().slice(0,160))});
@@ -39,6 +39,52 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
  await H(()=>document.querySelector('[data-nk="look:real"]').click());await p.waitForTimeout(250);s=await st();ok(/nk-real/.test(s.cls)&&/nk-flip/.test(s.cls)&&/nk-names/.test(s.cls),`${nm}: back to Real neck keeps As you look down at it and note names`);
  ok(await H(()=>document.querySelector('[data-fx-point="2:2"]').classList.contains('selected')),`${nm}: your selected note is still there`);
  ok(!await H(()=>document.documentElement.scrollWidth>innerWidth+1),`${nm}: no sideways scroll`);
+ await ctx.close()}
+// ---- full screen, sound and drone; then an iPhone 14 held sideways and upright ----
+{const ctx=await b.newContext({viewport:{width:1440,height:1000}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push('fs PAGEERR '+e.message));
+ await p.goto('file://'+__dirname+'/current.html');await p.waitForTimeout(1300);const H=(f,a)=>p.evaluate(f,a);await H(()=>window.GuitarLabStudio.navigate('fretExplorer'));await p.waitForTimeout(600);
+ await H(()=>{window.__pl=[];const C=window.GuitarLabCore,o=C.pluck;C.pluck=function(){window.__pl.push([...arguments]);return o.apply(this,arguments)}});
+ // Sound panel: volume, let ring, echo, reverb reach the notes you tap
+ await H(()=>document.querySelector('[data-nk="panel:sound"]').click());await p.waitForTimeout(200);
+ ok(await H(()=>document.querySelectorAll('.nk-sound input[type=range]').length)===5,'Sound: volume, tone, echo, reverb and drone volume sliders');
+ await H(()=>{const set=(k,v)=>{const r=document.querySelector(`[data-nks="${k}"]`);r.value=v;r.dispatchEvent(new Event('input',{bubbles:true}))};set('vol',.5);set('echo',.6);set('verb',.5)});
+ await H(()=>document.querySelector('[data-nk="sus:long"]').click());await p.waitForTimeout(150);
+ await H(()=>document.querySelector('[data-fx-action="clear"]').click());await p.waitForTimeout(150);
+ await H(()=>{window.__pl=[];document.querySelector('[data-fx-point="1:3"]').click()});await p.waitForTimeout(150);
+ const pl=await H(()=>window.__pl.map(a=>({m:a[0],dur:a[2],g:a[3],dest:!!(a[4]&&a[4].connect)})));
+ ok(pl.length===1&&pl[0].m===48&&Math.abs(pl[0].g-.11)<.001&&pl[0].dur>3&&pl[0].dest,`a tapped note plays at half volume, rings long and goes through the echo and reverb (${JSON.stringify(pl[0]||{})})`);
+ // drone on the root, follows the root, stops with Stop all
+ await H(()=>{const s=document.getElementById('fx-root');s.value='9';s.dispatchEvent(new Event('change',{bubbles:true}))});await p.waitForTimeout(250);
+ await H(()=>document.querySelector('[data-nk="drone"]').click());await p.waitForTimeout(300);
+ ok(await H(()=>window.GuitarLabNeckLook.get().drone)===9,'▶ Drone plays on the root (A)');
+ await H(()=>{const s=document.getElementById('fx-root');s.value='2';s.dispatchEvent(new Event('change',{bubbles:true}))});await p.waitForTimeout(300);
+ ok(await H(()=>window.GuitarLabNeckLook.get().drone)===2,'the drone follows when you change the root (D)');
+ await H(()=>document.getElementById('stop-all').click());await p.waitForTimeout(300);ok(await H(()=>window.GuitarLabNeckLook.get().drone)===null,'Stop all stops the drone');
+ // full screen on a desktop
+ await H(()=>document.querySelector('[data-nk="full:1"]').click());await p.waitForTimeout(400);
+ let fs=await H(()=>{const r=document.querySelector('#fretExplorer.nk-fs .fl-neck-column').getBoundingClientRect(),g=window.GuitarLabNeckLook.get();return {r:[r.x,r.y,r.width,r.height].map(Math.round),n:g.n,win:g.win,lock:document.documentElement.classList.contains('nk-fs-on')}});
+ ok(fs.r.join()==='0,0,1440,1000'&&fs.lock&&fs.n>=12,`⤢ Full screen fills the window (${fs.r.join(' ')}, frets open–${fs.n})`);
+ await H(()=>document.querySelector('[data-nk="win:1"]').click());await p.waitForTimeout(200);fs=await H(()=>window.GuitarLabNeckLook.get());ok(fs.win>0,`› moves up the neck (from fret ${fs.win})`);
+ await p.keyboard.press('Escape');await p.waitForTimeout(250);ok(await H(()=>!document.querySelector('#fretExplorer.nk-fs')&&!document.documentElement.classList.contains('nk-fs-on')),'Esc leaves full screen');
+ await p.reload();await p.waitForTimeout(1300);ok(await H(()=>JSON.parse(localStorage.getItem('guitarlab-neck-look-v1')).fx.vol)===.5,'sound settings are remembered');
+ await ctx.close()}
+for(const dev of ['iPhone 14 landscape','iPhone 14']){const ctx=await b.newContext({...devices[dev]});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(dev+' PAGEERR '+e.message));
+ await p.goto('file://'+__dirname+'/current.html');await p.waitForTimeout(1300);const H=(f,a)=>p.evaluate(f,a);await H(()=>window.GuitarLabStudio.navigate('fretExplorer'));await p.waitForTimeout(600);
+ await H(()=>document.querySelector('[data-fx-action="clear"]').click());await p.waitForTimeout(150);
+ await H(()=>document.querySelector('[data-nk="full:1"]').click());await p.waitForTimeout(400);
+ const g=await H(()=>{const col=document.querySelector('#fretExplorer.nk-fs .fl-neck-column'),r=col.getBoundingClientRect(),cells=[...document.querySelectorAll('.fx-cell')].filter(c=>c.offsetParent).map(c=>c.getBoundingClientRect()),bar=document.querySelector('.nk-fsbar');
+  return {r:[r.x,r.y,r.width,r.height].map(Math.round),vw:innerWidth,vh:innerHeight,rot:getComputedStyle(col).transform!=='none',n:window.GuitarLabNeckLook.get().n,cells:cells.length,min:Math.round(Math.min(...cells.map(c=>Math.min(c.width,c.height)))),barFits:bar.scrollWidth<=bar.clientWidth+1,sw:document.documentElement.scrollWidth}});
+ ok(g.r.join()===[0,0,g.vw,g.vh].join()&&g.sw<=g.vw+1,`${dev}: full screen covers the whole screen (${g.vw}×${g.vh}), no sideways scroll`);
+ ok(g.n>=8&&g.cells===(g.n+1)*6&&g.min>=33,`${dev}: open to fret ${g.n} on screen, every fret at least ${g.min} px to tap`);
+ ok(g.barFits,`${dev}: the controls fit in one row`);
+ ok(dev==='iPhone 14'?g.rot:!g.rot,`${dev}: ${dev==='iPhone 14'?'held upright it turns sideways, so it works even with the screen locked':'sideways it sits straight'}`);
+ await H(()=>{window.__n=0;const C=window.GuitarLabCore,o=C.pluck;C.pluck=function(){window.__n++;return o.apply(this,arguments)}});
+ await (await p.$('[data-fx-point="3:4"]')).tap();await p.waitForTimeout(200);
+ const t=await H(()=>({n:window.__n,read:document.querySelector('.nk-read').textContent,sel:document.querySelector('[data-fx-point="3:4"]').classList.contains('selected')}));
+ ok(t.n===1&&t.sel&&/^B3 · string 3, fret 4/.test(t.read),`${dev}: tapping the G string at fret 4 plays B3 and says so (${t.read})`);
+ await H(()=>document.querySelector('[data-nk="panel:root"]').click());await p.waitForTimeout(150);await H(()=>document.querySelector('[data-nk="root:7"]').click());await p.waitForTimeout(250);
+ ok(await H(()=>document.getElementById('fx-root').value)==='7'&&/3 of G/.test(await H(()=>document.querySelector('.nk-read').textContent)),`${dev}: Root: G from full screen (B is the 3 of G)`);
+ await H(()=>document.querySelector('[data-nk="full:0"]').click());await p.waitForTimeout(250);ok(await H(()=>!document.querySelector('#fretExplorer.nk-fs')),`${dev}: ✕ closes full screen`);
  await ctx.close()}
 ok(!errs.length,'no errors'+(errs.length?' · '+errs.slice(0,4).join(' | '):''));
 console.log(fails?'ERRORS: '+fails:'ERRORS: none');await b.close()})();
