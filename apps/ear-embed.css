@@ -1,0 +1,5 @@
+/* Ear studio inside Guitar Lab (13 Dec 2026, the new Ear version): the tool is as tall as its content, so nothing floats at the
+   bottom of the screen; the Assistant switch sits with the tabs at the top, and the space kept for it at the bottom goes. */
+.app { padding-bottom: 32px !important; }
+.top .answer-aid-toggle { position: static !important; right: auto !important; bottom: auto !important; margin-left: auto; min-height: 40px; }
+.top .answer-aid-toggle[data-visible="false"] { display: none; }

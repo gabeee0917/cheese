@@ -684,6 +684,7 @@
     try { sndStop(); } catch (e) { /* none */ }
     try { Sound.hush(); Sound.drone(null); } catch (e) { /* none */ }
     try { stopSpeech(); } catch (e) { /* none */ }
+    try { intervalPause(); } catch (e) { /* the Interval lab, in the newer Ear */ }
   };
   // For automated checks, the same way EarTest opens the Sing test.
   window.EarMelody = {

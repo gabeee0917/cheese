@@ -197,6 +197,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Ear studio</title>
+<meta name="description" content="A focused ear trainer for scale degrees, melodies, chords and interval singing. Practise with optional note previews and microphone pitch feedback.">
 <style>
 :root {
   --canvas: #F2F2F7;
@@ -1044,6 +1045,134 @@ button.cell:active { filter: brightness(0.92); }
 .fb-tab pre.tab { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.35; color: var(--ink); overflow-x: auto; white-space: pre; }
 .fb-tab-list { display: grid; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
 .fb-tab-note { margin: 8px 0 0; font-size: 13px; color: var(--ink-2); line-height: 1.4; }
+
+/* Optional answer audition. The original answer flow stays available with one tap. */
+.app { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+.answer-aid-toggle { position:fixed; z-index:60; right:max(16px, env(safe-area-inset-right)); bottom:calc(14px + env(safe-area-inset-bottom, 0px)); min-height:46px; padding:0 16px; border:1px solid var(--hair); border-radius:24px; background:var(--surface); color:var(--ink-2); box-shadow:0 4px 20px rgba(0,0,0,.12); font-size:14px; font-weight:650; }
+.answer-aid-toggle[aria-pressed="true"] { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+.aid-preview { outline:2px solid var(--accent); outline-offset:1px; }
+/* Ear: focused practice, in the existing visual language. */
+body { font-size:16px; }
+.app { padding-top:max(16px,env(safe-area-inset-top)); padding-bottom:calc(160px + env(safe-area-inset-bottom,0px)); }
+.top { gap:10px; }
+.top .seg { width:100%; display:flex; }
+.top .seg button { flex:1; min-width:0; padding:8px 4px; font-size:13px; }
+button, input, select, summary { -webkit-tap-highlight-color:transparent; }
+button:disabled { opacity:.42; }
+.practice-setup { background:var(--surface); border-radius:14px; margin-bottom:12px; padding:0 14px; }
+.practice-setup > summary { padding:12px 0; font-weight:600; font-size:14px; cursor:pointer; }
+.practice-setup[open] { padding-bottom:14px; }
+.practice-presets { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; margin:4px 0 12px; }
+.preset { text-align:left; min-height:66px; border-radius:11px; background:var(--canvas); padding:10px; border:1.5px solid transparent; }
+.preset b { display:block; font-size:14px; }
+.preset span { display:block; font-size:12px; color:var(--ink-2); margin-top:3px; }
+.preset[aria-pressed="true"] { border-color:var(--accent); background:var(--accent-tint); }
+.field { display:flex; align-items:center; gap:12px; justify-content:space-between; margin:11px 0; font-size:14px; }
+.field select, .field input[type="number"] { max-width:65%; min-width:0; color:var(--ink); background:var(--canvas); border:1px solid var(--hair); border-radius:9px; padding:8px; font:inherit; font-size:16px; min-height:42px; }
+.field input[type="checkbox"] { width:20px; height:20px; accent-color:var(--accent); }
+.field input[type="range"] { max-width:65%; accent-color:var(--accent); }
+.hint-text { font-size:13px; color:var(--ink-2); line-height:1.5; }
+.practice-note { font-size:13px; color:var(--ink-2); padding:8px 2px 0; }
+.practice-links { display:flex; gap:12px; flex-wrap:wrap; margin-top:8px; }
+.practice-links .btn { font-size:14px; min-height:44px; }
+.assist-badge { margin:10px 0; padding:8px 10px; font-size:13px; background:var(--accent-tint); color:var(--accent); border-radius:9px; }
+.fb-tools { display:flex; gap:12px; flex-wrap:wrap; margin-top:12px; }
+.fb-tools .btn { font-size:14px; }
+.feedback .fb-head { flex-wrap:wrap; }
+.lab-tabs { margin-bottom:12px; }
+.lab-mode { margin:12px 0; }
+.lab-key { font-size:19px; }
+.lab-reference { display:flex; flex-wrap:wrap; gap:8px; }
+.lab-reference .btn { font-size:14px; background:var(--accent-tint); color:var(--accent); padding:0 13px; }
+.lab-heading { font-size:14px; color:var(--ink-2); margin:4px 0 10px; font-weight:500; }
+.lab-target { font-family:var(--font-round); font-size:42px; font-weight:700; line-height:1.2; margin:14px 0 8px; letter-spacing:-.035em; }
+.lab-target .arrow { color:var(--ink-3); padding:0 9px; font-size:28px; }
+.lab-instruction { font-size:15px; line-height:1.5; }
+.lab-buttons { display:flex; gap:8px; flex-wrap:wrap; margin:14px 0 0; }
+.lab-buttons .btn { flex:1 1 auto; font-size:14px; }
+.lab-buttons .btn.primary { min-width:145px; }
+.lab-pad { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; margin-top:14px; }
+.lab-pad button { min-height:54px; height:auto; padding:8px 3px; font-size:20px; }
+.lab-pad.intervals button { font-size:15px; }
+.lab-slots { display:flex; justify-content:center; gap:9px; margin:14px 0 0; }
+.lab-slot { min-width:70px; border-radius:12px; background:var(--surface); padding:8px 16px; font-size:22px; font-weight:650; border:1.5px solid transparent; }
+.lab-slot.now { border-color:var(--accent); }
+.lab-options { margin-top:16px; background:var(--surface); border-radius:14px; padding:0 14px 12px; }
+.lab-options > summary { padding:13px 0; cursor:pointer; font-size:15px; font-weight:650; }
+.lab-options:not([open]) { padding-bottom:0; }
+.pool-label { font-size:13px; font-weight:600; color:var(--ink-2); margin:14px 0 7px; }
+.pool-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; }
+.pool-grid button { min-height:42px; border-radius:9px; background:var(--canvas); font-size:17px; border:1px solid transparent; }
+.pool-grid button[aria-pressed="true"] { background:var(--accent-tint); border-color:var(--accent); color:var(--accent); }
+.pool-grid.sizes { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.pool-grid.sizes button { font-size:13px; }
+.pool-shortcuts { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 9px; }
+.pool-shortcuts button { min-height:34px; padding:4px 8px; border-radius:7px; font-size:12px; color:var(--accent); background:var(--accent-tint); }
+.lab-empty { padding:14px; border-radius:12px; background:var(--warn-tint); color:var(--ink); font-size:14px; margin:12px 0; }
+.lab-count { font-size:13px; color:var(--ink-2); margin-top:10px; font-variant-numeric:tabular-nums; }
+.lab-live { margin-top:16px; text-align:center; }
+.lab-meter { height:30px; position:relative; border-radius:9px; background:var(--canvas); overflow:hidden; }
+.lab-meter::before { content:""; position:absolute; left:50%; top:3px; bottom:3px; width:2px; background:var(--good); }
+.lab-meter .zone { position:absolute; background:var(--good-tint); height:100%; }
+.lab-needle { position:absolute; left:50%; top:5px; bottom:5px; width:4px; border-radius:3px; background:var(--warn); opacity:0; }
+.lab-needle.live { opacity:1; }
+.lab-needle.ok { background:var(--good); }
+.lab-read { font-size:14px; min-height:42px; color:var(--ink-2); padding:8px 0 0; }
+.lab-progress { display:flex; gap:7px; margin:8px 0 0; }
+.lab-progress span { flex:1; height:5px; background:var(--hair); border-radius:3px; overflow:hidden; }
+.lab-progress i { display:block; background:var(--accent); height:100%; width:0; }
+.lab-progress .ok i { background:var(--good); width:100%; }
+.lab-progress .miss i { background:var(--bad); width:100%; }
+.lab-chart { width:100%; height:90px; background:var(--canvas); border-radius:10px; margin-top:12px; }
+.lab-chart .target-line { stroke:var(--good); stroke-width:1; stroke-dasharray:4 3; }
+.lab-chart .trace { stroke:var(--accent); stroke-width:2; stroke-linecap:round; fill:none; }
+.lab-result-list { display:grid; gap:7px; margin-top:10px; }
+.lab-result-list p { font-size:14px; }
+.lab-review { margin-top:12px; padding:10px 12px; border-radius:11px; background:var(--canvas); font-size:14px; line-height:1.5; }
+.learning-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.learning-cell { background:var(--surface); padding:14px; border-radius:12px; }
+.learning-cell b { display:block; font-family:var(--font-round); font-size:24px; }
+.learning-cell span { font-size:13px; color:var(--ink-2); }
+.learning-history { display:flex; align-items:end; gap:4px; height:56px; padding:12px 3px 5px; }
+.learning-history span { flex:1; border-radius:4px 4px 0 0; background:var(--accent-tint); min-height:4px; }
+.learning-history span.done { background:var(--accent); }
+.settings-search { width:100%; box-sizing:border-box; font-size:16px; border:1px solid var(--hair); background:var(--surface); color:var(--ink); padding:12px; border-radius:12px; margin:0 0 12px; }
+#view-settings details.settings-section { margin-top:10px; background:var(--surface); border-radius:12px; padding:0 12px; }
+#view-settings details.settings-section > summary { cursor:pointer; padding:13px 0; font-size:15px; font-weight:600; }
+#view-settings details.settings-section > .group { margin:0; padding-bottom:13px; }
+#view-settings details.settings-section > .group > .group-title { display:none; }
+#view-settings details.settings-section > .group .list { background:var(--canvas); }
+.settings-search-note { font-size:13px; color:var(--ink-2); margin-bottom:10px; }
+.backup-note { margin-top:8px; font-size:13px; color:var(--ink-2); }
+@media (min-width:700px) { .answer-aid-toggle { right:max(16px,calc((100vw - 520px) / 2 + 16px)); } }
+@media (max-width:360px) { .top .seg button { padding:8px 2px; font-size:11.5px; } .lab-target { font-size:36px; } .field { gap:8px; } }
+
+.practice-links a.btn { display:inline-flex; align-items:center; text-decoration:none; }
+/* Keep every navigation label readable on small phones. Swipe the tab row. */
+.top .seg { overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; }
+.top .seg::-webkit-scrollbar { display:none; }
+.top .seg button { flex:0 0 auto; min-width:max-content; padding:9px 11px; font-size:13px; }
+.lab-reference .btn { white-space:nowrap; }
+@media (max-width:360px) { .top .seg button { font-size:13px; padding:9px 10px; } }
+
+/* The assistant control fades between views and when hidden in Settings. */
+.answer-aid-toggle { opacity:1; visibility:visible; transition:opacity .18s ease, visibility .18s ease, background-color .18s ease; }
+.answer-aid-toggle[data-visible="false"] { opacity:0; visibility:hidden; pointer-events:none; }
+.aid-preview { outline:0; animation:aid-audition .45s ease-out; }
+@keyframes aid-audition { from { box-shadow:inset 0 0 0 2px var(--accent); } to { box-shadow:inset 0 0 0 2px transparent; } }
+
+/* An inline instrument reference; no floating control or answer-note hints. */
+.guitar-root { margin:-5px 0 12px; padding:10px 12px; background:var(--surface); border-radius:12px; animation:root-reference-in .18s ease-out; }
+.guitar-root-head { display:flex; align-items:baseline; justify-content:space-between; gap:6px 12px; flex-wrap:wrap; margin:0 0 3px; font-size:14px; }
+.guitar-root-head strong { font-weight:650; }
+.guitar-root-head span { font-size:12px; color:var(--ink-2); }
+.guitar-root-spot { font-size:14px; font-weight:550; line-height:1.5; }
+.guitar-root-also, .guitar-root-match, .guitar-root-octave { margin-top:3px; font-size:12px; color:var(--ink-2); line-height:1.45; overflow-wrap:anywhere; }
+.guitar-root-octave { color:var(--warn); }
+@keyframes root-reference-in { from { opacity:0; } to { opacity:1; } }
+
+.train-drone { align-self:center; flex:none; animation:root-reference-in .18s ease-out; transition:background-color .18s ease, color .18s ease; }
+
 </style>
 <style data-gl="theme">
 /* Guitar Lab theme for the embedded tools. Loaded after each tool's own styles.
@@ -1159,6 +1288,12 @@ select, input, textarea { accent-color: var(--accent); }
   .sing-modes button { font-size: 12.5px; padding: 7px 3px; }
   .mc-move small { font-size: 9.5px; }
 }
+
+/* Ear studio inside Guitar Lab (13 Dec 2026, the new Ear version): the tool is as tall as its content, so nothing floats at the
+   bottom of the screen; the Assistant switch sits with the tabs at the top, and the space kept for it at the bottom goes. */
+.app { padding-bottom: 32px !important; }
+.top .answer-aid-toggle { position: static !important; right: auto !important; bottom: auto !important; margin-left: auto; min-height: 40px; }
+.top .answer-aid-toggle[data-visible="false"] { display: none; }
 
 </style>
 </head>
@@ -4626,7 +4761,7 @@ const Drills = (() => {
     { id: 'dyad', name: 'Interval', blurb: 'Notes sounded together. Name them from the bottom up.', def: true },
     { id: 'harmony', name: 'Harmonised line', blurb: 'A phrase in two voices. Name the top line.', def: true },
     { id: 'motion', name: 'Motion', blurb: 'Two or three chords. Name the move, not the chords.', def: true },
-    { id: 'sing', name: 'Sing', blurb: 'A degree to sing. The mic grades your pitch in cents — on your GitHub Pages copy, not inside the Claude app.', def: false },
+    { id: 'sing', name: 'Sing', blurb: 'A degree to sing. The mic grades your pitch in cents — in your online trainer, not inside the Claude app.', def: false },
   ];
   const DRILL = Object.fromEntries(DRILLS.map(d => [d.id, d]));
 
@@ -5230,6 +5365,43 @@ const Drills = (() => {
     return degs.map(x => allowed.reduce((best, a) => (Math.abs(a - x) < Math.abs(best - x) ? a : best), allowed[0]));
   }
 
+  /* Four-note motifs in scale steps. Move each shape through the key and
+     mirror it so practice includes answering turns, repeated notes and
+     starts beyond the tonic triad. The occasional fourth turns back by
+     step; nothing in this extra pool jumps farther than a perfect fourth
+     or spans more than a fifth. The original step/third walk stays below. */
+  const FOUR_NOTE_MOTIFS = [
+    [0, 0, 1, 2], [0, 1, 1, 2], [0, 1, 2, 2],
+    [0, 0, 2, 1], [0, 2, 2, 1], [0, 2, 1, 1],
+    [0, 1, 0, 0], [0, 2, 0, 0], [0, 0, 2, 0],
+    [0, 1, 0, 1], [0, 2, 0, 2],
+    [0, 1, -1, 0], [0, 1, 0, -1], [0, 2, 1, 0],
+    [0, 2, 1, 3], [0, 1, 3, 2],
+    [0, 3, 2, 1], [0, 1, -2, -1], [0, 3, 2, 0], [0, 2, -1, 0],
+  ];
+  const fourNoteBags = new Map();
+  function fourNoteBag(key, allowed) {
+    const pool = allowed && allowed.length ? allowed : ALL;
+    const id = key.mode + ':' + pool.join(',');
+    if (!fourNoteBags.has(id)) {
+      const steps = T.MODES[key.mode].steps, seen = new Set(), phrases = [];
+      for (const motif of FOUR_NOTE_MOTIFS) for (const direction of [1, -1]) {
+        for (const start of ALL) {
+          const line = motif.map(n => start + direction * n);
+          if (!line.every(n => pool.includes(n))) continue;
+          const pitches = line.map(n => steps[n]);
+          if (Math.max(...pitches) - Math.min(...pitches) > 7) continue;
+          if (pitches.some((n, i) => i && Math.abs(n - pitches[i - 1]) > 5)) continue;
+          const signature = line.join(',');
+          if (!seen.has(signature)) { seen.add(signature); phrases.push(line); }
+        }
+      }
+      // Filtering whole phrases preserves their shape on the level path.
+      fourNoteBags.set(id, phrases.length ? new Bag(phrases) : null);
+    }
+    return fourNoteBags.get(id);
+  }
+
   /* ---- the drills ---- */
   const gens = {
     degree(key, ctx) {
@@ -5350,20 +5522,28 @@ const Drills = (() => {
        will ever do. */
     melody(key, ctx) {
       const len = lenOf(ctx, 'melody');
-      const strong = [0, 2, 4];
-      let d = pick(strong);
-      const degs = [d];
-      while (degs.length < len) {
-        const step = Math.random() < 0.68
-          ? (Math.random() < 0.5 ? 1 : -1)
-          : (Math.random() < 0.5 ? 2 : -2);
-        let n = d + step;
-        if (n < 0 || n > 6) n = d - step;
-        if (n < 0 || n > 6) n = pick(strong);
-        d = n;
-        degs.push(d);
+      const allowed = ctx && ctx.notePool ? ctx.notePool(ALL) : ALL;
+      // Keep the familiar walk on 40% of four-note questions. Other lengths
+      // keep their existing generator, register and even playback pulse.
+      const bag = len === 4 && Math.random() < 0.6 ? fourNoteBag(key, allowed) : null;
+      let degs;
+      if (bag) degs = bag.next().slice();
+      else {
+        const strong = [0, 2, 4];
+        let d = pick(strong);
+        degs = [d];
+        while (degs.length < len) {
+          const step = Math.random() < 0.68
+            ? (Math.random() < 0.5 ? 1 : -1)
+            : (Math.random() < 0.5 ? 2 : -2);
+          let n = d + step;
+          if (n < 0 || n > 6) n = d - step;
+          if (n < 0 || n > 6) n = pick(strong);
+          d = n;
+          degs.push(d);
+        }
+        degs = snapTo(degs, allowed);
       }
-      if (ctx && ctx.notePool) degs.splice(0, degs.length, ...snapTo(degs, ctx.notePool(ALL)));
       const sc = T.scale(key);
       return {
         kind: 'melody', key, degreeMode: key.mode, slots: degs.length,
@@ -7168,6 +7348,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
 
   /* ---------- Even coverage across the keys ---------- */
   function allKeyIds() {
+    if (growth.studyKey !== 'all') return [growth.studyKey];
     const modes = S.settings.mode === 'both' ? ['major', 'minor'] : [S.settings.mode];
     return modes.flatMap(m => Array.from({ length: 12 }, (_, i) => m + ':' + i));
   }
@@ -7186,7 +7367,9 @@ if (typeof module !== 'undefined') module.exports = { Voice };
      another pool also skews whatever it does return. */
   function drawDeg(ok) {
     if (S.pinDeg != null) return S.pinDeg;          // tests only
-    const pool = levelPool(ok && ok.length ? ok : [1, 2, 3, 4, 5, 6]);
+    const focused = growth.focus.length && ['degree','note'].includes(S.making);
+    let pool = levelPool(ok && ok.length ? ok : focused ? [0,1,2,3,4,5,6] : [1,2,3,4,5,6]);
+    if (focused) { const selected = pool.filter(n => growth.focus.includes(n)); if (selected.length) pool = selected; }
     const m = mixPick(pool);
     if (m != null) return m;
     const id = pool.join(',');
@@ -7246,7 +7429,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     // either way at random, and she has already said which.
     const key = pre ? pre.run.key : T.makeKey(mode, +slot);
     S.run = { key, id, i: 0, len: S.settings.runLength, checks: 0 };
-    S.droneArmed = false;
+    S.droneArmed = !!S.settings.drone && S.droneArmed;
     syncDrone();
     renderKeyBar(true);
     advance(pre);
@@ -7304,7 +7487,8 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     const ch = D.chordMidi(key, 0, 'triad');
     const n = D.noteMidi(key, 0);
     $('#keyChordSub').textContent = ch ? ch.chord.name : '—';
-    $('#keyNoteSub').textContent = T.name(key.tonic) + (Math.floor(n / 12) - 1);
+    $('#keyNoteSub').textContent = rootPitchLabel(T.name(key.tonic),n);
+    renderGuitarRoot($('#keybar'),'train',n,T.name(key.tonic),'Note');
     $('#keyChordBtn').disabled = !ch;
   }
 
@@ -7317,6 +7501,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     if (micSes) stopListening();
     const raw = opt && opt.raw;
     if (S.view === 'train' && S.q && !raw) {
+      if (spec.gap && growth.speed !== 1) spec = Object.assign({}, spec, {gap: spec.gap / growth.speed});
       spec = instSpec(spec, curInst());
       opt = Object.assign(feelOpt(), opt || {});
       armDrone();
@@ -7379,6 +7564,8 @@ if (typeof module !== 'undefined') module.exports = { Voice };
      tapped, never because it happened to arrive. */
   function renderQuestion() {
     const q = S.q;
+    clearAnswerAid();
+    $('#playBtn').textContent = '► Play';
     $('#qDrill').textContent = D.DRILL[q.drill].name
       + (q.inst && (q.inst !== 'guitar' || instsOn().length > 1) ? ' · ' + INST_LABEL[q.inst] : '');
     $('#qPrompt').textContent = q.prompt;
@@ -7547,7 +7734,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
   function updateActions() {
     const u = $('#undoBtn'), c = $('#checkBtn');
     if (u) u.disabled = !S.entry.length && !S.pending;
-    if (c) c.disabled = S.entry.length < S.q.slots;
+    if (c) c.disabled = assistantPreviewOnly() || S.entry.length < S.q.slots;
   }
   function nudge() {
     const s = $('#slots');
@@ -7555,6 +7742,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
   }
 
   function onPad(e) {
+    if (assistantPreviewOnly()) return;
     const b = e.target.closest('button');
     if (!b || S.answered) return;
     const q = S.q;
@@ -7578,7 +7766,8 @@ if (typeof module !== 'undefined') module.exports = { Voice };
       S.entry.push(b.dataset.deg);
       if (S.entry.length === q.slots) {
         renderSlots();
-        return submit(S.entry.slice());
+        updateActions();
+        return;
       }
     }
     renderSlots();
@@ -7595,6 +7784,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
   /* ---------- Answering ---------- */
   // `over` lets a sung answer carry its own verdict (it is graded in cents).
   function submit(tokens, revealed = false, over = null) {
+    if (assistantPreviewOnly() && !revealed) return;
     if (S.answered) return;
     stopListening();
     S.answered = true;
@@ -7602,10 +7792,10 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     const ok = over && 'ok' in over ? !revealed && over.ok : !revealed && D.check(q, tokens);
     const enh = !ok && !revealed && !over && D.enharmonic(q, tokens);
     const r = { ok, enh, revealed, tokens, dt, sung: over && over.sung };
-    record(ok, dt, revealed);
-    noteMix(q, r);
-    noteDay(q, r);
-    S.levelUp = noteLevel(q, r);
+    learningTrain(q, r);
+    if (!r.assisted) { record(ok, dt, revealed); noteMix(q, r); S.levelUp = noteLevel(q, r); }
+    else { S.levelUp = null; scheduleSave(); }
+    if (!r.assisted) noteDay(q, r);
     dailyAnswered(r);
     renderFeedback(r);
     renderRun();
@@ -7740,6 +7930,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     }
     if (q.kind === 'sing') singFeedback(q, r, rows);
     fb.append(rows);
+    addLearningFeedback(q, r, fb);
     if (S.levelUp) {
       fb.append(el('p', 'fb-level', `Level ${S.levelUp} — ${LEVEL_TEXT[S.levelUp]} from now on.`));
       S.levelUp = null;
@@ -7923,6 +8114,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
   function renderStats() {
     const v = $('#view-stats');
     v.innerHTML = '';
+    renderLearningStats(v);
     const ss = S.session;
     const g1 = group('This visit');
     const sum = el('div', 'summary');
@@ -8346,7 +8538,8 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     if (!q) return;
     const key = stKey(st.pc);
     $('#stRootName').textContent = `${T.name(key.tonic)}`;
-    $('#stRootSub').textContent = `${T.name(key.tonic)}${Math.floor(st.rootMidi / 12) - 1}`;
+    $('#stRootSub').textContent = rootPitchLabel(T.name(key.tonic),st.rootMidi);
+    renderGuitarRoot($('#stRootBar'),'sing',st.rootMidi,T.name(key.tonic),'Root');
     $('#stDrone').setAttribute('aria-pressed', String(!!st.o.drone));
     $('#stDroneSub').textContent = st.o.drone ? 'on' : 'off';
     const pick = $('#stRootPick');
@@ -8801,7 +8994,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     box.append(tally);
     const reset = button('btn text', 'Reset these', () => { st.tally = {}; stSave(); stRenderOpts(); });
     box.append(reset);
-    box.append(el('p', 'st-note', 'The mic works in your GitHub Pages copy (the Claude app blocks it); use headphones if the drone is on, so it hears only you. Without the mic: sing, then Check without mic plays the answer and you mark yourself.'));
+    box.append(el('p', 'st-note', 'The mic works in the online trainer (the Claude app blocks it); use headphones if the drone is on, so it hears only you. Without the mic: sing, then Check without mic plays the answer and you mark yourself.'));
   }
 
   function buildSingTest() {
@@ -9514,6 +9707,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     try { sndStop(); } catch (e) { /* none */ }
     try { Sound.hush(); Sound.drone(null); } catch (e) { /* none */ }
     try { stopSpeech(); } catch (e) { /* none */ }
+    try { intervalPause(); } catch (e) { /* the Interval lab, in the newer Ear */ }
   };
   // For automated checks, the same way EarTest opens the Sing test.
   window.EarMelody = {
@@ -9532,6 +9726,8 @@ if (typeof module !== 'undefined') module.exports = { Voice };
   /* ---------- Views ---------- */
   function showView(v) {
     S.view = v;
+    intervalPause();
+    clearAnswerAid();
     stopListening();
     if (v !== 'sounds') sndStop();
     ['train', 'warm', 'pitch', 'sing', 'sounds', 'stats', 'settings'].forEach(x => {
@@ -9541,13 +9737,14 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     if (v === 'warm' && S.warm.phase === 'home') renderWarmHome();
     if (v === 'pitch') { if (S.pitch.phase === 'home') renderPitchHome(); }
     if (v !== 'pitch') stopPitchClock();
-    if (v === 'sing') singViewShow();
+    if (v === 'sing') { if (growth.pane === 'degree') singViewShow(); else renderInterval(); }
     if (v === 'stats') renderStats();
     if (v === 'settings') { refreshSettings(); refreshCheckerNote(); refreshVoiceUI(); }
     stopSpeech();
     if (v === 'train' && S.stale) { S.stale = false; startRun(); }
     syncDrone();
-    if (v === 'train') renderDaily();
+    if (v === 'train') { renderDaily(); refreshPracticePanel(); }
+    syncAnswerAid();
   }
 
   /* ---------- Sounds: a glossary to tap through ----------
@@ -11287,6 +11484,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
 
   // `given` is null when the clock ran out rather than an answer being given.
   function answerPitch(given) {
+    if (assistantPreviewOnly() && given != null) return;
     const p = S.pitch;
     if (!p.q || p.answered) return;
     p.answered = true;
@@ -11408,6 +11606,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
 
   /* ---- the Train drills ---- */
   function heardInTrain(alts) {
+    if (assistantPreviewOnly()) return 'Switch Assistant off to answer.';
     const q = S.q;
     if (!q || S.answered) return null;
     if (q.kind === 'chord') {
@@ -11545,6 +11744,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
   }
 
   function renderWarm() {
+    if(S.warm.key)renderGuitarRoot($('#warmKeyName').closest('.keybar'),'warm',D.noteMidi(S.warm.key,0),T.name(S.warm.key.tonic),'Scale');
     renderWarmBody();
     warmVoice();
   }
@@ -11686,6 +11886,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
   /* Nothing is graded. The degree is named, the tap is remembered only so the
      card can say what was tapped, and no counter anywhere moves. */
   function warmShow(given) {
+    if (assistantPreviewOnly()) return;
     S.warm.given = given;
     S.warm.shown = true;
     renderWarm();
@@ -11763,12 +11964,13 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     syncDrone();
   }
   function syncDrone() {
+    refreshTrainDrone();
     const P = S.snd;
     let want = null;
     if (S.view === 'train' && S.settings.drone && S.droneArmed && S.run) want = droneNotes(S.run.key);
     else if (S.view === 'warm' && S.settings.drone && S.warmDroneArmed && S.warm.phase === 'run' && S.warm.key) want = droneNotes(S.warm.key);
     else if (S.view === 'sounds' && P && P.pane === 'pad' && P.drone && P.padKey) want = droneNotes(P.padKey);
-    else if (S.view === 'sing' && S.st && S.st.o.drone && singMode() !== 'melody') want = [S.st.rootMidi, S.st.rootMidi + 12];
+    else if (S.view === 'sing' && growth.pane === 'degree' && S.st && S.st.o.drone && singMode() !== 'melody') want = [S.st.rootMidi, S.st.rootMidi + 12];
     Sound.drone(want, S.settings.droneLevel);
   }
 
@@ -12348,9 +12550,9 @@ if (typeof module !== 'undefined') module.exports = { Voice };
   }
   const MIC_FAIL = {
     denied: 'The microphone is blocked for this page. Allow it in the browser’s site settings, then try again.',
-    unsupported: 'No microphone here. The Claude app blocks it — open Guitar Lab from your GitHub Pages site for this.',
+    unsupported: 'Microphone access is unavailable here. Open the online trainer in Safari or Chrome over HTTPS.',
     nomic: 'No microphone was found on this device.',
-    failed: 'The microphone could not be opened. Try again, or open Guitar Lab from your GitHub Pages site.',
+    failed: 'The microphone could not be opened. Check browser permission or use the option without a mic.',
   };
   let micSes = null;               // whichever of the two is listening
   function stopListening() {
@@ -12405,6 +12607,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     if (r && midi != null) r.textContent = `${octName(S.q.key, midi)} · ${Math.abs(Math.round(cents))}¢ ${cents >= 0 ? 'sharp' : 'flat'} of the ${S.q.answer[0]}`;
   }
   function singStart() {
+    if (assistantPreviewOnly()) return;
     if (micSes || S.answered || !S.q || S.q.kind !== 'sing') return;
     stopSpeech();
     Sound.hush();
@@ -12458,6 +12661,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
   }
   function gtrSay(t) { const n = $('#micNote'); if (n) { n.textContent = t || ''; n.hidden = !t; } }
   function gtrStart() {
+    if (assistantPreviewOnly()) return;
     const q = S.q;
     if (!q || S.answered || micSes) return;
     stopSpeech();
@@ -12506,7 +12710,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     l.append(switchRow('Answer on my guitar', 'A 🎸 button on Degree, Note, Melody, Interval and Harmonised-line questions: play your answer a note at a time and the mic reads it',
       () => !!S.settings.guitarAnswer, val => { S.settings.guitarAnswer = val; touched(); if (S.q && !S.answered) renderActions(); }));
     g.append(l);
-    g.append(el('p', 'group-note', 'Turn the Sing drill on in Drills above. Both use the microphone, which the Claude app blocks — they work in your GitHub Pages copy. Headphones help: the mic should hear you, not the app.'));
+    g.append(el('p', 'group-note', 'Turn the Sing drill on in Drills above. Both use the microphone, which the Claude app blocks — they work in the online trainer. Headphones help: the mic should hear you, not the app.'));
     v.append(g);
   }
   /* ================= Soundboard: sound, drone, chords, Echo, saved melodies =================
@@ -13096,7 +13300,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     const how = el('ol', 'ps-how');
     ['Let the drone ring. Sing the 1 with it until the two sound like one note.',
       'Sing the target and hold it. When it is in tune the wobble against the drone settles; out of tune, it beats.',
-      'Then check: ► Hear it, Hands-free, or the mic (in your GitHub Pages copy, with headphones).',
+      'Then check: ► Hear it, Hands-free, or the mic (in the online trainer, with headphones).',
       'Build up: 1 3 5 first, then the key, then the notes outside it. Then go to 2, 3 and 4 notes at a time.',
     ].forEach(t => how.append(el('li', null, t)));
     opts.append(how);
@@ -13284,7 +13488,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     const n = $('#padSavedNote');
     if (n) n.textContent = how === 'zip' ? `${name} is inside the .zip — unzip it, then drag it into your DAW.`
       : how === 'mid' ? `${name} downloaded. Drag it into your DAW.`
-      : how === 'declined' ? 'Not downloaded.' : 'The download did not go through here. Open Guitar Lab from your GitHub Pages site to export.';
+      : how === 'declined' ? 'Not downloaded.' : 'The download did not go through here. Open Ear from the online trainer to export.';
   }
 
   /* ---------- the board's tools ---------- */
@@ -13551,17 +13755,17 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     inst.id = 'appInstall';
     inst.hidden = true;
     g.append(inst);
-    g.append(el('p', 'group-note', 'To put Ear on your home screen: on iPhone, open it in Safari → Share → Add to Home Screen; on Android, Chrome’s menu → Install app. For offline use, upload ear-sw.js, ear.webmanifest and the three icons next to ear.html on your site.'));
+    g.append(el('p', 'group-note', 'To put Ear on your home screen: on iPhone, open it in Safari → Share → Add to Home Screen; on Android, Chrome’s menu → Install app. Your progress saves in this browser. Download a backup before changing devices or clearing browser data. Offline access becomes available after the first online visit.'));
     v.append(g);
     refreshAppUI();
   }
   function refreshAppUI() {
     const st = $('#appState');
     if (st) {
-      st.textContent = !ON_WEB ? 'This applies to your GitHub Pages copy. Inside the Claude app there is nothing to install.'
+      st.textContent = !ON_WEB ? 'This applies to the online trainer. Inside the Claude app there is nothing to install.'
         : !S.settings.offline ? 'Off: Ear needs a connection to open.'
         : app.sw === 'on' ? 'On: Ear will open even with no connection.'
-        : app.sw === 'missing' ? 'Could not find ear-sw.js next to ear.html on your site — upload it to work offline.'
+        : app.sw === 'missing' ? 'Offline setup could not complete. Stay online or retry after refreshing.'
         : app.sw === 'unsupported' ? 'This browser cannot keep an offline copy.'
         : 'Setting up…';
     }
@@ -13582,10 +13786,587 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     tick();
   }
 
+
+  /* A root is a reference pitch, not an answer: show its actual sounding octave. */
+  function rootPitchLabel(name,midi) {
+    const n=T.parse(name), natural=[0,2,4,5,7,9,11][n.l];
+    return name+(Math.floor((midi-natural-n.a)/12)-1);
+  }
+  function guitarRootPlacement(midi) {
+    if(!Number.isInteger(midi)||midi<0||midi>127)return null;
+    for(const shift of [0,12,-12,24,-24]){
+      const spots=V.OPEN.map((open,s)=>({s,f:midi+shift-open}))
+        .filter(p=>p.f>=0&&p.f<=24).sort((a,b)=>a.f-b.f);
+      if(spots.length)return {referenceMidi:midi,guitarMidi:midi+shift,shift,spots};
+    }
+    return null;
+  }
+  function guitarRootSpot(spot) {
+    const numbers=['6th','5th','4th','3rd','2nd','1st'];
+    return numbers[spot.s]+' string ('+STRING_WORD[spot.s]+') · '
+      +(spot.f===0?'open (fret 0)':'fret '+spot.f);
+  }
+  function renderGuitarRoot(anchor,id,midi,name,reference) {
+    if(!anchor)return;
+    let box=$('#guitarRoot-'+id);
+    if(!Number.isInteger(midi)) {if(box)box.hidden=true;return;}
+    const placement=guitarRootPlacement(midi);
+    if(!placement) {if(box)box.hidden=true;return;}
+    const signature=name+':'+midi+':'+reference;
+    if(box&&box.dataset.signature===signature&&!box.hidden)return;
+    if(!box){
+      box=el('aside','guitar-root');box.id='guitarRoot-'+id;
+      box.setAttribute('aria-live','polite');box.setAttribute('aria-atomic','true');
+      anchor.insertAdjacentElement('afterend',box);
+    }
+    box.hidden=false;box.dataset.signature=signature;
+    box.dataset.rootMidi=String(midi);box.dataset.guitarMidi=String(placement.guitarMidi);
+    const primary=placement.spots[0];
+    box.dataset.string=String(6-primary.s);box.dataset.fret=String(primary.f);
+    box.replaceChildren();
+    const heading=el('p','guitar-root-head');
+    heading.append(el('strong','', 'Root '+rootPitchLabel(name,midi)),el('span','','Standard tuning'));
+    box.append(heading,el('p','guitar-root-spot',(placement.shift?'Play '+rootPitchLabel(name,placement.guitarMidi)+': ':'')+guitarRootSpot(primary)));
+    const nearby=placement.spots.slice(1).filter(p=>p.f<=12).slice(0,2);
+    if(nearby.length)box.append(el('p','guitar-root-also','Also: '+nearby.map(guitarRootSpot).join(' · ')));
+    if(placement.shift){
+      const octaves=Math.abs(placement.shift)/12;
+      box.append(el('p','guitar-root-octave',
+        'That reference is outside the standard guitar range. Play '+rootPitchLabel(name,placement.guitarMidi)
+        +' here: '+octaves+' octave'+(octaves===1?'':'s')+' '+(placement.shift>0?'higher':'lower')+'.'));
+    }else box.append(el('p','guitar-root-match','Same sounding octave as '+reference+'.'));
+  }
+
+  /* Focused practice and the interval lab. All pitch analysis stays on the device. */
+  const GROWTH_STORE = 'ear.practice.v2';
+  const IV_LABELS = ['1','♭2','2','♭3','3','4','♯4','5','♭6','6','♭7','7'];
+  const IV_SHORT = ['Unison','m2','M2','m3','M3','P4','Tritone','P5','m6','M6','m7','M7','Octave'];
+  const IV_NAMES = ['unison','minor 2nd','major 2nd','minor 3rd','major 3rd','perfect 4th','tritone','perfect 5th','minor 6th','major 6th','minor 7th','major 7th','octave'];
+  const freshGrowth = () => ({ preset:'custom', studyKey:'all', focus:[], speed:1, pane:'degree', assistantVisible:true, trainDroneVisible:true, history:[],
+    lab:{ mode:'listen', answer:'target', from:[0,2,4,5,7,9,11], to:[0,2,4,5,7,9,11], sizes:[1,2,3,4,5,6,7,8,9,10,11,12], direction:'both', key:'0', register:53, gap:.85, tolerance:35, hold:500, guide:true, weak:false, instrument:'guitar', session:10 } });
+  function cleanGrowth(raw) {
+    const out = freshGrowth(), x = raw && typeof raw === 'object' ? raw : {};
+    const arr = (a,max) => Array.isArray(a) ? [...new Set(a.filter(n=>Number.isInteger(n)&&n>=0&&n<=max))].sort((a,b)=>a-b) : null;
+    if (['custom','foundations','melody','chords','mixed'].includes(x.preset)) out.preset=x.preset;
+    if (x.studyKey === 'all' || /^(major|minor):([0-9]|1[01])$/.test(x.studyKey)) out.studyKey=x.studyKey;
+    out.focus = arr(x.focus,6) || [];
+    if ([.7,.85,1,1.2].includes(x.speed)) out.speed=x.speed;
+    if (['degree','interval'].includes(x.pane)) out.pane=x.pane;
+    if (typeof x.assistantVisible==='boolean') out.assistantVisible=x.assistantVisible;
+    if (typeof x.trainDroneVisible==='boolean') out.trainDroneVisible=x.trainDroneVisible;
+    const a=x.lab||{}, b=out.lab;
+    for(const k of ['from','to','sizes']) {const v=arr(a[k],k==='sizes'?12:11);if(v)b[k]=v;}
+    if(['listen','sing'].includes(a.mode))b.mode=a.mode;
+    if(['target','pair','interval'].includes(a.answer))b.answer=a.answer;
+    if(['up','down','both'].includes(a.direction))b.direction=a.direction;
+    if(a.key==='all'||/^(?:[0-9]|1[01])$/.test(String(a.key)))b.key=String(a.key);
+    if([45,53,59].includes(a.register))b.register=a.register;
+    if([.55,.85,1.2,1.6].includes(a.gap))b.gap=a.gap;
+    if([20,35,50].includes(a.tolerance))b.tolerance=a.tolerance;
+    if([350,500,750].includes(a.hold))b.hold=a.hold;
+    if([5,10,20,0].includes(a.session))b.session=a.session;
+    if(['guitar','piano','electric','bass'].includes(a.instrument))b.instrument=a.instrument;
+    for(const k of ['guide','weak'])if(typeof a[k]==='boolean')b[k]=a[k];
+    if(Array.isArray(x.history))out.history=x.history.filter(r=>r&&Number.isFinite(r.at)&&['train','interval'].includes(r.kind)&&['independent','assisted','self','skip'].includes(r.source)&&typeof r.ok==='boolean').slice(-1000).map(r=>({id:String(r.id||'').slice(0,100),at:r.at,kind:r.kind,task:String(r.task||'').slice(0,80),source:r.source,ok:r.ok,ms:Math.max(0,Math.min(3600000,Number(r.ms)||0)),pair:String(r.pair||'').slice(0,60),label:String(r.label||'').slice(0,80)}));
+    return out;
+  }
+  function readGrowth() {try{return cleanGrowth(JSON.parse(localStorage.getItem(GROWTH_STORE)||'null'));}catch(e){return freshGrowth();}}
+  const growth=readGrowth();
+  const intervalState={q:null,bag:null,bagSig:'',keyBag:new D.Bag(Array.from({length:12},(_,i)=>i)),session:[],take:null,micToken:0,busy:false,notice:'',seq:0};
+  let saveNotice=false;
+  function saveGrowth() {try{localStorage.setItem(GROWTH_STORE,JSON.stringify(growth));saveNotice=false;}catch(e){saveNotice=true;}}
+  function logLearning(row) {
+    growth.history.push(Object.assign({id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),at:Date.now(),pair:'',label:'',ms:0},row));
+    if(growth.history.length>1000)growth.history.splice(0,growth.history.length-1000);
+    saveGrowth();
+  }
+  function learningTrain(q,r) {
+    r.assisted=!!(q.aidUsed||q.practiceRetry);
+    logLearning({kind:'train',task:q.drill,ok:!!r.ok,source:r.revealed?'skip':r.assisted?'assisted':'independent',ms:r.dt,label:D.DRILL[q.drill]?.name||q.drill});
+  }
+  function growthPresets() {return [
+    ['foundations','Find home','Tonic triad degrees'],['melody','Follow a melody','Three notes to remember'],
+    ['chords','Hear the chords','Chords, moves and progressions'],['mixed','Mixed practice','Your full ear workout']
+  ];}
+  function applyPracticePreset(id) {
+    growth.preset=id;growth.focus=[];
+    let ids=[];
+    if(id==='foundations'){ids=['degree'];growth.focus=[0,2,4];S.settings.mode='major';S.settings.runLength=8;S.settings.levels='off';S.settings.mixOctave=false;S.settings.resolve='miss';}
+    if(id==='melody'){ids=['melody'];S.settings.lens.melody=3;S.settings.levels='off';S.settings.runLength=6;}
+    if(id==='chords'){ids=['chord','motion','progression'];S.settings.lens.progression=3;S.settings.levels='off';S.settings.runLength=6;S.settings.resolve='miss';}
+    if(id==='mixed'){ids=D.DRILLS.filter(d=>d.def!==false).map(d=>d.id);S.settings.levels='off';}
+    S.settings.drills=Object.fromEntries(DRILL_IDS.map(d=>[d,ids.includes(d)]));
+    if(growth.studyKey!=='all')S.settings.mode=growth.studyKey.split(':')[0];
+    S.pending=null;S.entry=[];S.stale=false;S.upcoming=null;touched();saveGrowth();buildBags();refreshSettings();startRun();refreshPracticePanel();
+  }
+  function field(label,options,value,onChange,id) {
+    const l=el('label','field');l.append(el('span','',label));
+    const pick=el('select');if(id)pick.id=id;
+    options.forEach(([v,n])=>{const op=el('option','',n);op.value=String(v);pick.append(op);});pick.value=String(value);
+    pick.addEventListener('change',()=>onChange(pick.value));l.append(pick);return l;
+  }
+  function checkbox(label,value,change,id) {const l=el('label','field');l.append(el('span','',label));const c=el('input');c.type='checkbox';c.checked=value;if(id)c.id=id;c.addEventListener('change',()=>change(c.checked));l.append(c);return l;}
+  function refreshPracticePanel() {
+    const wrap=$('#practiceSetup');if(!wrap)return;
+    const summary=wrap.querySelector('summary');
+    const name=growthPresets().find(p=>p[0]===growth.preset)?.[1]||'Your settings';
+    summary.textContent='Practice · '+name+(growth.studyKey==='all'?'': ' · '+T.slotLabel(...[growth.studyKey.split(':')[0],+growth.studyKey.split(':')[1]]));
+    wrap.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.preset===growth.preset)));
+    const kp=$('#practiceKey');if(kp)kp.value=growth.studyKey;
+    const speed=$('#practiceSpeed');if(speed)speed.value=String(growth.speed);
+    const note=$('#practiceStatus');if(note)note.textContent=growth.focus.length?'A small note pool. Add more degrees when you can hear these without previewing.':'Listen, commit to an answer, then compare. Short, attentive sessions are enough to make this useful.';
+  }
+  function refreshTrainDrone() {
+    const b=$('#trainDrone');if(!b)return;
+    b.setAttribute('aria-pressed',String(!!S.settings.drone));
+    const hidden=growth.trainDroneVisible===false;
+    if(b.hidden!==hidden)b.hidden=hidden;
+  }
+  function buildTrainDrone() {
+    const b=button('tool-toggle train-drone','Drone',()=>{
+      S.settings.drone=!S.settings.drone;
+      S.droneArmed=!!S.settings.drone;
+      touched();syncDrone();refreshSettings();
+    });
+    b.id='trainDrone';b.setAttribute('aria-label','Train background drone');
+    $('#keybar .keybar-btns').append(b);
+    const sound=$('#droneLevel').closest('.group');
+    sound.append(checkbox('Show Drone button in Train',growth.trainDroneVisible!==false,show=>{
+      growth.trainDroneVisible=show;
+      if(!show){S.settings.drone=false;S.droneArmed=false;touched();syncDrone();refreshSettings();}
+      saveGrowth();refreshTrainDrone();
+    },'showTrainDroneControl'));
+    refreshTrainDrone();
+  }
+  function buildGrowth() {
+    const setup=el('details','practice-setup');setup.id='practiceSetup';setup.append(el('summary'));
+    const presets=el('div','practice-presets');growthPresets().forEach(([id,label,sub])=>{const b=button('preset',null,()=>applyPracticePreset(id));b.dataset.preset=id;b.append(el('b','',label),el('span','',sub));presets.append(b);});setup.append(presets);
+    const keys=[['all','All selected keys']];for(const m of ['major','minor'])for(let i=0;i<12;i++)keys.push([m+':'+i,T.slotLabel(m,i)+' '+m]);
+    setup.append(field('Practise in',keys,growth.studyKey,v=>{growth.studyKey=v;if(v!=='all')S.settings.mode=v.split(':')[0];touched();saveGrowth();buildBags();S.upcoming=null;startRun();refreshPracticePanel();},'practiceKey'));
+    setup.append(field('Playback pace',[[.7,'Slower · 70%'],[.85,'Relaxed · 85%'],[1,'Normal'],[1.2,'Faster · 120%']],growth.speed,v=>{growth.speed=+v;saveGrowth();},'practiceSpeed'));
+    const note=el('p','hint-text');note.id='practiceStatus';setup.append(note);
+    const links=el('div','practice-links');links.append(button('btn text','Interval lab',()=>{growth.pane='interval';saveGrowth();showView('sing');setSingPane('interval');}),button('btn text','All settings',()=>showView('settings')));setup.append(links);
+    $('#view-train').prepend(setup);refreshPracticePanel();buildTrainDrone();Sound.loadInst(growth.lab.instrument);
+    const sing=$('#view-sing'), original=el('div');original.id='degreeSinging';while(sing.firstChild)original.append(sing.firstChild);
+    const tabs=el('div','seg wide lab-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Singing and interval practice');
+    for(const [id,label]of [['degree','Degree singing'],['interval','Interval lab']]){const b=button('',label,()=>setSingPane(id));b.id='singPane-'+id;b.setAttribute('role','tab');b.setAttribute('aria-controls',id==='degree'?'degreeSinging':'intervalLab');tabs.append(b);}
+    const lab=el('div');lab.id='intervalLab';lab.setAttribute('role','tabpanel');lab.setAttribute('aria-labelledby','singPane-interval');original.setAttribute('role','tabpanel');original.setAttribute('aria-labelledby','singPane-degree');
+    sing.append(tabs,original,lab);buildIntervalLab();setSingPane(growth.pane,true);
+    compactSettings();
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){intervalPause();stopListening();Sound.drone(null);saveGrowth();}});
+    window.addEventListener('pagehide',()=>{intervalPause();saveGrowth();});
+    const live=el('p','hint-text');live.id='growthLive';live.setAttribute('role','status');live.setAttribute('aria-live','polite');live.hidden=true;$('#view-train').append(live);
+  }
+  function setSingPane(pane,quiet) {
+    growth.pane=pane;stopListening();intervalPause();Sound.hush();
+    for(const id of ['degree','interval']){const b=$('#singPane-'+id);if(b){b.setAttribute('aria-selected',String(id===pane));b.tabIndex=id===pane?0:-1;}}
+    $('#degreeSinging').hidden=pane!=='degree';$('#intervalLab').hidden=pane!=='interval';
+    if(pane==='interval'){if(!intervalState.q)intervalNext();else renderInterval();}else if(!quiet&&S.view==='sing')singViewShow();
+    syncDrone();saveGrowth();
+  }
+  function compactSettings() {
+    const v=$('#view-settings');if(!v||$('#settingsSearch'))return;
+    const input=el('input','settings-search');input.type='search';input.id='settingsSearch';input.placeholder='Find a setting…';input.setAttribute('aria-label','Find a setting');
+    const note=el('p','settings-search-note','Choose a section, or search for a setting.');
+    const groups=[...v.children].filter(x=>x.classList.contains('group'));
+    groups.forEach(g=>{const title=g.querySelector('.group-title')?.textContent||'Options';const details=el('details','settings-section');details.append(el('summary','',title));g.before(details);details.append(g);});
+    v.prepend(input,note);
+    input.addEventListener('input',()=>{const query=input.value.trim().toLowerCase();let n=0;v.querySelectorAll('.settings-section').forEach(d=>{const match=!query||d.textContent.toLowerCase().includes(query);d.hidden=!match;if(query)d.open=match;else d.open=false;if(match)n++;});note.textContent=query?(n?n+' matching section'+(n===1?'':'s'):'No matching settings. Try “keys”, “voice” or “sound”.'):'Choose a section, or search for a setting.';});
+    const backup=el('details','settings-section');backup.append(el('summary','','Back up and restore'));
+    const body=el('div','group'), btns=el('div','practice-links');const status=el('p','backup-note','Saves practice progress and settings. API keys are excluded.');status.id='backupStatus';
+    const file=el('input');file.type='file';file.accept='.json,application/json';file.hidden=true;file.id='restoreBackup';
+    btns.append(button('btn text','Download backup',()=>downloadBackup(status)),button('btn text','Restore backup',()=>file.click()));
+    const download=el('a','btn text','Download trainer HTML');download.href='./index.html';download.download='Ear-Complete.html';btns.append(download);body.append(btns,el('p','hint-text','Restoring replaces this browser’s practice progress with the selected backup.'),file,status);backup.append(body);v.append(backup);
+    file.addEventListener('change',async()=>{const f=file.files[0];if(!f)return;try{if(f.size>5000000)throw Error('This file is too large.');const x=JSON.parse(await f.text());if(x.format!=='ear-practice-backup'||x.version!==2||!x.progress||!x.practice)throw Error('Choose an Ear backup file.');
+      const progress=x.progress;const nextSettings=sanitize(progress.settings||{});const cleaned={...progress,settings:nextSettings};
+      for(const part of ['keys','drills']){const next={};for(const [k,t]of Object.entries(progress[part]||{})){if(part==='keys'?!/^(major|minor):([0-9]|1[01])$/.test(k):!D.DRILL[k])continue;if(!t||typeof t!=='object')continue;const c={};for(const n of ['n','c','t','tn'])c[n]=Math.min(1e12,Math.max(0,Number(t[n])||0));c.c=Math.min(c.n,c.c);c.tn=Math.min(c.n,c.tn);next[k]=c;}cleaned[part]=next;}
+      const nextGrowth=cleanGrowth(x.practice);localStorage.setItem(LOCAL_KEY,JSON.stringify(cleaned));localStorage.setItem(GROWTH_STORE,JSON.stringify(nextGrowth));
+      if(x.singing&&typeof x.singing==='object')localStorage.setItem(ST_STORE,JSON.stringify(x.singing));
+      clearTimeout(S.store.timer);S.store.timer=null;S.store.ref=null;status.textContent='Backup restored. Reloading…';window.location.reload();
+    }catch(e){status.textContent=e.message||'The backup could not be restored.';}finally{file.value='';}});
+  }
+  function downloadBackup(status) {
+    try{
+      const backup={format:'ear-practice-backup',version:2,at:new Date().toISOString(),progress:{v:1,settings:S.settings,keys:S.stats.keys,drills:S.stats.drills,pitchBest:S.pitch.best,mix:S.stats.mix||{},days:S.stats.days||{},level:S.stats.level||null,daily:S.stats.daily||null,melodies:savedMelodies()},practice:growth,singing:S.st?{o:S.st.o,tally:S.st.tally}:stLoad()};
+      const url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download='Ear-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);status.textContent='Backup downloaded.';
+    }catch(e){status.textContent='The backup could not be downloaded in this browser.';}
+  }
+  function renderLearningStats(v) {
+    const g=group('Practice insights'), grid=el('div','learning-grid');const h=growth.history;
+    for(const [src,label]of [['independent','Independent'],['assisted','With help'],['self','Self checked'],['skip','Revealed / skipped']]){
+      const rows=h.filter(r=>r.source===src), c=rows.filter(r=>r.ok).length;const cell=el('div','learning-cell');cell.append(el('b','',rows.length&&src!=='skip'?Math.round(c/rows.length*100)+'%':src==='skip'?String(rows.length):'—'),el('span','',label+' · '+rows.length));grid.append(cell);
+    }
+    g.append(grid,el('p','group-note','From this update onward. Previewed, guided and self-checked answers have separate records. Assisted answers do not raise your Train streak or level.'));
+    const measured=h.filter(r=>r.source==='independent');const recent=measured.slice(-20);if(recent.length)g.append(el('p','group-note','Last '+recent.length+' independent answers: '+Math.round(recent.filter(r=>r.ok).length/recent.length*100)+'% correct.'));
+    const days=el('div','learning-history');const today=new Date();for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);const day=d.toDateString();const n=h.filter(r=>new Date(r.at).toDateString()===day).length;const bar=el('span',n?'done':'');bar.style.height=Math.min(100,8+n*5)+'%';bar.title=d.toLocaleDateString(undefined,{weekday:'short'})+': '+n+' attempts';days.append(bar);}g.append(days,el('p','hint-text','Your last seven days · attempts, including practice with help.'));
+    const misses={};measured.filter(r=>!r.ok&&r.kind==='interval').forEach(r=>{if(r.pair){const t=misses[r.pair]||(misses[r.pair]={n:0,label:r.label});t.n++;}});const weak=Object.values(misses).sort((a,b)=>b.n-a.n).slice(0,3);
+    if(weak.length)g.append(el('p','group-note','Intervals to revisit: '+weak.map(x=>x.label+' ('+x.n+' misses)').join(' · ')));
+    if(saveNotice)g.append(el('p','group-note','This browser could not save the latest progress. Download a backup from Settings.'));
+    v.append(g);
+  }
+  function addLearningFeedback(q,r,fb) {
+    if(r.assisted)fb.append(el('p','assist-badge','Practised with help · saved separately from independent accuracy.'));
+    const tools=el('div','fb-tools');tools.append(button('btn text','Try this again',()=>{stopListening();stopChecker();stopSpeech();q.practiceRetry=true;S.entry=[];S.pending=null;S.answered=false;S.t0=performance.now();renderQuestion();}));
+    if(!r.ok&&!r.revealed&&r.tokens&&q.kind==='melody'){
+      const parts=[];r.tokens.forEach((tok,i)=>{const d=T.MODES[q.degreeMode].labels.indexOf(tok);if(d>=0){parts.push([D.noteMidi(q.key,d)]);parts.push(q.audio.parts[i]);}});
+      if(parts.length)tools.append(button('btn text','Compare each note',()=>playSpec({parts,gap:.8})));
+    }
+    fb.append(tools);
+  }
+  function intervalPool(o) {
+    const out=[];
+    for(const from of o.from)for(const to of o.to)for(const dir of (o.direction==='both'?['up','down']:[o.direction])){
+      let span=dir==='up'?T.mod(to-from,12):-T.mod(from-to,12);
+      const add=s=>{if(o.sizes.includes(Math.abs(s)))out.push({from,to,span:s,id:from+':'+to+':'+s});};
+      if(from===to){if(dir!=='down'||o.direction!=='both')add(0);add(dir==='up'?12:-12);}else add(span);
+    }
+    return out;
+  }
+  function intervalMidis(p,pc,register) {
+    const root=D.near(pc,register), first=D.near(T.mod(pc+p.from,12),root+3);
+    let a=first,b=first+p.span;
+    while(Math.min(a,b)<38){a+=12;b+=12;}while(Math.max(a,b)>74){a-=12;b-=12;}
+    return [a,b];
+  }
+  function intervalConfigure(change,rebuild) {
+    intervalPause();Object.assign(growth.lab,change);saveGrowth();intervalState.notice='';
+    if(rebuild)renderIntervalOptions();intervalNext();
+  }
+  function buildIntervalLab() {
+    const lab=$('#intervalLab');
+    const mode=el('div','seg wide lab-mode');mode.setAttribute('role','group');mode.setAttribute('aria-label','How to answer intervals');
+    for(const [id,label]of [['listen','Hear and answer'],['sing','Sing the interval']]){const b=button('',label,()=>intervalConfigure({mode:id}));b.dataset.labMode=id;mode.append(b);}lab.append(mode);
+    const bar=el('div','keybar');const label=el('div','keybar-main');label.append(el('p','keybar-label','Tonal centre'),el('p','keybar-key'));label.lastChild.id='ivKey';
+    const refs=el('div','lab-reference');const tonic=button('btn','Hear tonic',()=>intervalHear('tonic'));tonic.id='ivTonic';refs.append(tonic);bar.append(label,refs);lab.append(bar);
+    const score=el('p','lab-count');score.id='ivCount';lab.append(score);
+    const card=el('div','qcard');card.id='ivCard';card.append(el('p','q-drill','Interval lab'));
+    const target=el('p','lab-target');target.id='ivTarget';target.setAttribute('aria-live','polite');card.append(target);
+    const prompt=el('p','lab-instruction');prompt.id='ivPrompt';card.append(prompt);
+    const listen=el('div','listen');const play=button('play-btn','Play interval',()=>intervalHear('cue'));play.id='ivPlay';const hint=el('p','listen-note');hint.id='ivHint';listen.append(play,hint);card.append(listen);
+    const live=el('div','lab-live');live.id='ivLive';live.hidden=true;
+    const meter=el('div','lab-meter');meter.id='ivMeter';meter.setAttribute('aria-label','Pitch offset from target');const zone=el('span','zone');zone.id='ivZone';const needle=el('span','lab-needle');needle.id='ivNeedle';meter.append(zone,needle);
+    const read=el('p','lab-read');read.id='ivRead';read.setAttribute('role','status');
+    const progress=el('div','lab-progress');progress.id='ivProgress';for(let i=0;i<2;i++){const s=el('span');s.append(el('i'));progress.append(s);}live.append(meter,read,progress);card.append(live);
+    lab.append(card);
+    const slots=el('div','lab-slots');slots.id='ivSlots';lab.append(slots);
+    const pad=el('div','lab-pad');pad.id='ivPad';lab.append(pad);
+    const actions=el('div','lab-buttons');actions.id='ivActions';lab.append(actions);
+    const status=el('p','practice-note');status.id='ivStatus';status.setAttribute('role','status');lab.append(status);
+    const feedback=el('div','feedback');feedback.id='ivFeedback';feedback.setAttribute('aria-live','polite');feedback.hidden=true;lab.append(feedback);
+    const opts=el('details','lab-options');opts.id='ivOptions';opts.append(el('summary','','Customise intervals'));const body=el('div');body.id='ivOptionsBody';opts.append(body);lab.append(opts);
+    renderIntervalOptions();
+  }
+  function renderIntervalOptions() {
+    const box=$('#ivOptionsBody');if(!box)return;box.innerHTML='';const o=growth.lab;
+    box.append(field('Name', [['target','The target degree'],['pair','Both scale degrees'],['interval','The interval size']],o.answer,v=>intervalConfigure({answer:v}),'ivAnswerType'));
+    box.append(field('Direction',[['both','Ascending and descending'],['up','Ascending only'],['down','Descending only']],o.direction,v=>intervalConfigure({direction:v}),'ivDirection'));
+    box.append(field('Tonal centre',[['all','All 12 · shuffled'],...SND_ROOTS.map((n,i)=>[i,n])],o.key,v=>intervalConfigure({key:v}),'ivKeyPick'));
+    const degreePool=(name,key)=>{
+      box.append(el('p','pool-label',name));const quick=el('div','pool-shortcuts');for(const [label,vals]of [['Major',[0,2,4,5,7,9,11]],['Natural minor',[0,2,3,5,7,8,10]],['All 12',Array.from({length:12},(_,i)=>i)],['Tonic only',[0]]])quick.append(button('',label,()=>intervalConfigure({[key]:vals.slice()},true)));box.append(quick);
+      const grid=el('div','pool-grid');grid.setAttribute('role','group');grid.setAttribute('aria-label',name);
+      IV_LABELS.forEach((l,i)=>{const b=button('',l,()=>{const next=o[key].includes(i)?o[key].filter(x=>x!==i):o[key].concat(i).sort((a,b)=>a-b);intervalConfigure({[key]:next},true);});b.dataset.pool=key;b.dataset.value=String(i);b.setAttribute('aria-pressed',String(o[key].includes(i)));b.setAttribute('aria-label',name+' '+sndSpoken(l));grid.append(b);});box.append(grid);
+    };
+    degreePool('Starting degrees','from');degreePool('Ending degrees','to');
+    box.append(el('p','pool-label','Allowed interval sizes'));const sizes=el('div','pool-grid sizes');sizes.setAttribute('role','group');sizes.setAttribute('aria-label','Allowed interval sizes');
+    IV_SHORT.forEach((n,i)=>{const b=button('',n,()=>{const next=o.sizes.includes(i)?o.sizes.filter(x=>x!==i):o.sizes.concat(i).sort((a,b)=>a-b);intervalConfigure({sizes:next},true);});b.dataset.size=String(i);b.setAttribute('aria-pressed',String(o.sizes.includes(i)));b.setAttribute('aria-label',IV_NAMES[i]);sizes.append(b);});box.append(sizes);
+    const all=el('div','pool-shortcuts');all.append(button('','All sizes',()=>intervalConfigure({sizes:Array.from({length:13},(_,i)=>i)},true)),button('','Small steps',()=>intervalConfigure({sizes:[1,2,3,4]},true)),button('','Wide leaps',()=>intervalConfigure({sizes:[5,6,7,8,9,10,11,12]},true)));box.append(all);
+    box.append(field('Space between notes',[[.55,'Quick · 0.55 s'],[.85,'Normal · 0.85 s'],[1.2,'Relaxed · 1.2 s'],[1.6,'Slow · 1.6 s']],o.gap,v=>intervalConfigure({gap:+v}),'ivGap'));
+    box.append(field('Reference register',[[45,'Lower'],[53,'Middle'],[59,'Higher']],o.register,v=>intervalConfigure({register:+v}),'ivRegister'));
+    box.append(field('Instrument',[['guitar','Acoustic guitar'],['piano','Piano'],['electric','Electric guitar'],['bass','Bass']],o.instrument,v=>{Sound.loadInst(v);intervalConfigure({instrument:v});},'ivInstrument'));
+    box.append(field('Session length',[[5,'5 questions'],[10,'10 questions'],[20,'20 questions'],[0,'Keep going']],o.session,v=>{growth.lab.session=+v;saveGrowth();renderInterval();},'ivSession'));
+    box.append(checkbox('Revisit weak pairs more often',o.weak,v=>intervalConfigure({weak:v}),'ivWeak'));
+    box.append(el('p','pool-label','Singing checks'));
+    box.append(field('Pitch tolerance',[[50,'Relaxed · ±50 cents'],[35,'Standard · ±35 cents'],[20,'Precise · ±20 cents']],o.tolerance,v=>intervalConfigure({tolerance:+v}),'ivTolerance'));
+    box.append(field('Hold each note',[[350,'Short · 0.35 s'],[500,'Steady · 0.5 s'],[750,'Long · 0.75 s']],o.hold,v=>intervalConfigure({hold:+v}),'ivHold'));
+    box.append(checkbox('Live pitch guidance while singing',o.guide,v=>intervalConfigure({guide:v}),'ivGuide'));
+    box.append(el('p','hint-text','Degrees use the major scale as their reference. Interval names group enharmonic distances by sound. With guidance off, pitch feedback appears after both notes. You may begin in any octave; the second note must keep the requested direction and distance. Use headphones and leave a little silence before singing.'));
+    const pool=intervalPool(o);const count=el('p','lab-count',pool.length+' possible directed pairs'+(o.key==='all'?' in each of 12 tonal centres':'')+'. Each pair is shuffled through once before repeating, unless weak-pair review is on.');count.id='ivPoolCount';box.append(count);
+    const reset=button('btn text','Reset interval options',()=>{growth.lab=freshGrowth().lab;intervalState.session=[];saveGrowth();renderIntervalOptions();intervalNext();});box.append(reset);
+  }
+  function intervalNext() {
+    intervalPause();clearAnswerAid();const o=growth.lab,pool=intervalPool(o);intervalState.notice='';
+    if(!pool.length){intervalState.q=null;renderInterval();return;}
+    const sig=JSON.stringify([o.from,o.to,o.sizes,o.direction]);if(sig!==intervalState.bagSig){intervalState.bag=new D.Bag(pool);intervalState.bagSig=sig;}
+    let p=intervalState.bag.next();
+    if(o.weak&&intervalState.seq%3===2){
+      const last=new Map();growth.history.filter(r=>r.kind==='interval'&&r.source==='independent'&&r.task===o.mode).forEach(r=>last.set(r.pair,r));
+      const weak=pool.filter(p=>last.get(p.id)?.ok===false&&p.id!==intervalState.q?.pairId);
+      if(weak.length)p=weak[Math.floor(Math.random()*weak.length)];
+    }
+    const pc=o.key==='all'?intervalState.keyBag.next():+o.key;const midis=intervalMidis(p,pc,o.register);
+    const range=Sound.instRange(o.instrument);while(Math.max(...midis)>range[1]){midis[0]-=12;midis[1]-=12;}while(Math.min(...midis)<range[0]){midis[0]+=12;midis[1]+=12;}
+    intervalState.q={pairId:p.id,from:p.from,to:p.to,span:p.span,pc,midis,phase:'ask',heard:false,help:false,entry:[],step:0,results:[],trace:[],t0:performance.now(),sequence:++intervalState.seq,verdict:null};
+    renderInterval();
+  }
+  function intervalHear(what) {
+    const q=intervalState.q;if(!q)return;intervalPause();const o=growth.lab;
+    let parts;
+    if(what==='tonic')parts=[[D.near(q.pc,o.register)]];
+    else if(what==='cue'&&o.mode==='sing')parts=[[q.midis[0]]];
+    else {parts=q.midis.map(m=>[m]);if(what==='both'&&q.phase!=='done')q.help=true;}
+    if(what==='cue'){q.heard=true;if(!q.listenAt)q.listenAt=performance.now();}
+    playSpec({parts,gap:o.gap,inst:o.instrument},{raw:true});
+    flash('#ivPlay');renderInterval();
+  }
+  function ivNoteName(q,r) {return chromName(padKeyOf('major',q.pc),r);}
+  function ivPairText(q) {return IV_LABELS[q.from]+' → '+IV_LABELS[q.to]+' · '+(q.span>0?'up ':q.span<0?'down ':'')+IV_SHORT[Math.abs(q.span)];}
+  function renderInterval() {
+    if(!$('#ivCard'))return;const q=intervalState.q,o=growth.lab;
+    document.querySelectorAll('[data-lab-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.labMode===o.mode)));
+    const pad=$('#ivPad'),actions=$('#ivActions'),slots=$('#ivSlots');pad.innerHTML='';actions.innerHTML='';slots.innerHTML='';
+    $('#ivStatus').textContent=intervalState.notice||'';
+    const fb=$('#ivFeedback');fb.hidden=!q||!q.verdict;
+    $('#ivTonic').disabled=!q;$('#ivPlay').disabled=!q;
+    renderGuitarRoot($('#ivKey').closest('.keybar'),'interval',q?D.near(q.pc,o.register):null,q?SND_ROOTS[q.pc]:'','Hear tonic');
+    if(!q){$('#ivKey').textContent='Choose your intervals';$('#ivTarget').textContent='—';$('#ivPrompt').textContent='These filters have no possible questions. Add a starting degree, an ending degree and a matching interval size below.';$('#ivHint').textContent='Open Customise intervals to adjust your pool.';$('#ivCount').textContent='No matching pairs';$('#ivLive').hidden=true;$('#ivOptions').open=true;return;}
+    $('#ivKey').textContent=SND_ROOTS[q.pc];
+    const done=q.phase==='done',singing=o.mode==='sing';
+    const target=$('#ivTarget');target.innerHTML='';target.append(el('span','',singing||done||o.answer==='target'?IV_LABELS[q.from]:'?'),el('span','arrow','→'),el('span','',singing||done?IV_LABELS[q.to]:'?'));
+    $('#ivPrompt').textContent=singing?'Sing both degrees in order, '+(q.span>0?'ascending':q.span<0?'descending':'repeating the note')+'.':o.answer==='target'?'The starting degree is shown. Which degree comes next?':o.answer==='pair'?'Hear both notes, then name their scale degrees in order.':'How far apart are the two notes?';
+    $('#ivPlay').textContent=singing?'Play start note':q.heard?'Replay interval':'Play interval';
+    $('#ivHint').textContent=singing?'Hear the starting pitch, imagine the move, then sing it.':q.heard?'Hear the relationship to the tonal centre.':'Nothing plays until you tap. Use Hear tonic to establish the key.';
+    const n=intervalState.session.length,correct=intervalState.session.filter(r=>r.ok&&r.source==='independent').length,ind=intervalState.session.filter(r=>r.source==='independent').length;
+    $('#ivCount').textContent=(o.session?'Question '+Math.min(n+(done?0:1),Math.max(o.session,n))+' of '+Math.max(o.session,n):'Question '+(n+(done?0:1)))+' · '+(ind?correct+'/'+ind+' independent':'No independent answers yet');
+    $('#ivLive').hidden=!(q.phase==='mic'||q.results.length);
+    $('#ivMeter').hidden=!o.guide&&q.phase==='mic';$('#ivZone').style.left=(50-o.tolerance/4)+'%';$('#ivZone').style.width=o.tolerance/2+'%';
+    const progress=[...$('#ivProgress').children];progress.forEach((p,i)=>{const r=q.results[i];p.className=r?(r.ok?'ok':'miss'):'';p.firstChild.style.width=r?'100%':'0%';});
+    if(done){renderIntervalFeedback();return;}
+    if(singing){
+      const mic=button('btn primary',q.phase==='mic'?'Stop microphone':'Sing with mic',()=>q.phase==='mic'?intervalFinishMic():intervalStartMic());mic.id='ivMic';actions.append(mic);
+      if(q.phase!=='mic'){
+        actions.append(button('btn text','Compare without mic',()=>{intervalHear('both');q.phase='self';renderInterval();}));
+        if(q.phase==='self'){
+          const self=el('div','lab-buttons');self.append(button('btn primary','Matched',()=>intervalFinish({ok:true,source:'self',kind:'self'})),button('btn text','Needs work',()=>intervalFinish({ok:false,source:'self',kind:'self'})));actions.append(self);
+        }
+      }
+    }else{
+      const both=o.answer==='pair';if(both){for(let i=0;i<2;i++){const s=el('span','lab-slot'+(q.entry.length===i?' now':''),q.entry[i]===undefined?'?':IV_LABELS[q.entry[i]]);slots.append(s);}}
+      const pool=o.answer==='interval'?o.sizes:(both&&q.entry.length===0?o.from:o.to);
+      pad.className='lab-pad'+(o.answer==='interval'?' intervals':'');
+      for(const r of pool){const label=o.answer==='interval'?IV_SHORT[r]:IV_LABELS[r];const b=button('deg-key',label,()=>intervalAnswer(r));if(o.answer==='interval')b.dataset.ivSpan=String(r);else b.dataset.ivDeg=String(r);b.setAttribute('aria-label',o.answer==='interval'?IV_NAMES[r]:'degree '+sndSpoken(label));b.disabled=!q.heard||q.phase!=='ask';pad.append(b);}
+      if(both){const undo=button('btn text','Undo',()=>{q.entry.pop();renderInterval();});undo.disabled=!q.entry.length;actions.append(undo);const check=button('btn primary','Check answer',()=>{if(q.entry.length===2)intervalFinish({ok:q.entry[0]===q.from&&q.entry[1]===q.to,source:q.help?'assisted':'independent',kind:'typed',entry:q.entry.slice()});});check.id='ivCheck';check.disabled=assistantPreviewOnly()||q.entry.length!==2;actions.append(check);}
+    }
+    const skip=button('btn text','Show answer',()=>intervalFinish({ok:false,source:'skip',kind:'reveal'}));skip.id='ivReveal';actions.append(skip);
+  }
+  function intervalAnswer(value) {
+    if(assistantPreviewOnly())return;
+    const q=intervalState.q,o=growth.lab;if(!q||q.phase!=='ask'||!q.heard)return;
+    if(o.answer==='pair'){if(q.entry.length<2)q.entry.push(value);renderInterval();return;}
+    const ok=o.answer==='target'?value===q.to:value===Math.abs(q.span);
+    intervalFinish({ok,source:q.help?'assisted':'independent',kind:'typed',entry:[value]});
+  }
+  function intervalFinish(result) {
+    if(assistantPreviewOnly()&&result.source!=='skip')return;
+    const q=intervalState.q;if(!q||q.phase==='done')return;
+    q.phase='done';q.verdict=result;intervalPause();clearAnswerAid();
+    const r={kind:'interval',task:growth.lab.mode,ok:result.ok,source:result.source,ms:performance.now()-(q.listenAt||q.t0),pair:q.pairId,label:ivPairText(q)};
+    intervalState.session.push(r);logLearning(r);renderInterval();
+  }
+  function renderIntervalFeedback() {
+    const q=intervalState.q,r=q.verdict,fb=$('#ivFeedback'),o=growth.lab;fb.innerHTML='';fb.hidden=false;
+    const title=r.source==='skip'?'Answer revealed':r.source==='self'?(r.ok?'Self check · matched':'Self check · revisit'):r.ok?'Correct':'Not quite';
+    fb.append(el('p','fb-verdict '+(r.source==='skip'?'muted':r.ok?'ok':'bad'),title));
+    fb.append(el('p','fb-explain',IV_LABELS[q.from]+' → '+IV_LABELS[q.to]+': '+ivNoteName(q,q.from)+' → '+ivNoteName(q,q.to)+'. '+(q.span>0?'Ascending ':q.span<0?'Descending ':'')+IV_NAMES[Math.abs(q.span)]+' · '+Math.abs(q.span)+' semitone'+(Math.abs(q.span)===1?'':'s')+'.'));
+    if(r.kind==='mic'){
+      const rows=el('div','lab-result-list');q.results.forEach((a,i)=>rows.append(el('p','',(i===0?'Start':'Target')+': '+(a.ok?'in tune':'off target')+' · '+Math.abs(Math.round(a.cents))+' cents '+(a.cents>0?'sharp':a.cents<0?'flat':''))));fb.append(rows);
+      if(q.results.length===2){const actual=(q.results[1].midi-q.results[0].midi)*100;fb.append(el('p','hint-text','Your move: '+(actual>0?'up ':actual<0?'down ':'')+(Math.abs(actual)/100).toFixed(2)+' semitones. Target: '+Math.abs(q.span)+'.'));}
+      fb.append(intervalTrace(q));
+    }else if(r.entry&&!r.ok){const yours=o.answer==='interval'?IV_NAMES[r.entry[0]]:r.entry.map(n=>IV_LABELS[n]).join(' → ');fb.append(el('p','hint-text','Your answer: '+yours+'.'));}
+    if(r.source==='assisted')fb.append(el('p','assist-badge','Practised with help · kept separate from independent accuracy.'));
+    if(r.source==='self')fb.append(el('p','hint-text','You marked this yourself; no microphone measurement was made.'));
+    const compare=el('div','lab-buttons');compare.append(button('btn text','Hear both notes',()=>intervalHear('both')),button('btn text','Hear target',()=>{intervalPause();playSpec({parts:[[q.midis[1]]],inst:o.instrument},{raw:true});}));fb.append(compare);
+    const note=el('div','lab-review');note.textContent=q.to===0?'Hear the destination as home. Sing the tonic after the pair to check where it settles.':q.to===11?'The 7 is a semitone below the tonic. After this pair, sing 7 → 1 to hear its pull.':q.to===10?'The ♭7 sits a whole step below the tonic. Compare ♭7 → 1 with 7 → 1.':'Keep the tonal centre in mind. Sing 1 → '+IV_LABELS[q.to]+', then return to this pair.';fb.append(note);
+    const complete=o.session&&intervalState.session.length>=o.session;
+    if(complete){const rows=intervalState.session,ind=rows.filter(x=>x.source==='independent'),a=rows.filter(x=>x.source==='assisted').length,s=rows.filter(x=>x.source==='self').length;fb.append(el('p','fb-explain','Session complete · '+rows.length+' attempts. '+(ind.length?ind.filter(x=>x.ok).length+'/'+ind.length+' independent correct. ':'')+(a?a+' with help. ':'')+(s?s+' self checked.':'')));}
+    const next=button('btn primary block fb-next',complete?'Start another session':'Next interval',()=>{if(complete)intervalState.session=[];intervalNext();});next.id='ivNext';fb.append(next);
+    const retry=button('btn text','Practise this pair again',()=>{q.phase='ask';q.verdict=null;q.help=true;q.results=[];q.entry=[];q.step=0;q.trace=[];q.t0=performance.now();q.listenAt=0;intervalState.notice='Repeat practice is recorded with help.';renderInterval();});fb.append(retry);
+  }
+  function intervalPause() {
+    const take=intervalState.take;if(!take)return;
+    intervalState.take=null;intervalState.micToken++;
+    if(micSes&&micSes.intervalLab)stopListening();
+    if(take.q.phase==='mic')take.q.phase='ask';
+    const needle=$('#ivNeedle');if(needle)needle.classList.remove('live');
+  }
+  function intervalStartMic(fake) {
+    if(assistantPreviewOnly())return;
+    const q=intervalState.q;if(!q||q.phase==='done')return;
+    intervalPause();stopListening();stopSpeech();Sound.hush();Sound.drone(null);
+    if(!fake&&!PitchMic.supported){intervalState.notice='Microphone checking needs HTTPS and browser permission. You can still sing, then choose Compare without mic.';renderInterval();return;}
+    q.phase='mic';q.results=[];q.trace=[];q.step=0;
+    const now=performance.now(),token=++intervalState.micToken;
+    const take={q,token,step:0,frames:[],stable:0,lastTime:now,ignoreUntil:now+350,lastVoiced:0,anchor:null,waitRelease:false,quietAt:0};
+    intervalState.take=take;intervalState.notice='Leave a moment of silence, then hold each note steadily.';
+    const ses=fake?{stop(){}}:PitchMic.listen({minF:50,maxF:1200,onFrame:f=>{if(intervalState.take===take)intervalMicFrame(f);},onError:code=>{
+      if(intervalState.take!==take)return;intervalPause();intervalState.notice=(code==='denied'?'Allow microphone access in your browser’s site settings.':code==='nomic'?'No microphone was found.':'The microphone could not be opened here. Open the trainer in Safari or Chrome.')+' You can use Compare without mic instead.';renderInterval();
+    }});
+    ses.intervalLab=true;ses.onEnd=()=>{if(intervalState.take===take){intervalState.take=null;intervalState.micToken++;if(q.phase==='mic')q.phase='ask';renderInterval();}};micSes=ses;
+    if(growth.lab.guide)q.help=true;
+    renderInterval();$('#ivRead').textContent='Sing the starting degree, then the target. Hold each note.';
+  }
+  function intervalMicFrame(f,at) {
+    const take=intervalState.take;if(!take||take.q.phase!=='mic')return;
+    const q=take.q,o=growth.lab,now=at===undefined?performance.now():at;
+    const dt=Math.max(0,Math.min(80,now-take.lastTime));take.lastTime=now;
+    if(now<take.ignoreUntil)return;
+    const voiced=f&&f.voiced&&Number.isFinite(f.midi)&&(f.clarity===undefined||f.clarity>=.8);
+    if(!voiced){
+      if(!take.quietAt)take.quietAt=now;
+      if(now-take.quietAt>130){take.frames=[];take.stable=0;take.waitRelease=false;const n=$('#ivNeedle');if(n)n.classList.remove('live');}
+      const p=$('#ivProgress')?.children[take.step];if(p)p.firstChild.style.width='0%';return;
+    }
+    if(take.waitRelease){$('#ivRead').textContent='Leave a short silence, then repeat the note.';return;}
+    take.quietAt=0;take.lastVoiced=now;
+    if(take.frames.length&&Math.abs(f.midi-stMedian(take.frames))>.55){take.frames=[];take.stable=0;}
+    take.frames.push(f.midi);if(take.frames.length>9)take.frames.shift();
+    const med=stMedian(take.frames);
+    const target=take.step===0?q.midis[0]+Math.round((med-q.midis[0])/12)*12:take.anchor+q.span;
+    const cents=(med-target)*100;
+    q.trace.push({t:now,step:take.step,c:cents});if(q.trace.length>1000)q.trace.shift();
+    const spread=Math.max(...take.frames)-Math.min(...take.frames);
+    if(take.frames.length>=5&&spread<=.6)take.stable+=dt;else take.stable=0;
+    if(o.guide){
+      const needle=$('#ivNeedle');needle.style.left=(50+Math.max(-48,Math.min(48,cents/4)))+'%';needle.classList.add('live');needle.classList.toggle('ok',Math.abs(cents)<=o.tolerance);
+      $('#ivRead').textContent=(take.step===0?'Start':'Target')+' · '+(Math.abs(cents)<=o.tolerance?'in tune · hold steady':Math.abs(Math.round(cents))+' cents '+(cents>0?'sharp · move lower':'flat · move higher'));
+    }else $('#ivRead').textContent='Listening to '+(take.step===0?'the starting note':'the target note')+' · hold steady';
+    const bar=$('#ivProgress').children[take.step].firstChild;bar.style.width=Math.min(100,take.stable/o.hold*100)+'%';
+    if(take.stable<o.hold)return;
+    const result={midi:med,target,cents,ok:Math.abs(cents)<=o.tolerance};q.results.push(result);
+    if(take.step===0){
+      take.anchor=q.midis[0]+Math.round((med-q.midis[0])/12)*12;take.step=1;q.step=1;take.frames=[];take.stable=0;take.ignoreUntil=now+220;take.waitRelease=q.span===0;take.quietAt=0;
+      const p=$('#ivProgress').children[0];p.className=o.guide?(result.ok?'ok':'miss'):'captured';p.firstChild.style.width='100%';
+      $('#ivRead').textContent='Starting note captured. Now sing '+IV_LABELS[q.to]+'.';
+    }else intervalFinish({ok:q.results.every(r=>r.ok),source:q.help?'assisted':'independent',kind:'mic'});
+  }
+  function intervalFinishMic() {
+    const take=intervalState.take;if(!take)return;
+    intervalPause();intervalState.notice='Attempt paused. Hold both notes until they are captured, or compare without the mic.';renderInterval();
+  }
+  function intervalTrace(q) {
+    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 420 90');svg.setAttribute('class','lab-chart');svg.setAttribute('role','img');svg.setAttribute('aria-label','Your sung pitch offset over time. The dashed centre line is the target.');
+    const line=document.createElementNS(ns,'line');for(const [k,v]of Object.entries({x1:8,x2:412,y1:45,y2:45,class:'target-line'}))line.setAttribute(k,String(v));svg.append(line);
+    if(q.trace.length>1){const a=q.trace[0].t,b=q.trace[q.trace.length-1].t;for(let step=0;step<2;step++){const p=document.createElementNS(ns,'polyline');p.setAttribute('class','trace');p.setAttribute('points',q.trace.filter(x=>x.step===step).map(x=>(8+(x.t-a)/Math.max(1,b-a)*404).toFixed(1)+','+(45-Math.max(-200,Math.min(200,x.c))/200*36).toFixed(1)).join(' '));svg.append(p);}}
+    return svg;
+  }
+
+  /* Assistant mode auditions answers; answering requires switching it off. */
+  const answerAid = { on:false, owner:null, root:null, flashTimer:0 };
+  function aidOwner() {
+    return S.view === 'train' ? S.q : S.view === 'pitch' ? S.pitch.q
+      : S.view === 'sing' ? intervalState.q : S.warm;
+  }
+  function assistantPreviewOnly() {
+    return answerAid.on && growth.assistantVisible !== false
+      && (['train','pitch','warm'].includes(S.view)
+        || (S.view === 'sing' && growth.pane === 'interval'));
+  }
+  function clearAnswerAid() {
+    clearTimeout(answerAid.flashTimer);
+    document.querySelectorAll('.aid-preview').forEach(b=>b.classList.remove('aid-preview'));
+    answerAid.owner=aidOwner(); answerAid.root=null;
+  }
+  function syncAnswerAid() {
+    const toggle=$('#answerAidToggle'); if(!toggle)return;
+    const relevant=['train','pitch','warm'].includes(S.view)
+      || (S.view === 'sing' && growth.pane === 'interval');
+    const visible=growth.assistantVisible !== false && relevant;
+    const text='♪ Assistant '+(answerAid.on?'on':'off');
+    if(toggle.textContent!==text)toggle.textContent=text;
+    toggle.setAttribute('aria-pressed',String(answerAid.on));
+    toggle.setAttribute('aria-hidden',String(!visible));
+    toggle.dataset.visible=String(visible); toggle.tabIndex=visible?0:-1;
+    const show=$('#showAssistantControl');if(show)show.checked=growth.assistantVisible !== false;
+    if(S.q)updateActions();
+    const ivCheck=$('#ivCheck');
+    if(ivCheck)ivCheck.disabled=assistantPreviewOnly() || intervalState.q?.entry.length!==2;
+    for(const id of ['singBtn','gtrBtn','ivMic']){
+      const b=$('#'+id);if(b)b.disabled=assistantPreviewOnly();
+    }
+  }
+  function setAnswerAid(on) {
+    const next=!!on && growth.assistantVisible !== false;
+    if(next!==answerAid.on){
+      answerAid.on=next; clearAnswerAid();
+      if(next){stopListening();intervalPause();}
+    }
+    try{localStorage.setItem('ear.answerAid.v1',String(answerAid.on));}catch(e){}
+    syncAnswerAid();
+  }
+  function buildAnswerAid() {
+    try{answerAid.on=growth.assistantVisible !== false
+      && localStorage.getItem('ear.answerAid.v1')==='true';}catch(e){}
+    const toggle=button('answer-aid-toggle',null,()=>setAnswerAid(!answerAid.on));
+    toggle.id='answerAidToggle';toggle.dataset.visible='false';
+    toggle.setAttribute('aria-label','Note preview assistant');
+    toggle.title='Assistant on previews notes only. Switch it off to select an answer.';
+    (window.__GL_EMBED&&document.querySelector('.top')||document.body).append(toggle);
+    const settings=group('Assistant');settings.id='assistantSettings';
+    settings.append(checkbox('Show floating assistant button',growth.assistantVisible !== false,show=>{
+      growth.assistantVisible=show;
+      if(!show)setAnswerAid(false);
+      saveGrowth();syncAnswerAid();
+    },'showAssistantControl'));
+    settings.append(el('p','group-note','Assistant on: tap notes to hear them. Assistant off: select your answer. Hiding the button switches Assistant off. The floating button fades when shown or hidden.'));
+    $('#view-settings').prepend(settings);setAnswerAid(answerAid.on);
+    document.addEventListener('click',e=>{
+      if(!assistantPreviewOnly())return;
+      const b=e.target.closest('#pad button, #pitchPad [data-pc], #warmPad [data-wdeg], #ivPad button');
+      if(!b||b.disabled||b.closest('[role="tabpanel"]')?.hidden)return;
+      e.preventDefault();e.stopImmediatePropagation();
+      let spec=null;
+      if(S.view==='train'&&S.q&&!S.answered){
+        const q=S.q,key=S.run.key,base=D.noteMidi(key,0);
+        if(b.dataset.note){
+          answerAid.root=b.dataset.note;
+          spec={parts:[[base+T.mod(T.pc(T.parse(b.dataset.note))-T.pc(key.tonic),12)]]};
+        }else if(b.dataset.deg){
+          const m=b.dataset.deg.match(/^([♭♯]?)([1-7])$/);
+          if(m)spec={parts:[[base+[0,2,4,5,7,9,11][+m[2]-1]+(m[1]==='♭'?-1:m[1]==='♯'?1:0)]]};
+        }else if(b.dataset.motion){
+          spec=D.motionAudio(key,b.dataset.motion);
+        }else if(b.dataset.suffix!==undefined&&(answerAid.root||S.pending)){
+          const notes=D.voiceNamed(key,(answerAid.root||S.pending)+b.dataset.suffix,q.chordType);
+          if(notes)spec={parts:[notes]};
+        }
+        if(spec)q.aidUsed=true;
+      }else if(S.view==='pitch'&&S.pitch.q&&!S.pitch.answered){
+        spec={parts:[[D.near(+b.dataset.pc,60)]]};
+      }else if(S.view==='warm'&&S.warm.key){
+        const d=T.MODES[S.warm.key.mode].labels.indexOf(b.dataset.wdeg);
+        if(d>=0)spec={parts:[[D.noteMidi(S.warm.key,d)]]};
+      }else if(S.view==='sing'&&intervalState.q?.phase==='ask'){
+        const q=intervalState.q;
+        if(b.dataset.ivDeg!==undefined)spec={parts:[[D.near(T.mod(q.pc+(+b.dataset.ivDeg),12),q.midis[q.entry.length])]],inst:growth.lab.instrument};
+        else if(b.dataset.ivSpan!==undefined)spec={parts:[[q.midis[0]],[q.midis[0]+(+b.dataset.ivSpan)*(q.span<0?-1:1)]],gap:growth.lab.gap,inst:growth.lab.instrument};
+        if(spec)q.help=true;
+      }
+      if(!spec)return;
+      clearTimeout(answerAid.flashTimer);
+      document.querySelectorAll('.aid-preview').forEach(k=>k.classList.remove('aid-preview'));
+      b.classList.add('aid-preview');answerAid.owner=aidOwner();
+      answerAid.flashTimer=setTimeout(()=>b.classList.remove('aid-preview'),450);
+      playSpec(spec,S.view==='sing'?{raw:true}:undefined);
+    },true);
+    document.addEventListener('keydown',e=>{
+      if(!assistantPreviewOnly()||S.view!=='train'||!S.q?.degreeMode
+        ||e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,textarea,select,[contenteditable="true"]')
+        ||! /^[1-7]$/.test(e.key))return;
+      e.preventDefault();e.stopImmediatePropagation();
+      const label=T.MODES[S.q.degreeMode].labels[+e.key-1];
+      const b=[...document.querySelectorAll('#pad [data-deg]')].find(b=>b.dataset.deg===label);
+      if(b)b.click();
+    },true);
+    new MutationObserver(()=>{
+      if(answerAid.owner!==aidOwner())clearAnswerAid();
+      syncAnswerAid();
+    }).observe($('.app'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+  }
+
   /* ---------- Wiring ---------- */
   function init() {
     buildBags();
     buildSettings();
+    buildAnswerAid();
     ['train', 'warm', 'pitch', 'sing', 'sounds', 'stats', 'settings'].forEach(v =>
       $('#tab-' + v).addEventListener('click', () => showView(v)));
     buildSingTest();
@@ -13600,7 +14381,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     // Unlocking the audio context on a tap, and waking it again after the app
     // has been backgrounded, both live in Sound — it listens for every tap,
     // not just the first, because once is not enough on iOS.
-    const playQuestion = () => { if (S.q) { playSpec(S.q.kind === 'sing' ? singCue(S.q) : S.q.audio); flashPlay(); } };
+    const playQuestion = () => { if (S.q) { playSpec(S.q.kind === 'sing' ? singCue(S.q) : S.q.audio); flashPlay(); $('#playBtn').textContent = '↻ Replay'; } };
     $('#playBtn').addEventListener('click', playQuestion);
     $('#keyChordBtn').addEventListener('click', hearKeyChord);
     $('#keyNoteBtn').addEventListener('click', hearKeyNote);
@@ -13653,7 +14434,8 @@ if (typeof module !== 'undefined') module.exports = { Voice };
       if (b) answerPitch(+b.dataset.pc);
     });
     document.addEventListener('keydown', e => {
-      if (S.view !== 'train' || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (S.view !== 'train' || e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if (e.target.closest('button') && (e.key === ' ' || e.key === 'Enter')) return;
       if (e.key === 'Enter') {
         const c = $('#checkBtn');
         if (S.answered) { e.preventDefault(); nextQuestion(); }
@@ -13672,7 +14454,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
         if (S.q.slots === 1) submit([lb]);
         else if (S.entry.length < S.q.slots) {
           S.entry.push(lb);
-          if (S.entry.length === S.q.slots) { renderSlots(); submit(S.entry.slice()); }
+          if (S.entry.length === S.q.slots) { renderSlots(); updateActions(); }
           else { renderSlots(); updateActions(); }
         }
       }
@@ -13682,7 +14464,8 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     });
     window.addEventListener('pagehide', () => { if (S.store.ref && S.store.timer) flush(); });
     startRun();
-    initStore();
+    buildGrowth();
+    initStore().then(refreshPracticePanel);
     // A deliberate, read-only surface so an automated pass can answer
     // correctly as well as wrongly. Without it a test can only ever exercise
     // the miss path, which is the half of the app that matters least.
@@ -13823,6 +14606,18 @@ if (typeof module !== 'undefined') module.exports = { Voice };
       lastMidi: () => (S.lastMidi ? { name: S.lastMidi.name, bytes: S.lastMidi.bytes.slice() } : null),
       app: () => ({ web: ON_WEB, sw: app.sw, manifest: !!document.querySelector('link[rel="manifest"]') }),
     };
+    Object.assign(window.EarTest, {
+      practice: () => JSON.parse(JSON.stringify(growth)),
+      interval: () => JSON.parse(JSON.stringify(intervalState.q)),
+      intervalPool: o => intervalPool(Object.assign({}, growth.lab, o || {})),
+      intervalMidis: (p, pc, reg) => intervalMidis(p, pc, reg),
+      rootPlacement: midi => guitarRootPlacement(midi),
+      rootPitchLabel: (name,midi) => rootPitchLabel(name,midi),
+      intervalPin: (from, to, span, pc = 0) => { intervalPause(); growth.pane='interval'; showView('sing'); setSingPane('interval'); const midis=intervalMidis({from,to,span},pc,growth.lab.register); intervalState.q={pairId:from+':'+to+':'+span,from,to,span,pc,midis,phase:'ask',heard:true,help:false,entry:[],step:0,results:[],trace:[],t0:performance.now(),verdict:null}; renderInterval(); return midis; },
+      intervalFakeListen: () => intervalStartMic(true),
+      intervalFrame: (midi,t,voiced=true) => intervalMicFrame({midi,voiced,clarity:1,rms:.1}, t),
+      intervalOptions: o => { Object.assign(growth.lab, cleanGrowth({lab:Object.assign({},growth.lab,o)}).lab); renderIntervalOptions(); intervalNext(); },
+    });
   }
   init();
 })();
@@ -13830,3 +14625,4 @@ if (typeof module !== 'undefined') module.exports = { Voice };
 </body>
 </html>
 
+</body></html>

@@ -8,7 +8,7 @@ s=open(p,encoding='utf-8').read()
 def rep(a,b,cnt=1):
     global s
     assert s.count(a)==cnt,(a[:90],s.count(a));s=s.replace(a,b)
-SAVE="/^(guitarlab[-_]|gl-|ear\\.(progress|melody|singtest|sounds)|gooby\\.progress|keychain)/i"
+SAVE="/^(guitarlab[-_]|gl-|ear\\.(progress|melody|singtest|sounds|practice)|gooby\\.progress|keychain|fret-recall-scores)/i"
 SECRET="/token|secret|credential|gemini|apikey|api-key|helper[-.]settings/i"
 rep("/^guitarlab[-_]/i.test(k)&&!/key|token|secret|credential|gemini|helper-settings/i.test(k)){out[k]=localStorage.getItem(k);}",
     SAVE+".test(k)&&!"+SECRET+".test(k)){out[k]=localStorage.getItem(k);}")
@@ -47,6 +47,8 @@ function glMergeSaved(k,cur,inc){let a,b;try{a=JSON.parse(cur);b=JSON.parse(inc)
   'guitarlab-voicings-v1':()=>both(()=>{const o={...a};for(const [ck,l] of Object.entries(b))o[ck]=uni(a[ck]||[],l);return o}),
   'guitarlab-hz-versions':()=>list(v=>v&&v.name+'|'+v.at),
   'guitarlab-chord-types-v1':()=>both(()=>({...b,...a})),
+  /* Fret Recall: your scores from the backup join the ones here (13 Dec 2026) */
+  'fret-recall-scores':()=>list(r=>r&&r.t),
   'guitarlab-riff-kept-v1':()=>both(()=>{const o={...a};for(const [r,l] of Object.entries(b))o[r]=uni(Array.isArray(a[r])?a[r]:[],l,x=>x&&x.k);return o}),
   /* Theory Quizzer: your own modes from the backup join the ones here (Dec 2026) */
   'gooby.progress.v1':()=>both(()=>obj(b.settings)&&Array.isArray(b.settings.modes)&&b.settings.modes.length?{...a,settings:{...(obj(a.settings)?a.settings:{}),modes:uni(obj(a.settings)&&Array.isArray(a.settings.modes)?a.settings.modes:[],b.settings.modes)}}:a)};

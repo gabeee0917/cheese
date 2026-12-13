@@ -17,18 +17,19 @@ def patcher(src):
 
 BRIDGE, THEME, LAYOUT = rd('bridge.js'), rd('theme.css'), rd('layout.css')
 
-def wrap(name, src, extra_css=''):
+def wrap(name, src, extra_css='', theme_at_end=False):
     """Bridge first in <head>, the site theme last."""
     box, rep = patcher(src)
-    rep('<head>\n', '<head>\n<script>window.__GL_EMBED=' + json.dumps(name) + ';</script>\n<script data-gl="bridge">\n' + BRIDGE + '\n</script>\n')
-    i = box['s'].rfind('</head>')
+    head = '<head>\n' if '<head>\n' in box['s'] else '<head>'
+    rep(head, head + ('' if head.endswith('\n') else '\n') + '<script>window.__GL_EMBED=' + json.dumps(name) + ';</script>\n<script data-gl="bridge">\n' + BRIDGE + '\n</script>\n')
+    i = box['s'].rfind('</body>' if theme_at_end else '</head>')
     assert i > 0
     box['s'] = box['s'][:i] + '<style data-gl="theme">\n' + THEME + '\n' + LAYOUT + '\n' + extra_css + '\n</style>\n' + box['s'][i:]
     return box['s']
 
 # ---------- Ear studio ----------
 box, rep = patcher(rd('src/ear.orig.html'))
-rep('<title>Ear</title>', '<title>Ear studio</title>')
+rep('<title>Ear · Listen, sing, understand</title>', '<title>Ear studio</title>')
 # Train: question on the left, answering on the right (wide screens)
 rep('      <div class="keybar" id="keybar">', '      <div class="gl-cols"><div class="gl-col gl-a">\n      <div class="keybar" id="keybar">')
 rep('        <div class="q-voicing" id="qVoicing" hidden></div>\n      </div>\n\n      <div id="inputArea">',
@@ -56,9 +57,13 @@ rep('        <div class="feedback" id="warmFeedback" aria-live="polite" hidden><
     '        <div class="feedback" id="warmFeedback" aria-live="polite" hidden></div>\n      </div></div></div>')
 # Melody checker code, inside the app, before the views
 rep('  /* ---------- Views ---------- */\n  function showView(v) {', rd('ear-melody.js') + '\n  /* ---------- Views ---------- */\n  function showView(v) {')
-rep("    if (v === 'sing') stShow();", "    if (v === 'sing') singViewShow();")
-rep("    else if (S.view === 'sing' && S.st && S.st.o.drone) want = [S.st.rootMidi, S.st.rootMidi + 12];",
-    "    else if (S.view === 'sing' && S.st && S.st.o.drone && singMode() !== 'melody') want = [S.st.rootMidi, S.st.rootMidi + 12];")
+rep("    if (v === 'sing') { if (growth.pane === 'degree') stShow(); else renderInterval(); }", "    if (v === 'sing') { if (growth.pane === 'degree') singViewShow(); else renderInterval(); }")
+rep("if(pane==='interval'){if(!intervalState.q)intervalNext();else renderInterval();}else if(!quiet&&S.view==='sing')stShow();", "if(pane==='interval'){if(!intervalState.q)intervalNext();else renderInterval();}else if(!quiet&&S.view==='sing')singViewShow();")
+# the Assistant switch floats at the bottom of the screen in the stand-alone app; inside the site the tool is as tall as its content,
+# so it sits with the tabs at the top instead
+rep("    document.body.append(toggle);\n    const settings=group('Assistant');", "    (window.__GL_EMBED&&document.querySelector('.top')||document.body).append(toggle);\n    const settings=group('Assistant');")
+rep("    else if (S.view === 'sing' && growth.pane === 'degree' && S.st && S.st.o.drone) want = [S.st.rootMidi, S.st.rootMidi + 12];",
+    "    else if (S.view === 'sing' && growth.pane === 'degree' && S.st && S.st.o.drone && singMode() !== 'melody') want = [S.st.rootMidi, S.st.rootMidi + 12];")
 rep('    buildSingTest();\n    buildSounds();', '    buildSingTest();\n    buildMelodyCheck();\n    buildSounds();')
 # Inside Guitar Lab there is nothing to install: the site is the app.
 rep('  function appSettings(v) {\n', '  function appSettings(v) {\n    if (window.__GL_EMBED) return;\n')
@@ -66,7 +71,7 @@ rep("display_name: 'Gooby Goober voice'", "display_name: 'Guitar Lab voice'", 2)
 box['s'] = box['s'].replace('Ear from your GitHub Pages site', 'Guitar Lab from your GitHub Pages site')
 rep('Kept in this browser and sent only to Google — if Gooby Goober is on the same site, it already has it.', 'Kept in this browser and sent only to Google. Theory Quizzer uses the same key.')
 box['s'] = box['s'].replace("x.font = '600 11px -apple-system, system-ui, sans-serif';", "x.font = '600 11px GLHelvetica, Helvetica, Arial, sans-serif';")
-EAR = wrap('ear', box['s'], rd('ear-melody.css'))
+EAR = wrap('ear', box['s'], rd('ear-melody.css') + '\n' + rd('ear-embed.css'))
 
 # ---------- Theory Quizzer (was Gooby Goober) ----------
 box, rep = patcher(rd('src/quiz.orig.html'))
@@ -97,17 +102,28 @@ QUIZ = wrap('quiz', box['s'], rd('quiz-modes.css'))
 
 # ---------- Key Chain ----------
 box, rep = patcher(rd('src/keychain.orig.html'))
-rep('  <section class="card" id="c-key">', '  <div class="gl-cols"><div class="gl-col gl-a">\n  <section class="card" id="c-key">')
-rep('  <div class="group-head"><span class="group-title">Modulate to</span>', '  </div><div class="gl-col gl-b">\n  <div class="group-head"><span class="group-title">Modulate to</span>')
-rep('  <div class="group-head"><span class="group-title">Settings</span></div>', '  </div></div>\n  <div class="gl-cols"><div class="gl-col gl-a">\n  <div class="group-head"><span class="group-title">Settings</span></div>')
-rep('  <div class="group-head"><span class="group-title">Progression styles</span></div>', '  </div><div class="gl-col gl-b">\n  <div class="group-head"><span class="group-title">Progression styles</span></div>')
-rep('    </dl>\n  </div>\n</div>\n', '    </dl>\n  </div>\n  </div></div>\n</div>\n')
+# Drill (13 Dec 2026, the newest Key Chain): the key and progression on the left, where to modulate and progress on the right (wide screens)
+rep('    <section class="card" id="c-key">', '    <div class="gl-cols"><div class="gl-col gl-a">\n    <section class="card" id="c-key">')
+rep('    <div class="group-head"><span class="group-title">Modulate to</span>', '    </div><div class="gl-col gl-b">\n    <div class="group-head"><span class="group-title">Modulate to</span>')
+rep('    <section class="card" id="stats"></section>\n  </section>', '    <section class="card" id="stats"></section>\n    </div></div>\n  </section>')
 # Inside Guitar Lab the tool is always in a frame; whether the Claude app is around is the real question.
 rep("const framed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();", "const framed = !!window.claude;")
-rep("Open the page on its own (e.g. on GitHub Pages) to use voice.", "Open Guitar Lab from your GitHub Pages site to use voice.")
+rep("Open the page on its own (e.g. on GitHub Pages) to use voice.", "Open Guitar Lab from your GitHub Pages site in Safari or Chrome to use voice.")
+rep("/* ---------- go ---------- */\ncur = fresh();", "/* Guitar Lab: Stop all, and leaving the page, turn voice and play-along off */\nwindow.__glAppStop = () => { try { if (listening) stopVoice(false); } catch (e) {} try { stopPlay(); } catch (e) {} };\n/* ---------- go ---------- */\ncur = fresh();")
 KC = wrap('keychain', box['s'])
 
-for n, t in (('ear', EAR), ('quiz', QUIZ), ('keychain', KC)):
+# ---------- Fret Recall (13 Dec 2026) ----------
+box, rep = patcher(rd('src/fretrecall.orig.html'))
+# the start screen: the card on the left, the choices on the right (wide screens)
+rep('    <div id="start">\n      <div class="qcard">', '    <div id="start"><div class="gl-cols"><div class="gl-col gl-a">\n      <div class="qcard">')
+rep('      </div>\n      <div class="group">\n        <div class="group-title">Mode</div>', '      </div>\n      </div><div class="gl-col gl-b">\n      <div class="group">\n        <div class="group-title">Mode</div>')
+rep('      <p class="status" id="best-line"></p>\n    </div>', '      <p class="status" id="best-line"></p>\n    </div></div></div>')
+box['s'] = box['s'].replace('Open this site directly in Safari or Chrome', 'Open Guitar Lab from your GitHub Pages site in Safari or Chrome')
+# Guitar Lab: Stop all, and leaving the page, end the run and let the mic go
+rep("  $('go').onclick = startRun;", "  window.__glAppStop = () => { try { if (S.running) endRun('quit'); } catch (e) {} try { hush(); releaseMic(); } catch (e) {} };\n  $('go').onclick = startRun;")
+FR = wrap('fretrecall', box['s'], rd('fretrecall.css'), theme_at_end=True)
+
+for n, t in (('ear', EAR), ('quiz', QUIZ), ('keychain', KC), ('fretrecall', FR)):
     open(A + 'build/' + n + '.html', 'w', encoding='utf-8').write(t)
 
 # ---------- the site ----------
@@ -122,9 +138,9 @@ def js_str(t):
 
 # 1 sidebar: legacy tab buttons (the old switcher wires them) and studio routes
 rep('<button role="tab" data-tab="progGen" aria-selected="false">Progression generator</button>',
-    '<button role="tab" data-tab="progGen" aria-selected="false">Progression generator</button><button role="tab" data-tab="keyChain" aria-selected="false">Key Chain</button><button role="tab" data-tab="earStudio" aria-selected="false">Ear studio</button><button role="tab" data-tab="theoryQuiz" aria-selected="false">Theory Quizzer</button>')
+    '<button role="tab" data-tab="progGen" aria-selected="false">Progression generator</button><button role="tab" data-tab="keyChain" aria-selected="false">Key Chain</button><button role="tab" data-tab="fretRecall" aria-selected="false">Fret Recall</button><button role="tab" data-tab="earStudio" aria-selected="false">Ear studio</button><button role="tab" data-tab="theoryQuiz" aria-selected="false">Theory Quizzer</button>')
 rep("['progGen','Progression generator','music'],", "['progGen','Progression generator','music'],['keyChain','Key Chain','repeat'],")
-rep("['ear','Ear training','headphones'],", "['ear','Ear training','headphones'],['earStudio','Ear studio','ear'],['theoryQuiz','Theory Quizzer','check'],")
+rep("['ear','Ear training','headphones'],", "['ear','Ear training','headphones'],['earStudio','Ear studio','ear'],['fretRecall','Fret Recall','neck'],['theoryQuiz','Theory Quizzer','check'],")
 # an ear icon for the studio's sidebar set (same line style as headphones)
 i = s.find("home:'<path")
 j = s.find(",headphones:'", i)
@@ -143,15 +159,20 @@ def page(pid, name, eyebrow, intro, steps, jumps, see):
             '<div class="glAppWait" role="status">Opening ' + name + '…</div></div>\n</div>\n')
 
 pages = page('earStudio', 'Ear studio', 'Train your ear',
-    'Your full ear trainer: degrees, chords and progressions in a key, a slow warm-up, notes named cold, singing against a root, and the new Melody checker, where you sing a few degrees with no root and see how close each note was. Sounds has every interval and key to tap through, plus the soundboard and its drone.',
+    'Your full ear trainer: degrees, chords and progressions in a key, a slow warm-up, notes named cold, singing against a root, the Melody checker, where you sing a few degrees with no root and see how close each note was, and the Interval lab for intervals up and down. Sounds has every interval and key to tap through, plus the soundboard and its drone.',
     ['Train: press ► Play, then answer with the keypad (or out loud).', 'Sing → Melody checker: sing the degrees with nothing played first; the meter shows how far off you are.', 'Sounds → Soundboard for the drone and the key’s notes.', 'Settings chooses drills, keys, sounds and her voice.'],
-    [('Train', {'view': 'train'}), ('Melody checker', {'view': 'sing', 'clicks': ['#singModes [data-smode="melody"]']}), ('Sing test', {'view': 'sing', 'clicks': ['#singModes [data-smode="root"]']}),
+    [('Train', {'view': 'train'}), ('Melody checker', {'view': 'sing', 'clicks': ['#singPane-degree', '#singModes [data-smode="melody"]']}), ('Sing test', {'view': 'sing', 'clicks': ['#singPane-degree', '#singModes [data-smode="root"]']}), ('Interval lab', {'view': 'sing', 'clicks': ['#singPane-interval']}),
      ('Pitch', {'view': 'pitch'}), ('Soundboard', {'view': 'sounds', 'clicks': ['#sndTabPad']}), ('Stats', {'view': 'stats'})],
     'Also here: <button type="button" data-open-tab="ear">Ear training</button> for degree melodies and chord moves with the guitar neck.')
 pages += page('keyChain', 'Key Chain', 'Connect keys',
     'A progression in scale degrees, then three ways into a new key: pivot chords, 2–5–1s, truck-driver lifts, pedal points, borrowed and diminished pivots and more. Build the chords yourself on the guitar; turn on examples when you want the bridge chords worked out.',
     ['Play the progression in the key shown.', 'Pick a way to modulate: 1, 2 or 3 (or say “option 2”).', 'Next progression for a new loop; Back undoes.', 'Show examples gives the bridge chords for these keys.'],
     [], 'Goes well with: <button type="button" data-open-tab="progGen">Progression generator</button> · <button type="button" data-open-tab="harmonic">Harmony map</button>')
+pages += page('fretRecall', 'Fret Recall', 'Know the neck',
+    'A note and a string, a few seconds to find it. Play it on your guitar (the mic hears it) or tap the fret. The faster you find it, the bigger the multiplier; one miss ends the run. Singing mode gives you a note to sing and hold instead, with no clock.',
+    ['Pick Game or Singing, the timer, and whether the note is read out.', 'Input: Play it (mic) to answer on your guitar, or Tap the fret when you have no guitar.', 'Start: the first note has no clock, so you can get set.', 'Leaderboard keeps your top 10, each with the timer it used.'],
+    [('Play', {'view': 'play'}), ('Leaderboard', {'view': 'scores'})],
+    'Goes well with: <button type="button" data-route="fretExplorer">Fretboard Explorer</button> (Real neck, Play) · <button type="button" data-route="earStudio">Ear studio</button>')
 pages += page('theoryQuiz', 'Theory Quizzer', 'Quiz yourself',
     'Key fluency on demand: notes, degrees, chords, intervals and progressions in every key, at the difficulty you pick, with a box for your working and a checker that reads it. Explore lays out any key in full, and Stats shows your weak keys.',
     ['Pick a difficulty (Quick-fire puts each question on the clock).', 'Answer by tapping, typing or out loud; jot your working.', 'Explore shows any key: chords, colours, the neck, modes.', 'Stats shows which keys need work.'],
@@ -162,34 +183,34 @@ rep('<div id="transLab" class="tab studioTab">', pages + '<div id="transLab" cla
 rep('<style data-source="assets/studio.css">', '<style data-source="assets/apps.css">\n' + rd('host.css') + '\n</style>\n<style data-source="assets/studio.css">')
 i = s.rfind('</body>')
 assert i > 0
-s = (s[:i] + '<script data-source="assets/apps-src.js">window.GL_APP_SRC={ear:' + js_str(EAR) + ',quiz:' + js_str(QUIZ) + ',keychain:' + js_str(KC) + '};</script>\n'
+s = (s[:i] + '<script data-source="assets/apps-src.js">window.GL_APP_SRC={ear:' + js_str(EAR) + ',quiz:' + js_str(QUIZ) + ',keychain:' + js_str(KC) + ',fretrecall:' + js_str(FR) + '};</script>\n'
      '<script data-source="assets/apps.js">\n' + rd('host.js') + '\n</script>\n' + s[i:])
 
 # 3 site search
-rep("const PAGE={vault:'Riff Vault',progGen:'Progression generator',", "const PAGE={vault:'Riff Vault',earStudio:'Ear studio',keyChain:'Key Chain',theoryQuiz:'Theory Quizzer',progGen:'Progression generator',")
-rep("const PDESC={progGen:", "const PDESC={earStudio:'Your ear trainer: degrees, chords and progressions by ear, a warm-up, naming notes cold, the Sing test, the Melody checker (sing degrees with no root, graded in cents), every interval and key, the soundboard and drone, stats and settings.',"
+rep("const PAGE={vault:'Riff Vault',progGen:'Progression generator',", "const PAGE={vault:'Riff Vault',earStudio:'Ear studio',fretRecall:'Fret Recall',keyChain:'Key Chain',theoryQuiz:'Theory Quizzer',progGen:'Progression generator',")
+rep("const PDESC={progGen:", "const PDESC={fretRecall:'Find the note on the string before the clock runs out: play it (the mic hears your guitar) or tap the fret; a multiplier for speed, one life, a top-10 leaderboard per timer; Singing mode to sing and hold a note.',earStudio:'Your ear trainer: degrees, chords and progressions by ear, a warm-up, naming notes cold, the Sing test, the Melody checker (sing degrees with no root, graded in cents), every interval and key, the soundboard and drone, stats and settings.',"
     "keyChain:'Progressions in scale degrees and three ways to modulate into a new key each time: pivot chords, 2–5–1s, truck driver, pedal point, borrowed and diminished pivots, with worked examples.',"
     "theoryQuiz:'Theory quiz (was Gooby Goober): notes, degrees, chords and intervals in every key at four difficulties plus custom, quick-fire, an answer checker, key explorer and stats.',progGen:")
-rep("const ALIAS={progGen:", "const ALIAS={earStudio:'ear studio ear trainer ear artifact sing test melody checker sing degrees no root relative pitch intervals cents mic pitch warm-up warm up drone soundboard sounds stats',"
+rep("const ALIAS={progGen:", "const ALIAS={fretRecall:'fret recall note finding find the note fretboard notes memorise neck notes game leaderboard mic timer multiplier recall',earStudio:'ear studio ear trainer ear artifact sing test melody checker sing degrees no root relative pitch intervals cents mic pitch warm-up warm up drone soundboard sounds stats',"
     "keyChain:'key chain keychain studio modulation modulate key change bridge pivot chord truck driver pedal point 2-5-1 next key',"
     "theoryQuiz:'theory quizzer quiz gooby goober key fluency degrees chords intervals keys explore modes caged difficulty god mode quick-fire stats',progGen:")
 
 # 4 help guide
 rep("['overview','Home',['Home has a goal card for each tool;",
     "['earStudio','Ear studio',['Train asks degrees, chords, progressions and moves in a key, one run per key, with Chord and Note references you can tap any time, a keypad, out-loud answers and the AI checker.','Warm-up takes one key slowly with nothing counted; Pitch names a note cold, against the clock if you like.','Sing → Sing test: sing degrees against a root you can hear (► Root or the drone). Sing → Melody checker: random degrees such as 2 4 3 or 5 6 7 1 4 with no root played; the first note you hold sets the key, and every note after it is graded in cents, with each move (↑ m3, ↓ m2) marked in or out of tune. Options choose the degrees, how many notes, whether you hear the first note, how wide the leaps are and whether each note is judged from the one before or from your first note.','Sounds: every interval and key to tap through, and the Soundboard with its drone, chords, echo game, slides and saved tunes (export as MIDI).','Stats and Settings keep your progress and choices in this browser. The mic needs the site opened from GitHub Pages; inside the Claude app, Check without mic works.']],\n"
-    "  ['keyChain','Key Chain',['A key and a progression in scale degrees (names optional). Next progression gives another in the same key; Back undoes.','Modulate to lists three keys with a way to get there: pivot chord, dominant approach, 2–5–1, truck driver, direct jump, plagal, sus, sequence, pedal point, common tone, chromatic slide, relative and parallel switches, plus colour and advanced moves (dominant chain, backdoor, borrowed pivot, tritone sub, deceptive turn, diminished, augmented, augmented 6th and Neapolitan pivots).','Show examples writes the bridge chords for these exact keys. Settings choose minor keys, chromatic chords, advanced moves and chord names; Progression styles skip whole styles.','Keys: Space or → next progression, 1 2 3 take a move, K a random one, S shuffle, E examples, ← back. Voice commands work where the browser allows the mic.']],\n"
+    "  ['fretRecall','Fret Recall',['A note and a string appear (and are read out); find it before the clock runs out. Play it (mic) hears your guitar; Tap the fret works without one. Faster finds score more; a miss or running out of time ends the run.','Timer 1 to 7 seconds; the leaderboard compares runs at the same timer. Singing mode: no clock, sing the note and hold it in the green.']],\n  ['keyChain','Key Chain',['A key and a progression in scale degrees (names optional). Next progression gives another in the same key; Back undoes.','Modulate to lists three keys with a way to get there: pivot chord, dominant approach, 2–5–1, truck driver, direct jump, plagal, sus, sequence, pedal point, common tone, chromatic slide, relative and parallel switches, plus colour and advanced moves (dominant chain, backdoor, borrowed pivot, tritone sub, deceptive turn, diminished, augmented, augmented 6th and Neapolitan pivots).','Show examples writes the bridge chords for these exact keys. Settings choose minor keys, chromatic chords, advanced moves and chord names; Progression styles skip whole styles.','Keys: Space or → next progression, 1 2 3 take a move, K a random one, S shuffle, E examples, ← back. Voice commands work where the browser allows the mic.']],\n"
     "  ['theoryQuiz','Theory Quizzer',['Theory Quizzer is the key fluency quiz that was called Gooby Goober. Pick Easy, Medium, Hard, God mode or Custom; Quick-fire puts every question on a clock.','Sections: All, Intervals, Keys or Chords, or a mode of your own (make and save them in Settings, My modes), and chord-type chips choose what comes up. Answer by tapping or typing, and use Working to jot your reasoning: the checker reads it.','Explore shows any key: signature, relative and parallel, every chord in the key, borrowed colours, secondary dominants, the neck, the CAGED chain, modes and common progressions.','Stats shows a heat map of your keys; Settings has the drills, presets, backup and her voice.']],\n"
     "  ['overview','Home',['Home has a goal card for each tool;")
 
 # 5 practice library: the pages, the ideas, and opening a part of a tool from Set it up
-rep("progGen:'Progression generator',overview:'Home',multi:'Several tools'}", "progGen:'Progression generator',earStudio:'Ear studio',keyChain:'Key Chain',theoryQuiz:'Theory Quizzer',overview:'Home',multi:'Several tools'}")
+rep("progGen:'Progression generator',overview:'Home',multi:'Several tools'}", "progGen:'Progression generator',earStudio:'Ear studio',fretRecall:'Fret Recall',keyChain:'Key Chain',theoryQuiz:'Theory Quizzer',overview:'Home',multi:'Several tools'}")
 anchor = " {tab:'transLab',ts:{from:[0,'maj'],to:[9,'min'],tech:'voice',start:'2',count:4},gen:true},'launch degree start note');\n"
 rep(anchor, anchor + rd('practice-apps.js') + '\n')
 rep("  for(const id of go.openD||[]){const d=$(id);if(d)d.open=true}", "  if(go.app&&window.GuitarLabApps)await GuitarLabApps.go(go.tab||x.page,go.app);\n  for(const id of go.openD||[]){const d=$(id);if(d)d.open=true}")
 
 # 5b the site helper can open the new pages too
-rep("const PAGES={overview:'Home',practice:", "const PAGES={overview:'Home',earStudio:'Ear studio',keyChain:'Key Chain',theoryQuiz:'Theory Quizzer',progGen:'Progression generator',practice:")
-rep("const ALIASES={overview:[", "const ALIASES={earStudio:['ear studio','ear trainer','melody checker','sing test','soundboard'],keyChain:['key chain','keychain','modulat'],theoryQuiz:['theory quiz','quizzer','gooby','quiz me'],progGen:['progression generator','random progression','generate a progression'],overview:[")
+rep("const PAGES={overview:'Home',practice:", "const PAGES={overview:'Home',earStudio:'Ear studio',fretRecall:'Fret Recall',keyChain:'Key Chain',theoryQuiz:'Theory Quizzer',progGen:'Progression generator',practice:")
+rep("const ALIASES={overview:[", "const ALIASES={fretRecall:['fret recall','find the note','note game'],earStudio:['ear studio','ear trainer','melody checker','sing test','soundboard'],keyChain:['key chain','keychain','modulat'],theoryQuiz:['theory quiz','quizzer','gooby','quiz me'],progGen:['progression generator','random progression','generate a progression'],overview:[")
 
 # 6 What's new
 a = " {v:'2026-11-21b'"

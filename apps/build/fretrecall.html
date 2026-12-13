@@ -1,0 +1,1401 @@
+<!doctype html><html><head>
+<script>window.__GL_EMBED="fretrecall";</script>
+<script data-gl="bridge">
+/* Guitar Lab bridge — runs first inside each embedded tool (Ear studio, Key Chain,
+   Theory Quizzer). The tool's own code is left as it was; this only connects it
+   to the site around it:
+   1. the site's colours and fonts, light or dark, kept in step with the site;
+   2. the tool's height, so the page scrolls as one page (no box inside a box);
+   3. inside the Claude app, Ask Claude (sample) and downloads go through the
+      site; everything else falls back to this browser's storage, as on GitHub Pages;
+   4. Stop all and leaving the page silence the tool and close the mic;
+   5. ⌘K / Ctrl K still opens the site search. */
+(function () {
+  var P = null;
+  try { if (window.parent && window.parent !== window && window.parent.document) P = window.parent; } catch (e) { P = null; }
+  var root = document.documentElement;
+  root.setAttribute('data-gl-embed', window.__GL_EMBED || 'app');
+
+  /* 1. Theme: the site's tokens, copied as inline custom properties so they win
+     over the tool's own light and dark palettes. */
+  var MAP = {
+    canvas: 'canvas', surface: 'surface', ink: 'ink', 'ink-2': 'ink-2', 'ink-3': 'ink-3', hair: 'hair',
+    accent: 'accent', 'accent-ink': 'accent-ink', 'accent-tint': 'accent-tint',
+    good: 'good', 'good-tint': 'good-tint', bad: 'bad', 'bad-tint': 'bad-tint', warn: 'warn',
+    'seg-bg': 'seg-bg', 'seg-thumb': 'seg-thumb', key: 'surface', 'key-alt': 'fill', 'key-press': 'fill',
+    'switch-off': 'hair-solid', 'switch-on': 'accent', font: 'font', 'font-round': 'font',
+    'gl-fill': 'fill', 'gl-hair-solid': 'hair-solid', 'gl-shadow': 'shadow', 'gl-sand': 'sand', 'gl-gold': 'gold'
+  };
+  function lum(c) {
+    var m = /rgba?\(([^)]+)\)/.exec(c || '');
+    if (!m) return 1;
+    var p = m[1].split(',').map(parseFloat);
+    return (0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]) / 255;
+  }
+  function theme() {
+    if (!P) return;
+    var pr = P.document.documentElement, cs = P.getComputedStyle(pr), st = root.style, k, v;
+    var bg = P.getComputedStyle(P.document.body || pr).backgroundColor;
+    var dark = lum(bg) < 0.4;
+    for (k in MAP) {
+      v = cs.getPropertyValue('--' + MAP[k]).trim();
+      if (v) st.setProperty('--' + k, v);
+    }
+    var warn = cs.getPropertyValue('--warn').trim() || '#a66629';
+    var hair = cs.getPropertyValue('--hair').trim() || '#e3e8df';
+    if (!cs.getPropertyValue('--bad-tint').trim()) st.setProperty('--bad-tint', 'color-mix(in srgb, ' + (cs.getPropertyValue('--bad').trim() || '#b94f43') + ' 16%, transparent)');
+    st.setProperty('--warn-tint', 'color-mix(in srgb, ' + warn + ' 17%, transparent)');
+    st.setProperty('--key-shadow', '0 0 0 1px ' + hair);
+    st.setProperty('--seg-shadow', dark ? '0 1px 3px rgba(0,0,0,.45)' : '0 1px 3px rgba(37,57,46,.14)');
+    st.setProperty('color-scheme', dark ? 'dark' : 'light');
+    root.setAttribute('data-theme', dark ? 'dark' : 'light');
+    root.setAttribute('data-gl-theme', dark ? 'dark' : 'light');
+    try { window.dispatchEvent(new Event('gl-theme')); } catch (e) { /* old browser */ }
+  }
+  theme();
+  if (P) {
+    try {
+      new P.MutationObserver(theme).observe(P.document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+      if (P.document.body) new P.MutationObserver(theme).observe(P.document.body, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+      P.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { setTimeout(theme, 30); });
+    } catch (e) { /* theme stays as loaded */ }
+  }
+
+  /* The site's own letters (Helvetica, embedded in the page). */
+  if (P) {
+    try {
+      var css = '';
+      for (var i = 0; i < P.document.styleSheets.length; i++) {
+        var rules;
+        try { rules = P.document.styleSheets[i].cssRules; } catch (e) { continue; }
+        for (var j = 0; j < rules.length; j++) if (rules[j].type === 5 && /^"?GL/.test(rules[j].style.getPropertyValue('font-family'))) css += rules[j].cssText + '\n';
+      }
+      if (css) { var fs = document.createElement('style'); fs.setAttribute('data-gl', 'fonts'); fs.textContent = css; document.head.appendChild(fs); }
+    } catch (e) { /* system fonts it is */ }
+  }
+
+  /* 2. Height: the frame is always exactly as tall as the tool. */
+  function frame() { try { return window.frameElement; } catch (e) { return null; } }
+  var lastH = 0;
+  function fit() {
+    var f = frame(), b = document.body;
+    if (!f || !b) return;
+    var h = Math.ceil(b.getBoundingClientRect().height);
+    if (h && Math.abs(h - lastH) > 1) { lastH = h; f.style.height = h + 'px'; }
+  }
+  window.__glFit = fit;
+  function watch() {
+    fit();
+    try { new ResizeObserver(fit).observe(document.body); } catch (e) { setInterval(fit, 400); }
+    window.addEventListener('resize', fit);
+  }
+  if (document.body) watch(); else document.addEventListener('DOMContentLoaded', watch);
+  window.addEventListener('load', fit);
+
+  /* 3. Inside the Claude app: Ask Claude and downloads through the site.
+     Anything else (db, user) answers null, so progress stays in this browser. */
+  try {
+    var pc = P && P.claude;
+    if (pc && typeof pc.use === 'function') {
+      var wrapSample = function (fn) {
+        if (typeof fn !== 'function') return fn;
+        var conv = function (input, opts) {
+          var o = {}, k;
+          opts = opts || {};
+          for (k in opts) if (k !== 'signal') o[k] = opts[k];
+          if (opts.signal) {
+            var ac = new P.AbortController();
+            if (opts.signal.aborted) ac.abort(); else opts.signal.addEventListener('abort', function () { ac.abort(); });
+            o.signal = ac.signal;
+          }
+          if (typeof input !== 'string') input = P.JSON.parse(JSON.stringify(input));
+          return [input, o];
+        };
+        var w = function (input, opts) { var a = conv(input, opts); return fn(a[0], a[1]); };
+        if (typeof fn.json === 'function') w.json = function (input, opts) { var a = conv(input, opts); return fn.json(a[0], a[1]); };
+        if (typeof fn.limits === 'function') w.limits = function () { return fn.limits(); };
+        return w;
+      };
+      window.claude = {
+        use: function (name) {
+          if (name === 'sample') return pc.use('sample').then(wrapSample);
+          if (name === 'downloads') return pc.use('downloads').then(function (dl) {
+            if (!dl) return dl;
+            return {
+              save: function (o) {
+                var d = o && o.data;
+                try { if (d && typeof d !== 'string') d = new P.Blob([d], { type: d.type || '' }); } catch (e) { /* send as is */ }
+                return dl.save({ filename: o.filename, data: d });
+              }
+            };
+          });
+          return Promise.resolve(null);
+        }
+      };
+    }
+  } catch (e) { /* standalone */ }
+
+  /* 4. Sound: every audio context the tool makes, so Stop all can quiet it. */
+  var ctxs = [];
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) {
+      var Wrapped = function (o) { var c = o ? new AC(o) : new AC(); ctxs.push(c); return c; };
+      Wrapped.prototype = AC.prototype;
+      window.AudioContext = Wrapped;
+      if (window.webkitAudioContext) window.webkitAudioContext = Wrapped;
+    }
+  } catch (e) { /* leave audio alone */ }
+  var els = [];
+  try {
+    var A0 = window.Audio;
+    if (A0) {
+      var WrappedAudio = function (src) { var a = src === undefined ? new A0() : new A0(src); els.push(a); return a; };
+      WrappedAudio.prototype = A0.prototype;
+      window.Audio = WrappedAudio;
+    }
+  } catch (e) { /* leave audio elements alone */ }
+  window.__glStop = function () {
+    try { if (typeof window.__glAppStop === 'function') window.__glAppStop(); } catch (e) { /* tool's own stop failed */ }
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* no speech */ }
+    els.forEach(function (a) { try { a.pause(); } catch (e) { /* gone */ } });
+    if (typeof window.__glAppStop !== 'function') ctxs.forEach(function (c) { try { if (c.state === 'running') c.suspend(); } catch (e) { /* gone */ } });
+  };
+  // A context paused by Stop all wakes on the next tap inside the tool.
+  document.addEventListener('pointerdown', function () {
+    ctxs.forEach(function (c) { try { if (c.state === 'suspended') c.resume(); } catch (e) { /* gone */ } });
+  }, true);
+
+  /* Practice ideas and links from the site: open a view, press a few buttons. */
+  window.__glGo = function (o) {
+    o = o || {};
+    var steps = [];
+    if (o.view) steps.push('#tab-' + o.view);
+    (o.clicks || []).forEach(function (c) { steps.push(c); });
+    var i = 0;
+    (function next() {
+      if (i >= steps.length) { fit(); return; }
+      var el = document.querySelector(steps[i++]);
+      if (el) el.click();
+      setTimeout(next, 90);
+    })();
+  };
+
+  /* 5. ⌘K / Ctrl K: the site's search, even with the focus in here. */
+  document.addEventListener('keydown', function (e) {
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && (e.key === 'k' || e.key === 'K') && P) {
+      e.preventDefault();
+      try { P.document.dispatchEvent(new P.KeyboardEvent('keydown', { key: 'k', metaKey: e.metaKey, ctrlKey: e.ctrlKey, bubbles: true })); } catch (x) { /* no search */ }
+    }
+  });
+})();
+
+</script>
+<meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Fret Recall</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="color-scheme" content="light dark">
+<style>
+/* Layout: one narrow column — header, a single question card, then actions. Same system as Ear and Key Fluency. */
+:root {
+  --canvas: #F2F2F7;
+  --surface: #FFFFFF;
+  --ink: #1D1D1F;
+  --ink-2: #6E6E73;
+  --ink-3: #AEAEB2;
+  --hair: rgba(60, 60, 67, 0.16);
+  --accent: #0071E3;
+  --accent-ink: #FFFFFF;
+  --accent-tint: rgba(0, 113, 227, 0.1);
+  --good: #1E8E3E;
+  --good-tint: rgba(52, 199, 89, 0.18);
+  --bad: #D70015;
+  --bad-tint: rgba(255, 59, 48, 0.13);
+  --warn: #C93400;
+  --warn-tint: rgba(255, 159, 10, 0.2);
+  --key: #FFFFFF;
+  --key-alt: #E5E5EA;
+  --key-press: #D1D1D6;
+  --key-shadow: 0 1px 0 rgba(0, 0, 0, 0.13);
+  --seg-bg: rgba(118, 118, 128, 0.12);
+  --seg-thumb: #FFFFFF;
+  --seg-shadow: 0 2px 6px rgba(0, 0, 0, 0.1), 0 0 0 0.5px rgba(0, 0, 0, 0.05);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, system-ui, sans-serif;
+  --font-round: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas: #000000; --surface: #1C1C1E; --ink: #F5F5F7; --ink-2: #A1A1A6;
+    --ink-3: #636366; --hair: rgba(84, 84, 88, 0.6); --accent: #0A84FF; --accent-ink: #FFFFFF;
+    --accent-tint: rgba(10, 132, 255, 0.2); --good: #30D158;
+    --good-tint: rgba(48, 209, 88, 0.2); --bad: #FF453A; --bad-tint: rgba(255, 69, 58, 0.2);
+    --warn: #FF9F0A; --warn-tint: rgba(255, 159, 10, 0.22); --key: #2C2C2E;
+    --key-alt: #1C1C1E; --key-press: #48484A; --key-shadow: 0 1px 0 rgba(0, 0, 0, 0.7);
+    --seg-bg: rgba(118, 118, 128, 0.24); --seg-thumb: #636366;
+    --seg-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --canvas: #000000; --surface: #1C1C1E; --ink: #F5F5F7; --ink-2: #A1A1A6;
+  --ink-3: #636366; --hair: rgba(84, 84, 88, 0.6); --accent: #0A84FF; --accent-ink: #FFFFFF;
+  --accent-tint: rgba(10, 132, 255, 0.2); --good: #30D158;
+  --good-tint: rgba(48, 209, 88, 0.2); --bad: #FF453A; --bad-tint: rgba(255, 69, 58, 0.2);
+  --warn: #FF9F0A; --warn-tint: rgba(255, 159, 10, 0.22); --key: #2C2C2E;
+  --key-alt: #1C1C1E; --key-press: #48484A; --key-shadow: 0 1px 0 rgba(0, 0, 0, 0.7);
+  --seg-bg: rgba(118, 118, 128, 0.24); --seg-thumb: #636366;
+  --seg-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--canvas); color: var(--ink);
+  font: 400 15px/1.45 var(--font);
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+p { margin: 0; }
+
+.app {
+  max-width: 520px; margin: 0 auto;
+  padding-block: 14px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.title { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.022em; }
+
+.seg { display: inline-flex; background: var(--seg-bg); border-radius: 9px; padding: 2px; gap: 2px; }
+.seg button { font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 7px; color: var(--ink); white-space: nowrap; transition: background-color 0.15s; }
+.seg button[aria-selected="true"], .seg button[aria-pressed="true"] { background: var(--seg-thumb); box-shadow: var(--seg-shadow); }
+.seg.wide { display: flex; }
+.seg.wide button { flex: 1; padding: 7px 8px; }
+
+/* Run header: score, multiplier, timer */
+.run { margin-bottom: 12px; }
+.timebar { height: 4px; border-radius: 2px; background: var(--hair); overflow: hidden; }
+.timebar i { display: block; height: 100%; width: 100%; background: var(--accent); border-radius: 2px; transform-origin: left; }
+.timebar i.warn { background: var(--warn); }
+.timebar i.bad { background: var(--bad); }
+.run-row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 7px; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.run-row b { color: var(--ink); font-weight: 650; }
+
+/* Question card */
+.qcard {
+  background: var(--surface); border-radius: 20px; padding: 16px 16px 20px; text-align: center;
+  min-height: 210px; display: flex; flex-direction: column; justify-content: center;
+}
+.q-drill { font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.q-hero {
+  font-family: var(--font-round); font-weight: 600; line-height: 1.05; letter-spacing: -0.02em;
+  margin: 10px 0 4px; font-size: clamp(72px, 22vw, 96px);
+}
+.q-alt { font-family: var(--font-round); font-size: 15px; font-weight: 600; color: var(--ink-3); height: 20px; }
+.q-sub { font-size: 17px; font-weight: 600; margin-top: 8px; letter-spacing: -0.01em; }
+.q-sub span { color: var(--accent); }
+.q-hear { font-size: 13px; color: var(--ink-3); margin-top: 10px; font-variant-numeric: tabular-nums; min-height: 19px; }
+.q-hear b { color: var(--ink-2); font-weight: 600; }
+
+/* Live pitch meter: a hairline rail on the card's right edge. Guitar matches turn full and green immediately. */
+#card { position: relative; }
+.meter { position: absolute; top: 18px; bottom: 18px; right: 14px; width: 3px; border-radius: 2px; background: var(--hair); }
+.meter i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; border-radius: 2px; background: var(--ink-3); transition: background-color 0.18s; }
+.meter-tag {
+  position: absolute; right: 9px; bottom: 0; transform: translateY(50%);
+  font-family: var(--font-round); font-size: 13px; font-weight: 650; line-height: 1;
+  font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink-3);
+  transition: color 0.18s, opacity 0.2s;
+}
+.meter.good i { background: var(--good); } .meter.good .meter-tag { color: var(--good); }
+.meter.warn i { background: var(--warn); } .meter.warn .meter-tag { color: var(--warn); }
+.meter.bad i { background: var(--bad); } .meter.bad .meter-tag { color: var(--bad); }
+.meter.quiet .meter-tag { opacity: 0.5; }
+.qcard.hit { animation: hit 0.32s ease-out; }
+@keyframes hit { 0% { box-shadow: 0 0 0 0 var(--good-tint); } 40% { box-shadow: 0 0 0 6px var(--good-tint); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.pop { font-family: var(--font-round); font-size: 15px; font-weight: 650; color: var(--good); height: 20px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+
+/* Fret pad (tap input) */
+.pad { margin-top: 14px; }
+.frets { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.key {
+  height: 50px; border-radius: 10px; background: var(--key); box-shadow: var(--key-shadow);
+  font-family: var(--font-round); font-size: 18px; font-weight: 600; min-width: 0; position: relative;
+}
+.key:active { background: var(--key-press); }
+.key.dot::after { content: ""; position: absolute; bottom: 6px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--ink-3); }
+.key.open { background: var(--key-alt); }
+.pad-note { font-size: 12px; color: var(--ink-2); text-align: center; margin-top: 8px; }
+
+/* Actions */
+.actions { display: flex; align-items: center; gap: 8px; margin-top: 14px; min-height: 44px; }
+.actions .spacer { flex: 1; }
+.btn { height: 44px; border-radius: 12px; font-size: 16px; font-weight: 600; padding: 0 18px; }
+.btn.text { color: var(--accent); font-weight: 500; padding: 0 6px; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.block { width: 100%; height: 50px; }
+.btn.danger { color: var(--bad); font-weight: 500; }
+
+/* Game over */
+.feedback { margin-top: 12px; background: var(--surface); border-radius: 20px; padding: 16px; animation: rise 0.18s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.fb-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.fb-verdict { font-size: 20px; font-weight: 700; letter-spacing: -0.015em; color: var(--bad); }
+.fb-time { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fb-explain { margin-top: 10px; font-size: 15px; line-height: 1.5; }
+.fb-explain b { font-weight: 650; }
+.newbest { display: inline-block; margin-top: 10px; font-size: 13px; font-weight: 650; color: var(--good); background: var(--good-tint); padding: 3px 9px; border-radius: 8px; }
+
+.summary { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface); border-radius: 14px; padding: 14px 6px; text-align: center; margin-top: 12px; }
+.summary div + div { border-left: 0.5px solid var(--hair); }
+.sum-num { font-family: var(--font-round); font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.sum-label { font-size: 12px; color: var(--ink-2); }
+
+/* Grouped lists */
+.group { margin-top: 22px; }
+.group:first-child { margin-top: 4px; }
+.group-title { font-size: 13px; color: var(--ink-2); padding: 0 4px 7px; }
+.group-note { font-size: 13px; color: var(--ink-2); padding: 7px 4px 0; line-height: 1.45; }
+.list { background: var(--surface); border-radius: 14px; overflow: hidden; }
+.row { display: flex; align-items: center; gap: 12px; padding: 11px 14px; min-height: 48px; position: relative; }
+.row + .row::before { content: ""; position: absolute; top: 0; left: 14px; right: 0; border-top: 0.5px solid var(--hair); }
+.row-rank { width: 22px; flex: none; font-family: var(--font-round); font-size: 15px; font-weight: 650; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.row-main { flex: 1; min-width: 0; }
+.row-label { font-size: 16px; }
+.row-sub { font-size: 13px; color: var(--ink-2); margin-top: 1px; }
+.row-value { font-family: var(--font-round); font-size: 17px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.row.fresh { background: var(--accent-tint); }
+.row.fresh .row-rank { color: var(--accent); }
+.empty { padding: 16px 14px; font-size: 15px; color: var(--ink-2); }
+.status { font-size: 12px; color: var(--ink-3); padding: 7px 4px 0; }
+
+.rules { display: grid; gap: 6px; }
+
+/* Voice picker: which voices exist depends entirely on the device, so the
+   choice is exposed rather than guessed at once and left. */
+.voice-row { display: flex; align-items: center; gap: 8px; margin-top: 9px; }
+.voice-row select {
+  flex: 1; min-width: 0; height: 40px; padding: 0 10px; border-radius: 11px;
+  border: 0; background: var(--surface); color: var(--ink);
+  font: inherit; font-size: 15px; -webkit-appearance: none; appearance: none;
+  box-shadow: var(--key-shadow);
+}
+.voice-row .btn.text { flex: none; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="app">
+  <div class="top">
+    <h1 class="title">Fret Recall</h1>
+    <div class="seg" role="tablist">
+      <button id="tab-play" role="tab" aria-selected="true">Play</button>
+      <button id="tab-scores" role="tab" aria-selected="false">Leaderboard</button>
+    </div>
+  </div>
+
+  <!-- PLAY -->
+  <section id="view-play">
+    <!-- Start -->
+    <div id="start"><div class="gl-cols"><div class="gl-col gl-a">
+      <div class="qcard">
+        <p class="q-drill" id="st-drill">One life · 3 seconds a note</p>
+        <div class="q-hero" id="st-hero">G</div>
+        <div class="q-alt"></div>
+        <p class="q-sub" id="st-sub">on the <span>A</span> string</p>
+        <p class="q-hear" id="st-hear">Frets 0–11. The faster you find it, the bigger the multiplier.</p>
+      </div>
+      </div><div class="gl-col gl-b">
+      <div class="group">
+        <div class="group-title">Mode</div>
+        <div class="seg wide" role="group">
+          <button id="md-game" aria-pressed="true">Game</button>
+          <button id="md-sing" aria-pressed="false">Singing</button>
+        </div>
+      </div>
+      <div class="group" id="tmr-group">
+        <div class="group-title">Timer</div>
+        <div class="seg wide" role="group">
+          <button id="tm-1" aria-pressed="false" aria-label="1 second">1s</button>
+          <button id="tm-2" aria-pressed="false" aria-label="2 seconds">2s</button>
+          <button id="tm-3" aria-pressed="true" aria-label="3 seconds">3s</button>
+          <button id="tm-5" aria-pressed="false" aria-label="5 seconds">5s</button>
+          <button id="tm-7" aria-pressed="false" aria-label="7 seconds">7s</button>
+        </div>
+        <p class="group-note">Seconds per note. Longer drains the multiplier more slowly, so
+          scores run higher; 1 second is reflex only. Each run records which timer it used,
+          and the leaderboard compares like with like.</p>
+      </div>
+      <div class="group" id="say-group">
+        <div class="group-title">Call-out</div>
+        <div class="seg wide" role="group">
+          <button id="sy-on" aria-pressed="true">Screen + voice</button>
+          <button id="sy-off" aria-pressed="false">Screen only</button>
+        </div>
+        <p class="group-note" id="say-note">The note is read out, so you can keep your eyes
+          on the fretboard. The clock starts when it finishes speaking, not before. Tap the
+          card to hear it again.</p>
+        <div class="voice-row" id="voice-row">
+          <select id="voice-pick" aria-label="Voice"></select>
+          <button class="btn text" id="voice-try">Hear it</button>
+        </div>
+      </div>
+      <div class="group" id="rng-group" hidden>
+        <div class="group-title">Range</div>
+        <div class="seg wide" role="group">
+          <button id="rg-low" aria-pressed="false">Low · G2–G3</button>
+          <button id="rg-mid" aria-pressed="true">Mid · C3–C4</button>
+          <button id="rg-high" aria-pressed="false">High · G3–G4</button>
+        </div>
+        <p class="group-note" id="sing-note">No timer, no lives. Hold the note in the green until it moves on.</p>
+      </div>
+      <div class="group" id="in-group">
+        <div class="group-title">Input</div>
+        <div class="seg wide" role="group">
+          <button id="in-mic" aria-pressed="true">Play it (mic)</button>
+          <button id="in-tap" aria-pressed="false">Tap the fret</button>
+        </div>
+        <p class="group-note" id="in-note"></p>
+      </div>
+      <div class="actions">
+        <button class="btn primary block" id="go">Start</button>
+      </div>
+      <p class="status" id="best-line"></p>
+    </div></div></div>
+
+    <!-- Game -->
+    <div id="game" hidden>
+      <div class="run">
+        <div class="timebar" id="timebar"><i id="bar"></i></div>
+        <div class="run-row">
+          <span id="r-score">Score <b id="score">0</b></span>
+          <span id="r-mult">×<b id="mult">3.0</b></span>
+          <span><b id="hits">0</b> found</span>
+        </div>
+      </div>
+      <div class="qcard" id="card">
+        <p class="q-drill" id="cue">Find</p>
+        <div class="q-hero" id="note">G</div>
+        <div class="q-alt" id="alt"></div>
+        <p class="q-sub" id="sub">on the <span id="str">A</span> string</p>
+        <p class="pop" id="pop"></p>
+        <div class="meter quiet" id="meter" aria-hidden="true"><i id="meter-fill"></i><span class="meter-tag" id="meter-tag">–</span></div>
+      </div>
+      <div class="pad" id="pad" hidden>
+        <div class="frets" id="frets"></div>
+        <p class="pad-note">Fret number · a wrong tap ends the run</p>
+      </div>
+      <div class="actions">
+        <button class="btn text" id="ref" hidden>Hear it</button>
+        <button class="btn text" id="skip" hidden>Skip</button>
+        <span class="spacer"></span>
+        <button class="btn text" id="home">Home</button>
+        <button class="btn danger" id="quit">End run</button>
+      </div>
+    </div>
+
+    <!-- Game over -->
+    <div id="over" hidden>
+      <div class="feedback">
+        <div class="fb-head">
+          <span class="fb-verdict" id="ov-verdict">Out of time</span>
+          <span class="fb-time" id="ov-mode"></span>
+        </div>
+        <p class="fb-explain" id="ov-explain"></p>
+        <span class="newbest" id="ov-best" hidden>New best</span>
+      </div>
+      <div class="summary">
+        <div><div class="sum-num" id="ov-score">0</div><div class="sum-label">Score</div></div>
+        <div><div class="sum-num" id="ov-hits">0</div><div class="sum-label">Found</div></div>
+        <div><div class="sum-num" id="ov-avg">–</div><div class="sum-label">Avg time</div></div>
+      </div>
+      <div class="actions">
+        <button class="btn text" id="ov-home">Home</button>
+        <span class="spacer"></span>
+        <button class="btn primary" id="again">Play again</button>
+      </div>
+      <div class="group">
+        <div class="group-title">Top scores</div>
+        <div class="list" id="ov-board"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCORES -->
+  <section id="view-scores" hidden>
+    <div class="group">
+      <div class="group-title">Top 10</div>
+      <div class="list" id="board"></div>
+      <p class="status" id="store-line"></p>
+    </div>
+    <div class="group">
+      <div class="group-title">Scoring</div>
+      <div class="list">
+        <div class="row"><div class="row-main"><div class="row-label">Each note</div><div class="row-sub">100 points × multiplier</div></div></div>
+        <div class="row"><div class="row-main"><div class="row-label">Multiplier</div><div class="row-sub">Starts at ×3.0 and drains to ×1.0 over 3 seconds</div></div></div>
+        <div class="row"><div class="row-main"><div class="row-label">One life</div><div class="row-sub">Time running out ends the run. In tap mode, so does a wrong fret.</div></div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  /* How long you get per note. The multiplier drains over exactly this span,
+     so a longer timer also holds the multiplier high for longer and scores run
+     higher — which is why every run records the timer it was set to. */
+  const LIMITS = [1000, 2000, 3000, 5000, 7000];
+  const MAX_MULT = 3, MIN_MULT = 1, BASE = 100;
+  const SHARP = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+  const FLAT  = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+  // Strings low to high: name shown, open MIDI note
+  const STRINGS = [
+    { name: 'low E', short: 'E', midi: 40 },
+    { name: 'A', short: 'A', midi: 45 },
+    { name: 'D', short: 'D', midi: 50 },
+    { name: 'G', short: 'G', midi: 55 },
+    { name: 'B', short: 'B', midi: 59 },
+    { name: 'high E', short: 'e', midi: 64 },
+  ];
+  const octName = m => SHARP[m % 12] + (Math.floor(m / 12) - 1);
+
+  const S = {
+    input: 'mic', running: false, q: null, prev: null, t0: 0, raf: 0,
+    score: 0, hits: 0, times: [], locked: false,
+    scores: [], fresh: null, store: { ref: null, kind: 'local' },
+    audio: null, stable: { m: null, n: 0 },
+    mode: 'game', range: 'mid', mute: 0, limit: 3000, voice: true, speaking: false, voiceName: null, haveVoices: false,
+  };
+  const RANGES = { low: [43, 55], mid: [48, 60], high: [55, 67] };
+  const singing = () => S.mode === 'sing';
+
+  /* ---------- Views ---------- */
+  function showTab(t) {
+    $('tab-play').setAttribute('aria-selected', t === 'play');
+    $('tab-scores').setAttribute('aria-selected', t === 'scores');
+    $('view-play').hidden = t !== 'play';
+    $('view-scores').hidden = t !== 'scores';
+    if (t === 'scores') renderBoard($('board'));
+  }
+  $('tab-play').onclick = () => showTab('play');
+  $('tab-scores').onclick = () => { if (S.running) endRun('quit'); showTab('scores'); };
+  function show(which) { ['start', 'game', 'over'].forEach(k => $(k).hidden = k !== which); }
+
+  /* ---------- Input choice ---------- */
+  const micPossible = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext !== false);
+  function setInput(k) {
+    S.input = k;
+    $('in-mic').setAttribute('aria-pressed', k === 'mic');
+    $('in-tap').setAttribute('aria-pressed', k === 'tap');
+    $('in-note').textContent = k === 'mic'
+      ? 'Plays through your mic. Any spot with the same pitch counts, so stick to the string shown.'
+      : 'Tap the fret number on the string shown. A wrong tap ends the run.';
+  }
+  $('in-mic').onclick = () => setInput('mic');
+  $('in-tap').onclick = () => setInput('tap');
+  setInput(micPossible ? 'mic' : 'tap');
+
+  /* ---------- Mode: game or singing ---------- */
+  function setMode(k) {
+    S.mode = k;
+    $('md-game').setAttribute('aria-pressed', k === 'game');
+    $('md-sing').setAttribute('aria-pressed', k === 'sing');
+    $('rng-group').hidden = k !== 'sing';
+    $('tmr-group').hidden = k === 'sing';
+    $('say-group').hidden = k === 'sing';
+    $('in-group').hidden = k === 'sing';
+    $('best-line').hidden = k === 'sing';
+    if (k === 'sing') {
+      $('st-drill').textContent = 'Singing · no timer, no lives';
+      $('st-hero').textContent = 'A3';
+      $('st-sub').textContent = 'Sing it and hold it';
+      $('st-hear').textContent = 'Tap Hear it for a reference tone, or find it on your own.';
+      $('sing-note').textContent = micPossible ? 'No timer, no lives. Hold the note in the green until it moves on.' : "Singing needs the mic, which isn't available here. Open Guitar Lab from your GitHub Pages site in Safari or Chrome.";
+    } else {
+      $('st-drill').textContent = 'One life · ' + S.limit / 1000 + (S.limit === 1000 ? ' second' : ' seconds') + ' a note';
+      $('st-hero').textContent = 'G';
+      $('st-sub').innerHTML = 'on the <span>A</span> string';
+      $('st-hear').textContent = 'Frets 0–11. The faster you find it, the bigger the multiplier.';
+    }
+  }
+  function setLimit(ms) {
+    S.limit = ms;
+    LIMITS.forEach(v => $('tm-' + v / 1000).setAttribute('aria-pressed', v === ms));
+    if (!singing()) $('st-drill').textContent = 'One life · ' + ms / 1000 + (ms === 1000 ? ' second' : ' seconds') + ' a note';
+    renderBest();
+  }
+  function setRange(k) {
+    S.range = k;
+    ['low', 'mid', 'high'].forEach(r => $('rg-' + r).setAttribute('aria-pressed', r === k));
+  }
+  $('md-game').onclick = () => setMode('game');
+  $('md-sing').onclick = () => setMode('sing');
+  ['low', 'mid', 'high'].forEach(r => $('rg-' + r).onclick = () => setRange(r));
+  LIMITS.forEach(v => $('tm-' + v / 1000).onclick = () => setLimit(v));
+
+  /* Reference tone. The mic ignores what it hears while this plays. */
+  async function playRef() {
+    const A = S.audio;
+    if (!A || !S.q || S.refBusy) return;
+    S.refBusy = true;
+    S.mute = performance.now() + 60000;
+    if (IOS) { releaseMic(); setSession('playback'); }
+    try { await A.ctx.resume(); } catch (e) {}
+    setTimeout(async () => {
+      if (IOS && S.running) {
+        try { await connectMic(); }
+        catch (e) { $('pop').textContent = 'Mic stopped. Tap Done and start again.'; }
+      }
+      S.mute = performance.now() + 250;
+      S.refBusy = false;
+    }, 1250);
+    const ctx = A.ctx, t = ctx.currentTime;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'triangle';
+    o.frequency.value = 440 * Math.pow(2, (S.q.midi - 69) / 12);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.25, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + 1.15);
+  }
+  $('ref').onclick = playRef;
+  $('skip').onclick = () => { if (S.running && singing() && !S.locked) { S.prev = S.q; nextQ(); } };
+
+  /* ---------- Saying the note out loud ----------
+     The point is to keep your eyes on the fretboard rather than the screen, so
+     the prompt is spoken and the card is only there if you want it.
+
+     Two things matter. The clock does not start until the voice has finished —
+     otherwise a spoken prompt would eat a second of a three-second limit and
+     voice mode would simply be harder. And the pitch detector is deafened
+     while it speaks, or it would hear the voice and try to match it. */
+  const canSpeak = typeof window.speechSynthesis !== 'undefined'
+    && typeof window.SpeechSynthesisUtterance !== 'undefined';
+
+  /* Which voices a device has is entirely up to the device, and the API will
+     not tell you a voice's gender — only its name. So the pick is scored off
+     known names, and the choice is left on screen with a button to hear it,
+     because no amount of scoring beats listening to it once. */
+  const FEMALE = ['samantha', 'karen', 'moira', 'tessa', 'fiona', 'serena', 'allison',
+    'ava', 'susan', 'zoe', 'nicky', 'kathy', 'victoria', 'joana', 'luciana', 'zira',
+    'aria', 'jenny', 'michelle', 'sonia', 'libby', 'natasha', 'clara', 'amber'];
+  const LOCALE = { 'en-nz': 15, 'en-au': 12, 'en-gb': 8, 'en-us': 6 };
+  function scoreVoice(v) {
+    const nm = (v.name || '').toLowerCase();
+    const lang = (v.lang || '').toLowerCase();
+    if (lang.slice(0, 2) !== 'en') return -1;
+    let sc = 0;
+    if (/female/.test(nm) || FEMALE.some(f => nm.includes(f))) sc += 100;
+    if (/premium|enhanced|neural|natural/.test(nm)) sc += 30;
+    if (/compact|eloquence/.test(nm)) sc -= 40;        // the robotic ones
+    if (v.localService) sc += 20;
+    sc += LOCALE[lang] || 3;
+    return sc;
+  }
+  function englishVoices() {
+    let all = [];
+    try { all = speechSynthesis.getVoices() || []; } catch (e) {}
+    return all.filter(v => (v.lang || '').toLowerCase().slice(0, 2) === 'en')
+      .sort((a, b) => scoreVoice(b) - scoreVoice(a));
+  }
+  function showVoiceRow() {
+    $('voice-row').hidden = !canSpeak || !S.voice || !S.haveVoices;
+  }
+  function currentVoice() {
+    const list = englishVoices();
+    if (!list.length) return null;
+    return list.find(v => v.name === S.voiceName) || list[0];
+  }
+  function fillVoices() {
+    const sel = $('voice-pick');
+    const list = englishVoices();
+    S.haveVoices = list.length > 1;
+    showVoiceRow();
+    if (!list.length) return;
+    if (!S.voiceName || !list.some(v => v.name === S.voiceName)) S.voiceName = list[0].name;
+    sel.innerHTML = '';
+    list.forEach(v => {
+      const o = document.createElement('option');
+      o.value = v.name;
+      o.textContent = v.name + (v.lang ? ' · ' + v.lang : '');
+      if (v.name === S.voiceName) o.selected = true;
+      sel.appendChild(o);
+    });
+  }
+  /* "A" on its own is read as the article — an unstressed "uh" — which is why
+     A♭ came out as a mumble rather than a note name. Spelling it the way it
+     sounds forces the letter. The full phrase is said rather than a clipped
+     list, because "A flat on the D string" is a sentence and gets sentence
+     intonation, while "A flat, D string" gets read like a form field. */
+  const speakable = t => t
+    .replace(/♯/g, ' sharp').replace(/♭/g, ' flat')
+    .replace(/\bA\b/g, 'ay');
+  function sayText(q) {
+    const nm = q.flat ? FLAT[q.pc] : SHARP[q.pc];
+    return speakable(nm + ' on the ' + STRINGS[q.s].name + ' string');
+  }
+  function speak(text, done) {
+    if (!S.voice || !canSpeak) { if (done) done(); return; }
+    let fired = false;
+    const go = () => {
+      if (fired) return;
+      fired = true;
+      S.speaking = false;
+      S.mute = performance.now() + 120;
+      if (done) done();
+    };
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const v = currentVoice();
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = 0.95;        // a shade under default reads far less clipped
+      u.pitch = 1.05;
+      u.onend = go; u.onerror = go;
+      S.speaking = true;
+      S.mute = performance.now() + 5000;
+      speechSynthesis.speak(u);
+      // onend does not always arrive — a stuck prompt would freeze the run.
+      setTimeout(go, 2400);
+    } catch (e) { go(); }
+  }
+  function hush() {
+    S.speaking = false;
+    try { if (canSpeak) speechSynthesis.cancel(); } catch (e) {}
+  }
+  function setVoice(on) {
+    S.voice = on;
+    $('sy-on').setAttribute('aria-pressed', on);
+    $('sy-off').setAttribute('aria-pressed', !on);
+    $('say-note').textContent = !canSpeak
+      ? "This browser has no speech voice, so the prompt stays on screen."
+      : on
+        ? 'The note is read out, so you can keep your eyes on the fretboard. The clock starts when it finishes speaking, not before. Tap the card to hear it again.'
+        : 'The note is shown on the card only.';
+    showVoiceRow();
+  }
+  $('sy-on').onclick = () => setVoice(true);
+  $('sy-off').onclick = () => setVoice(false);
+  $('voice-pick').onchange = e => {
+    S.voiceName = e.target.value;
+    speak(speakable('A♭ on the D string'));
+  };
+  $('voice-try').onclick = () => speak(speakable('A♭ on the D string'));
+  if (canSpeak) {
+    fillVoices();
+    // The list usually arrives after the page does.
+    try { speechSynthesis.addEventListener('voiceschanged', fillVoices); } catch (e) {}
+    setTimeout(fillVoices, 250);
+  }
+  setVoice(canSpeak);
+
+  /* ---------- Fret pad ---------- */
+  (function buildPad() {
+    const f = $('frets');
+    for (let i = 0; i < 12; i++) {
+      const b = document.createElement('button');
+      b.className = 'key' + ([3, 5, 7, 9].includes(i) ? ' dot' : '') + (i === 0 ? ' open' : '');
+      b.textContent = i;
+      b.setAttribute('aria-label', i === 0 ? 'Open string' : 'Fret ' + i);
+      b.onclick = () => tapFret(i);
+      f.appendChild(b);
+    }
+  })();
+
+  /* ---------- Microphone + pitch (YIN) ---------- */
+  /* iPhones send all audio to the call earpiece while the mic is open, so on iOS
+     the mic is released while the reference tone plays, then reopened. */
+  const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const MIC_OPTS = { audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } };
+  function setSession(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) {} }
+  let micError = "";
+  async function startMic() {
+    if (S.audio && S.audio.stream) { try { await S.audio.ctx.resume(); } catch (e) {} return true; }
+    try {
+      if (!S.audio) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new Ctx();            // made inside the tap so mobile browsers let it run
+        const an = ctx.createAnalyser();
+        an.fftSize = 4096;
+        S.audio = { ctx, an, buf: new Float32Array(an.fftSize), stream: null, src: null };
+      }
+      S.audio.ctx.resume().catch(() => {});
+      await connectMic();
+      return true;
+    } catch (e) {
+      stopMic();
+      micError = e.name === 'NotAllowedError'
+        ? 'Allow microphone access in your browser’s site settings, then tap Start again.'
+        : 'Couldn’t start the microphone. Open Guitar Lab from your GitHub Pages site in Safari or Chrome, check your microphone, then tap Start again.';
+      return false;
+    }
+  }
+  async function connectMic() {
+    const A = S.audio;
+    setSession('play-and-record');
+    const stream = await navigator.mediaDevices.getUserMedia(MIC_OPTS);
+    const src = A.ctx.createMediaStreamSource(stream);
+    src.connect(A.an);
+    A.stream = stream; A.src = src;
+  }
+  function releaseMic() {
+    const A = S.audio;
+    if (!A || !A.stream) return;
+    try { A.src.disconnect(); } catch (e) {}
+    A.stream.getTracks().forEach(t => t.stop());
+    A.stream = null; A.src = null;
+  }
+  function stopMic() {
+    if (!S.audio) return;
+    releaseMic();
+    try { S.audio.ctx.close(); } catch (e) {}
+    S.audio = null;
+  }
+  function yin(buf, sr, minRms = 0.008, threshold = 0.12) {
+    let rms = 0;
+    for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
+    rms = Math.sqrt(rms / buf.length);
+    if (rms < minRms) return -1;
+    const half = buf.length >> 1;
+    const minTau = Math.floor(sr / 1400), maxTau = Math.min(half - 1, Math.ceil(sr / 70));
+    const d = new Float32Array(maxTau + 1);
+    for (let tau = 1; tau <= maxTau; tau++) {
+      let s = 0;
+      for (let i = 0; i < half; i++) { const x = buf[i] - buf[i + tau]; s += x * x; }
+      d[tau] = s;
+    }
+    let run = 0; d[0] = 1;
+    for (let tau = 1; tau <= maxTau; tau++) { run += d[tau]; d[tau] = run ? d[tau] * tau / run : 1; }
+    let tau = -1;
+    for (let t = minTau; t <= maxTau; t++) {
+      if (d[t] < threshold) { while (t + 1 <= maxTau && d[t + 1] < d[t]) t++; tau = t; break; }
+    }
+    if (tau < 0) return -1;
+    const a = d[tau - 1] ?? d[tau], b = d[tau], c = d[tau + 1] ?? d[tau];
+    const den = a + c - 2 * b;
+    const better = den ? tau + (a - c) / (2 * den) : tau;
+    return sr / better;
+  }
+  /* ---------- Hearing a guitar that is not quite in tune ----------
+
+     The detector used to round what it heard to the nearest semitone, drop
+     the frame if that was more than 40 cents off, and demand an exact match.
+     A string 45 cents sharp was never heard at all — sharp is the bad side,
+     because a plucked string starts a few cents sharper still for its first
+     50ms, which tips it onto the note above — and strings out by different
+     amounts lost about one note in five.
+
+     So the app works out how this guitar is tuned, string by string, from
+     the playing itself, and listens through that. How far a note sits from
+     the semitone grid depends only on the string's tuning, not on which fret
+     you pressed — a wrong fret on a flat string is exactly as flat as the
+     right one — so every note played teaches it the tuning, right or wrong,
+     and the correction only ever moves the grid. It never widens the gap
+     between notes, so a wrong fret still cannot count.
+
+     Two guards keep that true. Nothing is learned until a note has been held
+     about 200ms, past the sharp attack: the first version learned from the
+     attack, flipped a 40-cents-sharp string to "flat", and let the fret below
+     through 5 times in 60. And once a string's tuning is known, each new
+     reading is taken on whichever side of the semitone is nearer it, so one
+     noisy frame cannot flip 45 sharp into 55 flat. Each string uses only its
+     own tuning: borrowing the guitar's average for a string not yet heard
+     could push it the wrong way when strings are out in opposite directions,
+     and that is exactly how a wrong fret gets let in.
+
+     A guitar note now counts on its first matching reading, including a quiet
+     or brief pluck. There is no hold or consecutive-reading requirement.
+     The pitch window still applies, but the detector accepts quieter and
+     less perfectly periodic guitar audio.
+
+     Octaves: a phone mic barely hears a low string's fundamental, and the
+     detector then reports the note an octave up. The right note in the wrong
+     octave counts, since the pitch you found is the point of the game.
+
+     Singing is untouched: a voice aims at the reference tone, and bending the
+     grid to fit it would mark a flat note as in tune. */
+  const TUNE_OWN = 4;          // readings a string needs before it stops borrowing the guitar's
+  /* Tuning learns only from sustained readings, past the pluck's sharp start.
+     Recognising the right note does not wait for tuning to be learned. */
+  const TUNE_HELD = 12;        // frames held before a reading teaches the tuning
+  const TUNE_SAME = 0.25;      // frame to frame, within a quarter-tone is still the same note
+  const TUNE_LIMIT = 0.49;     // half a semitone out is nearer another note than its own
+  function tuneState() {
+    return S.tune || (S.tune = { str: {}, prev: null, held: 0 });
+  }
+  function tuneOffset(s) {
+    const T = tuneState();
+    const o = T.str[s];
+    if (!o || o.n < TUNE_OWN) return 0;
+    return Math.abs(o.v) > TUNE_LIMIT ? 0 : o.v;
+  }
+  function learnTune(exact, s) {
+    const T = tuneState();
+    T.held = T.prev !== null && Math.abs(exact - T.prev) < TUNE_SAME ? T.held + 1 : 0;
+    T.prev = exact;
+    if (T.held < TUNE_HELD) return;
+    const frac = exact - Math.round(exact);
+    const step = o => {
+      let r = frac;
+      if (o.n) {
+        if (r - o.v > 0.5) r -= 1;
+        else if (o.v - r > 0.5) r += 1;
+      }
+      o.n++;
+      const w = Math.max(1 / o.n, 0.08);   // a true average at first, then it follows retuning
+      o.v += (r - o.v) * w;
+    };
+    if (s !== null && s !== undefined) step(T.str[s] || (T.str[s] = { v: 0, n: 0 }));
+  }
+  function forgetFrame() {
+    S.stable = { m: null, n: 0 }; S.mt = null;
+    if (S.tune) { S.tune.prev = null; S.tune.held = 0; }
+  }
+  function listen() {
+    const A = S.audio;
+    if (!A || !S.running || S.locked) return;
+    if (performance.now() < S.mute) { forgetFrame(); return; }
+    A.an.getFloatTimeDomainData(A.buf);
+    const f = singing()
+      ? yin(A.buf, A.ctx.sampleRate)
+      : yin(A.buf, A.ctx.sampleRate, 0.001, 0.2);
+    if (f <= 0) { forgetFrame(); return; }
+    const raw = 69 + 12 * Math.log2(f / 440);
+    let exact = raw;
+    if (!singing()) {
+      const s = S.q ? S.q.s : null;
+      learnTune(raw, s);
+      exact = raw - tuneOffset(s);
+    }
+    let m = Math.round(exact);
+    // An octave out is the detector, not the player: count it as the target.
+    if (!singing() && S.q && Math.abs(m - S.q.midi) === 12) { exact -= m - S.q.midi; m = S.q.midi; }
+    S.mt = exact;
+    if (Math.abs(exact - m) > 0.4) return;
+    if (!singing()) {
+      if (m === S.q.midi) hit();
+      return;
+    }
+    if (S.stable.m === m) S.stable.n++; else S.stable = { m, n: 1 };
+    if (S.stable.m === S.q.midi && S.stable.n >= 20) hit();
+  }
+
+  /* ---------- Game ---------- */
+  function pickQ() {
+    let q;
+    if (singing()) {
+      const [lo, hi] = RANGES[S.range];
+      do {
+        const midi = lo + Math.floor(Math.random() * (hi - lo + 1));
+        q = { midi, pc: midi % 12, s: null };
+      } while (S.prev && q.midi === S.prev.midi);
+      q.flat = SHARP[q.pc].length > 1 && Math.random() < 0.5;
+      return q;
+    }
+    do {
+      const s = Math.floor(Math.random() * 6);
+      const fret = Math.floor(Math.random() * 12);
+      const midi = STRINGS[s].midi + fret;
+      q = { s, fret, midi, pc: midi % 12 };
+    } while (S.prev && (q.midi === S.prev.midi || (q.s === S.prev.s && q.pc === S.prev.pc)));
+    const black = SHARP[q.pc].length > 1;
+    q.flat = black && Math.random() < 0.5;
+    return q;
+  }
+  function multAt(ms) { return Math.max(MIN_MULT, MAX_MULT - (MAX_MULT - MIN_MULT) * (ms / S.limit)); }
+
+  async function startRun() {
+    if (singing()) {
+      $('go').textContent = 'Allow the mic…';
+      const ok = await startMic();
+      $('go').textContent = 'Start';
+      if (!ok) {
+        $('sing-note').textContent = micError;
+        show('start');
+        return;
+      }
+    } else if (S.input === 'mic') {
+      $('go').textContent = 'Allow the mic…';
+      const ok = await startMic();
+      $('go').textContent = 'Start';
+      if (!ok) {
+        $('in-note').textContent = micError;
+        return;
+      }
+    }
+    /* iOS will not speak unless the first utterance comes from a gesture, and
+       this is one. A single space is enough to open the door. It is primed with
+       the chosen voice, because iOS warms up one voice at a time and otherwise
+       the first real call-out comes out in the default one; and iOS often has
+       no voice list at all until something has been spoken, so the picker is
+       refilled straight afterwards. */
+    if (!singing() && S.voice && canSpeak) {
+      try {
+        const warm = new SpeechSynthesisUtterance(' ');
+        const v = currentVoice();
+        if (v) { warm.voice = v; warm.lang = v.lang; }
+        speechSynthesis.speak(warm);
+      } catch (e) {}
+      setTimeout(fillVoices, 300);
+    }
+    S.score = 0; S.hits = 0; S.times = []; S.prev = null; S.fresh = null;
+    $('score').textContent = '0'; $('hits').textContent = '0';
+    const sing = singing();
+    $('pad').hidden = sing || S.input !== 'tap';
+    $('meter').hidden = !sing && S.input !== 'mic';
+    $('timebar').hidden = sing;
+    $('r-score').hidden = sing;
+    $('r-mult').hidden = sing;
+    $('ref').hidden = !sing;
+    $('skip').hidden = !sing;
+    $('quit').textContent = sing ? 'Done' : 'End run';
+    $('cue').textContent = sing ? 'Sing' : 'Find';
+    S.mt = null; S.mv = 0; $('meter-tag').textContent = '–';
+    show('game');
+    S.running = true;
+    nextQ();
+    loop();
+  }
+  function nextQ() {
+    S.q = pickQ();
+    const q = S.q;
+    const oct = singing() ? String(Math.floor(q.midi / 12) - 1) : '';
+    $('note').textContent = (q.flat ? FLAT[q.pc] : SHARP[q.pc]) + oct;
+    const other = (q.flat ? SHARP[q.pc] : FLAT[q.pc]) + oct;
+    $('alt').textContent = other !== $('note').textContent ? other : '';
+    if (!singing()) $('cue').textContent = S.hits === 0 ? 'Warm-up · no timer' : 'Find';
+    if (singing()) $('sub').textContent = 'Sing it and hold it';
+    else $('sub').innerHTML = 'on the <span id="str">' + STRINGS[q.s].name + '</span> string';
+    $('pop').textContent = '';
+    S.stable = { m: null, n: 0 };
+    if (!singing() && S.voice && canSpeak) {
+      // Held shut until the voice is done: the clock has not started, so an
+      // answer now would be answering a question not yet fully asked.
+      S.locked = true;
+      speak(sayText(q), () => {
+        if (!S.running) return;
+        S.locked = false;
+        S.t0 = performance.now();
+      });
+      return;
+    }
+    S.locked = false;
+    S.t0 = performance.now();
+  }
+  function loop() {
+    cancelAnimationFrame(S.raf);
+    const tick = () => {
+      if (!S.running) return;
+      if (!S.locked && singing()) { listen(); drawMeter(); }
+      else if (!S.locked) {
+        const warm = S.hits === 0;  // first note of a run: no timer, time to get set up
+        const el = warm ? 0 : performance.now() - S.t0;
+        const left = Math.max(0, 1 - el / S.limit);
+        const bar = $('bar');
+        bar.style.transform = 'scaleX(' + left + ')';
+        bar.className = left < 0.25 ? 'bad' : left < 0.5 ? 'warn' : '';
+        $('mult').textContent = warm ? '1.0' : multAt(el).toFixed(1);
+        if (el >= S.limit) return endRun('time');
+        if (S.input === 'mic') { listen(); drawMeter(); }
+      }
+      S.raf = requestAnimationFrame(tick);
+    };
+    S.raf = requestAnimationFrame(tick);
+  }
+  /* Meter: height and colour follow how far the heard pitch is from the target, in semitones. */
+  S.mt = null; S.mv = 0;
+  function drawMeter() {
+    const box = $('meter');
+    let fill = 0, cls = 'quiet';
+    if (S.mt != null && S.q) {
+      const d = Math.abs(S.mt - S.q.midi);
+      fill = Math.min(1, Math.max(0.06, 1 - d / 8));
+      cls = d <= 0.4 ? 'good' : d <= 2 ? 'warn' : 'bad';
+      $('meter-tag').textContent = octName(Math.round(S.mt));
+    }
+    if (!singing() && cls === 'good') S.mv = 1;
+    else S.mv += (fill - S.mv) * (fill > S.mv ? 0.35 : 0.12);
+    const pct = (S.mv * 100).toFixed(1) + '%';
+    $('meter-fill').style.height = pct;
+    $('meter-tag').style.bottom = pct;
+    box.className = 'meter ' + cls;
+  }
+  function hit() {
+    if (S.locked) return;
+    const el = performance.now() - S.t0;
+    if (singing()) {
+      S.locked = true; S.hits++;
+      $('hits').textContent = S.hits;
+      $('pop').textContent = 'Nice  ·  ' + (el / 1000).toFixed(1) + 's';
+      const c = $('card');
+      c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit');
+      S.prev = S.q;
+      setTimeout(() => { if (S.running) nextQ(); }, 800);
+      return;
+    }
+    const warmHit = S.hits === 0;
+    const pts = warmHit ? BASE : Math.round(BASE * multAt(el));
+    S.locked = true;
+    S.score += pts; S.hits++;
+    if (!warmHit) S.times.push(el);
+    $('score').textContent = S.score;
+    $('hits').textContent = S.hits;
+    $('pop').textContent = '+' + pts + '  ·  ' + (el / 1000).toFixed(2) + 's';
+    const card = $('card');
+    card.classList.remove('hit'); void card.offsetWidth; card.classList.add('hit');
+    S.prev = S.q;
+    setTimeout(() => { if (S.running) nextQ(); }, 450);
+  }
+  /* The card is the biggest target on screen, which is what you want when you
+     are looking at the guitar rather than the phone. Repeating never restarts
+     the clock — that would make a second listen free. */
+  $('card').onclick = () => {
+    if (!S.running || singing() || !S.voice || S.speaking) return;
+    if (S.q) speak(sayText(S.q));
+  };
+
+  function tapFret(i) {
+    if (!S.running || S.locked) return;
+    if (i === S.q.fret) hit();
+    else endRun('wrong', i);
+  }
+  function endRun(why, tapped) {
+    if (!S.running) return;
+    S.running = false;
+    cancelAnimationFrame(S.raf);
+    hush();
+    if (singing()) {
+      $('best-line').hidden = true;
+      $('st-hear').textContent = S.hits ? 'Last session: ' + S.hits + (S.hits === 1 ? ' note' : ' notes') + '.' : 'Tap Hear it for a reference tone, or find it on your own.';
+      show('start');
+      return;
+    }
+    const q = S.q, st = STRINGS[q.s];
+    const nm = q.flat ? FLAT[q.pc] : SHARP[q.pc];
+    $('ov-verdict').textContent = why === 'time' ? 'Out of time' : why === 'wrong' ? 'Wrong fret' : 'Run ended';
+    $('ov-mode').textContent = (S.input === 'mic' ? 'Mic' : 'Tap') + ' · ' + S.limit / 1000 + 's';
+    let ex = '<b>' + nm + '</b> on the ' + st.name + ' string is <b>' + (q.fret === 0 ? 'the open string' : 'fret ' + q.fret) + '</b> (' + octName(q.midi) + ').';
+    if (why === 'wrong') ex = 'You tapped fret ' + tapped + '. ' + ex;
+    $('ov-explain').innerHTML = ex;
+    $('ov-score').textContent = S.score;
+    $('ov-hits').textContent = S.hits;
+    $('ov-avg').textContent = S.times.length ? (S.times.reduce((a, b) => a + b, 0) / S.times.length / 1000).toFixed(2) + 's' : '–';
+    /* Measured against the best at the SAME timer. A seven-second run outscores
+       a three-second one by construction, so one board-topping number would put
+       "New best" out of reach at every shorter setting. */
+    const sameTimer = S.scores.filter(r => r.L === S.limit / 1000);
+    const prevBest = sameTimer.length ? sameTimer[0].s : 0;
+    $('ov-best').hidden = !(S.score > 0 && S.score > prevBest);
+    if (S.score > 0 && why !== 'quit') addScore();
+    renderBoard($('ov-board'));
+    renderBest();
+    show('over');
+  }
+  /* Back to the start screen from anywhere. Until now a run could only end
+     into the game-over card, so there was no way to change mode, input or
+     timer again without reloading. A run in progress is abandoned rather than
+     scored, the same as ending it. */
+  function goHome() {
+    if (S.running) { S.running = false; cancelAnimationFrame(S.raf); }
+    hush();
+    releaseMic();
+    renderBest();
+    show('start');
+  }
+  window.__glAppStop = () => { try { if (S.running) endRun('quit'); } catch (e) {} try { hush(); releaseMic(); } catch (e) {} };
+  $('go').onclick = startRun;
+  $('again').onclick = startRun;
+  $('quit').onclick = () => endRun('quit');
+  $('home').onclick = goHome;
+  $('ov-home').onclick = goHome;
+  document.addEventListener('visibilitychange', () => { if (document.hidden && S.running) endRun('quit'); });
+
+  /* ---------- Leaderboard ---------- */
+  function addScore() {
+    const rec = { s: S.score, n: S.hits, m: S.input, L: S.limit / 1000, t: Date.now() };
+    S.fresh = rec.t;
+    S.scores.push(rec);
+    S.scores.sort((a, b) => b.s - a.s || a.t - b.t);
+    S.scores = S.scores.slice(0, 10);
+    save();
+  }
+  function fmtDate(t) {
+    try { return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); } catch (e) { return ''; }
+  }
+  function renderBoard(el) {
+    el.innerHTML = '';
+    if (!S.scores.length) {
+      const p = document.createElement('div');
+      p.className = 'empty';
+      p.textContent = 'No scores yet. Finish a run and it lands here.';
+      el.appendChild(p);
+      return;
+    }
+    S.scores.forEach((r, i) => {
+      const row = document.createElement('div');
+      row.className = 'row' + (r.t === S.fresh ? ' fresh' : '');
+      row.innerHTML = '<span class="row-rank"></span><div class="row-main"><div class="row-label"></div><div class="row-sub"></div></div><span class="row-value"></span>';
+      row.querySelector('.row-rank').textContent = i + 1;
+      row.querySelector('.row-label').textContent = r.n + (r.n === 1 ? ' note' : ' notes');
+      row.querySelector('.row-sub').textContent = fmtDate(r.t) + ' · ' + r.L + 's · ' + (r.m === 'mic' ? 'Mic' : 'Tap');
+      row.querySelector('.row-value').textContent = r.s;
+      el.appendChild(row);
+    });
+  }
+  function renderBest() {
+    const mine = S.scores.filter(r => r.L === S.limit / 1000);
+    $('best-line').textContent = mine.length
+      ? 'Best at ' + S.limit / 1000 + 's: ' + mine[0].s + ' (' + mine[0].n + ' notes)'
+      : '';
+    $('store-line').textContent = S.store.kind === 'db' ? 'Saved to your account.' : 'Saved in this browser.';
+  }
+  function clean(arr) {
+    return (Array.isArray(arr) ? arr : []).filter(r => r && typeof r.s === 'number' && typeof r.t === 'number')
+      // Runs saved before the timer was adjustable were all three seconds.
+      .map(r => ({ s: Math.max(0, Math.round(r.s)), n: Math.max(0, Math.round(r.n || 0)),
+        // Any timer the app offers survives a reload. Listing them by hand
+        // here once filed every 1s and 2s score under 3s.
+        m: r.m === 'tap' ? 'tap' : 'mic', L: LIMITS.includes(r.L * 1000) ? r.L : 3, t: r.t }))
+      .sort((a, b) => b.s - a.s || a.t - b.t).slice(0, 10);
+  }
+  function merge(arr) {
+    const seen = new Set(S.scores.map(r => r.t));
+    clean(arr).forEach(r => { if (!seen.has(r.t)) S.scores.push(r); });
+    S.scores = clean(S.scores);
+  }
+  function save() {
+    try { localStorage.setItem('fret-recall-scores', JSON.stringify(S.scores)); } catch (e) {}
+    if (S.store.ref) S.store.ref.set({ scores: S.scores, updated: Date.now() }).catch(() => {});
+  }
+  try { merge(JSON.parse(localStorage.getItem('fret-recall-scores') || '[]')); } catch (e) {}
+  renderBest();
+  renderBoard($('board'));
+
+  (async function initStore() {
+    try {
+      const c = window.claude;
+      if (!c || typeof c.use !== 'function') return;
+      const [db, user] = await Promise.all([c.use('db'), c.use('user')]);
+      if (!db || !user) return;
+      const uid = await user.id();
+      if (!uid) return;
+      const ref = db.doc('data/users/' + uid + '/fretrecall');
+      const snap = await ref.get();
+      const before = S.scores.length;
+      if (snap && snap.exists) merge((snap.data() || {}).scores);
+      S.store = { ref, kind: 'db' };
+      if (S.scores.length !== before || !(snap && snap.exists)) { if (S.scores.length) save(); }
+      renderBest();
+      if (!$('view-scores').hidden) renderBoard($('board'));
+    } catch (e) {}
+  })();
+})();
+</script>
+
+<style data-gl="theme">
+/* Guitar Lab theme for the embedded tools. Loaded after each tool's own styles.
+   The colours come from the site (bridge.js copies its tokens), so this file is
+   about shape: the site's hairline cards, green buttons, its segmented controls,
+   wider layouts on a desktop and no double margins on a phone. */
+html, body { background: transparent !important; }
+body { font-size: 15px; -webkit-font-smoothing: antialiased; }
+.app { max-width: 1180px !important; margin: 0 !important; padding: 0 0 28px !important; }
+
+/* The page title lives in the site's header above, so the tool's own goes. */
+.top > .title { display: none !important; }
+.top { margin-bottom: 16px !important; justify-content: flex-start !important; }
+
+/* Segmented controls, the site's way: a soft track, a white thumb, quiet text. */
+.seg { background: var(--seg-bg); border-radius: 10px; padding: 3px; gap: 2px; }
+.seg button { color: var(--ink-2); font-weight: 600; border-radius: 8px; }
+.seg button[aria-selected="true"], .seg button[aria-pressed="true"] { color: var(--ink); background: var(--seg-thumb); box-shadow: var(--seg-shadow); }
+.top > .seg { padding: 4px; border-radius: 12px; }
+.top > .seg button { font-size: 13.5px; padding: 8px 15px; }
+
+/* Cards: white, a hairline, the site's soft shadow, calmer corners. */
+.qcard, .card, .list, .feedback, .review, .keybar, .summary, .st-opts, .pad-sing, .pad-echo, .pad-tune,
+.phome, .snd-now, .daily, .warm-key, .anchor-set, .custom-ed, .caged-card, .hcell {
+  border: 1px solid var(--hair);
+  box-shadow: var(--gl-shadow, none);
+}
+.qcard, .card { border-radius: 16px !important; }
+.feedback, .review, .st-opts, .phome { border-radius: 14px; }
+.level-btn { box-shadow: 0 0 0 1px var(--hair); border-radius: 14px; }
+.level-btn.on { box-shadow: none; }
+
+/* Buttons and keys */
+.btn.primary, .play-btn { background: var(--accent); color: var(--accent-ink); }
+.btn.primary { border-radius: 10px; }
+.play-btn { border-radius: 14px; box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 22%, transparent); }
+.btn.text { color: var(--accent); }
+.key-btn, .key, .deg-key, .iv-key, .ch-key, .kchip { box-shadow: 0 0 0 1px var(--hair); }
+.key-btn:hover, .key:hover, .deg-key:hover, .iv-key:hover, .ch-key:hover { box-shadow: 0 0 0 1px var(--gl-hair-solid, var(--hair)); }
+.keybar-btn, .qual, .q-say, .btn.hear { background: var(--accent-tint); color: var(--accent); }
+.chip.on, .cf-chip[aria-pressed="true"], .ce-chip[aria-pressed="true"], .ps-deg[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.switch::after, .row[aria-checked="true"] .switch::after { background: #fff; }
+select, input, textarea { accent-color: var(--accent); }
+
+/* Section titles read like the site's small eyebrows. */
+.group-title, .snd-group-title, .ps-label, .ce-label { letter-spacing: .01em; }
+.q-drill, .keybar-label, .label { letter-spacing: .02em; }
+
+/* Focus ring in the site's green. */
+:focus-visible { outline: 2px solid var(--accent) !important; outline-offset: 2px; }
+
+/* Phone: the site already gives the page its margins. */
+@media (max-width: 600px) {
+  .top > .seg { display: flex; width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .top > .seg::-webkit-scrollbar { display: none; }
+  .top > .seg button { flex: 1 1 auto; min-width: 0; padding: 7px 4px; font-size: 12.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .play-btn { box-shadow: none; } }
+
+/* Wider screens: the tools use the room the way the site's pages do,
+   question on the left, answering on the right. Phones keep one column. */
+.gl-cols { display: block; }
+@media (min-width: 900px) {
+  .gl-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
+  .gl-col > :first-child { margin-top: 0 !important; }
+  .gl-col.gl-b > #inputArea > :first-child:not([hidden]) { margin-top: 0; }
+
+  /* Ear studio */
+  [data-gl-embed="ear"] #view-train .qcard, [data-gl-embed="ear"] #pitchRun .qcard, [data-gl-embed="ear"] #warmRun .qcard { min-height: 250px; display: flex; flex-direction: column; justify-content: center; }
+  [data-gl-embed="ear"] .gl-b .pad { margin-top: 0; }
+  [data-gl-embed="ear"] #view-stats, [data-gl-embed="ear"] #view-settings { columns: 2 380px; column-gap: 28px; }
+  [data-gl-embed="ear"] #view-stats > *, [data-gl-embed="ear"] #view-settings > * { break-inside: avoid; }
+  [data-gl-embed="ear"] #view-settings > .group:first-child, [data-gl-embed="ear"] #view-stats > :first-child { margin-top: 0; }
+  [data-gl-embed="ear"] #view-sounds { max-width: 980px; }
+  [data-gl-embed="ear"] .phome { max-width: 720px; }
+
+  /* Theory Quizzer */
+  [data-gl-embed="quiz"] #quizBody .qcard { min-height: 260px; }
+  [data-gl-embed="quiz"] .levels { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  [data-gl-embed="quiz"] .start { max-width: 980px; }
+  [data-gl-embed="quiz"] #view-progress, [data-gl-embed="quiz"] #view-settings { columns: 2 380px; column-gap: 28px; }
+  [data-gl-embed="quiz"] #view-progress > *, [data-gl-embed="quiz"] #view-settings > * { break-inside: avoid; }
+  [data-gl-embed="quiz"] #view-progress > :first-child, [data-gl-embed="quiz"] #view-settings > :first-child { margin-top: 0; }
+
+  /* Key Chain */
+  [data-gl-embed="keychain"] .gl-cols + .gl-cols { margin-top: 18px; }
+  [data-gl-embed="keychain"] .gl-b > .group-head:first-child { padding-top: 0; }
+  [data-gl-embed="keychain"] .gl-a > .card:last-child { margin-bottom: 0; }
+}
+@media (min-width: 900px) {
+  [data-gl-embed="quiz"] #view-explore { max-width: 940px; }
+}
+
+/* Fret Recall inside Guitar Lab (13 Dec 2026): the site's look, and the start screen in two columns on wide screens. */
+@media (min-width: 900px) {
+  [data-gl-embed="fretrecall"] .app { max-width: 980px; }
+  [data-gl-embed="fretrecall"] #game, [data-gl-embed="fretrecall"] #over, [data-gl-embed="fretrecall"] #view-scores { max-width: 560px; margin: 0 auto; }
+  [data-gl-embed="fretrecall"] #start .gl-b > .group:first-child { margin-top: 0; }
+}
+[data-gl-embed="fretrecall"] .key { font-family: inherit; }
+
+</style>
+</body></html>

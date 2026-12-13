@@ -213,6 +213,8 @@
   --warn: #C93400;
   --warn-tint: rgba(255, 159, 10, 0.2);
   --seg-bg: rgba(118, 118, 128, 0.12);
+  --seg-thumb: #FFFFFF;
+  --seg-shadow: 0 2px 6px rgba(0, 0, 0, 0.1), 0 0 0 0.5px rgba(0, 0, 0, 0.05);
   --switch-off: rgba(120, 120, 128, 0.16);
   --switch-on: #34C759;
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, system-ui, sans-serif;
@@ -234,6 +236,8 @@
     --warn: #FF9F0A;
     --warn-tint: rgba(255, 159, 10, 0.22);
     --seg-bg: rgba(118, 118, 128, 0.24);
+    --seg-thumb: #636366;
+    --seg-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
     --switch-off: rgba(120, 120, 128, 0.32);
     --switch-on: #30D158;
     color-scheme: dark;
@@ -270,7 +274,7 @@ p { margin: 0; }
 }
 
 /* Header */
-.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .title { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.022em; }
 .mic {
   display: inline-flex;
@@ -291,13 +295,22 @@ p { margin: 0; }
 .mic.err .dot { background: var(--warn); }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
-.status { font-size: 13px; color: var(--ink-2); margin: -6px 2px 12px; }
+/* Tabs + segmented controls */
+.seg { display: flex; background: var(--seg-bg); border-radius: 9px; padding: 2px; gap: 2px; }
+.seg button { flex: 1; font-size: 13px; font-weight: 600; padding: 7px 6px; border-radius: 7px; white-space: nowrap; transition: background-color 0.15s; }
+.seg button[aria-selected="true"] { background: var(--seg-thumb); box-shadow: var(--seg-shadow); }
+.tabs { margin-bottom: 12px; }
+
+.status { font-size: 13px; color: var(--ink-2); margin: -2px 2px 12px; }
 .status.warn { color: var(--warn); }
 .heard { font-style: italic; }
 
 /* Cards */
 .card { background: var(--surface); border-radius: 20px; padding: 16px; margin-bottom: 10px; }
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .label { font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.hear { font-size: 14px; font-weight: 600; color: var(--accent); }
+.hear:disabled { opacity: 0.35; cursor: default; }
 .key-name { font-size: 34px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; margin-top: 2px; }
 .via { font-size: 13px; color: var(--ink-2); margin-top: 4px; }
 .via b { color: var(--accent); font-weight: 600; }
@@ -312,19 +325,62 @@ p { margin: 0; }
   flex-direction: column;
   gap: 1px;
   min-width: 0;
+  transition: background-color 0.12s;
 }
 .pchip b { font-family: var(--font-round); font-size: 28px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
 .pchip b sup { font-size: 12px; font-weight: 600; margin-left: 1px; color: var(--ink-2); }
 .pchip small { font-size: 11px; font-weight: 600; color: var(--ink-2); }
 .pchip i { font-style: normal; font-size: 13px; font-weight: 600; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 3px; }
+.pchip.var { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.pchip.now { background: var(--accent); color: var(--accent-ink); }
+.pchip.now b sup, .pchip.now small, .pchip.now i { color: inherit; opacity: 0.85; }
+.pchip .cn { font-family: var(--font-round); font-size: 17px; font-weight: 600; line-height: 1.2; white-space: normal; overflow-wrap: anywhere; padding: 0 4px; }
 .prog-name { font-size: 13px; color: var(--ink-2); margin-top: 10px; }
 .prog-name b { color: var(--ink); font-weight: 600; }
+.prog-name .vary { color: var(--accent); }
 
 .actions { display: flex; gap: 8px; margin-top: 14px; }
 .btn { height: 46px; border-radius: 12px; font-size: 16px; font-weight: 600; padding: 0 18px; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); flex: 1; }
 .btn.tint { background: var(--accent-tint); color: var(--accent); }
 .btn:disabled { opacity: 0.35; cursor: default; }
+
+/* Play along */
+.play { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.play .btn { flex: 1; }
+.tempo { display: flex; align-items: center; background: var(--seg-bg); border-radius: 12px; height: 46px; padding: 0 4px; flex: none; }
+.tempo button { width: 36px; height: 38px; border-radius: 9px; font-size: 20px; font-weight: 500; }
+.tempo button:active { background: var(--seg-thumb); }
+.tempo span { min-width: 32px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tempo small { font-size: 11px; color: var(--ink-2); margin-right: 2px; }
+.beat { display: flex; align-items: center; gap: 10px; margin-top: 12px; min-height: 16px; }
+.dots { display: flex; gap: 6px; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--hair); }
+.dots i.on { background: var(--accent); }
+.beat-txt { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.beat-txt b { color: var(--accent); font-weight: 600; }
+
+.br-title { font-size: 24px; font-weight: 700; letter-spacing: -0.015em; margin-top: 2px; }
+.br-move { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+.br-move b { color: var(--accent); font-weight: 600; }
+.yours {
+  margin-top: 12px;
+  background: var(--accent-tint);
+  color: var(--accent);
+  border-radius: 14px;
+  padding: 16px 14px;
+  text-align: center;
+}
+.yours b { display: block; font-size: 20px; font-weight: 700; }
+.yours span { font-size: 13px; }
+
+/* Key map */
+.kmap { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 12px; }
+.kcell { background: var(--canvas); border-radius: 10px; padding: 6px 1px 7px; text-align: center; min-width: 0; }
+.kcell b { display: block; font-family: var(--font-round); font-size: 15px; font-weight: 600; }
+.kcell i { display: block; font-style: normal; font-size: 11px; font-weight: 600; color: var(--ink-2); white-space: nowrap; overflow: hidden; }
+.kcell.on { background: var(--accent); color: var(--accent-ink); }
+.kcell.on i { color: inherit; }
 
 /* Example chords */
 .ex {
@@ -339,6 +395,7 @@ p { margin: 0; }
   display: inline-block;
 }
 .ex .arr { color: var(--ink-3); font-weight: 500; margin: 0 2px; }
+.ex-hear { margin-left: 8px; font-size: 13px; font-weight: 600; color: var(--accent); vertical-align: 1px; }
 .ex-note { font-size: 13px; color: var(--ink-2); margin-top: 4px; line-height: 1.4; }
 
 /* Modulation options */
@@ -356,9 +413,11 @@ p { margin: 0; }
   padding: 12px 14px;
   min-height: 60px;
   position: relative;
+  cursor: pointer;
 }
 .opt + .opt::before { content: ""; position: absolute; top: 0; left: 50px; right: 0; border-top: 0.5px solid var(--hair); }
 .opt:active { background: var(--seg-bg); }
+.opt.queued { box-shadow: inset 0 0 0 2px var(--accent); border-radius: 16px; }
 .num {
   flex: none;
   align-self: flex-start;
@@ -378,13 +437,18 @@ p { margin: 0; }
 .opt-move { font-size: 13px; color: var(--ink-2); margin-top: 1px; }
 .opt-move b { color: var(--ink); font-weight: 600; }
 .chev { color: var(--ink-3); font-size: 20px; flex: none; }
+.qtag { display: inline-block; font-size: 11px; font-weight: 700; color: var(--accent-ink); background: var(--accent); border-radius: 999px; padding: 1px 8px; margin-left: 8px; vertical-align: 3px; letter-spacing: 0; }
 
-/* Settings + help */
+/* Settings rows */
 .row { display: flex; align-items: center; gap: 12px; padding: 11px 14px; min-height: 48px; position: relative; cursor: pointer; }
 .row + .row::before { content: ""; position: absolute; top: 0; left: 14px; right: 0; border-top: 0.5px solid var(--hair); }
+.row.stack { flex-direction: column; align-items: stretch; gap: 8px; cursor: default; }
+.row.off { opacity: 0.4; pointer-events: none; }
 .row-main { flex: 1; min-width: 0; }
 .row-label { font-size: 16px; }
 .row-sub { font-size: 13px; color: var(--ink-2); margin-top: 1px; }
+.row-act { color: var(--accent); }
+.row-act.danger { color: #FF3B30; }
 .switch { flex: none; width: 51px; height: 31px; border-radius: 16px; background: var(--switch-off); position: relative; transition: background-color 0.2s; }
 .switch::after {
   content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%;
@@ -392,6 +456,17 @@ p { margin: 0; }
 }
 .row[aria-checked="true"] .switch { background: var(--switch-on); }
 .row[aria-checked="true"] .switch::after { transform: translateX(20px); }
+.mini { flex: none; width: 42px; height: 26px; border-radius: 13px; background: var(--switch-off); position: relative; transition: background-color 0.2s; }
+.mini::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%;
+  background: #FFFFFF; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(0, 0, 0, 0.16); transition: transform 0.2s;
+}
+.mini[aria-checked="true"], [aria-checked="true"] > .mini { background: var(--switch-on); }
+.mini[aria-checked="true"]::after, [aria-checked="true"] > .mini::after { transform: translateX(16px); }
+.stepper { display: inline-flex; align-items: center; background: var(--seg-bg); border-radius: 9px; padding: 2px; flex: none; }
+.stepper button { width: 40px; height: 32px; border-radius: 7px; font-size: 20px; font-weight: 500; }
+.stepper button:active { background: var(--seg-thumb); }
+.stepper span { min-width: 34px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { border-radius: 999px; background: var(--seg-bg); color: var(--ink-2); font-size: 14px; font-weight: 500; padding: 7px 13px; }
@@ -402,12 +477,50 @@ p { margin: 0; }
 .cmds dt { font-weight: 600; white-space: nowrap; }
 .cmds dd { margin: 0; color: var(--ink-2); }
 
+/* Progress */
+.stat-row { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
+.stat-row div + div { border-left: 0.5px solid var(--hair); }
+.stat-row b { display: block; font-family: var(--font-round); font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat-row span { font-size: 12px; color: var(--ink-2); }
+.kgrid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; margin-top: 14px; }
+.kg { font-size: 10px; font-weight: 600; text-align: center; padding: 5px 0; border-radius: 6px; background: var(--canvas); color: var(--ink-3); white-space: nowrap; overflow: hidden; letter-spacing: -0.02em; }
+.kg.on { background: var(--accent-tint); color: var(--accent); }
+.kg.here { background: var(--accent); color: var(--accent-ink); }
+
+/* Library */
+.lib-note { font-size: 13px; color: var(--ink-2); padding: 10px 4px 10px; }
+details.cat { background: var(--surface); border-radius: 16px; margin-bottom: 8px; overflow: hidden; }
+details.cat > summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; }
+details.cat > summary::-webkit-details-marker { display: none; }
+.cat-main { flex: 1; min-width: 0; }
+.cat-name { font-size: 16px; font-weight: 600; }
+.cat-sub { font-size: 13px; color: var(--ink-2); }
+.chev2 { color: var(--ink-3); font-size: 18px; transition: transform 0.2s; flex: none; }
+details[open] .chev2 { transform: rotate(90deg); }
+.subhead { font-size: 12px; font-weight: 600; color: var(--ink-2); padding: 8px 14px 4px; border-top: 0.5px solid var(--hair); }
+.prow { display: flex; align-items: center; gap: 12px; padding: 9px 14px; position: relative; cursor: pointer; }
+.prow + .prow::before { content: ""; position: absolute; top: 0; left: 14px; right: 0; border-top: 0.5px solid var(--hair); }
+.prow-main { flex: 1; min-width: 0; }
+.prow-deg { font-family: var(--font-round); font-size: 16px; font-weight: 600; word-spacing: 3px; }
+.prow-deg sup { font-size: 10px; color: var(--ink-2); }
+.prow-deg small { font-size: 10px; color: var(--ink-2); }
+.prow-sub { font-size: 12px; color: var(--ink-2); margin-top: 1px; }
+.prow[aria-checked="false"] .prow-main { opacity: 0.45; }
+.prow.na .prow-main { opacity: 0.35; }
+.cat-actions { display: flex; gap: 16px; padding: 8px 14px 12px; border-top: 0.5px solid var(--hair); }
+.mv-card { background: var(--surface); border-radius: 16px; padding: 12px 14px 14px; margin-bottom: 8px; }
+.mv-head { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.mv-name { flex: 1; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+.mv-hint { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+.mv-card.na { opacity: 0.45; }
+
 .flash { animation: flash 0.6s ease-out; }
 @keyframes flash { 0% { box-shadow: inset 0 0 0 2px var(--accent); } 100% { box-shadow: inset 0 0 0 2px transparent; } }
 
 @media (max-width: 360px) {
   .pchip b { font-size: 24px; }
   .key-name { font-size: 30px; }
+  .seg button { font-size: 12px; padding: 7px 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -514,56 +627,62 @@ select, input, textarea { accent-color: var(--accent); }
     <h1 class="title">Key Chain</h1>
     <button class="mic" id="mic" aria-pressed="false"><span class="dot"></span><span id="mic-txt">Voice off</span></button>
   </header>
+  <div class="seg tabs" role="tablist" id="tabs">
+    <button role="tab" data-tab="drill" aria-selected="true">Drill</button>
+    <button role="tab" data-tab="lib" aria-selected="false">Library</button>
+    <button role="tab" data-tab="set" aria-selected="false">Settings</button>
+  </div>
   <p class="status" id="status" hidden></p>
 
-  <div class="gl-cols"><div class="gl-col gl-a">
-  <section class="card" id="c-key">
-    <div class="label">Key</div>
-    <div class="key-name" id="key-name"></div>
-    <div class="via" id="via"></div>
-    <div id="via-ex"></div>
+  <section id="v-drill">
+    <div class="gl-cols"><div class="gl-col gl-a">
+    <section class="card" id="c-key">
+      <div class="label">Key</div>
+      <div class="key-name" id="key-name"></div>
+      <div class="via" id="via"></div>
+      <div id="via-ex"></div>
+      <div class="kmap" id="kmap" hidden></div>
+    </section>
+
+    <section class="card" id="c-prog">
+      <div id="prog-wrap">
+        <div class="card-head"><span class="label">Progression</span><button class="hear" id="hear-prog">▶︎ Hear</button></div>
+        <div class="prog" id="prog"></div>
+        <div class="prog-name" id="prog-name"></div>
+      </div>
+      <div id="bridge" hidden>
+        <div class="label">Bridge</div>
+        <div class="br-title" id="br-title"></div>
+        <div class="br-move" id="br-move"></div>
+        <div id="br-body"></div>
+      </div>
+      <div class="beat" id="beat" hidden><span class="dots" id="dots"></span><span class="beat-txt" id="beat-txt"></span></div>
+      <div class="play">
+        <button class="btn tint" id="play">▶︎ Play along</button>
+        <div class="tempo"><button data-bpm="-4" aria-label="Slower">−</button><span id="bpm"></span><small>bpm</small><button data-bpm="4" aria-label="Faster">+</button></div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="next">Next progression</button>
+        <button class="btn tint" id="back" disabled>Back</button>
+      </div>
+    </section>
+
+    </div><div class="gl-col gl-b">
+    <div class="group-head"><span class="group-title">Modulate to</span><button class="link" id="shuffle">Shuffle</button></div>
+    <div class="list" id="opts"></div>
+    <div class="list" id="ex-toggle"></div>
+
+    <div class="group-head"><span class="group-title">Progress</span><button class="link" id="stats-reset">Reset</button></div>
+    <section class="card" id="stats"></section>
+    </div></div>
   </section>
 
-  <section class="card" id="c-prog">
-    <div class="label">Progression</div>
-    <div class="prog" id="prog"></div>
-    <div class="prog-name" id="prog-name"></div>
-    <div class="actions">
-      <button class="btn primary" id="next">Next progression</button>
-      <button class="btn tint" id="back" disabled>Back</button>
-    </div>
-  </section>
-
-  </div><div class="gl-col gl-b">
-  <div class="group-head"><span class="group-title">Modulate to</span><button class="link" id="shuffle">Shuffle</button></div>
-  <div class="list" id="opts"></div>
-  <div class="list" id="ex-toggle"></div>
-
-  </div></div>
-  <div class="gl-cols"><div class="gl-col gl-a">
-  <div class="group-head"><span class="group-title">Settings</span></div>
-  <div class="list" id="settings"></div>
-
-  </div><div class="gl-col gl-b">
-  <div class="group-head"><span class="group-title">Progression styles</span></div>
-  <div class="chips" id="styles"></div>
-  <p class="note" id="styles-note"></p>
-
-  <div class="group-head"><span class="group-title">Voice and keys</span></div>
-  <div class="list">
-    <dl class="cmds">
-      <dt>"next"</dt><dd>New progression · Space, →, pedal</dd>
-      <dt>"option 2"</dt><dd>Take that modulation · 1, 2, 3</dd>
-      <dt>"next key"</dt><dd>Take a random one · K</dd>
-      <dt>"shuffle"</dt><dd>New modulation options · S</dd>
-      <dt>"show examples"</dt><dd>Examples on or off · E</dd>
-      <dt>"back"</dt><dd>Undo the last change · ←</dd>
-    </dl>
-  </div>
-  </div></div>
+  <section id="v-lib" hidden></section>
+  <section id="v-set" hidden></section>
 </div>
 
 <script>
+/*ENGINE-START*/
 /* ---------- spelling + keys ---------- */
 const LET = ['C','D','E','F','G','A','B'];
 const NAT = [0,2,4,5,7,9,11];
@@ -592,6 +711,8 @@ const ALL_KEYS = [];
 for (let i = 0; i < 12; i++) { ALL_KEYS.push(key(i, 'maj')); ALL_KEYS.push(key(i, 'min')); }
 const both = pc => [key(pc, 'maj'), key(pc, 'min')];
 const ks = K => K.root + (K.mode === 'min' ? 'm' : '');
+// Guitar-friendly pool: C G D A E F B♭ and their relative minors.
+const FRIENDLY = { maj: [0, 7, 2, 9, 4, 5, 10], min: [9, 4, 11, 6, 1, 2, 7] };
 
 /* ---------- chord codes ----------
    "6"      degree, quality from the key
@@ -618,6 +739,7 @@ function cc(code, K) {
     ch = { l: mod(t.l + 4, 7), pc: mod(t.pc + 7), q: 'M', sec: true, base: deg };
   } else {
     const m = deg.match(/^([b#]?)([1-7])$/);
+    if (!m) throw new Error('bad code ' + code);
     const acc = m[1] === 'b' ? -1 : m[1] === '#' ? 1 : 0, n = +m[2];
     const def = acc === 1 ? 'dim' : ((K.mode === 'maj' ? QMAJ : QMIN)[deg] || 'M');
     ch = { l: mod(K.l + n - 1, 7), pc: mod(K.pc + MAJ[n - 1] + acc), q: def, sec: false, base: deg };
@@ -630,18 +752,75 @@ function cc(code, K) {
   if (bassC) { const b = cc(bassC, K); ch.bass = { l: b.l, pc: b.pc }; ch.bassCode = bassC; }
   return ch;
 }
-function sev(ch, s7) {
+
+/* Chord colour: S.colour is 'written' (as the progression is written),
+   '7' (7th chords throughout) or 'ext' (9ths, 11ths, 13ths, 6/9 where they fit the key). */
+function sev(ch, s7, K) {
   if (ch.q === 'dim') return 'm7♭5';
+  if (ch.q === 'aug') return '+';
   if (ch.q === 'm') return 'm7';
   if (s7 === 'dom') return '7';
-  return (ch.base === '5' || ch.base === 'b7') ? '7' : 'maj7';
+  if (ch.base === '5' || ch.base === 'b7') return '7';
+  if (K) {
+    const def = (K.mode === 'maj' ? QMAJ : QMIN)[ch.base];
+    if (K.mode === 'min' && ch.base === '4') return '7';
+    if (ch.ov === 'M' && def && def !== 'M' && ch.base !== '1') return '7';
+  }
+  return 'maj7';
 }
-function chordName(ch, s7) {
+// The scale a chord lives in, for picking tensions that fit.
+function scaleOf(ch, K) {
+  const b = ch.base;
+  let sc;
+  if (K.mode === 'maj') {
+    const borrowed = /^b/.test(b) || (ch.ov === 'm' && (b === '1' || b === '4' || b === '5')) || (ch.ov === 'dim' && b === '2');
+    sc = borrowed ? [0,2,3,5,7,8,10] : MAJ;
+  } else if (b === '5' && ch.q === 'M') sc = [0,2,3,5,7,8,11];
+  else if (b === '4' && ch.q === 'M') sc = [0,2,3,5,7,9,10];
+  else if (b === '1' && ch.q === 'M') sc = MAJ;
+  else sc = [0,2,3,5,7,8,10];
+  return new Set(sc.map(x => mod(K.pc + x)));
+}
+function domT(r, sc) {
+  if (sc.has(mod(r + 2))) return sc.has(mod(r + 9)) ? '13' : '9';
+  if (sc.has(mod(r + 1))) return '7♭9';
+  return '7';
+}
+function extSuf(ch, s7, K) {
+  const sc = scaleOf(ch, K), r = ch.pc, n9 = sc.has(mod(r + 2)), q = ch.qx;
+  if (q) {
+    if (q === '7') return domT(r, sc);
+    if (q === 'maj7') return n9 ? 'maj9' : 'maj7';
+    if (q === 'm7') return n9 ? 'm9' : 'm7';
+    if (q === '6') return n9 ? '6/9' : '6';
+    if (q === 'sus' && ch.base === '5') return '7sus4';
+    return NAME_SUF[q];
+  }
+  if (ch.sec) return domT(r, sc);
+  if (ch.q === 'dim') return 'm7♭5';
+  if (ch.q === 'aug') return '+';
+  if (ch.q === 'm') {
+    if (ch.base === '1' && n9 && sc.has(mod(r + 5))) return 'm11';
+    return n9 ? 'm9' : 'm7';
+  }
+  const def = (K.mode === 'maj' ? QMAJ : QMIN)[ch.base];
+  if (s7 === 'dom' || ch.base === '5' || ch.base === 'b7' || (K.mode === 'min' && ch.base === '4') ||
+      (ch.ov === 'M' && def && def !== 'M' && ch.base !== '1')) return domT(r, sc);
+  if (ch.base === '1') return n9 && sc.has(mod(r + 9)) ? '6/9' : 'maj7';
+  return n9 ? 'maj9' : 'maj7';
+}
+function chordName(ch, s7, K) {
+  const lvl = (typeof S !== 'undefined' && S.colour) || 'written';
   let suf;
-  if (ch.qx) suf = NAME_SUF[ch.qx];
-  else if (ch.sec) suf = '7';
-  else if (s7) suf = sev(ch, s7);
-  else suf = TRI_SUF[ch.q];
+  if (lvl === 'ext' && K && !ch.bass) suf = extSuf(ch, s7, K);
+  else if (lvl === 'ext' && K) suf = ch.qx ? NAME_SUF[ch.qx] : ch.sec ? '7' : sev(ch, s7, K);
+  else {
+    const s = lvl === '7' && !s7 ? 'dia' : s7;
+    if (ch.qx) suf = NAME_SUF[ch.qx];
+    else if (ch.sec) suf = '7';
+    else if (s) suf = sev(ch, s, K);
+    else suf = TRI_SUF[ch.q];
+  }
   return spell(ch.l, ch.pc) + suf + (ch.bass ? '/' + spell(ch.bass.l, ch.bass.pc) : '');
 }
 const sym = s => s.replace(/b/g, '♭').replace(/#/g, '♯');
@@ -649,6 +828,11 @@ function degHTML(code) {
   const [main, bassC] = code.split('_');
   const [deg, qual] = main.split('.');
   return `<b>${sym(deg)}${qual ? `<sup>${SUP[qual]}</sup>` : ''}</b>${bassC ? `<small>over ${sym(bassC)}</small>` : ''}`;
+}
+function degInline(code) {
+  const [main, bassC] = code.split('_');
+  const [deg, qual] = main.split('.');
+  return `${sym(deg)}${qual ? `<sup>${SUP[qual]}</sup>` : ''}${bassC ? `<small> over ${sym(bassC)}</small>` : ''}`;
 }
 function lbl(code) {
   const [deg, qual] = code.split('.');
@@ -662,6 +846,7 @@ const same = (a, b) => a.pc === b.pc && a.q === b.q;
 const relMaj = K => K.mode === 'maj' ? K.pc : mod(K.pc + 3);
 function fifthsDist(A, B) { const a = mod(relMaj(A) * 7), b = mod(relMaj(B) * 7), d = Math.abs(a - b); return Math.min(d, 12 - d); }
 const close = (A, B) => fifthsDist(A, B) <= 1;
+const relative = X => X.mode === 'maj' ? key(X.pc - 3, 'min') : key(X.pc + 3, 'maj');
 
 /* ---------- chord-name helpers for examples ---------- */
 const tri = (l, pc, q) => spell(l, pc) + TRI_SUF[q];
@@ -744,6 +929,15 @@ const TECH = {
     dests: anyKey,
     ex: (X, Y) => ({ chords: [V(Y) + '7sus4', V7(Y), I(Y)], note: `The sus floats with no 3rd, then the 3rd drops in and pulls to ${I(Y)}.` })
   },
+  overFive: {
+    name: '4 over 5', tier: 'core',
+    hint: () => 'New 4 over its 5 in the bass → 1',
+    dests: anyKey,
+    ex(X, Y) {
+      const c = `${IV(Y)}/${V(Y)}`;
+      return { chords: [c, I(Y)], note: `${c} is a soft 5 (a 9sus4 sound). It lands on ${I(Y)} without a leading tone.` };
+    }
+  },
   sequence: {
     name: 'Sequence', tier: 'core',
     hint: (X, Y) => `Repeat a 2–5 a whole step ${updown(X, Y)}`,
@@ -782,7 +976,7 @@ const TECH = {
   relative: {
     name: 'Relative switch', tier: 'core', needs: 'minor',
     hint: () => 'Same notes, new home',
-    dests: X => [X.mode === 'maj' ? key(X.pc - 3, 'min') : key(X.pc + 3, 'maj')],
+    dests: X => [relative(X)],
     ex(X, Y) {
       const set = Y.mode === 'min' ? IV(Y) : tri(Y.l + 1, Y.pc + 2, 'm');
       return { chords: [set, V7(Y), I(Y)], note: `${set} is in both keys. ${V7(Y)} turns ${I(Y)} into home.` };
@@ -801,6 +995,17 @@ const TECH = {
     ex: (X, Y) => {
       const ff = spell(Y.l + 1, Y.pc + 2) + '7';
       return { chords: [ff, V7(Y), I(Y)], note: `${ff} pulls to ${V7(Y)}, which pulls to ${I(Y)}.` };
+    }
+  },
+  tonicize: {
+    name: 'Tonicize and stay', tier: 'color',
+    hint: () => 'Secondary dominant, then stay there',
+    dests: X => diatonic(X).filter(d => d.code !== '1' && d.ch.q !== 'dim')
+      .map(d => key(d.ch.pc, d.ch.q === 'M' ? 'maj' : 'min'))
+      .filter(Y => Y.id !== relative(X).id),
+    ex(X, Y) {
+      const d = diatonic(X).find(x => x.ch.pc === Y.pc), deg = sym(d.code.split('.')[0]);
+      return { chords: [V7(Y), I(Y)], note: `${V7(Y)} is the 5/${deg} in ${ks(X)}. Usually it just visits ${I(Y)}; stay there and it becomes home.` };
     }
   },
   backdoor: {
@@ -829,6 +1034,15 @@ const TECH = {
     ex: (X, Y) => {
       const t = spell(Y.l + 1, Y.pc + 1) + '7';
       return { chords: [two(Y), t, I(Y)], note: `${t} stands in for ${V7(Y)}. The bass slides down a half step to ${I(Y)}.` };
+    }
+  },
+  gospel: {
+    name: 'Gospel walk-up', tier: 'color',
+    hint: () => '4 → ♯4 dim → 1 over 5 → 5 → 1',
+    dests: anyKey,
+    ex(X, Y) {
+      const d = spell(Y.l + 3, Y.pc + 6) + 'dim7';
+      return { chords: [IV(Y), d, `${I(Y)}/${V(Y)}`, V7(Y), I(Y)], note: `The bass climbs 4, ♯4, 5 in ${ks(Y)}, then 5 → 1.` };
     }
   },
   deceptive: {
@@ -877,12 +1091,19 @@ const TECH = {
       const n = d === 8 ? tri(Y.l + 3, Y.pc + 5, 'M') : tri(Y.l + 5, Y.pc + 8, 'M');
       return { chords: [n, V7(Y), I(Y)], note: `${n} is the ♭2 (Neapolitan) in ${ks(X)} and the ${d === 8 ? '4' : '♭6'} in ${ks(Y)}.` };
     }
+  },
+  tritonePivot: {
+    name: 'Tritone pivot', tier: 'adv',
+    hint: () => 'Old 5 slides down a half step',
+    dests: X => both(X.pc + 6),
+    ex: (X, Y) => ({ chords: [V7(X), I(Y)], note: `${V7(X)} is the 5 of ${ks(X)} and also the tritone sub for the 5 of ${ks(Y)}. Slide it down a half step to ${I(Y)}.` })
   }
 };
 const TECH_ORDER = Object.keys(TECH);
+const TIERS = [['core', 'Core moves', 'Always available'], ['color', 'Chromatic moves', 'Need Chromatic chords on'], ['adv', 'Advanced moves', 'Need Advanced moves on']];
 
 /* ---------- progression library ----------
-   cat: style. c: uses chromatic chords. s7: 'dia' = diatonic 7ths, 'dom' = dominant-7 blues colour. */
+   cat: style. x: uses chromatic chords. s7: 'dia' = diatonic 7ths, 'dom' = dominant-7 blues colour. */
 const BANK = {
   maj: [
     { c: ['1','5','6','4'], n: 'Axis loop', cat: 'Pop' },
@@ -890,12 +1111,18 @@ const BANK = {
     { c: ['4','1','5','6'], n: 'Axis from the 4', cat: 'Pop' },
     { c: ['1','6','4','5'], n: 'Doo-wop', cat: 'Pop' },
     { c: ['6','1','4','5'], n: 'Minor-feel pop', cat: 'Pop' },
+    { c: ['6','4','5','1'], n: '6–4–5–1', cat: 'Pop' },
     { c: ['1','4','6','5'], n: 'Lift to the 6', cat: 'Pop' },
     { c: ['2','4','1','5'], n: 'Pop from the 2', cat: 'Pop' },
     { c: ['1','3','4','5'], n: 'Climb through the 3', cat: 'Pop' },
     { c: ['1','4','2','5'], n: 'Pop 2–5 loop', cat: 'Pop' },
     { c: ['4','5','3','6'], n: 'Royal road', cat: 'Pop' },
     { c: ['6','5','4','5'], n: 'Rocking on the 6', cat: 'Pop' },
+    { c: ['1','5','4','5'], n: 'Pendulum', cat: 'Pop' },
+    { c: ['1','3','6','4'], n: 'Thirds drift', cat: 'Pop' },
+    { c: ['1','5','2','4'], n: 'Bounce', cat: 'Pop' },
+    { c: ['4','1','6','5'], n: 'Late-night pop', cat: 'Pop' },
+    { c: ['1','6','3','4'], n: 'Minor middle', cat: 'Pop' },
     { c: ['6','4','1','b7'], n: 'Axis with a ♭7', cat: 'Pop', x: 1 },
     { c: ['1','5/6','6','4'], n: 'Secondary into the 6', cat: 'Pop', x: 1 },
 
@@ -906,49 +1133,111 @@ const BANK = {
     { c: ['1','b6','b7','1'], n: '♭6–♭7 lift', cat: 'Rock', x: 1 },
     { c: ['1','5','b7','4'], n: 'Mixolydian loop', cat: 'Rock', x: 1 },
     { c: ['1','b3','b7','4'], n: 'Borrowed riff', cat: 'Rock', x: 1 },
+    { c: ['b7','4','1'], n: 'Double plagal', cat: 'Rock', x: 1 },
+    { c: ['1','b7','b6','b7'], n: 'Borrowed rock walk', cat: 'Rock', x: 1 },
+    { c: ['1','4','1','b7'], n: 'Riff with a ♭7', cat: 'Rock', x: 1 },
+    { c: ['1','b3','4','b6'], n: 'Heavy borrowed climb', cat: 'Rock', x: 1 },
 
     { c: ['1','4','5','1'], n: 'Basic cadence', cat: 'Folk' },
     { c: ['1','4','1','5'], n: 'Back and forth', cat: 'Folk' },
     { c: ['4','1','4','5'], n: 'Campfire from the 4', cat: 'Folk' },
     { c: ['1','6','2','5'], n: 'Old-time turnaround', cat: 'Folk' },
+    { c: ['1','1_3','4','5'], n: 'Walk-up from the 3rd', cat: 'Folk' },
+    { c: ['1','5','1','4'], n: 'Two-step', cat: 'Folk' },
+    { c: ['4','5','1','1'], n: 'Simple close', cat: 'Folk' },
     { c: ['1','2.M','4','1'], n: 'Major 2 lift', cat: 'Folk', x: 1 },
 
     { c: ['1','5_7','6','1_5','4','1_3','2','5'], n: 'Descending bass', cat: 'Ballad' },
+    { c: ['1','5_7','6','5','4','1_3','2','5'], n: 'Pachelbel bass', cat: 'Ballad' },
     { c: ['1','5_7','6','4'], n: 'Walk-down to the 6', cat: 'Ballad' },
     { c: ['1','1_7','6','6_5','4'], n: 'Bass line cliché', cat: 'Ballad' },
     { c: ['6','6_5','4','5'], n: 'Minor walk on the 6', cat: 'Ballad' },
     { c: ['4','1_3','2','1'], n: 'Step down home', cat: 'Ballad' },
+    { c: ['4','1_3','2','5'], n: 'Walk down to the 2', cat: 'Ballad' },
     { c: ['6','5','4','3'], n: 'Walk down from the 6', cat: 'Ballad' },
     { c: ['1','2','3','4'], n: 'Step up', cat: 'Ballad' },
     { c: ['4','5','6'], n: 'Climb to the 6', cat: 'Ballad' },
     { c: ['1','5_7','b7','4_6'], n: '♭7 walk-down', cat: 'Ballad', x: 1 },
+    { c: ['1','1_b7','4_6','4.m_b6'], n: 'Chromatic bass descent', cat: 'Ballad', x: 1 },
+    { c: ['6','6_5','6_#4','4'], n: 'Minor 6 chromatic walk', cat: 'Ballad', x: 1 },
+
+    { c: ['4','5','1'], n: 'Authentic cadence', cat: 'Cadence' },
+    { c: ['4','1'], n: 'Plagal (amen)', cat: 'Cadence' },
+    { c: ['2','5','6'], n: 'Deceptive 2–5', cat: 'Cadence' },
+    { c: ['1','4','5'], n: 'Half cadence', cat: 'Cadence' },
+    { c: ['1','2','5'], n: 'Half cadence via the 2', cat: 'Cadence' },
+    { c: ['5','6','4','5','1'], n: 'Deceptive, then home', cat: 'Cadence' },
+    { c: ['4','4.m','1'], n: 'Minor plagal', cat: 'Cadence', x: 1 },
+    { c: ['b6','b7','1'], n: 'Rising borrowed cadence', cat: 'Cadence', x: 1 },
+
+    { c: ['3','6','2','5'], n: 'Circle from the 3', cat: 'Circle' },
+    { c: ['7','3','6','2','5','1'], n: 'Six-step circle', cat: 'Circle' },
+    { c: ['4','7','3','6'], n: 'Circle top half', cat: 'Circle' },
+    { c: ['2','5','3','6'], n: 'Deceptive circle', cat: 'Circle' },
+    { c: ['6','2','5','1','4'], n: 'Circle past home', cat: 'Circle' },
+    { c: ['5/3','5/6','5/2','5/5','5','1'], n: 'Long dominant chain', cat: 'Circle', x: 1 },
 
     { c: ['2','5','1'], n: '2–5–1', cat: 'Jazz', s7: 'dia' },
     { c: ['3','6','2','5','1'], n: 'Circle run', cat: 'Jazz', s7: 'dia' },
     { c: ['1','6','2','5'], n: 'Rhythm turnaround', cat: 'Jazz', s7: 'dia' },
     { c: ['1','6','2','5','3','6','2','5'], n: 'Long turnaround', cat: 'Jazz', s7: 'dia' },
     { c: ['1','2','3','4'], n: 'Diatonic 7ths climb', cat: 'Jazz', s7: 'dia' },
+    { c: ['2','5','1','6'], n: '2–5–1–6', cat: 'Jazz', s7: 'dia' },
+    { c: ['1','4','3','6','2','5','1'], n: 'Circle with the 4', cat: 'Jazz', s7: 'dia' },
     { c: ['1','5/2','2','5'], n: 'Turnaround with a secondary', cat: 'Jazz', s7: 'dia', x: 1 },
     { c: ['3','5/2','2','5'], n: 'Back-cycling', cat: 'Jazz', s7: 'dia', x: 1 },
     { c: ['2','b2.7','1'], n: 'Tritone-sub 2–5–1', cat: 'Jazz', s7: 'dia', x: 1 },
     { c: ['1','#1.dim7','2','5'], n: 'Passing diminished', cat: 'Jazz', s7: 'dia', x: 1 },
     { c: ['3','b3.dim7','2','5'], n: 'Chromatic dim descent', cat: 'Jazz', s7: 'dia', x: 1 },
     { c: ['5/6','5/2','5/5','5','1'], n: 'Dominant chain', cat: 'Jazz', x: 1 },
+    { c: ['1','5/2','5/5','5'], n: 'All-dominant turnaround', cat: 'Jazz', x: 1 },
+    { c: ['1','b3.7','b6','b2.7'], n: 'Ladybird turnaround', cat: 'Jazz', s7: 'dia', x: 1 },
+    { c: ['3','b3.7','2','b2.7','1'], n: 'Chromatic turnaround', cat: 'Jazz', s7: 'dia', x: 1 },
+    { c: ['5/6','5/6','5/2','5/2','5/5','5/5','5','5'], n: 'Rhythm changes bridge', cat: 'Jazz', x: 1 },
+    { c: ['1','b3.7','b6','7.7','3.maj7','5.7','1'], n: 'Coltrane cycle', cat: 'Jazz', s7: 'dia', x: 1 },
+
+    { c: ['1','1.6','2','5'], n: 'Bossa 6 colour', cat: 'Bossa', s7: 'dia' },
+    { c: ['1','2.7','2','b2.7'], n: 'Bossa turnaround', cat: 'Bossa', s7: 'dia', x: 1 },
+    { c: ['1','5/2','2','b2.7'], n: 'Bossa 2–♭2', cat: 'Bossa', s7: 'dia', x: 1 },
+    { c: ['4','4.m6','1','5/2'], n: 'Minor 6 bossa', cat: 'Bossa', s7: 'dia', x: 1 },
+    { c: ['2','5','1','5/2'], n: 'Bossa loop', cat: 'Bossa', s7: 'dia', x: 1 },
 
     { c: ['1','1','1','1','4','4','1','1','5','4','1','5'], n: '12-bar blues', cat: 'Blues', s7: 'dom', x: 1 },
     { c: ['1','4','1','1','4','4','1','1','5','4','1','5'], n: '12-bar quick change', cat: 'Blues', s7: 'dom', x: 1 },
+    { c: ['1','4','1','1','4','4','1','1','2','5','1','5'], n: '12-bar with a 2–5', cat: 'Blues', s7: 'dom', x: 1 },
     { c: ['1','5','4','4','1','5','1','5'], n: '8-bar blues', cat: 'Blues', s7: 'dom', x: 1 },
     { c: ['1','4','1','5'], n: 'Blues loop', cat: 'Blues', s7: 'dom', x: 1 },
+    { c: ['1','4','1','5/2','2','5'], n: 'Blues turnaround', cat: 'Blues', s7: 'dom', x: 1 },
 
     { c: ['4','3','2','1'], n: 'Neo-soul walk-down', cat: 'Soul', s7: 'dia' },
     { c: ['2','1_3','4','5'], n: 'Soul lift', cat: 'Soul', s7: 'dia' },
     { c: ['6','2','5','1'], n: '6–2–5–1', cat: 'Soul', s7: 'dia' },
+    { c: ['1','2','3','2'], n: '1–2–3–2 sway', cat: 'Soul', s7: 'dia' },
     { c: ['1','4_1','1','4_1'], n: '4 over a 1 pedal', cat: 'Soul' },
     { c: ['4','#4.dim7','1_5','6'], n: 'Gospel climb', cat: 'Soul', x: 1 },
     { c: ['1','1_3','4','#4.dim7','1_5','5/2','2','5'], n: 'Gospel walk-up', cat: 'Soul', x: 1 },
     { c: ['4','4.m','3','6'], n: 'Minor 4 into the 3', cat: 'Soul', s7: 'dia', x: 1 },
     { c: ['1','5/5','5','1'], n: 'Secondary into the 5', cat: 'Soul', x: 1 },
     { c: ['1','5/2','2','5'], n: 'Secondary into the 2', cat: 'Soul', x: 1 },
+
+    { c: ['4','5_4','3','6','2','5','1'], n: 'Seven-chord gospel run', cat: 'Gospel' },
+    { c: ['1','1_3','4','5','6'], n: 'Gospel climb to the 6', cat: 'Gospel' },
+    { c: ['4','#4.dim7','1_5','5/6','6'], n: 'Gospel to the 6', cat: 'Gospel', x: 1 },
+    { c: ['4','4.m6','1_3','5/2','2','5'], n: 'Gospel minor plagal', cat: 'Gospel', x: 1 },
+    { c: ['1','5/4','4','#4.dim7','1_5','5','1'], n: 'Gospel turnaround', cat: 'Gospel', x: 1 },
+
+    { c: ['2','3','4','5'], n: 'Neo-soul climb', cat: 'Neo-soul', s7: 'dia' },
+    { c: ['4','3','6','5'], n: 'Soft royal road', cat: 'Neo-soul', s7: 'dia' },
+    { c: ['2','2_5','1'], n: '2 over the 5', cat: 'Neo-soul', s7: 'dia' },
+    { c: ['4','5_4','3','6'], n: 'Royal road on a pedal', cat: 'Neo-soul', s7: 'dia' },
+    { c: ['4','5/6','6','5.m','5/4'], n: 'Neo-soul loop', cat: 'Neo-soul', s7: 'dia', x: 1 },
+    { c: ['1','3','4','4.m'], n: 'Lush minor 4', cat: 'Neo-soul', s7: 'dia', x: 1 },
+
+    { c: ['2','5'], n: 'Endless 2–5', cat: 'Funk', s7: 'dia' },
+    { c: ['2','3'], n: '2–3 shuffle', cat: 'Funk', s7: 'dia' },
+    { c: ['1','4'], n: '1–4 vamp', cat: 'Funk', s7: 'dom', x: 1 },
+    { c: ['1','b7'], n: '1–♭7 vamp', cat: 'Funk', s7: 'dom', x: 1 },
+    { c: ['1','2.M'], n: '1–2 lift vamp', cat: 'Funk', x: 1 },
 
     { c: ['1.sus','1','4','5.sus','5'], n: 'Sus lean', cat: 'Sus' },
     { c: ['1','4.sus2','6','5.sus'], n: 'Sus2 float', cat: 'Sus' },
@@ -957,6 +1246,9 @@ const BANK = {
     { c: ['1','5.sus','6','4'], n: 'Axis with a sus 5', cat: 'Sus' },
     { c: ['4.sus2','1_3','5.sus','5'], n: 'Sus walk-up', cat: 'Sus' },
     { c: ['1.add9','5','6','4.add9'], n: 'Add9 axis', cat: 'Sus' },
+    { c: ['1','1.sus','1','1.sus2'], n: 'Sus pulse', cat: 'Sus' },
+    { c: ['4','5.sus','5','1'], n: 'Sus4 cadence', cat: 'Sus' },
+    { c: ['6','4','1.sus2','5.sus'], n: 'Floating axis', cat: 'Sus' },
 
     { c: ['1','4','4.m','1'], n: 'Minor 4 turn', cat: 'Colour', x: 1 },
     { c: ['4.m','b7.7','1'], n: 'Backdoor cadence', cat: 'Colour', x: 1 },
@@ -967,11 +1259,39 @@ const BANK = {
     { c: ['1','6','b6','5'], n: 'Chromatic drop', cat: 'Colour', x: 1 },
     { c: ['1','b6','4.m','1'], n: 'Dark plagal', cat: 'Colour', x: 1 },
     { c: ['1','5/6','4','4.m'], n: 'Bright-to-dark turn', cat: 'Colour', x: 1 },
+    { c: ['1','2.M','4.m','1'], n: 'Major 2, minor 4', cat: 'Colour', x: 1 },
+    { c: ['1','5.m','4','1'], n: 'Minor 5 shade', cat: 'Colour', x: 1 },
+    { c: ['1','b2','1'], n: '♭2 slide', cat: 'Colour', x: 1 },
+    { c: ['2.dim','5','1'], n: 'Borrowed half-dim 2', cat: 'Colour', x: 1 },
+    { c: ['1','b7','b6','5'], n: 'Major-key walk-down', cat: 'Colour', x: 1 },
+
+    { c: ['1','#1.dim7','2','#2.dim7','3'], n: 'Diminished climb', cat: 'Passing', x: 1 },
+    { c: ['2','#2.dim7','3','6'], n: '♯2 dim into the 3', cat: 'Passing', x: 1 },
+    { c: ['5','#5.dim7','6'], n: '♯5 dim into the 6', cat: 'Passing', x: 1 },
+    { c: ['4','#4.dim7','5'], n: '♯4 dim into the 5', cat: 'Passing', x: 1 },
+    { c: ['1','b3.dim7','2','5'], n: '♭3 dim, falling', cat: 'Passing', x: 1 },
+    { c: ['6','6.mM7','6.m7','6.m6'], n: 'Line cliché on the 6', cat: 'Passing', x: 1 },
+    { c: ['1','1.maj7','1.7','4'], n: 'Inner line into the 4', cat: 'Passing', x: 1 },
+
+    { c: ['1','4_1','1','5_1'], n: 'Tonic pedal', cat: 'Pedal' },
+    { c: ['4_5','1'], n: '4 over 5 resolve', cat: 'Pedal' },
+    { c: ['1','2_1','4_1','1'], n: 'Pedal climb', cat: 'Pedal' },
+    { c: ['2_5','5','1'], n: '2 over 5, then home', cat: 'Pedal' },
+    { c: ['1','b7_1','1'], n: '♭7 over 1', cat: 'Pedal', x: 1 },
+
+    { c: ['1','b6','1','b6'], n: '♭6 sway', cat: 'Film', x: 1 },
+    { c: ['1','3.M','1','3.M'], n: 'Major 3 sway', cat: 'Film', x: 1 },
+    { c: ['1','b3','1','b3'], n: '♭3 sway', cat: 'Film', x: 1 },
+    { c: ['1','6.M','4','1'], n: 'Major 6 lift', cat: 'Film', x: 1 },
+    { c: ['1','b6','b3','b7'], n: 'Epic borrowed loop', cat: 'Film', x: 1 },
+    { c: ['1','b6','4','1'], n: 'Heroic ♭6', cat: 'Film', x: 1 },
 
     { c: ['1','5','6','3','4','1','4','5'], n: 'Canon walk', cat: 'Classic' },
     { c: ['1','4','1_5','5','1'], n: 'Cadential 6/4', cat: 'Classic' },
     { c: ['1','2_4','5','1'], n: '2 to 5 cadence', cat: 'Classic' },
-    { c: ['1','4','7','3','6','2','5','1'], n: 'Diatonic circle', cat: 'Classic' }
+    { c: ['1','4','7','3','6','2','5','1'], n: 'Diatonic circle', cat: 'Classic' },
+    { c: ['1','4_6','5_7','1'], n: 'Voice-led cadence', cat: 'Classic' },
+    { c: ['1','6','2_4','5','1'], n: 'Textbook cadence', cat: 'Classic' }
   ],
   min: [
     { c: ['1','b6','b3','b7'], n: 'Minor axis', cat: 'Pop' },
@@ -980,97 +1300,314 @@ const BANK = {
     { c: ['1','4','b7','b3'], n: 'Minor to relative', cat: 'Pop' },
     { c: ['1','b6','b3','5'], n: 'Epic minor', cat: 'Pop' },
     { c: ['b6','b7','1','1'], n: '♭6–♭7–1', cat: 'Pop' },
+    { c: ['b6','b3','b7','1'], n: 'Minor axis from the ♭6', cat: 'Pop' },
+    { c: ['1','b3','b6','b7'], n: 'Rising minor loop', cat: 'Pop' },
+    { c: ['1','b7','b6','4'], n: 'Fall to the 4', cat: 'Pop' },
 
     { c: ['1','b6','b7','1'], n: '♭6–♭7 rise', cat: 'Rock' },
     { c: ['1','b7','b6','b7'], n: '♭7 rock', cat: 'Rock' },
     { c: ['1','b3','4','b6'], n: 'Minor climb', cat: 'Rock' },
+    { c: ['1','b7','b3','4'], n: 'Minor riff', cat: 'Rock' },
     { c: ['1','b7','4.M','1'], n: 'Major 4 rock', cat: 'Rock', x: 1 },
     { c: ['1','b2','b7','1'], n: '♭2 in minor', cat: 'Rock', x: 1 },
 
     { c: ['1','5.m','4','1'], n: 'Soft minor 5', cat: 'Folk' },
     { c: ['1','b7','1','5.m'], n: 'Modal folk loop', cat: 'Folk' },
+    { c: ['1','b3','b7','1'], n: 'Minor folk turn', cat: 'Folk' },
     { c: ['1','4.M','1','4.M'], n: 'Major 4 in minor', cat: 'Folk', x: 1 },
 
     { c: ['1','1_b7','b6','5'], n: 'Bass walk to the 5', cat: 'Ballad' },
     { c: ['1','4','b6','5'], n: 'Minor ballad', cat: 'Ballad' },
     { c: ['1','1.mM7','1.m7','1.m6'], n: 'Minor line cliché', cat: 'Ballad', x: 1 },
     { c: ['1','1_b7','4.M_6','b6'], n: 'Minor walk-down', cat: 'Ballad', x: 1 },
+    { c: ['1','5_7','b7','4.M_6','b6','5'], n: 'Chromatic minor descent', cat: 'Ballad', x: 1 },
+    { c: ['1','1_b7','1_6','b6'], n: 'Minor 1 bass walk', cat: 'Ballad', x: 1 },
+
+    { c: ['4','5','1'], n: 'Minor authentic', cat: 'Cadence' },
+    { c: ['4','1'], n: 'Minor plagal (amen)', cat: 'Cadence' },
+    { c: ['4','5','b6'], n: 'Minor deceptive', cat: 'Cadence' },
+    { c: ['1','4','5'], n: 'Minor half cadence', cat: 'Cadence' },
+
+    { c: ['b6','2','5','1'], n: 'Minor circle tail', cat: 'Circle' },
+    { c: ['b3','b6','2','5','1'], n: 'Minor circle run', cat: 'Circle' },
 
     { c: ['2','5','1'], n: 'Minor 2–5–1', cat: 'Jazz', s7: 'dia' },
     { c: ['1','4','b7','b3','b6','2','5','1'], n: 'Minor circle', cat: 'Jazz', s7: 'dia' },
     { c: ['4','b7','b3','b6'], n: 'Circle fragment', cat: 'Jazz', s7: 'dia' },
     { c: ['1','b6','2','5'], n: 'Minor turnaround', cat: 'Jazz', s7: 'dia' },
+    { c: ['1','4','2','5'], n: 'Minor 1–4–2–5', cat: 'Jazz', s7: 'dia' },
+
+    { c: ['1','2','5','1'], n: 'Minor bossa', cat: 'Bossa', s7: 'dia' },
+    { c: ['1','1.mM7','1.m7','4'], n: 'Bossa line cliché', cat: 'Bossa', s7: 'dia', x: 1 },
 
     { c: ['1','1','1','1','4','4','1','1','b6','5','1','5'], n: 'Minor 12-bar blues', cat: 'Blues', s7: 'dom', x: 1 },
     { c: ['1','4','1','5'], n: 'Minor blues loop', cat: 'Blues', s7: 'dom', x: 1 },
+    { c: ['1','4','1','b6','5','1'], n: 'Minor blues turnaround', cat: 'Blues', s7: 'dom', x: 1 },
 
     { c: ['4','b7','b3','b3'], n: 'Soul move to the ♭3', cat: 'Soul', s7: 'dia' },
     { c: ['1','4','1','4'], n: 'Minor vamp', cat: 'Soul', s7: 'dia' },
 
+    { c: ['4','#4.dim7','5','1'], n: 'Minor gospel climb', cat: 'Gospel', x: 1 },
+
+    { c: ['1','b7','b6','5.m'], n: 'Neo-soul minor walk', cat: 'Neo-soul', s7: 'dia' },
+    { c: ['4','5.m','1'], n: 'Soft minor cadence', cat: 'Neo-soul', s7: 'dia' },
+
+    { c: ['1','b7'], n: 'Minor 1–♭7 vamp', cat: 'Funk', s7: 'dia' },
+    { c: ['1','4.M'], n: 'Minor funk vamp', cat: 'Funk', s7: 'dom', x: 1 },
+
     { c: ['1','b7','b6','5.sus','5'], n: 'Andalusian with a sus', cat: 'Sus' },
     { c: ['1.sus2','b6','b3','b7'], n: 'Sus2 minor axis', cat: 'Sus' },
     { c: ['1','4','5.sus','5'], n: 'Minor sus cadence', cat: 'Sus' },
+    { c: ['1.sus2','b6','b7','1'], n: 'Sus2 rise', cat: 'Sus' },
 
     { c: ['1','5.aug','b3_5','4'], n: 'Augmented 5 colour', cat: 'Colour', x: 1 },
     { c: ['4','5','1.M'], n: 'Major-1 finish', cat: 'Colour', x: 1 },
     { c: ['1','b6','b2','5'], n: 'Neapolitan cadence', cat: 'Colour', x: 1 },
+    { c: ['1','4.M','b6','5'], n: 'Major 4 into the walk-down', cat: 'Colour', x: 1 },
+    { c: ['1','2.m','b3','2.m'], n: 'Raised-6 sway', cat: 'Colour', x: 1 },
+
+    { c: ['4','#4.dim7','5'], n: 'Minor ♯4 dim into the 5', cat: 'Passing', x: 1 },
+    { c: ['b3','3.dim7','4'], n: 'Passing dim into the 4', cat: 'Passing', x: 1 },
+
+    { c: ['1','4_1','1','b7_1'], n: 'Minor tonic pedal', cat: 'Pedal' },
+    { c: ['1','b6_1','b7_1','1'], n: 'Pedal under ♭6–♭7', cat: 'Pedal' },
+
+    { c: ['1','3.m','1','3.m'], n: 'Minor mediant sway', cat: 'Film', x: 1 },
+    { c: ['1','b6.m','1','b6.m'], n: 'Dark ♭6 sway', cat: 'Film', x: 1 },
 
     { c: ['1','b7','b6','5'], n: 'Andalusian cadence', cat: 'Classic' },
     { c: ['1','4','5','1'], n: 'Minor cadence', cat: 'Classic' },
-    { c: ['b6','5','1'], n: '♭6 to 5 resolve', cat: 'Classic' }
+    { c: ['b6','5','1'], n: '♭6 to 5 resolve', cat: 'Classic' },
+    { c: ['1','b6','4','5','1'], n: 'Minor full cadence', cat: 'Classic' },
+    { c: ['1','2_4','5','1'], n: 'Minor textbook cadence', cat: 'Classic' }
   ]
 };
-const CATS = ['Pop', 'Rock', 'Folk', 'Ballad', 'Jazz', 'Blues', 'Soul', 'Sus', 'Colour', 'Classic'];
+for (const m of ['maj', 'min']) BANK[m].forEach(p => { p.mode = m; p.id = m + ':' + p.n; });
+const CATS = ['Pop', 'Rock', 'Folk', 'Ballad', 'Cadence', 'Circle', 'Jazz', 'Bossa', 'Blues', 'Soul', 'Gospel', 'Neo-soul', 'Funk', 'Sus', 'Colour', 'Passing', 'Pedal', 'Film', 'Classic'];
+const ALL_PROGS = BANK.maj.concat(BANK.min);
+
+/* ---------- variations ----------
+   Each takes [{c, v}] (code, varied flag) and returns a changed copy, or null if it doesn't fit. */
+const VARS = {
+  inv: ['Inversions', 'Slash chords that make the bass move by step', 'inversion', false],
+  sus: ['Sus resolutions', 'A sus4 before the 5 or the 1', 'sus', false],
+  sec: ['Secondary dominants', 'Swap a chord for the 5 of the next chord', 'secondary dominant', true],
+  tri: ['Tritone subs', 'A dominant swapped for the one a tritone away', 'tritone sub', true],
+  bor: ['Borrowed swaps', 'Minor 4, ♭6, ♭7 and half-dim 2 from the parallel key', 'borrowed chord', true],
+  pas: ['Passing diminished', 'A dim7 between chords a whole step apart', 'passing dim', true]
+};
+const DIA_CODES = { maj: ['1','2','3','4','5','6','7'], min: ['1','2','b3','4','5','b6','b7'] };
+const simple = (c, K) => DIA_CODES[K.mode].includes(c);
+function codeFor(l, pc, K) {
+  const n = mod(l - K.l, 7) + 1, acc = mod(pc - (K.pc + MAJ[n - 1]) + 6) - 6;
+  if (Math.abs(acc) > 1) return null;
+  return (acc < 0 ? 'b' : acc > 0 ? '#' : '') + n;
+}
+const bassPc = (c, K) => { const ch = cc(c, K); return ch.bass ? ch.bass.pc : ch.pc; };
+const dist = (a, b) => Math.min(mod(a - b), mod(b - a));
+// A chord a variation may still change: plain, in the key, not already changed or relied on.
+const free = (it, K) => !it.v && !it.lock && simple(it.c, K);
+const lock = (items, i) => { const n = items.length; items[mod(i, n)].lock = 1; };
+const T_VAR = {
+  inv(items, K) {
+    const n = items.length, cand = [];
+    if (n < 3) return null;
+    items.forEach((it, i) => {
+      if (!free(it, K)) return;
+      const ch = cc(it.c, K);
+      if (ch.q === 'dim') return;
+      const p = bassPc(items[mod(i - 1, n)].c, K), nx = bassPc(items[mod(i + 1, n)].c, K);
+      if (dist(p, ch.pc) <= 2 && dist(ch.pc, nx) <= 2) return;
+      for (const [dl, di] of [[2, ch.q === 'M' ? 4 : 3], [4, 7]]) {
+        const b = mod(ch.pc + di), d1 = dist(p, b), d2 = dist(b, nx);
+        if (d1 >= 1 && d1 <= 2 && d2 >= 1 && d2 <= 2) { const bc = codeFor(ch.l + dl, b, K); if (bc) cand.push([i, it.c + '_' + bc]); }
+      }
+    });
+    if (!cand.length) return null;
+    const [i, c] = pick(cand);
+    items[i] = { c, v: 1 };
+    lock(items, i - 1); lock(items, i + 1);
+    return items;
+  },
+  sec(items, K) {
+    const n = items.length, cand = [];
+    for (let i = 1; i < n; i++) {
+      const it = items[i], t = items[(i + 1) % n];
+      if (!free(it, K) || !simple(t.c, K) || t.c === '1') continue;
+      const tc = cc(t.c, K), ch = cc(it.c, K);
+      if (tc.q === 'dim') continue;
+      if (ch.q === 'M' && ch.pc === mod(tc.pc + 7)) continue;
+      cand.push([i, '5/' + t.c]);
+    }
+    if (!cand.length) return null;
+    const [i, c] = pick(cand);
+    items[i] = { c, v: 1 };
+    lock(items, i + 1);
+    return items;
+  },
+  tri(items, K) {
+    const n = items.length, cand = [];
+    items.forEach((it, i) => {
+      if (it.c.includes('_') || it.lock) return;
+      const ch = cc(it.c, K);
+      const isDom = ch.q === 'M' && (ch.sec || it.c === '5' || ch.qx === '7');
+      if (!isDom) return;
+      const nx = cc(items[(i + 1) % n].c, K);
+      if (nx.pc !== mod(ch.pc - 7)) return;
+      const c = codeFor(nx.l + 1, nx.pc + 1, K);
+      if (c) cand.push([i, c + '.7']);
+    });
+    if (!cand.length) return null;
+    const [i, c] = pick(cand);
+    items[i] = { c, v: 1 };
+    lock(items, i + 1);
+    return items;
+  },
+  bor(items, K) {
+    const n = items.length, cand = [];
+    const R = K.mode === 'maj'
+      ? { '4': ['4.m', ['1', '5']], '6': ['b6', ['5', 'b7', '1', '4']], '5': ['b7', ['1']], '2': ['2.dim', ['5']] }
+      : { '4': ['4.M', ['1', 'b7', 'b3']], 'b7': ['5', ['1']] };
+    items.forEach((it, i) => {
+      const r = !it.lock && !it.v && R[it.c];
+      if (r && r[1].includes(items[(i + 1) % n].c)) cand.push([i, r[0]]);
+    });
+    if (!cand.length) return null;
+    const [i, c] = pick(cand);
+    items[i] = { c, v: 1 };
+    lock(items, i + 1);
+    return items;
+  },
+  sus(items) {
+    const cand = [];
+    items.forEach((it, i) => { if ((it.c === '5' || it.c === '1') && !it.v) cand.push(i); });
+    if (!cand.length) return null;
+    const i = pick(cand);
+    items[i].lock = 1;
+    items.splice(i, 0, { c: items[i].c + '.sus', v: 1, lock: 1 });
+    return items;
+  },
+  pas(items, K) {
+    const cand = [];
+    for (let i = 0; i < items.length - 1; i++) {
+      const a = items[i], b = items[i + 1];
+      if (!simple(a.c, K) || !simple(b.c, K) || a.v || b.v) continue;
+      const ca = cc(a.c, K), cb = cc(b.c, K);
+      if (mod(cb.pc - ca.pc) !== 2) continue;
+      const c = codeFor(ca.l, ca.pc + 1, K);
+      if (c) cand.push([i + 1, c + '.dim7']);
+    }
+    if (!cand.length) return null;
+    const [i, c] = pick(cand);
+    items[i - 1].lock = 1; items[i].lock = 1;
+    items.splice(i, 0, { c, v: 1, lock: 1 });
+    return items;
+  }
+};
+function vary(codes, K) {
+  let items = codes.map(c => ({ c, v: 0 }));
+  const on = Object.keys(VARS).filter(k => S.vars[k] !== false && (S.color || !VARS[k][3]));
+  if (S.vary === 'off' || !on.length) return { codes: codes.slice(), varied: [], mark: codes.map(() => false) };
+  const want = S.vary === 'lots' ? 2 + Math.floor(Math.random() * 2) : (Math.random() < 0.6 ? 1 : 0);
+  const done = [];
+  for (const k of shuffle(on)) {
+    if (done.length >= want) break;
+    if (items.length >= 12 && (k === 'sus' || k === 'pas')) continue;
+    if (k === 'sus' && Math.random() < 0.5) continue;
+    const r = T_VAR[k](items.map(x => Object.assign({}, x)), K);
+    if (r) { items = r; done.push(VARS[k][2]); }
+  }
+  return { codes: items.map(x => x.c), varied: done, mark: items.map(x => !!x.v) };
+}
+
+/* ---------- chord names → notes (for playback) ---------- */
+const SUF_IV = {
+  '': [0,4,7], m: [0,3,7], dim: [0,3,6], '+': [0,4,8], '7': [0,4,7,10], m7: [0,3,7,10], maj7: [0,4,7,11],
+  'm7♭5': [0,3,6,10], dim7: [0,3,6,9], sus4: [0,5,7], sus2: [0,2,7], '7sus4': [0,5,7,10], '6': [0,4,7,9],
+  m6: [0,3,7,9], add9: [0,4,7,14], 'm(maj7)': [0,3,7,11], maj9: [0,4,11,14], '9': [0,4,10,14],
+  '13': [0,4,10,14,21], '7♭9': [0,4,10,13], m9: [0,3,10,14], m11: [0,3,10,14,17], '6/9': [0,4,9,14]
+};
+function parseName(s) {
+  s = String(s).split(' = ')[0].trim();
+  const m = s.match(/^([A-G])([♯♭]?)(.*?)(?:\/([A-G])([♯♭]?))?$/);
+  if (!m) return null;
+  const pcOf = (L, a) => mod(NAT[LET.indexOf(L)] + (a === '♯' ? 1 : a === '♭' ? -1 : 0));
+  const root = pcOf(m[1], m[2]);
+  return { root, iv: SUF_IV[m[3]] || null, suf: m[3], bass: m[4] ? pcOf(m[4], m[5]) : root };
+}
+/*ENGINE-END*/
 
 /* ---------- settings ---------- */
-const DEF = { minor: true, color: true, adv: true, names: false, examples: false, off: [] };
+const DEF = {
+  minor: true, color: true, adv: true, names: false, examples: false, off: [],
+  offP: [], offT: [], kmap: false, colour: 'written', vary: 'some',
+  vars: { inv: true, sus: true, sec: true, tri: true, bor: true, pas: true },
+  nOpts: 3, pool: 'all', startMode: 'maj',
+  bpm: 80, beats: 4, loops: 2, perKey: 1, auto: true, bridgeBars: 2, sound: 'chords', click: true, countIn: true
+};
 const STORE = 'keychain.v2';
 let S = (() => {
   try {
     const j = Object.assign({}, DEF, JSON.parse(localStorage.getItem(STORE) || '{}'));
-    if (!Array.isArray(j.off)) j.off = [];
+    for (const k of ['off', 'offP', 'offT']) if (!Array.isArray(j[k])) j[k] = [];
+    j.vars = Object.assign({}, DEF.vars, j.vars || {});
     return j;
   } catch (e) { return JSON.parse(JSON.stringify(DEF)); }
 })();
 const saveS = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} };
-const keyOK = Y => S.minor || Y.mode === 'maj';
+const keyOK = Y => (S.minor || Y.mode === 'maj') && (S.pool !== 'friendly' || FRIENDLY[Y.mode].includes(Y.pc));
 function techOK(t) {
   const T = TECH[t];
+  if (S.offT.includes(t)) return false;
   if (T.needs === 'minor' && !S.minor) return false;
   if (T.tier === 'color' && !S.color) return false;
   if (T.tier === 'adv' && !S.adv) return false;
   return true;
 }
+const progOn = p => (S.color || !p.x) && !S.off.includes(p.cat) && !S.offP.includes(p.id);
 
 function pickProg(K, avoid) {
-  let bank = BANK[K.mode].filter(p => S.color || !p.x);
-  const styled = bank.filter(p => !S.off.includes(p.cat));
-  if (styled.length) bank = styled;
+  let bank = BANK[K.mode].filter(progOn);
+  if (!bank.length) bank = BANK[K.mode].filter(p => (S.color || !p.x) && !S.off.includes(p.cat));
+  if (!bank.length) bank = BANK[K.mode].filter(p => S.color || !p.x);
   const b2 = bank.filter(p => p !== avoid);
   return pick(b2.length ? b2 : bank);
 }
+function progState(K, prog) { const v = vary(prog.c, K); return { prog, codes: v.codes, varied: v.varied, mark: v.mark }; }
+
+let recent = [];
 function genOptions(X, prev) {
-  const out = [], used = new Set();
+  const N = S.nOpts, out = [], used = new Set();
   for (const t of shuffle(TECH_ORDER.filter(techOK))) {
-    if (out.length >= 3) break;
+    if (out.length >= N) break;
     const T = TECH[t];
     let ds = T.dests(X).filter(Y => Y.id !== X.id && keyOK(Y) && !used.has(Y.id) && (!T.ok || T.ok(X, Y)));
-    const fresh = ds.filter(Y => !prev || Y.id !== prev.id);
+    const fresh = ds.filter(Y => (!prev || Y.id !== prev.id) && !recent.includes(Y.id));
     if (fresh.length) ds = fresh;
     if (!ds.length) continue;
     const Y = pick(ds);
     used.add(Y.id);
     out.push({ tech: t, to: Y, hint: T.hint(X, Y), ex: T.ex(X, Y) });
   }
-  while (out.length < 3) {
+  const fb = techOK('dominant') ? 'dominant' : (TECH_ORDER.find(t => techOK(t) && TECH[t].dests === anyKey) || 'dominant');
+  while (out.length < N) {
     const ds = ALL_KEYS.filter(Y => Y.id !== X.id && keyOK(Y) && !used.has(Y.id));
     if (!ds.length) break;
     const Y = pick(ds);
     used.add(Y.id);
-    out.push({ tech: 'dominant', to: Y, hint: TECH.dominant.hint(X, Y), ex: TECH.dominant.ex(X, Y) });
+    out.push({ tech: fb, to: Y, hint: TECH[fb].hint(X, Y), ex: TECH[fb].ex(X, Y) });
   }
   return out;
 }
+
+/* ---------- progress ---------- */
+const STATS = 'keychain.stats';
+let ST = (() => {
+  try { const j = JSON.parse(localStorage.getItem(STATS) || 'null'); if (j && Array.isArray(j.keys)) return Object.assign({ moves: {}, mods: 0, progs: 0 }, j); } catch (e) {}
+  return { keys: [], moves: {}, mods: 0, progs: 0 };
+})();
+const saveST = () => { try { localStorage.setItem(STATS, JSON.stringify(ST)); } catch (e) {} };
+function recKey(K) { if (!ST.keys.includes(K.id)) ST.keys.push(K.id); saveST(); }
 
 /* ---------- state ---------- */
 let cur = null;
@@ -1078,56 +1615,402 @@ const hist = [];
 const $ = id => document.getElementById(id);
 
 function fresh() {
-  const K = key(Math.floor(Math.random() * 12), 'maj');
-  return { key: K, prog: pickProg(K, null), opts: genOptions(K, null), via: null, prev: null };
+  const pool = ALL_KEYS.filter(K => keyOK(K) && (S.startMode === 'any' || K.mode === S.startMode || (!S.minor && K.mode === 'maj')));
+  const K = pick(pool.length ? pool : ALL_KEYS.filter(K => K.mode === 'maj'));
+  recent = [K.id];
+  recKey(K);
+  return Object.assign({ key: K, opts: genOptions(K, null), via: null, prev: null }, progState(K, pickProg(K, null)));
 }
-function commit(next, flashIds) {
+function commit(next, flashIds, fromConductor) {
+  const was = cur;
   hist.push(cur);
   if (hist.length > 50) hist.shift();
   cur = next;
+  if (playing && !fromConductor) {
+    plan = cur;
+    queued.opt = null;
+    if (was.key !== next.key || was.codes !== next.codes) { P.idx = 0; P.loop = 0; }
+  }
   render(flashIds);
 }
-function nextProg() { commit(Object.assign({}, cur, { prog: pickProg(cur.key, cur.prog) }), ['c-prog']); }
+function makeNext(st, i) {
+  const o = st.opts[i], Y = o.to, X = st.key;
+  recent = recent.filter(id => id !== X.id).concat(X.id).slice(-4);
+  const ps = TECH[o.tech].sameProg
+    ? { prog: st.prog, codes: st.codes, varied: st.varied, mark: st.mark }
+    : progState(Y, pickProg(Y, st.prog));
+  return Object.assign({ key: Y, opts: genOptions(Y, X), via: { from: X, tech: o.tech, ex: o.ex }, prev: X }, ps);
+}
+function arrive(ns, fromConductor) {
+  recKey(ns.key);
+  ST.moves[ns.via.tech] = (ST.moves[ns.via.tech] || 0) + 1;
+  ST.mods++;
+  saveST();
+  commit(ns, ['c-key', 'c-prog', 'opts'], fromConductor);
+}
+function nextProg() {
+  if (playing) { queued.prog = true; queued.opt = null; flashStatus('New progression after this loop.'); renderOpts(); return; }
+  ST.progs++; saveST();
+  commit(Object.assign({}, cur, progState(cur.key, pickProg(cur.key, cur.prog))), ['c-prog']);
+}
 function reshuffle() { commit(Object.assign({}, cur, { opts: genOptions(cur.key, cur.prev) }), ['opts']); }
 function takeOption(i) {
-  const o = cur.opts[i];
-  if (!o) return;
-  const Y = o.to, X = cur.key;
-  const prog = TECH[o.tech].sameProg ? cur.prog : pickProg(Y, cur.prog);
-  commit({ key: Y, prog, opts: genOptions(Y, X), via: { from: X, tech: o.tech, ex: o.ex }, prev: X }, ['c-key', 'c-prog', 'opts']);
+  if (!cur.opts[i]) return;
+  if (playing) {
+    if (P && P.phase === 'bridge') return;
+    queued.opt = queued.opt === i && !queued.auto ? null : i;
+    queued.auto = false;
+    queued.prog = false;
+    renderOpts();
+    return;
+  }
+  arrive(makeNext(cur, i));
 }
 function randomKey() { if (cur.opts.length) takeOption(Math.floor(Math.random() * cur.opts.length)); }
-function back() { if (!hist.length) return; cur = hist.pop(); render(['c-key', 'c-prog', 'opts']); }
+function back() {
+  if (playing) stopPlay();
+  if (!hist.length) return;
+  cur = hist.pop();
+  render(['c-key', 'c-prog', 'opts']);
+}
 function toggleExamples(v) {
   S.examples = typeof v === 'boolean' ? v : !S.examples;
   saveS();
-  renderToggles();
+  renderExToggle();
+  render();
+  if (!$('v-set').hidden) renderSettings();
+}
+function restart() { if (playing) stopPlay(); hist.length = 0; cur = fresh(); render(['c-key', 'c-prog', 'opts']); }
+
+/* ---------- audio ---------- */
+let AC = null, master = null, lastC = null;
+function ensureAC() {
+  try {
+    if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); }
+    if (AC.state === 'suspended') AC.resume();
+    return AC;
+  } catch (e) { return null; }
+}
+function newMaster() {
+  master = AC.createGain();
+  master.gain.value = 0.6;
+  const lp = AC.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 2800;
+  master.connect(lp);
+  lp.connect(AC.destination);
+}
+function fadeMaster() {
+  if (!master || !AC) return;
+  const m = master, now = AC.currentTime;
+  try { m.gain.cancelScheduledValues(now); m.gain.setValueAtTime(m.gain.value, now); m.gain.linearRampToValueAtTime(0, now + 0.06); } catch (e) {}
+  setTimeout(() => { try { m.disconnect(); } catch (e) {} }, 250);
+  master = null;
+}
+function tone(midi, t, d, vel, type) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type || 'triangle';
+  o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vel, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(vel * 0.25, t + Math.max(0.08, d - 0.05));
+  g.gain.linearRampToValueAtTime(0, t + d + 0.1);
+  o.connect(g);
+  g.connect(master);
+  o.start(t);
+  o.stop(t + d + 0.15);
+}
+function voicing(name) {
+  const p = parseName(name);
+  if (!p) return null;
+  const iv = p.iv || SUF_IV[''];
+  const pcs = iv.map(i => mod(p.root + i));
+  const target = lastC == null ? 61 : lastC;
+  let best = null;
+  for (let r = 0; r < pcs.length; r++) {
+    const ord = pcs.slice(r).concat(pcs.slice(0, r));
+    for (const base of [52, 57]) {
+      const ns = [base + mod(ord[0] - base)];
+      for (let k = 1; k < ord.length; k++) { const q = ns[k - 1] + 1; ns.push(q + mod(ord[k] - q)); }
+      if (ns[ns.length - 1] > 81) continue;
+      const c = ns.reduce((a, b) => a + b, 0) / ns.length, sc = Math.abs(c - target);
+      if (!best || sc < best.sc) best = { ns, sc, c };
+    }
+  }
+  if (!best) { const ns = [52 + mod(pcs[0] - 52)]; for (let k = 1; k < pcs.length; k++) { const q = ns[k - 1] + 1; ns.push(q + mod(pcs[k] - q)); } best = { ns, c: 62 }; }
+  lastC = best.c * 0.7 + 61 * 0.3;
+  return { bass: 40 + mod(p.bass - 40), ns: best.ns };
+}
+function sound(name, t, d, mode) {
+  mode = mode || S.sound;
+  if (mode === 'off' || !master) return;
+  const v = voicing(name);
+  if (!v) return;
+  tone(v.bass, t, d * 0.95, 0.2);
+  if (mode === 'chords') v.ns.forEach((n, i) => tone(n, t + 0.018 * (i + 1), d * 0.95 - 0.018 * (i + 1), 0.085));
+}
+function click(t, accent) {
+  if (!master) return;
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'sine';
+  o.frequency.value = accent ? 1760 : 1320;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(accent ? 0.16 : 0.09, t + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+  o.connect(g);
+  g.connect(master);
+  o.start(t);
+  o.stop(t + 0.06);
+}
+function preview(names) {
+  if (playing) return;
+  const ac = ensureAC();
+  if (!ac) { status("Audio isn't available in this browser.", true); return; }
+  fadeMaster();
+  newMaster();
+  lastC = null;
+  const dur = Math.max(0.8, Math.min(2, 120 / S.bpm));
+  let t = ac.currentTime + 0.06;
+  names.forEach((n, k) => { sound(n, t, k === names.length - 1 ? dur * 1.6 : dur, 'chords'); t += dur; });
+}
+const progNames = st => st.codes.map(c => chordName(cc(c, st.key), st.prog.s7, st.key));
+
+/* ---------- play along ---------- */
+let playing = false, timer = null, nextT = 0, uiTimers = [], plan = null, P = null;
+let queued = { opt: null, prog: false, auto: false };
+const ui = { now: -1, bridge: null, bk: -1 };
+function at(t, fn) {
+  const d = Math.max(0, (t - AC.currentTime) * 1000);
+  uiTimers.push(setTimeout(fn, d));
+  if (uiTimers.length > 400) uiTimers = uiTimers.slice(-200);
+}
+function startPlay() {
+  const ac = ensureAC();
+  if (!ac) { status("Audio isn't available in this browser.", true); return; }
+  fadeMaster();
+  newMaster();
+  lastC = null;
+  playing = true;
+  plan = cur;
+  queued = { opt: null, prog: false, auto: false };
+  P = { phase: S.countIn ? 'count' : 'loop', idx: 0, loop: 0, progN: 0, bridge: null };
+  ui.now = -1; ui.bridge = null; ui.bk = -1;
+  nextT = ac.currentTime + 0.12;
+  clearInterval(timer);
+  timer = setInterval(tick, 25);
+  tick();
+  keepAwake(true);
   render();
 }
+function stopPlay() {
+  if (!playing) return;
+  playing = false;
+  clearInterval(timer);
+  timer = null;
+  uiTimers.forEach(clearTimeout);
+  uiTimers = [];
+  fadeMaster();
+  P = null;
+  queued = { opt: null, prog: false, auto: false };
+  ui.now = -1; ui.bridge = null; ui.bk = -1;
+  if (!listening) keepAwake(false);
+  render();
+}
+function tick() {
+  if (!playing || !AC) return;
+  if (nextT < AC.currentTime - 0.05) nextT = AC.currentTime + 0.05;
+  let guard = 0;
+  while (playing && nextT < AC.currentTime + 0.15 && guard++ < 8) step();
+}
+function beats(t, n, b, forceClick) {
+  for (let k = 0; k < n; k++) {
+    if (S.click || forceClick) click(t + k * b, k === 0);
+    const kk = k;
+    at(t + k * b, () => dotsUI(kk, n));
+  }
+}
+function step() {
+  const t = nextT, b = 60 / S.bpm;
+  if (P.phase === 'count') {
+    for (let k = 0; k < 4; k++) { click(t + k * b, k === 0); const kk = k; at(t + k * b, () => { dotsUI(kk, 4); beatTxt(`Count-in · <b>${4 - kk}</b>`); }); }
+    nextT = t + 4 * b;
+    P.phase = 'loop';
+    return;
+  }
+  if (P.phase === 'bridge') {
+    const B = P.bridge;
+    if (B.chords && B.k < B.chords.length) {
+      const k = B.k, dur = S.beats * b;
+      sound(B.chords[k], t, dur);
+      beats(t, S.beats, b);
+      at(t, () => { ui.bk = k; renderBridge(); beatTxt(`Bridge · chord <b>${k + 1}</b> of ${B.chords.length}`); });
+      B.k++;
+      nextT = t + dur;
+      return;
+    }
+    if (!B.chords && B.k < B.bars) {
+      const k = B.k;
+      beats(t, 4, b, true);
+      at(t, () => { ui.bk = k; renderBridge(); beatTxt(`Your bridge · bar <b>${k + 1}</b> of ${B.bars}`); });
+      B.k++;
+      nextT = t + 4 * b;
+      return;
+    }
+    const ns = B.ns;
+    plan = ns;
+    P.phase = 'loop'; P.idx = 0; P.loop = 0; P.progN = 0; P.bridge = null;
+    queued.opt = null; queued.auto = false; queued.prog = false;
+    at(t, () => { ui.bridge = null; ui.bk = -1; arrive(ns, true); });
+  }
+  if (P.idx >= plan.codes.length) {
+    P.idx = 0;
+    P.loop++;
+    if (queued.opt != null && plan.opts[queued.opt]) { beginBridge(queued.opt, t); step(); return; }
+    if (queued.prog || P.loop >= S.loops) {
+      if (!queued.prog) P.progN++;
+      queued.prog = false;
+      newProgPlan(t);
+    }
+  }
+  if (P.idx === 0) maybeAutoQueue(t);
+  const st = plan, i = P.idx, dur = S.beats * b;
+  sound(chordName(cc(st.codes[i], st.key), st.prog.s7, st.key), t, dur);
+  beats(t, S.beats, b);
+  const lp = P.loop;
+  at(t, () => chordUI(st, i, lp));
+  P.idx++;
+  nextT = t + dur;
+}
+function maybeAutoQueue(t) {
+  if (!S.auto || queued.opt != null || queued.prog) return;
+  if (P.loop === S.loops - 1 && P.progN >= S.perKey - 1 && plan.opts.length) {
+    queued.opt = Math.floor(Math.random() * plan.opts.length);
+    queued.auto = true;
+    at(t, renderOpts);
+  }
+}
+function beginBridge(i, t) {
+  const o = plan.opts[i], ns = makeNext(plan, i);
+  const info = { o, chords: S.examples ? o.ex.chords.slice() : null, bars: S.bridgeBars };
+  P.phase = 'bridge';
+  P.bridge = Object.assign({ ns, k: 0 }, info);
+  at(t, () => {
+    ui.bridge = info; ui.bk = -1; ui.now = -1;
+    document.querySelectorAll('#kmap .kcell').forEach(el => el.classList.remove('on'));
+    renderProg(); renderOpts();
+  });
+}
+function newProgPlan(t) {
+  const ns = Object.assign({}, plan, progState(plan.key, pickProg(plan.key, plan.prog)));
+  plan = ns;
+  P.loop = 0;
+  P.idx = 0;
+  at(t, () => { ST.progs++; saveST(); commit(ns, ['c-prog'], true); });
+}
+function chordUI(st, i, lp) {
+  if (!playing) return;
+  ui.now = i;
+  document.querySelectorAll('#prog .pchip').forEach((el, k) => el.classList.toggle('now', k === i));
+  const loops = S.auto || S.loops > 1 ? ` of ${S.loops}` : '';
+  const nextTxt = queued.opt != null && cur.opts[queued.opt] ? ` · next: <b>${cur.opts[queued.opt].to.name}</b>` : queued.prog ? ' · <b>new progression next</b>' : '';
+  beatTxt(`Loop <b>${lp + 1}</b>${loops}${nextTxt}`);
+  if (S.kmap) {
+    const pc = cc(st.codes[i], st.key).pc;
+    document.querySelectorAll('#kmap .kcell').forEach(el => el.classList.toggle('on', +el.dataset.pc === pc));
+  }
+}
+function dotsUI(k, n) {
+  const d = $('dots');
+  if (d.children.length !== n) d.innerHTML = '<i></i>'.repeat(n);
+  [...d.children].forEach((el, j) => el.classList.toggle('on', j <= k));
+}
+const beatTxt = h => { $('beat-txt').innerHTML = h; };
 
 /* ---------- render ---------- */
-const exHTML = ex => `<div class="ex">${ex.chords.join('<span class="arr"> → </span>')}</div><div class="ex-note">${ex.note}</div>`;
-function render(flashIds) {
+const exHTML = (ex, attr) => `<div class="ex">${ex.chords.join('<span class="arr"> → </span>')}</div>${attr ? `<button class="ex-hear" ${attr}>▶︎ Hear</button>` : ''}<div class="ex-note">${ex.note}</div>`;
+function colourNote(p) {
+  if (S.colour === 'ext') return ' · extended chords';
+  if (S.colour === '7') return p.s7 === 'dom' ? ' · dominant 7ths' : ' · as 7th chords';
+  return p.s7 === 'dia' ? ' · as 7th chords' : p.s7 === 'dom' ? ' · dominant 7ths' : '';
+}
+function renderKey() {
   $('key-name').textContent = cur.key.name;
   $('via').innerHTML = cur.via ? `from ${cur.via.from.name} · <b>${TECH[cur.via.tech].name}</b>` : 'Starting key';
-  $('via-ex').innerHTML = cur.via && S.examples ? exHTML(cur.via.ex) : '';
-
-  const p = cur.prog, n = p.c.length, cols = n > 4 ? 4 : n;
+  $('via-ex').innerHTML = cur.via && S.examples ? exHTML(cur.via.ex, 'data-hear-via="1"') : '';
+  const km = $('kmap');
+  km.hidden = !S.kmap;
+  if (S.kmap) {
+    km.innerHTML = diatonic(cur.key).map(d => {
+      const code = d.code === '5.m' ? '5' : d.code;
+      const ch = cc(code, cur.key);
+      return `<div class="kcell" data-pc="${ch.pc}"><b>${sym(code)}</b>${S.names ? `<i>${chordName(ch, cur.prog.s7, cur.key)}</i>` : ''}</div>`;
+    }).join('');
+  }
+}
+function renderProg() {
+  const inBridge = playing && ui.bridge;
+  $('prog-wrap').hidden = !!inBridge;
+  $('bridge').hidden = !inBridge;
+  if (inBridge) { renderBridge(); return; }
+  const p = cur.prog, codes = cur.codes, n = codes.length, cols = n > 4 ? 4 : n;
   $('prog').style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
-  $('prog').innerHTML = p.c.map(code =>
-    `<div class="pchip">${degHTML(code)}${S.names ? `<i>${chordName(cc(code, cur.key), p.s7)}</i>` : ''}</div>`).join('');
-  const s7 = p.s7 === 'dia' ? ' · as 7th chords' : p.s7 === 'dom' ? ' · dominant 7ths' : '';
-  $('prog-name').innerHTML = `<b>${p.n}</b> · ${p.cat}${s7}`;
-
-  $('opts').innerHTML = cur.opts.map((o, i) => `<button class="opt" data-opt="${i}">
+  $('prog').innerHTML = codes.map((code, i) =>
+    `<div class="pchip${cur.mark[i] ? ' var' : ''}${playing && ui.now === i ? ' now' : ''}">${degHTML(code)}${S.names ? `<i>${chordName(cc(code, cur.key), p.s7, cur.key)}</i>` : ''}</div>`).join('');
+  const v = cur.varied.length ? ` · <span class="vary">varied: ${cur.varied.join(', ')}</span>` : '';
+  $('prog-name').innerHTML = `<b>${p.n}</b> · ${p.cat}${colourNote(p)}${v}`;
+  $('hear-prog').disabled = playing;
+}
+function renderBridge() {
+  const B = ui.bridge;
+  if (!B) return;
+  $('br-title').textContent = `→ ${B.o.to.name}`;
+  $('br-move').innerHTML = `<b>${TECH[B.o.tech].name}</b> · ${B.o.hint}`;
+  if (B.chords) {
+    const n = B.chords.length, cols = n > 4 ? 4 : n;
+    $('br-body').innerHTML = `<div class="prog" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${B.chords.map((c, k) => `<div class="pchip${ui.bk === k ? ' now' : ''}"><span class="cn">${c}</span></div>`).join('')}</div>`;
+  } else {
+    $('br-body').innerHTML = `<div class="yours"><b>Your bridge</b><span>Bar ${Math.max(1, ui.bk + 1)} of ${B.bars} · find your way into ${B.o.to.name}</span></div>`;
+  }
+}
+function renderOpts() {
+  const going = playing && ui.bridge;
+  $('opts').innerHTML = cur.opts.map((o, i) => {
+    const q = playing && queued.opt === i;
+    const tag = q ? `<span class="qtag">${going ? 'Now' : queued.auto ? 'Up next' : 'Queued'}</span>` : '';
+    return `<div class="opt${q ? ' queued' : ''}" role="button" tabindex="0" data-opt="${i}">
       <span class="num">${i + 1}</span>
-      <span class="opt-main"><div class="opt-key">${o.to.name}</div>
+      <span class="opt-main"><div class="opt-key">${o.to.name}${tag}</div>
         <div class="opt-move"><b>${TECH[o.tech].name}</b> · ${o.hint}</div>
-        ${S.examples ? exHTML(o.ex) : ''}</span>
-      <span class="chev">›</span></button>`).join('');
-
+        ${S.examples ? exHTML(o.ex, playing ? '' : `data-hear-opt="${i}"`) : ''}</span>
+      <span class="chev">›</span></div>`;
+  }).join('');
+}
+function renderPlay() {
+  $('play').textContent = playing ? '■ Stop' : '▶︎ Play along';
+  $('bpm').textContent = S.bpm;
+  $('beat').hidden = !playing;
+}
+function renderStats() {
+  const order = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5];
+  const cell = K => `<div class="kg${K.id === cur.key.id ? ' here' : ST.keys.includes(K.id) ? ' on' : ''}">${ks(K)}</div>`;
+  const majors = order.map(pc => key(pc, 'maj')), minors = order.map(pc => key(pc + 9, 'min'));
+  const used = Object.keys(ST.moves).filter(t => TECH[t]).length;
+  $('stats').innerHTML = `<div class="stat-row">
+      <div><b>${ST.keys.length}</b><span>of 24 keys</span></div>
+      <div><b>${ST.mods}</b><span>modulations</span></div>
+      <div><b>${used}</b><span>of ${TECH_ORDER.length} moves</span></div></div>
+    <div class="kgrid">${majors.map(cell).join('')}${minors.map(cell).join('')}</div>`;
+}
+function renderExToggle() {
+  $('ex-toggle').innerHTML = sw('data-sw="examples"', S.examples, 'Show examples', S.examples ? 'Chords for each move, worked out for these keys' : 'Off: you work out the bridge yourself');
+}
+function render(flashIds) {
+  renderKey();
+  renderProg();
+  renderOpts();
+  renderPlay();
+  renderStats();
   $('back').disabled = !hist.length;
-
   (flashIds || []).forEach(id => {
     const el = $(id);
     if (!el) return;
@@ -1136,68 +2019,321 @@ function render(flashIds) {
     el.classList.add('flash');
   });
 }
-function sw(k, label, sub) {
-  return `<div class="row" role="switch" tabindex="0" aria-checked="${!!S[k]}" data-sw="${k}">
-    <div class="row-main"><div class="row-label">${label}</div><div class="row-sub">${sub}</div></div><span class="switch"></span></div>`;
+let flashT = null;
+function flashStatus(msg) {
+  if (listening) { status(msg); return; }
+  status(msg);
+  clearTimeout(flashT);
+  flashT = setTimeout(() => { if (!listening) status(''); }, 2200);
 }
-function renderToggles() {
-  $('ex-toggle').innerHTML = sw('examples', 'Show examples', S.examples ? 'Chords for each move, worked out for these keys' : 'Off: you work out the bridge yourself');
-  $('settings').innerHTML =
-    sw('minor', 'Minor keys', 'Minor keys plus relative and parallel switches') +
-    sw('color', 'Chromatic chords', 'Borrowed, secondary, passing and blues chords, plus the moves built on them') +
-    sw('adv', 'Advanced moves', 'Diminished, augmented, augmented 6th and Neapolitan pivots') +
-    sw('names', 'Show chord names', 'Off: degrees only, you work out the chords');
-  $('styles').innerHTML = CATS.map(c => `<button class="chip${S.off.includes(c) ? '' : ' on'}" data-cat="${c}">${c}</button>`).join('');
-  $('styles-note').textContent = S.off.length
-    ? `Skipping ${S.off.join(', ')}. If nothing fits a key, all styles come back.`
-    : 'All styles on. Tap one to skip it.';
+
+/* ---------- settings + library views ---------- */
+function sw(attr, on, label, sub, off) {
+  return `<div class="row${off ? ' off' : ''}" role="switch" tabindex="0" aria-checked="${!!on}" ${attr}>
+    <div class="row-main"><div class="row-label">${label}</div>${sub ? `<div class="row-sub">${sub}</div>` : ''}</div><span class="switch"></span></div>`;
+}
+function segRow(k, label, opts, sub, off) {
+  return `<div class="row stack${off ? ' off' : ''}"><div class="row-main"><div class="row-label">${label}</div>${sub ? `<div class="row-sub">${sub}</div>` : ''}</div>
+    <div class="seg">${opts.map(([v, t]) => `<button data-seg="${k}" data-val="${v}" aria-selected="${String(S[k]) === String(v)}">${t}</button>`).join('')}</div></div>`;
+}
+function stepRow(k, label, sub, val) {
+  return `<div class="row" style="cursor:default"><div class="row-main"><div class="row-label">${label}</div>${sub ? `<div class="row-sub">${sub}</div>` : ''}</div>
+    <div class="stepper"><button data-step="${k}" data-d="-1" aria-label="Less">−</button><span>${val}</span><button data-step="${k}" data-d="1" aria-label="More">+</button></div></div>`;
+}
+const PRESETS = {
+  starter: { label: 'Starter', minor: false, color: false, adv: false, colour: 'written', vary: 'off', nOpts: 3 },
+  mid: { label: 'Mid', minor: true, color: true, adv: false, colour: '7', vary: 'some', nOpts: 3 },
+  deep: { label: 'Deep', minor: true, color: true, adv: true, colour: 'ext', vary: 'lots', nOpts: 4 },
+  all: { label: 'Everything', minor: true, color: true, adv: true, colour: 'ext', vary: 'lots', nOpts: 5, everything: true }
+};
+function activePreset() {
+  for (const [k, p] of Object.entries(PRESETS)) {
+    const base = ['minor', 'color', 'adv', 'colour', 'vary', 'nOpts'].every(f => S[f] === p[f]);
+    const allOn = !S.off.length && !S.offP.length && !S.offT.length && Object.values(S.vars).every(Boolean);
+    if (base && (!p.everything || allOn)) return k;
+  }
+  return null;
+}
+function renderSettings() {
+  const ap = activePreset();
+  const vOff = S.vary === 'off';
+  $('v-set').innerHTML = `
+    <div class="group-head"><span class="group-title">Level</span></div>
+    <div class="chips">${Object.entries(PRESETS).map(([k, p]) => `<button class="chip${ap === k ? ' on' : ''}" data-preset="${k}">${p.label}</button>`).join('')}</div>
+    <p class="note">Starter: major keys, plain chords, core moves. Mid: minor keys, 7ths, chromatic chords and some variations. Deep: extended chords, advanced moves, lots of variations. Everything: switches every progression, style and move back on.</p>
+
+    <div class="group-head"><span class="group-title">Show</span></div>
+    <div class="list">
+      ${sw('data-sw="names"', S.names, 'Chord names', 'Off: degrees only, you work out the chords')}
+      ${sw('data-sw="examples"', S.examples, 'Bridge examples', 'Off: you work out the bridge yourself')}
+      ${sw('data-sw="kmap"', S.kmap, 'Key map', "The key's seven chords under the key name")}
+    </div>
+
+    <div class="group-head"><span class="group-title">Complexity</span></div>
+    <div class="list">
+      ${segRow('colour', 'Chord colour', [['written', 'As written'], ['7', '7ths'], ['ext', 'Extended']], 'Extended picks 9ths, 11ths, 13ths and 6/9 chords that fit the key')}
+      ${segRow('vary', 'Variations', [['off', 'Off'], ['some', 'Some'], ['lots', 'Lots']], 'Reharmonise each progression a little. Changed chords get an outline.')}
+      ${Object.entries(VARS).map(([k, v]) => sw(`data-var="${k}"`, S.vars[k], v[0], !S.color && v[3] ? 'Needs Chromatic chords on' : v[1], vOff || (!S.color && v[3]))).join('')}
+    </div>
+
+    <div class="group-head"><span class="group-title">Keys</span></div>
+    <div class="list">
+      ${sw('data-sw="minor"', S.minor, 'Minor keys', 'Minor keys plus relative and parallel switches')}
+      ${segRow('pool', 'Key pool', [['all', 'All 12'], ['friendly', 'Guitar-friendly']], 'Guitar-friendly: C G D A E F B♭ and their relative minors')}
+      ${segRow('startMode', 'Start in', [['maj', 'Major'], ['min', 'Minor'], ['any', 'Either']], '', !S.minor)}
+      <div class="row" data-act="restart"><div class="row-main"><div class="row-label row-act">Start over from a new key</div></div></div>
+    </div>
+
+    <div class="group-head"><span class="group-title">Modulation</span></div>
+    <div class="list">
+      ${stepRow('nOpts', 'Options to choose from', 'Keys offered under Modulate to', S.nOpts)}
+      ${sw('data-sw="color"', S.color, 'Chromatic chords', 'Borrowed, secondary, passing and blues chords, plus the moves built on them')}
+      ${sw('data-sw="adv"', S.adv, 'Advanced moves', 'Diminished, augmented, augmented 6th, Neapolitan and tritone pivots')}
+    </div>
+    <p class="note">Switch single moves and progressions on or off in the Library.</p>
+
+    <div class="group-head"><span class="group-title">Play along</span></div>
+    <div class="list">
+      ${stepRow('bpm', 'Tempo', 'Beats per minute', S.bpm)}
+      ${segRow('beats', 'Beats per chord', [[2, '2'], [4, '4'], [8, '8']])}
+      ${segRow('loops', 'Loops per progression', [[1, '1'], [2, '2'], [4, '4']])}
+      ${sw('data-sw="auto"', S.auto, 'Modulate automatically', 'Picks one of the options when the time comes. Off: it keeps going in the key until you pick.')}
+      ${segRow('perKey', 'Progressions per key', [[1, '1'], [2, '2'], [3, '3']], '', !S.auto)}
+      ${segRow('bridgeBars', 'Your bridge', [[1, '1 bar'], [2, '2 bars'], [4, '4 bars']], 'With examples off you get these bars, with the click, to play your own way into the new key', S.examples)}
+      ${segRow('sound', 'Sound', [['chords', 'Chords'], ['bass', 'Bass only'], ['off', 'Silent']])}
+      ${sw('data-sw="click"', S.click, 'Click', 'Metronome on every beat')}
+      ${sw('data-sw="countIn"', S.countIn, 'Count-in', 'One bar of clicks before the first chord')}
+    </div>
+
+    <div class="group-head"><span class="group-title">Voice and keys</span></div>
+    <div class="list">
+      <dl class="cmds">
+        <dt>"next"</dt><dd>New progression · Space, →, pedal</dd>
+        <dt>"option 2"</dt><dd>Take (or queue) that modulation · 1–6</dd>
+        <dt>"next key"</dt><dd>Take a random one · K</dd>
+        <dt>"shuffle"</dt><dd>New modulation options · S</dd>
+        <dt>"show examples"</dt><dd>Examples on or off · E</dd>
+        <dt>"play" / "stop"</dt><dd>Play along · P</dd>
+        <dt>"faster" / "slower"</dt><dd>Tempo · + and −</dd>
+        <dt>"back"</dt><dd>Undo the last change · ←</dd>
+      </dl>
+    </div>
+
+    <div class="group-head"><span class="group-title">Reset</span></div>
+    <div class="list">
+      <div class="row" data-act="reset"><div class="row-main"><div class="row-label row-act danger">Reset all settings</div><div class="row-sub">Library choices too. Your progress stays.</div></div></div>
+    </div>`;
+}
+
+let libTab = 'progs';
+const openCats = new Set();
+function exampleNames(p) {
+  const K = p.mode === 'maj' ? key(0, 'maj') : key(9, 'min');
+  return p.c.map(c => chordName(cc(c, K), p.s7, K)).join(' ');
+}
+function libMoveExample(t) {
+  const T = TECH[t], X = key(0, 'maj');
+  const ds = T.dests(X).filter(Y => Y.id !== X.id && (!T.ok || T.ok(X, Y)));
+  const pref = [7, 5, 2, 3, 9, 8, 4, 10, 1, 11, 6].flatMap(pc => [pc + 'maj', mod(pc) + 'min']);
+  const Y = pref.map(id => ds.find(K => K.id === id)).find(Boolean) || ds[0];
+  return Y ? { Y, ex: T.ex(X, Y), hint: T.hint(X, Y) } : null;
+}
+function renderLibrary() {
+  const total = ALL_PROGS.length, on = ALL_PROGS.filter(progOn).length;
+  const head = `<div class="seg" style="margin-top:2px">${[['progs', 'Progressions'], ['moves', 'Moves']].map(([k, t]) => `<button data-lib="${k}" aria-selected="${libTab === k}">${t}</button>`).join('')}</div>`;
+  if (libTab === 'progs') {
+    const cats = CATS.map(cat => {
+      const ps = ALL_PROGS.filter(p => p.cat === cat);
+      const catOn = !S.off.includes(cat);
+      const nOn = ps.filter(progOn).length;
+      const nMaj = ps.filter(p => p.mode === 'maj').length, nMin = ps.length - nMaj;
+      const row = p => {
+        const na = p.x && !S.color;
+        const pOn = catOn && !S.offP.includes(p.id);
+        return `<div class="prow${na ? ' na' : ''}" role="switch" tabindex="0" aria-checked="${pOn && !na}" data-prog="${p.id}">
+          <div class="prow-main"><div class="prow-deg">${p.c.map(degInline).join(' ')}</div>
+          <div class="prow-sub">${p.n}${na ? ' · needs Chromatic chords' : ''} · ${exampleNames(p)}</div></div><span class="mini"></span></div>`;
+      };
+      const maj = ps.filter(p => p.mode === 'maj'), min = ps.filter(p => p.mode === 'min');
+      return `<details class="cat" data-catd="${cat}"${openCats.has(cat) ? ' open' : ''}>
+        <summary><div class="cat-main"><div class="cat-name">${cat}</div><div class="cat-sub">${catOn ? `${nOn} of ${ps.length} on` : 'Style off'} · ${nMaj} major${nMin ? `, ${nMin} minor` : ''}</div></div>
+          <span class="mini" role="switch" aria-checked="${catOn}" data-cat="${cat}"></span><span class="chev2">›</span></summary>
+        ${maj.length ? `<div class="subhead">Major keys · shown in C</div>${maj.map(row).join('')}` : ''}
+        ${min.length ? `<div class="subhead">Minor keys · shown in A minor</div>${min.map(row).join('')}` : ''}
+        <div class="cat-actions"><button class="link" data-catall="${cat}" data-v="1">All on</button><button class="link" data-catall="${cat}" data-v="0">All off</button></div>
+      </details>`;
+    }).join('');
+    $('v-lib').innerHTML = `${head}<p class="lib-note">${on} of ${total} progressions on, in ${CATS.length} styles. Open a style to pick single progressions. If nothing fits a key, everything comes back.</p>${cats}`;
+  } else {
+    const nOn = TECH_ORDER.filter(techOK).length;
+    const groups = TIERS.map(([tier, title, need]) => {
+      const tierOn = tier === 'core' || (tier === 'color' ? S.color : S.adv);
+      const cards = TECH_ORDER.filter(t => TECH[t].tier === tier).map(t => {
+        const T = TECH[t], ex = libMoveExample(t);
+        const na = !tierOn || (T.needs === 'minor' && !S.minor);
+        const on = !S.offT.includes(t);
+        return `<div class="mv-card${na ? ' na' : ''}">
+          <div class="mv-head" role="switch" tabindex="0" aria-checked="${on}" data-tech="${t}"><span class="mv-name">${T.name}</span><span class="mini"></span></div>
+          <div class="mv-hint">${ex ? ex.hint : ''}${T.needs === 'minor' ? ' · needs minor keys' : ''}</div>
+          ${ex ? `<div class="ex">C → ${ks(ex.Y)}: ${ex.ex.chords.join('<span class="arr"> → </span>')}</div><div class="ex-note">${ex.ex.note}</div>` : ''}
+        </div>`;
+      }).join('');
+      return `<div class="group-head"><span class="group-title">${title}${tierOn ? '' : ` · off (${need.toLowerCase()})`}</span></div>${cards}`;
+    }).join('');
+    $('v-lib').innerHTML = `${head}<p class="lib-note">${nOn} of ${TECH_ORDER.length} moves in play. Examples are worked out from C major.</p>${groups}`;
+  }
 }
 
 /* ---------- inputs ---------- */
 $('next').addEventListener('click', nextProg);
 $('back').addEventListener('click', back);
 $('shuffle').addEventListener('click', reshuffle);
-$('opts').addEventListener('click', e => { const b = e.target.closest('[data-opt]'); if (b) takeOption(+b.dataset.opt); });
-function onSwitch(e) {
-  const r = e.target.closest('[data-sw]');
-  if (!r) return;
-  const k = r.dataset.sw;
-  if (k === 'examples') { toggleExamples(); return; }
-  S[k] = !S[k];
+$('play').addEventListener('click', () => { if (playing) stopPlay(); else startPlay(); });
+$('hear-prog').addEventListener('click', () => preview(progNames(cur)));
+document.querySelector('.tempo').addEventListener('click', e => { const b = e.target.closest('[data-bpm]'); if (b) setBpm(S.bpm + +b.dataset.bpm); });
+function setBpm(v) { S.bpm = Math.min(200, Math.max(40, v)); saveS(); renderPlay(); if (!$('v-set').hidden) renderSettings(); }
+$('opts').addEventListener('click', e => {
+  const h = e.target.closest('[data-hear-opt]');
+  if (h) { e.stopPropagation(); preview(cur.opts[+h.dataset.hearOpt].ex.chords); return; }
+  const b = e.target.closest('[data-opt]');
+  if (b) takeOption(+b.dataset.opt);
+});
+$('via-ex').addEventListener('click', e => { if (e.target.closest('[data-hear-via]') && cur.via) preview(cur.via.ex.chords); });
+$('ex-toggle').addEventListener('click', e => { if (e.target.closest('[data-sw]')) toggleExamples(); });
+$('stats-reset').addEventListener('click', () => { ST = { keys: [cur.key.id], moves: {}, mods: 0, progs: 0 }; saveST(); renderStats(); });
+
+function afterSettingChange(k) {
   saveS();
-  renderToggles();
-  if (k === 'names') { render(); return; }
-  if (!keyOK(cur.key)) { cur = fresh(); hist.length = 0; render(); return; }
-  if (cur.prog.x && !S.color) cur = Object.assign({}, cur, { prog: pickProg(cur.key, null) });
-  cur = Object.assign({}, cur, { opts: genOptions(cur.key, cur.prev) });
+  if (k === 'names' || k === 'kmap' || k === 'colour') { render(); return; }
+  if (!keyOK(cur.key)) { restart(); return; }
+  if (k === 'vary' && !playing) cur = Object.assign({}, cur, progState(cur.key, cur.prog));
+  if (['minor', 'color', 'adv', 'pool', 'nOpts', 'offT'].includes(k)) {
+    let next = Object.assign({}, cur, { opts: genOptions(cur.key, cur.prev) });
+    if (k === 'color' && !S.color && (cur.prog.x || cur.varied.length)) next = Object.assign(next, progState(cur.key, pickProg(cur.key, null)));
+    cur = next;
+    if (playing) { plan = cur; queued.opt = null; }
+  }
+  if (['off', 'offP'].includes(k) && !progOn(cur.prog) && !playing) {
+    cur = Object.assign({}, cur, progState(cur.key, pickProg(cur.key, cur.prog)));
+  }
   render();
 }
-$('settings').addEventListener('click', onSwitch);
-$('ex-toggle').addEventListener('click', onSwitch);
-$('styles').addEventListener('click', e => {
-  const b = e.target.closest('[data-cat]');
-  if (!b) return;
-  const c = b.dataset.cat;
-  S.off = S.off.includes(c) ? S.off.filter(x => x !== c) : S.off.concat(c);
-  saveS();
-  renderToggles();
-  if (S.off.includes(cur.prog.cat)) { cur = Object.assign({}, cur, { prog: pickProg(cur.key, cur.prog) }); render(['c-prog']); }
+$('v-set').addEventListener('click', e => {
+  const t = e.target.closest('[data-preset],[data-sw],[data-var],[data-seg],[data-step],[data-act]');
+  if (!t) return;
+  if (t.dataset.preset) {
+    const p = PRESETS[t.dataset.preset];
+    for (const f of ['minor', 'color', 'adv', 'colour', 'vary', 'nOpts']) S[f] = p[f];
+    if (p.everything) { S.off = []; S.offP = []; S.offT = []; Object.keys(S.vars).forEach(k => { S.vars[k] = true; }); }
+    renderSettings();
+    afterSettingChange('color');
+    if (!keyOK(cur.key)) restart();
+    return;
+  }
+  if (t.dataset.sw) {
+    const k = t.dataset.sw;
+    if (k === 'examples') { toggleExamples(); return; }
+    S[k] = !S[k];
+    renderSettings();
+    afterSettingChange(k);
+    return;
+  }
+  if (t.dataset.var) { S.vars[t.dataset.var] = !S.vars[t.dataset.var]; saveS(); renderSettings(); return; }
+  if (t.dataset.seg) {
+    const k = t.dataset.seg, v = t.dataset.val;
+    S[k] = typeof DEF[k] === 'number' ? +v : v;
+    renderSettings();
+    afterSettingChange(k);
+    return;
+  }
+  if (t.dataset.step) {
+    const k = t.dataset.step, d = +t.dataset.d;
+    if (k === 'bpm') { setBpm(S.bpm + d * 4); return; }
+    if (k === 'nOpts') { S.nOpts = Math.min(6, Math.max(2, S.nOpts + d)); renderSettings(); afterSettingChange('nOpts'); }
+    return;
+  }
+  if (t.dataset.act === 'restart') { restart(); showTab('drill'); return; }
+  if (t.dataset.act === 'reset') {
+    S = JSON.parse(JSON.stringify(DEF));
+    saveS();
+    renderSettings();
+    restart();
+  }
 });
+$('v-lib').addEventListener('click', e => {
+  const tab = e.target.closest('[data-lib]');
+  if (tab) { libTab = tab.dataset.lib; renderLibrary(); return; }
+  const catSw = e.target.closest('[data-cat]');
+  if (catSw) {
+    e.preventDefault();
+    const c = catSw.dataset.cat;
+    S.off = S.off.includes(c) ? S.off.filter(x => x !== c) : S.off.concat(c);
+    renderLibrary();
+    afterSettingChange('off');
+    return;
+  }
+  const all = e.target.closest('[data-catall]');
+  if (all) {
+    const c = all.dataset.catall, ids = ALL_PROGS.filter(p => p.cat === c).map(p => p.id);
+    if (all.dataset.v === '1') { S.offP = S.offP.filter(id => !ids.includes(id)); S.off = S.off.filter(x => x !== c); }
+    else S.offP = S.offP.filter(id => !ids.includes(id)).concat(ids);
+    renderLibrary();
+    afterSettingChange('offP');
+    return;
+  }
+  const pr = e.target.closest('[data-prog]');
+  if (pr) {
+    const id = pr.dataset.prog, p = ALL_PROGS.find(x => x.id === id);
+    if (S.off.includes(p.cat)) { S.off = S.off.filter(x => x !== p.cat); S.offP = S.offP.concat(ALL_PROGS.filter(x => x.cat === p.cat && x.id !== id).map(x => x.id)).filter(x => x !== id); }
+    else S.offP = S.offP.includes(id) ? S.offP.filter(x => x !== id) : S.offP.concat(id);
+    renderLibrary();
+    afterSettingChange('offP');
+    return;
+  }
+  const mv = e.target.closest('[data-tech]');
+  if (mv) {
+    const t = mv.dataset.tech;
+    S.offT = S.offT.includes(t) ? S.offT.filter(x => x !== t) : S.offT.concat(t);
+    renderLibrary();
+    afterSettingChange('offT');
+  }
+});
+$('v-lib').addEventListener('toggle', e => {
+  const d = e.target.closest && e.target.closest('details[data-catd]');
+  if (!d) return;
+  if (d.open) openCats.add(d.dataset.catd); else openCats.delete(d.dataset.catd);
+}, true);
+
+function showTab(t) {
+  document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.tab === t)));
+  $('v-drill').hidden = t !== 'drill';
+  $('v-lib').hidden = t !== 'lib';
+  $('v-set').hidden = t !== 'set';
+  if (t === 'lib') renderLibrary();
+  if (t === 'set') renderSettings();
+  window.scrollTo(0, 0);
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
+
 document.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key;
-  if (e.target.matches && e.target.matches('[role="switch"]') && (k === ' ' || k === 'Enter')) {
+  if (e.target.matches && e.target.matches('[role="switch"], [role="button"]') && (k === ' ' || k === 'Enter')) {
     e.preventDefault();
     e.target.click();
     return;
   }
+  if ($('v-drill').hidden) return;
   let done = true;
   if (k === ' ' || k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === 'n' || k === 'N') nextProg();
   else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace' || k === 'b' || k === 'B') back();
-  else if (k === '1' || k === '2' || k === '3') takeOption(+k - 1);
+  else if (/^[1-6]$/.test(k)) takeOption(+k - 1);
   else if (k === 'k' || k === 'K') randomKey();
   else if (k === 's' || k === 'S') reshuffle();
   else if (k === 'e' || k === 'E') toggleExamples();
+  else if (k === 'p' || k === 'P') { if (playing) stopPlay(); else startPlay(); }
+  else if (k === '+' || k === '=') setBpm(S.bpm + 4);
+  else if (k === '-' || k === '_') setBpm(S.bpm - 4);
   else done = false;
   if (done) e.preventDefault();
 });
@@ -1207,8 +2343,8 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const framed = !!window.claude;
 let rec = null, listening = false, sess = 0, fired = {}, wake = null, heardTimer = null;
 
-const NUMS = { one: 0, won: 0, '1': 0, two: 1, to: 1, too: 1, '2': 1, three: 2, tree: 2, free: 2, '3': 2 };
-const CMD = /\b(?:(back|undo|previous)|(?:option|number|pick|take|choose|go)\s+(one|won|1|two|to|too|2|three|tree|free|3)|((?:next|new|change|switch|another)\s+key|modulate)|(shuffle|new options|other options|more options|refresh)|(show\s+examples?|examples?\s+on)|(hide\s+examples?|examples?\s+off)|(next(?:\s+(?:progression|prog|one|chords?|loop))?|skip|(?:new|another|change)\s+(?:progression|prog|chords?|loop)|progression))\b/g;
+const NUMS = { one: 0, won: 0, '1': 0, two: 1, to: 1, too: 1, '2': 1, three: 2, tree: 2, free: 2, '3': 2, four: 3, for: 3, '4': 3, five: 4, '5': 4, six: 5, sicks: 5, '6': 5 };
+const CMD = /\b(?:(back|undo|previous)|(?:option|number|pick|take|choose|go)\s+(one|won|1|two|to|too|2|three|tree|free|3|four|for|4|five|5|six|sicks|6)|((?:next|new|change|switch|another)\s+key|modulate)|(shuffle|new options|other options|more options|refresh)|(show\s+examples?|examples?\s+on)|(hide\s+examples?|examples?\s+off)|(play(?:\s+along)?|start)|(stop|pause)|(faster|speed up)|(slower|slow down)|(next(?:\s+(?:progression|prog|one|chords?|loop))?|skip|(?:new|another|change)\s+(?:progression|prog|chords?|loop)|progression))\b/g;
 function parse(t) {
   const out = [];
   let m;
@@ -1220,7 +2356,11 @@ function parse(t) {
     else if (m[4]) out.push(['shuffle']);
     else if (m[5]) out.push(['ex', true]);
     else if (m[6]) out.push(['ex', false]);
-    else if (m[7]) out.push(['next']);
+    else if (m[7]) out.push(['play']);
+    else if (m[8]) out.push(['stop']);
+    else if (m[9]) out.push(['tempo', 8]);
+    else if (m[10]) out.push(['tempo', -8]);
+    else if (m[11]) out.push(['next']);
   }
   return out;
 }
@@ -1230,6 +2370,9 @@ function run(c) {
   else if (c[0] === 'key') randomKey();
   else if (c[0] === 'shuffle') reshuffle();
   else if (c[0] === 'ex') toggleExamples(c[1]);
+  else if (c[0] === 'play') { if (!playing) startPlay(); }
+  else if (c[0] === 'stop') stopPlay();
+  else if (c[0] === 'tempo') setBpm(S.bpm + c[1]);
   else if (c[0] === 'next') nextProg();
 }
 function status(msg, warn) {
@@ -1248,17 +2391,19 @@ function micUI(state) {
 }
 async function keepAwake(on) {
   try {
-    if (on && 'wakeLock' in navigator && document.visibilityState === 'visible') wake = await navigator.wakeLock.request('screen');
+    if (on && !wake && 'wakeLock' in navigator && document.visibilityState === 'visible') wake = await navigator.wakeLock.request('screen');
     else if (!on && wake) { await wake.release(); wake = null; }
   } catch (e) {}
 }
-document.addEventListener('visibilitychange', () => { if (listening && document.visibilityState === 'visible') keepAwake(true); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') { wake = null; if (listening || playing) keepAwake(true); }
+});
 
 function startVoice() {
   if (!SR) { micUI('err'); status("This browser doesn't do speech recognition. Use Chrome or Safari, or tap and keys.", true); return; }
   listening = true;
   micUI('on');
-  status('Say <b>"next"</b>, <b>"option 2"</b>, <b>"next key"</b>, <b>"back"</b>.');
+  status('Say <b>"next"</b>, <b>"option 2"</b>, <b>"next key"</b>, <b>"play"</b>, <b>"back"</b>.');
   keepAwake(true);
   begin();
 }
@@ -1285,7 +2430,7 @@ function begin() {
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
         stopVoice(true);
         status(framed
-          ? "The mic is blocked inside Claude's viewer. Open Guitar Lab from your GitHub Pages site to use voice. Tap and keys work here."
+          ? "The mic is blocked inside Claude's viewer. Open Guitar Lab from your GitHub Pages site in Safari or Chrome to use voice. Tap and keys work here."
           : 'Mic access was refused. Allow the microphone for this page in your browser settings, then tap Voice again.', true);
       } else if (e.error === 'audio-capture') {
         stopVoice(true);
@@ -1307,7 +2452,7 @@ function stopVoice(err) {
   try { if (rec) rec.abort(); } catch (e) {}
   rec = null;
   micUI(err ? 'err' : 'off');
-  keepAwake(false);
+  if (!playing) keepAwake(false);
   if (!err) status('');
 }
 function showHeard(t) {
@@ -1317,9 +2462,11 @@ function showHeard(t) {
 }
 $('mic').addEventListener('click', () => { if (listening) stopVoice(false); else startVoice(); });
 
+/* Guitar Lab: Stop all, and leaving the page, turn voice and play-along off */
+window.__glAppStop = () => { try { if (listening) stopVoice(false); } catch (e) {} try { stopPlay(); } catch (e) {} };
 /* ---------- go ---------- */
 cur = fresh();
-renderToggles();
+renderExToggle();
 render();
 </script>
 </body>

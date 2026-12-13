@@ -9,7 +9,7 @@
   const VAULT = 'guitarlab-vault-v1';
   const copy = value => JSON.parse(JSON.stringify(value));
   const object = value => value && typeof value === 'object' && !Array.isArray(value);
-  const owns = key => /^(guitarlab[-_]|gl-|ear\.(progress|melody|singtest|sounds)|gooby\.progress|keychain)/i.test(key) &&
+  const owns = key => /^(guitarlab[-_]|gl-|ear\.(progress|melody|singtest|sounds|practice)|gooby\.progress|keychain|fret-recall-scores)/i.test(key) &&
     !/token|secret|credential|gemini|api[-_]?key|helper[-.]settings/i.test(key);
 
   function stable(value) {

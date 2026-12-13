@@ -98,7 +98,12 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-13-real-neck',date:'13 Dec 2026',title:'A real guitar neck in the Fretboard Explorer',items:[
+s=s.replace(a,a+""" {v:'2026-12-13-tools',date:'13 Dec 2026',title:'New Ear studio, Fret Recall and the newest Key Chain',items:[
+  ['Ear studio, the new version','Ear studio is now your newest Ear trainer: a practice setup at the top, the Assistant beside the tabs, and Sing has two parts, Degree singing (with the Sing test and Melody checker) and the new Interval lab. Your Ear progress carries over.'],
+  ['Fret Recall','Fret Recall is now in Guitar Lab, under Play and train. It names a note and a string; find the fret by tapping the pad or by playing it on your guitar, and the mic hears the note. Your best runs go on the Leaderboard and into your backup.'],
+  ['Key Chain, the newest version','Key Chain is the newest version: Drill, Library and Settings, Play along, and say the answer with Voice.'],
+  ['Mic on your phone','The mic and Voice work on the GitHub Pages site in Safari or Chrome, on your phone too. Allow the mic when Safari asks. Leaving a page turns the mic off.']]},
+ {v:'2026-12-13-real-neck',date:'13 Dec 2026',title:'A real guitar neck in the Fretboard Explorer',items:[
   ['Real neck','Fretboard Explorer now shows the neck as a real guitar: a black ebony board, nickel frets, a bone nut, pearl dots, real string sizes and a slight 3D tilt. Tap a fret and the string rings from that fret to the bridge while the note plays.'],
   ['Same tools, easier to see','Everything works as before: the note beads show the names and degrees, the gold ring is the reference root, glass beads are the scale overlay. Note names stay hidden until you mark a note, so you can find notes by ear like on your guitar, or tick Show every note name.'],
   ['Turn it the way you see it','Like tab puts the high e string on top. As you look down at it puts the low E on top, the way you see the neck while playing. Diagram brings back the old view.'],
