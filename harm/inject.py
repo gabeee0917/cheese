@@ -98,7 +98,11 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-13-tools',date:'13 Dec 2026',title:'New Ear studio, Fret Recall and the newest Key Chain',items:[
+s=s.replace(a,a+""" {v:'2026-12-13-fills-rhythm',date:'13 Dec 2026',title:'Genre fills: a rhythm that comes back, and a breath',items:[
+  ['A rhythm you can hear come back','In Fills & connections, Simple, each genre fill now repeats a small rhythm, like long-short-short or short-short-long, the way a player repeats a figure. The story under the fill names it.'],
+  ['A breath before the answer','In genres that breathe (blues, rock, soul, neo-soul, gospel, bossa, folk, country, pop, dreamy and cinematic), the line leaves a gap of at least half a beat after the first statement, then answers. Funk, jazz and Spanish keep moving, as those styles do.'],
+  ['One clear high point','The line climbs to its top note once instead of going back to it, so the fill has one peak.']]},
+ {v:'2026-12-13-tools',date:'13 Dec 2026',title:'New Ear studio, Fret Recall and the newest Key Chain',items:[
   ['Ear studio, the new version','Ear studio is now your newest Ear trainer: a practice setup at the top, the Assistant beside the tabs, and Sing has two parts, Degree singing (with the Sing test and Melody checker) and the new Interval lab. Your Ear progress carries over.'],
   ['Fret Recall','Fret Recall is now in Guitar Lab, under Play and train. It names a note and a string; find the fret by tapping the pad or by playing it on your guitar, and the mic hears the note. Your best runs go on the Leaderboard and into your backup.'],
   ['Key Chain, the newest version','Key Chain is the newest version: Drill, Library and Settings, Play along, and say the answer with Voice.'],

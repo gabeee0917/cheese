@@ -190,7 +190,7 @@ async function sfMake(play){
    const exact=mine?{exactEnds:true}:{};
    // a scale you chose holds to the last note: land on any note of B in it when the genre's landing note is outside it
    if(SF.scale!=='genre'&&MC.scaleSteps[SF.scale]&&/^iv:/.test(String(cand.settings.target))){const sp=new Set(MC.scaleSteps[SF.scale].map(d=>mod(cand.key+d)));if(!sp.has(mod(cand.to.r+(+String(cand.settings.target).slice(3)))))cand.settings.target='any'}
-   const config={...cand.settings,...exact,from:mfEndpoint(cand.from),to:mfEndpoint(cand.to),key:cand.key,keyMode:cand.keyMode,tuning:T.slice(),seed:cand.seed,variants:12};
+   const config={...cand.settings,...exact,cellRhythm:genre.id,from:mfEndpoint(cand.from),to:mfEndpoint(cand.to),key:cand.key,keyMode:cand.keyMode,tuning:T.slice(),seed:cand.seed,variants:12};
    const composed=MC.compose({...config,target:String(config.target).replace('col:','iv:')});
    if(composed.variants.length){chosen=cand;result=composed;break}
   }
@@ -230,7 +230,9 @@ function sfStory(){
  let outside='';try{const cf=(mfCurrent&&mfCurrent.config)||{},st=MC.scaleSteps&&MC.scaleSteps[cf.palette];if(st&&notes&&notes.length){const root=cf.scaleRootPc??cf.key,inS=new Set(st.map(d=>mod(root+d))),out=[...new Set((ts.events||[]).flatMap(e=>(e.notes||[]).filter(n=>n.role!=='bass').map(n=>mod(n.m))).filter(pc=>!inS.has(pc)))];
   if(out.length){const sp=pc=>{try{return MR.spellIn(pc,cf.key,cf.keyMode)}catch(e){return roots[pc]}};outside=', with chromatic passing note'+(out.length>1?'s ':' ')+out.map(sp).join(' ')}}}catch(e){}
  const head=sfEl('p','sfStoryHead');head.append(sfEl('b',null,(sfLast.surprise?'Surprise · ':'')+genre.name+' in '+story.key+': '+story.from+' → '+story.to));
- const line=sfEl('p','sfStoryLine',[story.move+', '+story.why,'Scale: '+sc+outside,[tech,rh].filter(Boolean).join(', '),chosen.bpm+' BPM'+(story.artist&&!/own/i.test(story.artist)?', after '+story.artist:'')].filter(Boolean).join(' · '));
+ /* the rhythm cell that comes back, in plain words (13 Dec 2026, S2): long-short-short, and the breath before the answer */
+ let cellTxt='';try{const cl=mfCurrent&&mfCurrent.cell;if(cl&&cl.length){const mx=Math.max(...cl),mn=Math.min(...cl);cellTxt='a '+cl.map(v=>v===mx?'long':v===mn?'short':'medium').join('-')+' rhythm that comes back'+(mfCurrent.cellBreath?', with a breath before the answer':'')}}catch(e){}
+ const line=sfEl('p','sfStoryLine',[story.move+', '+story.why,'Scale: '+sc+outside,[tech,rh,cellTxt].filter(Boolean).join(', '),chosen.bpm+' BPM'+(story.artist&&!/own/i.test(story.artist)?', after '+story.artist:'')].filter(Boolean).join(' · '));
  const why=sfEl('p','sfStoryWhy',genre.name+': '+genre.why+'.');
  st.append(head,line,why)}
 // ↺ Reset also puts the Simple choices back (the view you are in stays)
