@@ -98,7 +98,10 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-14-harmonizer-phrases',date:'14 Dec 2026',title:'Harmonizer: sequences that can come home',items:[
+s=s.replace(a,a+""" {v:'2026-12-14-familiar-modes',date:'14 Dec 2026',title:'Two more familiar melodies to harmonize',items:[
+  ['A Dorian shanty','The familiar-melody picker now includes the Drunken Sailor verse from the Terry 1921 score. Its B natural is 6 in D Dorian. Compare harmonies while every repeated attack stays fixed.'],
+  ['A chromatic minor verse','Greensleeves uses the identified Fontaine score, including its written F-sharp and G-sharp. The source note explains the version and the important degrees. Loading remains undoable; saved items stay as they are.']]},
+ {v:'2026-12-14-harmonizer-phrases',date:'14 Dec 2026',title:'Harmonizer: sequences that can come home',items:[
   ['A pattern with a destination','When a melody repeats a figure higher or lower, a sequence option can follow it and then turn toward the closing phrase. Land home keeps its supported arrival; Leave it open keeps the full pattern available. The melody stays fixed.'],
   ['A grounded start for jazz','The first two Jazz suggestions now use an available opening that establishes a frame. Later options can still start with an approach chord; if only an approach chord fits, it remains available.']]},
  {v:'2026-12-14-fills-hand',date:'14 Dec 2026',title:'Genre fills sit under one hand',items:[

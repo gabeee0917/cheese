@@ -318,7 +318,386 @@
         }
       ],
       "verification": "Read versemelody source lines 121-130. The 1.5 leading alignment beats place the eighth-note pickup on the final offbeat. Retain the half-beat rest in bar 2 and the two sixteenth notes after it. The final repeated notes are under a phrasing slur, not a tie: both written attacks remain. Use the verse; the historical chorus differs from the familiar modern one.",
-      "verifiedOn": "2026-12-08"
+      "verifiedOn": "2026-12-08",
+      "pickerLabel": "Jingle Bells / The One Horse Open Sleigh · verse"
+    },
+    {
+      "id": "drunken-sailor-terry-verse",
+      "title": "Drunken Sailor",
+      "pickerLabel": "Drunken Sailor · Dorian verse",
+      "edition": "R. R. Terry, The Shanty Book Part I (1921), no. 14, pp. 30–31, vocal verse after the piano introduction",
+      "source": "https://www.gutenberg.org/files/20774/20774-h/20774-h.htm#What_shall_we_do_with_the_drunken_sailor",
+      "credit": "Traditional melody; collected and edited by Richard Runciman Terry",
+      "license": "Public domain (1921 publication; Terry died 1938; Gutenberg 20774)",
+      "key": 2,
+      "mode": "dorian",
+      "ts": [
+        2,
+        4
+      ],
+      "lead": 0,
+      "sourceTempo": 108,
+      "bpm": 80,
+      "phraseEnds": [
+        4,
+        8,
+        12,
+        16
+      ],
+      "notes": [
+        {
+          "m": 69,
+          "len": 0.5
+        },
+        {
+          "m": 69,
+          "len": 0.25
+        },
+        {
+          "m": 69,
+          "len": 0.25
+        },
+        {
+          "m": 69,
+          "len": 0.5
+        },
+        {
+          "m": 69,
+          "len": 0.25
+        },
+        {
+          "m": 69,
+          "len": 0.25
+        },
+        {
+          "m": 69,
+          "len": 0.5
+        },
+        {
+          "m": 62,
+          "len": 0.5
+        },
+        {
+          "m": 65,
+          "len": 0.5
+        },
+        {
+          "m": 69,
+          "len": 0.5
+        },
+        {
+          "m": 67,
+          "len": 0.5
+        },
+        {
+          "m": 67,
+          "len": 0.25
+        },
+        {
+          "m": 67,
+          "len": 0.25
+        },
+        {
+          "m": 67,
+          "len": 0.5
+        },
+        {
+          "m": 67,
+          "len": 0.25
+        },
+        {
+          "m": 67,
+          "len": 0.25
+        },
+        {
+          "m": 67,
+          "len": 0.5
+        },
+        {
+          "m": 60,
+          "len": 0.5
+        },
+        {
+          "m": 64,
+          "len": 0.5
+        },
+        {
+          "m": 67,
+          "len": 0.5
+        },
+        {
+          "m": 69,
+          "len": 0.5
+        },
+        {
+          "m": 69,
+          "len": 0.25
+        },
+        {
+          "m": 69,
+          "len": 0.25
+        },
+        {
+          "m": 69,
+          "len": 0.5
+        },
+        {
+          "m": 69,
+          "len": 0.25
+        },
+        {
+          "m": 69,
+          "len": 0.25
+        },
+        {
+          "m": 69,
+          "len": 0.5
+        },
+        {
+          "m": 71,
+          "len": 0.5
+        },
+        {
+          "m": 72,
+          "len": 0.5
+        },
+        {
+          "m": 74,
+          "len": 0.5
+        },
+        {
+          "m": 72,
+          "len": 0.5
+        },
+        {
+          "m": 69,
+          "len": 0.5
+        },
+        {
+          "m": 67,
+          "len": 0.5
+        },
+        {
+          "m": 64,
+          "len": 0.5
+        },
+        {
+          "m": 62,
+          "len": 1
+        },
+        {
+          "m": 62,
+          "len": 1
+        }
+      ],
+      "focus": "D Dorian: B is 6 and C is ♭7. Keep the repeated attacks and the final two D notes separate.",
+      "sourceAssets": [
+        {
+          "kind": "printed score, page 30",
+          "url": "https://www.gutenberg.org/files/20774/20774-h/images/14adrunken.png",
+          "sha256": "b712887d00a1e4413b5b41c1784932f543bfed30094266b223b94a5857883bd3"
+        },
+        {
+          "kind": "printed score, page 31",
+          "url": "https://www.gutenberg.org/files/20774/20774-h/images/14bdrunken.png",
+          "sha256": "6b82a995ee94608370b7dada30e5fe431129df4e477c3464548c195510206db3"
+        },
+        {
+          "kind": "source MIDI",
+          "url": "https://www.gutenberg.org/files/20774/20774-h/music/14drunken.midi",
+          "sha256": "c65ca47a8069259c4a3be0c97962daf9d4331247ff605df2ea7b22f5eb161f90",
+          "track": "Voice",
+          "excerptStartBeat": 10
+        }
+      ],
+      "verification": "Read the vocal verse on printed pages 30–31; exclude the piano introduction and refrain. Cross-check all 36 pitches and notated onsets against the Voice MIDI track (performance humanization is not copied). First three two-bar phrases use eighth/sixteenth repeated attacks; the last two D quarters are not tied. No written pickup, rests, ties or accent marks occur in this vocal excerpt. B natural at beat 10.5 is the Dorian sixth; do not flatten it for darker harmonizations.",
+      "verifiedOn": "2026-12-14"
+    },
+    {
+      "id": "greensleeves-fontaine-verse",
+      "title": "Greensleeves",
+      "pickerLabel": "Greensleeves · chromatic verse",
+      "edition": "Aaron Fontaine, Mutopia-2013/03/23-109 (titled Greensleaves), upper voice from the pickup to the first double bar",
+      "source": "https://github.com/MutopiaProject/MutopiaProject/blob/master/ftp/Traditional/Greensleaves/Greensleaves.ly",
+      "sourceBlob": "8c0c6f0ea0ff74ac7984a424f780d0d05a161ada",
+      "credit": "Traditional melody; edition typeset by Aaron Fontaine",
+      "license": "CC0-1.0 (current source header; public-domain dedication)",
+      "key": 9,
+      "mode": "minor",
+      "ts": [
+        3,
+        4
+      ],
+      "lead": 2,
+      "sourceTempo": 160,
+      "bpm": 80,
+      "phraseEnds": [
+        26,
+        51
+      ],
+      "notes": [
+        {
+          "m": 69,
+          "len": 1
+        },
+        {
+          "m": 72,
+          "len": 2
+        },
+        {
+          "m": 74,
+          "len": 1
+        },
+        {
+          "m": 76,
+          "len": 1.5
+        },
+        {
+          "m": 77,
+          "len": 0.5
+        },
+        {
+          "m": 76,
+          "len": 1
+        },
+        {
+          "m": 74,
+          "len": 2
+        },
+        {
+          "m": 71,
+          "len": 1
+        },
+        {
+          "m": 67,
+          "len": 1.5
+        },
+        {
+          "m": 69,
+          "len": 0.5
+        },
+        {
+          "m": 71,
+          "len": 1
+        },
+        {
+          "m": 72,
+          "len": 2
+        },
+        {
+          "m": 69,
+          "len": 1
+        },
+        {
+          "m": 69,
+          "len": 1.5
+        },
+        {
+          "m": 68,
+          "len": 0.5
+        },
+        {
+          "m": 69,
+          "len": 1
+        },
+        {
+          "m": 71,
+          "len": 2
+        },
+        {
+          "m": 68,
+          "len": 1
+        },
+        {
+          "m": 64,
+          "len": 2
+        },
+        {
+          "m": 69,
+          "len": 1
+        },
+        {
+          "m": 72,
+          "len": 2
+        },
+        {
+          "m": 74,
+          "len": 1
+        },
+        {
+          "m": 76,
+          "len": 1.5
+        },
+        {
+          "m": 77,
+          "len": 0.5
+        },
+        {
+          "m": 76,
+          "len": 1
+        },
+        {
+          "m": 74,
+          "len": 2
+        },
+        {
+          "m": 71,
+          "len": 1
+        },
+        {
+          "m": 67,
+          "len": 1.5
+        },
+        {
+          "m": 69,
+          "len": 0.5
+        },
+        {
+          "m": 71,
+          "len": 1
+        },
+        {
+          "m": 72,
+          "len": 1.5
+        },
+        {
+          "m": 71,
+          "len": 0.5
+        },
+        {
+          "m": 69,
+          "len": 1
+        },
+        {
+          "m": 68,
+          "len": 1.5
+        },
+        {
+          "m": 66,
+          "len": 0.5
+        },
+        {
+          "m": 68,
+          "len": 1
+        },
+        {
+          "m": 69,
+          "len": 3
+        },
+        {
+          "m": 69,
+          "len": 3
+        }
+      ],
+      "focus": "A minor in this edition: keep F♯ (6) and G♯ (7), plus the written F (♭6) and G (♭7). Harmony changes must leave this line fixed.",
+      "sourceAssets": [
+        {
+          "kind": "printed score",
+          "url": "https://www.mutopiaproject.org/ftp/Traditional/Greensleaves/Greensleaves-a4.pdf"
+        }
+      ],
+      "verification": "Read the upper voice through the first double bar in the identified published score and re-parsed its relative-pitch LilyPond source, including every dotted duration and chromatic accidental. Retain the quarter pickup and the next-phrase pickup A at beat 26. The two final dotted-half As are separate attacks, not a tie. No rests or written accents occur in this excerpt. The edition lists its historical source as Unknown; this verifies Fontaine’s specific version, not an earliest or universal Greensleeves melody.",
+      "verifiedOn": "2026-12-14"
     }
   ]
 }

@@ -75,6 +75,8 @@ that migration or recreate its branch. Preserve the retained source history.
 Claude merged harmonizer PR 2 on 13 December. Its `harmonizer/development`
 history remains intact. Continue the reported sequence/jazz-opening regression
 fixes on `harmonizer/phrase-alternatives`, based on current shared `main`.
+This source review is [draft PR 3](https://github.com/gabeee0917/cheese/pull/3),
+also carrying the verified modal/chromatic example-bank continuation.
 Fetch current shared branches before changes and publication. Claude runs native
 checks and merges. A feature-branch commit is not a live-site release. Use
 disposable inputs for public regression evidence.
@@ -196,3 +198,20 @@ Grace open-Jazz warning for full-phrase audition. Native ds1/hz19/hz20/hz28,
 390/1440 rendered layouts and audio/listening remain pending: required Chromium
 v1234 is missing and its matching download returned HTTP 403. Claude tests and
 merges this source branch; no live publication is performed by this round.
+
+## 14 December 2026 · Verified Dorian and chromatic example-bank continuation
+
+The same PR 3 review branch now offers five source-verified familiar examples.
+Terry's Drunken Sailor verse keeps D Dorian's natural 6; Fontaine's identified
+Greensleeves version keeps its chromatic 6/7 notes and written pickup. Optional
+captions/source context generalize to future versions without storage changes.
+The old three musical profiles remain unchanged. Sources, edition caveats and
+verification commands are in `harm/research/2026-12-14-modal-bank.md`.
+
+Build, 138 focused/bridge checks, 113 writing checks and 50 script parses pass.
+The expanded same-input comparison retains all 238 harmonic routes at `326ac10`
+across 5,474 grips. No search improvement or listening result is inferred from
+the larger bank. Native ds1/hz28 were attempted but remain blocked by missing
+Chromium; native data safety, 390/1440 layouts and listening remain for Claude.
+Keep the existing review branch and continuing task; no live publication or
+personal-data change is performed by this continuation.

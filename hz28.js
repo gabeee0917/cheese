@@ -26,12 +26,13 @@ try{for(const width of [390,1440]){
    const D=GuitarLabHzDebug(),n=D.hz.notes;
    return {notes:n.map(x=>[x.m,x.len,x.gap||0]),ts:D.hz.ts,lead:D.hz.lead,
     key:document.getElementById('hzKey').value,mode:document.getElementById('hzMode').value,
-    source:document.querySelector('#hzExampleInfo a').href,hist:D.hz.hist.length,
+    source:document.querySelector('#hzExampleInfo a').href,info:document.getElementById('hzExampleInfo').textContent,hist:D.hz.hist.length,
     bpm:document.getElementById('hzBpm').value};
   },m);
   assert.deepEqual(loaded.notes,m.notes.map(n=>[n.m,n.len,n.gap||0]));assert.deepEqual(loaded.ts,m.ts);
   assert.equal(loaded.lead,m.lead);assert.equal(loaded.key,String(m.key));assert.equal(loaded.mode,m.mode);
   assert.equal(loaded.source,m.source);assert.equal(loaded.hist,1);
+  if(m.focus)assert.ok(loaded.info.includes(m.focus));
   // Exercise the app's actual Play button for several harmonizations, with sound intercepted.
   for(const style of ['diatonic','borrowed','pedal','jazz']){
    await page.evaluate(style=>{GuitarLabHzDebug().hz.style=style;GuitarLabHzDebug().compute()},style);

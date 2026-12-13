@@ -388,9 +388,45 @@ Use bare scale degrees in player-facing text and explain choices plainly.
   [focused branch](https://github.com/gabeee0917/cheese/tree/harmonizer/phrase-alternatives) until
   Claude merges it; PR 2 is historical merged work.
 
+### 14 December 2026 continuation: loadable Dorian and chromatic source versions
+
+- Reused the still-open [draft PR 3](https://github.com/gabeee0917/cheese/pull/3)
+  and `harmonizer/phrase-alternatives`; no competing branch, publication or task.
+  Retained the concurrent shared `ap2` test correction from `050b88d`.
+- Added Terry's 1921 Drunken Sailor vocal verse: 36 pitches, 2/4, 16 written
+  quarter beats, no pickup. Checked both printed pages and every pitch/onset in
+  the identified Voice MIDI track. Written durations come from the notation,
+  not the humanized timing/gates. Its B natural at beat 10.5 is 6 in D Dorian.
+- Added Fontaine's identified Greensleeves upper verse: 38 pitches, 3/4,
+  quarter pickup, 49 written beats. Checked the printed CC0/public-domain edition
+  and re-parsed the exact LilyPond blob. Preserve both natural/raised 6 and 7,
+  the pickup joining the two phrases and the separate final A attacks. Its
+  historical source is listed as Unknown: this verifies the named version only.
+- Optional picker captions/source context replace the production Jingle-ID
+  label special case and apply to future editions. All five examples load via
+  the existing exact-pitch, undoable path; earlier musical profiles stay fixed.
+- The expanded two-beat/bar, home/open comparison covers all five familiar
+  examples and 3–2–1: 238 settings/5,474 grips, all melody/playback events fixed,
+  span at most four frets. All 238 routes match `326ac10` on the same inputs:
+  new coverage is not an algorithm or listening improvement. Formal first-route
+  counts include explicit pedal bass, not only upper chord labels.
+- Retain 284 unconfirmed-note warnings (259 written beats), unchanged from the
+  same-input baseline. This coverage differs from the previous 238-setting
+  report; do not compare unlike totals. Full voice lines/joins are recorded.
+  Source/reference observations and generated modal/chromatic colours remain
+  audition targets; full original-setting A/B and gospel comparisons stay open.
+- Build, two source verifications, 138 focused/bridge checks, 113 writing
+  checks, 50 script parses and diff checks pass. Native ds1/hz28 cannot launch
+  because Chromium v1234 is missing; full native safety/layout/audio/listening
+  and the earlier browser regressions remain pending for Claude.
+- [Source versions, method, limits and reproduction](research/2026-12-14-modal-bank.md)
+  and [mechanical summary](research/2026-12-14-modal-summary.json) preserve this
+  round. No personal saves, recordings, custom chords, storage keys or formats
+  were touched. No raw score/MIDI/recording is included in public Git.
+
 **Next:** finish native regressions and audition these full phrases/joins,
-then broaden the verified modal/chromatic melody bank and reference
-settings, refine internal cadence timing and audition the retained density,
+then add complete source-reference comparisons and permitted pop/jazz examples,
+refine internal cadence timing and audition the retained density,
 guide-tone and bass tradeoffs in complete phrases. Preserve melody events and
 tempo/tone/level while comparing moods. Keep H1 listening, full reference-setting
 comparisons and H4 completion open until their evidence exists.

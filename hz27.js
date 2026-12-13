@@ -111,9 +111,18 @@ test('Old undo entries without an example or context still restore', () => {
 test('The preset group is added once and links to the exact edition, with no copied score', () => {
   const {c,fields} = app();c.hzInitExamples();c.hzInitExamples();
   assert.equal(fields.get('hzPreset').children.length,1);
-  assert.equal(fields.get('hzPreset').children[0].children.length,3);
+  assert.equal(fields.get('hzPreset').children[0].children.length,melodies.length);
   const p=fields.get('hzExampleInfo'); c.hzLoadExample(melodies[2].id);
   assert.equal(p.children.find(x=>x.tag==='a').href,melodies[2].source);
+});
+test('Example captions and musical context come from source notes without changing other examples',()=>{
+ const {c,fields}=app();c.hzInitExamples();const items=fields.get('hzPreset').children[0].children;
+ const jingle=melodies.find(m=>m.id==='jingle-bells-maddock-verse');
+ assert.equal(items.find(n=>n.value==='example:'+jingle.id).textContent,jingle.title+' · verse');
+ for(const m of melodies){const item=items.find(n=>n.value==='example:'+m.id);assert.equal(item.textContent,m.pickerLabel||m.title);
+  c.hzLoadExample(m.id);const words=fields.get('hzExampleInfo').children.filter(x=>typeof x==='string').join('');
+  if(m.focus)assert.ok(words.includes(m.focus));assert.equal(fields.get('hzExampleInfo').children.find(n=>n.tag==='a').href,m.source);
+ }
 });
 test('The built preset handler bypasses degree parsing and minor conversion for source examples', () => {
   const html=fs.readFileSync('current.html','utf8');
