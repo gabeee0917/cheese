@@ -25,7 +25,8 @@ for(const [nm,opts] of [['d',{viewport:{width:1440,height:1000}}],['m',{viewport
  ok(q.note==='C'&&q.str==='A'&&q.pad,`${nm}: Tap mode asks ${q.note} on the ${q.str} string with the fret pad`);
  await f.evaluate(()=>document.querySelectorAll('#frets .key')[3].click());await p.waitForTimeout(600);
  ok(await f.evaluate(()=>+document.getElementById('hits').textContent)===1,`${nm}: tapping fret 3 finds it`);
- await f.evaluate(()=>document.querySelectorAll('#frets .key')[0].click());await p.waitForTimeout(300);
+ // tap a fret that is wrong for whatever note it asks next (the next note can be an open string, so fret 0 is not always wrong)
+ await f.evaluate(()=>{const N={C:0,'C♯':1,'D♭':1,D:2,'D♯':3,'E♭':3,E:4,F:5,'F♯':6,'G♭':6,G:7,'G♯':8,'A♭':8,A:9,'A♯':10,'B♭':10,B:11},O={'low E':4,A:9,D:2,G:7,B:11,'high E':4};const n=document.getElementById('note').textContent.trim(),st=document.getElementById('str').textContent.trim();const ok=((N[n]-O[st])%12+12)%12;document.querySelectorAll('#frets .key')[ok===0?1:0].click()});await p.waitForTimeout(300);
  const ov=await f.evaluate(()=>({over:!document.getElementById('over').hidden,v:document.getElementById('ov-verdict').textContent}));ok(ov.over&&ov.v==='Wrong fret',`${nm}: a wrong fret ends the run (${ov.v})`);
  // mic mode: the fake mic plays C3, which is C on the A string at fret 3
  await f.evaluate(()=>document.getElementById('ov-home').click());await spy(f);await f.evaluate(()=>document.getElementById('in-mic').click());
