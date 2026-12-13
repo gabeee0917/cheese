@@ -53,6 +53,21 @@ for(const [nm,opts] of [['d',{viewport:{width:1440,height:1000}}],['m',{viewport
  const jump=async t=>{await p.evaluate(t=>[...document.querySelectorAll('#earStudio .glAppJump button')].find(b=>b.textContent===t).click(),t);await p.waitForTimeout(700);return f.evaluate(()=>({lab:document.getElementById('singPane-interval').getAttribute('aria-selected'),mode:document.querySelector('#singModes [aria-pressed="true"]')?.dataset.smode}))};
  const j1=await jump('Interval lab'),j2=await jump('Melody checker');
  ok(j1.lab==='true'&&j2.lab==='false'&&j2.mode==='melody',`${nm}: the Interval lab chip opens the Interval lab; Melody checker goes back to Degree singing (${j1.lab}/${j2.lab}/${j2.mode})`);
+ // Soundboard Echo (13 Dec 2026): a phrase can start on any note of the key, and ⌫ / Clear take your answer back
+ await p.evaluate(()=>[...document.querySelectorAll('#earStudio .glAppJump button')].find(b=>b.textContent==='Soundboard').click());await p.waitForTimeout(700);
+ await f.evaluate(()=>{if(document.getElementById('padEcho').getAttribute('aria-pressed')!=='true')document.getElementById('padEcho').click()});await p.waitForTimeout(200);
+ const ec=await f.evaluate(()=>{const pc=window.EarTest.pad(),rows=pc.rows.flat().filter(Boolean),lab={};rows.forEach(r=>lab[r.midi]=r.label);const starts=[],bad=[];
+  for(let k=0;k<40;k++){document.querySelector('#padEchoBox .echo-next').click();const ph=window.EarTest.pad().echo.phrase;starts.push(lab[ph[0]]);
+   ph.forEach((m,i)=>{if(i&&Math.abs(m-ph[i-1])>7)bad.push('leap '+ph.join(','));if(i&&m===ph[i-1])bad.push('same pad twice '+ph.join(','));if(Math.abs(m-ph[0])>12)bad.push('range '+ph.join(','));if(i>1&&Math.abs(ph[i-1]-ph[i-2])>=5&&Math.sign(m-ph[i-1])===Math.sign(ph[i-1]-ph[i-2]))bad.push('no step back '+ph.join(','))})}
+  return {starts:[...new Set(starts)],notOne:starts.filter(x=>x!=='1').length,bad}});
+ ok(ec.starts.length>=5&&ec.notOne>=20&&!ec.bad.length,`${nm}: Echo starts on any note of the key (${ec.starts.join(' ')}; ${ec.notOne}/40 not on the 1), leaps within a 5th and a step back after a leap${ec.bad.length?' · '+ec.bad.slice(0,2).join(' | '):''}`);
+ const tapPad=async m=>{/* the pad in the middle of the screen, clear of the player bar along the bottom */await f.evaluate(m=>document.querySelector(`#padBoard [data-midi="${m}"]`).scrollIntoView({block:'center',behavior:'instant'}),m);await p.waitForTimeout(60);if(nm==='L')await f.tap(`#padBoard [data-midi="${m}"]`);else await f.click(`#padBoard [data-midi="${m}"]`);await p.waitForTimeout(80)};
+ const est=()=>f.evaluate(()=>{const e=window.EarTest.pad().echo;return {got:e.got.length,state:e.state,n:e.score.n,len:e.phrase.length,ph:e.phrase,back:!!document.querySelector('#padEchoBox .echo-back'),clr:!document.querySelector('#padEchoBox .echo-clear')?.disabled,w:document.documentElement.scrollWidth,iw:innerWidth}});
+ let es=await est();const ph=es.ph;await tapPad(ph[0]);await tapPad(ph[1]);const e1=await est();
+ await f.click('#padEchoBox .echo-back');const e2=await est();await f.click('#padEchoBox .echo-clear');const e3=await est();
+ ok(e1.got===2&&e1.back&&e1.clr&&e2.got===1&&e3.got===0&&e3.state==='listen'&&e1.w<=e1.iw+1,`${nm}: Echo ⌫ takes back the last note, Clear wipes the answer (${e1.got} → ${e2.got} → ${e3.got}), fits`);
+ for(const m of ph)await tapPad(m);const e4=await est();await f.click('#padEchoBox .echo-clear');const e5=await est();for(const m of ph)await tapPad(m);const e6=await est();
+ ok(e4.state==='done'&&e4.n===es.n+1&&e5.state==='listen'&&e5.got===0&&e5.back&&e6.state==='done'&&e6.n===e4.n,`${nm}: after a phrase is marked, Clear lets you try it again; only the first try counts (${es.n} → ${e4.n} → ${e6.n})`);
  // ---------- Key Chain: the newest version ----------
  await open(p,'keyChain');f=await frameOf(p,'keyChain');
  const kc=await f.evaluate(()=>({tabs:[...document.querySelectorAll('#tabs button')].map(b=>b.textContent),key:document.getElementById('key-name').textContent,play:!!document.getElementById('play'),w:document.documentElement.scrollWidth,iw:innerWidth,stop:typeof window.__glAppStop}));

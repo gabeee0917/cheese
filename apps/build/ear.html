@@ -1294,6 +1294,9 @@ select, input, textarea { accent-color: var(--accent); }
 .app { padding-bottom: 32px !important; }
 .top .answer-aid-toggle { position: static !important; right: auto !important; bottom: auto !important; margin-left: auto; min-height: 40px; }
 .top .answer-aid-toggle[data-visible="false"] { display: none; }
+/* Echo: ⌫ and Clear joined the row (13 Dec 2026), so it may wrap on a narrow phone */
+.echo-btns { flex-wrap: wrap; row-gap: 6px; }
+.btn.echo-back { min-width: 40px; font-size: 17px; }
 
 </style>
 </head>
@@ -12826,17 +12829,25 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     const all = padRows(P.padKey, P.binst).flat().filter(Boolean).sort((a, b) => a.midi - b.midi);
     if (all.length < 4) return;
     const mid = (all[0].midi + all[all.length - 1].midi) / 2;
-    let i = 0;
-    all.forEach((n, j) => {
-      const strong = n.d === 0 || n.d === 2 || n.d === 4;
-      const bestStrong = all[i].d === 0 || all[i].d === 2 || all[i].d === 4;
-      if (strong && (!bestStrong || Math.abs(n.midi - mid) < Math.abs(all[i].midi - mid))) i = j;
-    });
+    // any note of the key near the middle of the board can start the phrase (never the same start twice running)
+    const last = P.echo && P.echo.phrase && P.echo.phrase[0] ? P.echo.phrase[0].midi : null;
+    let near = all.map((n, j) => j).filter(j => Math.abs(all[j].midi - mid) <= 9);
+    if (near.length > 1) near = near.filter(j => all[j].midi !== last);
+    let i = near.length ? near[Math.floor(Math.random() * near.length)] : Math.floor(all.length / 2);
+    const first = all[i].midi;
     const out = [all[i]];
     while (out.length < P.echoLen) {
-      const step = Math.random() < 0.7 ? (Math.random() < 0.5 ? 1 : -1) : (Math.random() < 0.5 ? 2 : -2);
-      let j = i + step;
-      if (j < 0 || j >= all.length) j = i - step;
+      // mostly steps and 3rds, sometimes a 4th or 5th; a jump is followed by a step back the other way, as singers do
+      const r = Math.random(), prevJump = out.length > 1 ? out[out.length - 1].midi - out[out.length - 2].midi : 0;
+      let size = r < 0.5 ? 1 : r < 0.8 ? 2 : r < 0.92 ? 3 : 4;
+      let dir = Math.random() < 0.5 ? 1 : -1;
+      if (Math.abs(prevJump) >= 5) { size = 1; dir = prevJump > 0 ? -1 : 1; }
+      let j = i + dir * size;
+      // stay on the board and within about an octave of the first note
+      if (j < 0 || j >= all.length || Math.abs(all[j].midi - first) > 12) j = i - dir * size;
+      if (j < 0 || j >= all.length || Math.abs(all[j].midi - first) > 12) j = i - dir;
+      // never the same pad twice in a row
+      if (j < 0 || j >= all.length || j === i) j = i > 0 ? i - 1 : i + 1;
       i = Math.max(0, Math.min(all.length - 1, j));
       out.push(all[i]);
     }
@@ -12861,10 +12872,17 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     e.got.push(midi);
     if (e.got.length >= e.phrase.length) {
       e.marks = e.phrase.map((n, k) => (e.got[k] === n.midi ? 'ok' : T.mod(e.got[k] - n.midi, 12) === 0 ? 'oct' : 'bad'));
-      e.score.n++;
-      if (e.marks.every(m => m === 'ok')) e.score.c++;
+      if (!e.counted) { e.counted = true; e.score.n++; if (e.marks.every(m => m === 'ok')) e.score.c++; }
       e.state = 'done';
     }
+    renderEcho();
+  }
+  function echoClear(all) {
+    const e = S.snd.echo;
+    if (!e || !e.got.length) return;
+    if (all || e.state === 'done') e.got = []; else e.got.pop();
+    e.marks = null;
+    e.state = 'listen';
     renderEcho();
   }
   function renderEcho() {
@@ -12879,7 +12897,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     main.append(el('p', 'echo-title', e.state === 'done' ? (right ? 'Spot on' : 'Not quite') : 'Echo'),
       el('p', 'echo-sub', e.state === 'done'
         ? (right ? 'Every note, in the right octave.' : 'Green is right, amber is the right note an octave off.')
-        : `Copy the ${e.phrase.length} notes on the pads.`));
+        : `Copy the ${e.phrase.length} notes on the pads. It can start on any note of the key.`));
     const score = el('span', 'echo-score', `${e.score.c}/${e.score.n}`);
     const close = button('btn text echo-close', '✕', () => { P.echo = null; renderEcho(); });
     close.setAttribute('aria-label', 'Stop the Echo game');
@@ -12896,6 +12914,17 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     const btns = el('div', 'echo-btns');
     btns.append(button('btn text', '► Again', () => playEcho(false)));
     btns.append(button('btn text', 'Show me', () => playEcho(true)));
+    if (e.state !== 'done') {
+      const back = button('btn text echo-back', '⌫', () => echoClear(false));
+      back.setAttribute('aria-label', 'Take back the last note');
+      back.title = 'Take back the last note';
+      back.disabled = !e.got.length;
+      btns.append(back);
+    }
+    const clr = button('btn text echo-clear', 'Clear', () => echoClear(true));
+    clr.title = e.state === 'done' ? 'Clear your answer and try the same phrase again' : 'Clear your answer';
+    clr.disabled = !e.got.length;
+    btns.append(clr);
     btns.append(button('btn primary echo-next', e.state === 'done' ? 'Next' : 'Skip', newEcho));
     const len = el('div', 'seg echo-len');
     len.setAttribute('role', 'group');

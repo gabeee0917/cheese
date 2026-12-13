@@ -71,6 +71,74 @@ rep("display_name: 'Gooby Goober voice'", "display_name: 'Guitar Lab voice'", 2)
 box['s'] = box['s'].replace('Ear from your GitHub Pages site', 'Guitar Lab from your GitHub Pages site')
 rep('Kept in this browser and sent only to Google — if Gooby Goober is on the same site, it already has it.', 'Kept in this browser and sent only to Google. Theory Quizzer uses the same key.')
 box['s'] = box['s'].replace("x.font = '600 11px -apple-system, system-ui, sans-serif';", "x.font = '600 11px GLHelvetica, Helvetica, Arial, sans-serif';")
+# Soundboard Echo (13 Dec 2026, Maddie): a phrase can start on any note of the key, not only near the 1, and mixes steps with
+# skips and the odd 4th or 5th, so any combination of degrees comes up. ⌫ takes back the last note and Clear wipes the answer
+# (after a phrase is marked, Clear lets you try the same one again; only the first try counts in the score).
+rep("""    let i = 0;
+    all.forEach((n, j) => {
+      const strong = n.d === 0 || n.d === 2 || n.d === 4;
+      const bestStrong = all[i].d === 0 || all[i].d === 2 || all[i].d === 4;
+      if (strong && (!bestStrong || Math.abs(n.midi - mid) < Math.abs(all[i].midi - mid))) i = j;
+    });
+    const out = [all[i]];
+    while (out.length < P.echoLen) {
+      const step = Math.random() < 0.7 ? (Math.random() < 0.5 ? 1 : -1) : (Math.random() < 0.5 ? 2 : -2);
+      let j = i + step;
+      if (j < 0 || j >= all.length) j = i - step;
+      i = Math.max(0, Math.min(all.length - 1, j));
+      out.push(all[i]);
+    }""", """    // any note of the key near the middle of the board can start the phrase (never the same start twice running)
+    const last = P.echo && P.echo.phrase && P.echo.phrase[0] ? P.echo.phrase[0].midi : null;
+    let near = all.map((n, j) => j).filter(j => Math.abs(all[j].midi - mid) <= 9);
+    if (near.length > 1) near = near.filter(j => all[j].midi !== last);
+    let i = near.length ? near[Math.floor(Math.random() * near.length)] : Math.floor(all.length / 2);
+    const first = all[i].midi;
+    const out = [all[i]];
+    while (out.length < P.echoLen) {
+      // mostly steps and 3rds, sometimes a 4th or 5th; a jump is followed by a step back the other way, as singers do
+      const r = Math.random(), prevJump = out.length > 1 ? out[out.length - 1].midi - out[out.length - 2].midi : 0;
+      let size = r < 0.5 ? 1 : r < 0.8 ? 2 : r < 0.92 ? 3 : 4;
+      let dir = Math.random() < 0.5 ? 1 : -1;
+      if (Math.abs(prevJump) >= 5) { size = 1; dir = prevJump > 0 ? -1 : 1; }
+      let j = i + dir * size;
+      // stay on the board and within about an octave of the first note
+      if (j < 0 || j >= all.length || Math.abs(all[j].midi - first) > 12) j = i - dir * size;
+      if (j < 0 || j >= all.length || Math.abs(all[j].midi - first) > 12) j = i - dir;
+      // never the same pad twice in a row
+      if (j < 0 || j >= all.length || j === i) j = i > 0 ? i - 1 : i + 1;
+      i = Math.max(0, Math.min(all.length - 1, j));
+      out.push(all[i]);
+    }""")
+rep("""      e.score.n++;
+      if (e.marks.every(m => m === 'ok')) e.score.c++;
+      e.state = 'done';""", """      if (!e.counted) { e.counted = true; e.score.n++; if (e.marks.every(m => m === 'ok')) e.score.c++; }
+      e.state = 'done';""")
+rep("""  function renderEcho() {
+    const P = S.snd, box = $('#padEchoBox'), e = P.echo;""", """  function echoClear(all) {
+    const e = S.snd.echo;
+    if (!e || !e.got.length) return;
+    if (all || e.state === 'done') e.got = []; else e.got.pop();
+    e.marks = null;
+    e.state = 'listen';
+    renderEcho();
+  }
+  function renderEcho() {
+    const P = S.snd, box = $('#padEchoBox'), e = P.echo;""")
+rep("""        : `Copy the ${e.phrase.length} notes on the pads.`));""", """        : `Copy the ${e.phrase.length} notes on the pads. It can start on any note of the key.`));""")
+rep("""    btns.append(button('btn text', 'Show me', () => playEcho(true)));
+    btns.append(button('btn primary echo-next', e.state === 'done' ? 'Next' : 'Skip', newEcho));""", """    btns.append(button('btn text', 'Show me', () => playEcho(true)));
+    if (e.state !== 'done') {
+      const back = button('btn text echo-back', '⌫', () => echoClear(false));
+      back.setAttribute('aria-label', 'Take back the last note');
+      back.title = 'Take back the last note';
+      back.disabled = !e.got.length;
+      btns.append(back);
+    }
+    const clr = button('btn text echo-clear', 'Clear', () => echoClear(true));
+    clr.title = e.state === 'done' ? 'Clear your answer and try the same phrase again' : 'Clear your answer';
+    clr.disabled = !e.got.length;
+    btns.append(clr);
+    btns.append(button('btn primary echo-next', e.state === 'done' ? 'Next' : 'Skip', newEcho));""")
 EAR = wrap('ear', box['s'], rd('ear-melody.css') + '\n' + rd('ear-embed.css'))
 
 # ---------- Theory Quizzer (was Gooby Goober) ----------
