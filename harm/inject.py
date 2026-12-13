@@ -98,7 +98,10 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-14-fills-hand',date:'14 Dec 2026',title:'Genre fills sit under one hand',items:[
+s=s.replace(a,a+""" {v:'2026-12-14-harmonizer-phrases',date:'14 Dec 2026',title:'Harmonizer: sequences that can come home',items:[
+  ['A pattern with a destination','When a melody repeats a figure higher or lower, a sequence option can follow it and then turn toward the closing phrase. Land home keeps its supported arrival; Leave it open keeps the full pattern available. The melody stays fixed.'],
+  ['A grounded start for jazz','The first two Jazz suggestions now use an available opening that establishes a frame. Later options can still start with an approach chord; if only an approach chord fits, it remains available.']]},
+ {v:'2026-12-14-fills-hand',date:'14 Dec 2026',title:'Genre fills sit under one hand',items:[
   ['One hand position','In Fills & connections, Simple, a genre fill now stays where one hand can play it: within about 5 frets, unless it slides somewhere on purpose. Before, about a third of the fills crept up or down the neck one note at a time and ended 6 to 9 frets from where they started. The notes are the same kind of lines as before; only where they are played changed.']]},
  {v:'2026-12-13-fills-rhythm',date:'13 Dec 2026',title:'Genre fills: a rhythm that comes back, and a breath',items:[
   ['A rhythm you can hear come back','In Fills & connections, Simple, each genre fill now repeats a small rhythm, like long-short-short or short-short-long, the way a player repeats a figure. The story under the fill names it.'],

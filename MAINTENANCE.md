@@ -66,16 +66,18 @@ Publish source and reusable test fixtures only. Keep all personal data and
 delivery records outside this public repository. Follow the compatibility and
 data-protection rules in `AGENTS.md`.
 
-## Shared source status · 9 December 2026
+## Shared source status · 14 December 2026
 
 The writing-studio migration is already merged into current `main`; source
 review history is in https://github.com/gabeee0917/cheese/pull/1. Do not repeat
 that migration or recreate its branch. Preserve the retained source history.
 
-Continue harmonizer source work on `harmonizer/development`, in existing draft
-PR 2. Fetch current shared branches before changes and publication. Claude runs
-native checks and merges. A feature-branch commit is not a live-site release.
-Use disposable inputs for public regression evidence.
+Claude merged harmonizer PR 2 on 13 December. Its `harmonizer/development`
+history remains intact. Continue the reported sequence/jazz-opening regression
+fixes on `harmonizer/phrase-alternatives`, based on current shared `main`.
+Fetch current shared branches before changes and publication. Claude runs native
+checks and merges. A feature-branch commit is not a live-site release. Use
+disposable inputs for public regression evidence.
 
 The older chat update task remains paused. The existing Codex Melody harmonizer
 update task is active; keep its established priority and the harmonizer plan.
@@ -179,3 +181,18 @@ Build, 116 focused/bridge checks, 113 writing checks, 49 script parses and earli
 rhythm/context audits pass. Native ds1/hz28, rendered layouts, audio and listening
 remain pending: Chromium is missing and its matching official download returned
 HTTP 403. Continue the existing harmonizer branch/draft PR 2 for Claude review.
+
+## 14 December 2026 · Sequences and Jazz openings after the merge
+
+PR 2 is merged; its source history stays intact. The new
+[`harmonizer/phrase-alternatives`](https://github.com/gabeee0917/cheese/tree/harmonizer/phrase-alternatives)
+review branch repairs the reported sequence/Jazz-opening cases while retaining
+the supported ending policy. It also retains Claude's concurrent `eee579c`
+fill-position update and workflow head `0fb2da8`. Melody events and user-storage
+formats stay fixed.
+Build, 128 focused/bridge checks, 113 writing checks and 50 script parses pass.
+The research record compares 238 settings/3,774 grips and retains an extra
+Grace open-Jazz warning for full-phrase audition. Native ds1/hz19/hz20/hz28,
+390/1440 rendered layouts and audio/listening remain pending: required Chromium
+v1234 is missing and its matching download returned HTTP 403. Claude tests and
+merges this source branch; no live publication is performed by this round.

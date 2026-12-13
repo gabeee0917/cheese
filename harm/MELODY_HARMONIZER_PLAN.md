@@ -348,7 +348,48 @@ Use bare scale degrees in player-facing text and explain choices plainly.
   and [the mechanical summary](research/2026-12-13-inner-summary.json) retain
   the results. Continue existing draft PR 2; source review only for Claude.
 
-**Next:** broaden the verified modal/chromatic melody bank and reference
+### 14 December 2026: cadence-aware sequence alternatives and grounded jazz openings
+
+- Confirmed Claude merged PR 2 and reported `hz19` sequence and `hz20` Jazz
+  opening regressions. Started `harmonizer/phrase-alternatives` from shared
+  `main` at `5879df3`; preserve the previous branch and newer shared features.
+  The final fetch found and integrated Claude's `eee579c` fill-position update
+  and workflow head `0fb2da8`. Rebuilt/rechecked; audited harmonizer and playback
+  scripts remain byte-identical and the feature diff excludes generated pages.
+- A sequence that would weaken a supported requested ending now yields to
+  the existing closing figure/chord, retaining actual sequential changes.
+  Search tries another model after a duplicate. Open/modal endings keep their
+  full-pattern scoring. The explanation names the turn toward the cadence.
+- The first two Jazz paths use fitting non-approach/non-diminished openings
+  when available; later paths remain unrestricted, with fallback if needed.
+  A sequence inserted second retains that frame even when using a later model.
+  Cached candidates, melody events and existing saved/edited choices stay intact.
+- Source-to-rule evidence comes from SFCM's sequence/cadence demonstrations and
+  Berklee's harmonic-role definitions. Re-parsed the exact unchanged Ode/New
+  Britain score excerpts; retain Jingle Bells' historical verse verification.
+- Compared 238 settings/3,774 grips at fixed 80 BPM, clean/pluck and level:
+  all melody/playback events and four-fret reach checks pass. Fifteen routes
+  change; Ode stays stable, with changes on Grace and Jingle. The repeated
+  figure gains supported Plain/Chromatic sequence options in all 12 keys
+  (24 settings, previously zero). All eight first/second Jazz choices in the
+  four earlier opening cases pass mechanically; adventurous later routes remain.
+- Retain the tradeoff: non-chord warnings rise 128 → 129, including Grace's
+  A4 over B minor at beat 20 in open/bar Jazz option 2. It is a possible seventh
+  colour, not a verified stepwise resolution. Complete voice lines, phrase joins
+  and changed routes are recorded for audition; no heard mood improvement claimed.
+- Build, 128 focused/bridge checks, 113 writing checks, 50 script parses,
+  injector syntax and diff checks pass. Native ds1/hz19/hz20/hz28 cannot launch
+  because Chromium v1234 is missing; its matching download returned HTTP 403.
+  Native data safety, 390/1440 layouts, audio and full-phrase listening remain
+  pending for Claude. Source review only; no live publication by this round.
+- [Research and reproduction](research/2026-12-14-phrase-alternatives.md) and
+  [mechanical summary](research/2026-12-14-phrase-summary.json) preserve sources,
+  exact editions, limits and next steps. Continue the new
+  [focused branch](https://github.com/gabeee0917/cheese/tree/harmonizer/phrase-alternatives) until
+  Claude merges it; PR 2 is historical merged work.
+
+**Next:** finish native regressions and audition these full phrases/joins,
+then broaden the verified modal/chromatic melody bank and reference
 settings, refine internal cadence timing and audition the retained density,
 guide-tone and bass tradeoffs in complete phrases. Preserve melody events and
 tempo/tone/level while comparing moods. Keep H1 listening, full reference-setting
