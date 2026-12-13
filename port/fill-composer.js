@@ -423,7 +423,10 @@ function finger(c,line,pool,A,B,profile){
  const aNotes=chordNotes(A,c.tuning),bNotes=chordNotes(B,c.tuning),mean=ns=>ns.filter(n=>n.f>0).reduce((s,n,_,a)=>s+n.f/Math.max(a.length,1),0),startF=mean(aNotes),endF=mean(bNotes);
  const options=line.map(m=>pool.filter(n=>n.m===m));if(options.some(x=>!x.length))return null;
  if(c.exactEnds){const pin=(i,ns)=>{const hit=options[i].filter(n=>ns.some(b=>b.s===n.s&&b.f===n.f));if(hit.length)options[i]=hit};pin(0,aNotes);pin(line.length-1,bNotes)}
- let beam=options[0].map(n=>({pos:[n],cost:Math.abs((n.f||startF)-startF)*.2+(n.s<2&&c.register!=='low'?1.5:0)+(c.open==='feature'&&n.f===0?-1.2:0)}));
+ let beam=options[0].map(n=>({pos:[n],lo:n.f>0?n.f:99,hi:n.f>0?n.f:-99,spanC:0,cost:Math.abs((n.f||startF)-startF)*.2+(n.s<2&&c.register!=='low'?1.5:0)+(c.open==='feature'&&n.f===0?-1.2:0)}));
+ /* one hand position (14 Dec 2026, genre fills, S6): a third of the genre fills crept over 6-9 frets one step at a time.
+    Stretching the whole fill beyond 4 frets now costs, so the line stays where one hand can play it (open strings are free). */
+ const over=(lo,hi)=>Math.max(0,hi-lo-4),spanW=c.cellRhythm?1.6:0;
  const legato=c.art==='legato'||c.tech==='legato'||profile.art==='legato',ring=c.tech==='campanella'||c.tech==='crosspick'||c.texture==='ringing'||c.texture==='crosspick';
  for(let i=1;i<line.length;i++){
   const next=[];for(const p of beam)for(const n of options[i]){const q=p.pos.at(-1),df=n.f&&q.f?Math.abs(n.f-q.f):0,ds=Math.abs(n.s-q.s);
@@ -436,7 +439,8 @@ function finger(c,line,pool,A,B,profile){
    if(c.open==='prefer')cost+=n.f===0?-.8:.1;
    if(c.open==='feature'){cost+=n.f===0?-1.6:n.f>5?(n.f-5)*.35:0;if(q.f===0&&n.s!==q.s)cost-=.35}
    if(i===line.length-1)cost+=bNotes.some(b=>b.s===n.s&&b.f===n.f)?-1:Math.abs((n.f||endF)-endF)*.2;
-   next.push({pos:p.pos.concat(n),cost});
+   const lo=n.f>0?Math.min(p.lo,n.f):p.lo,hi=n.f>0?Math.max(p.hi,n.f):p.hi,sc=spanW&&hi>=lo?(over(lo,hi)-(p.hi>=p.lo?over(p.lo,p.hi):0))*spanW:0;cost+=sc;
+   next.push({pos:p.pos.concat(n),cost,lo,hi,spanC:p.spanC+sc});
   }
   next.sort((a,b)=>a.cost-b.cost);beam=next.slice(0,24);if(!beam.length)return null;
  }
@@ -592,7 +596,7 @@ function compose(raw){
   const key=JSON.stringify(result.events.map(e=>[e.beat,...e.notes.map(n=>[n.m,n.s,n.f,n.g||''])]));if(seen.has(key))continue;seen.add(key);
   const summary=summarise(P,form,R,result,seed+v*7919);
   result.events.forEach(e=>e.summary=undefined);result.events[0].summary=summary;
-  variants.push({events:result.events,summary,cost:phrase.cost+pos.cost*.25});
+  variants.push({events:result.events,summary,cost:phrase.cost+(pos.cost-(pos.spanC||0))*.25});
  }
  if(!variants.length&&c.strictScale&&!raw.__strictRetry)return compose({...raw,scaleNotes:'loose',__strictRetry:true,__opened:true});
  variants.sort((a,b)=>a.cost-b.cost);

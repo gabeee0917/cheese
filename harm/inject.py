@@ -98,7 +98,9 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-13-fills-rhythm',date:'13 Dec 2026',title:'Genre fills: a rhythm that comes back, and a breath',items:[
+s=s.replace(a,a+""" {v:'2026-12-14-fills-hand',date:'14 Dec 2026',title:'Genre fills sit under one hand',items:[
+  ['One hand position','In Fills & connections, Simple, a genre fill now stays where one hand can play it: within about 5 frets, unless it slides somewhere on purpose. Before, about a third of the fills crept up or down the neck one note at a time and ended 6 to 9 frets from where they started. The notes are the same kind of lines as before; only where they are played changed.']]},
+ {v:'2026-12-13-fills-rhythm',date:'13 Dec 2026',title:'Genre fills: a rhythm that comes back, and a breath',items:[
   ['A rhythm you can hear come back','In Fills & connections, Simple, each genre fill now repeats a small rhythm, like long-short-short or short-short-long, the way a player repeats a figure. The story under the fill names it.'],
   ['A breath before the answer','In genres that breathe (blues, rock, soul, neo-soul, gospel, bossa, folk, country, pop, dreamy and cinematic), the line leaves a gap of at least half a beat after the first statement, then answers. Funk, jazz and Spanish keep moving, as those styles do.'],
   ['One clear high point','The line climbs to its top note once instead of going back to it, so the fill has one peak.']]},
