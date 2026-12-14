@@ -188,6 +188,8 @@ rep('      </div>\n      <div class="group">\n        <div class="group-title">M
 rep('      <p class="status" id="best-line"></p>\n    </div>', '      <p class="status" id="best-line"></p>\n    </div></div></div>')
 box['s'] = box['s'].replace('Open this site directly in Safari or Chrome', 'Open Guitar Lab from your GitHub Pages site in Safari or Chrome')
 # Guitar Lab: Stop all, and leaving the page, end the run and let the mic go
+# a run that ends closes the mic (the next run opens it again), so an iPhone plays at full loudness between runs (14 Dec 2026)
+rep("  function endRun(why, tapped) {\n    if (!S.running) return;\n    S.running = false;\n    cancelAnimationFrame(S.raf);\n    hush();\n", "  function endRun(why, tapped) {\n    if (!S.running) return;\n    S.running = false;\n    cancelAnimationFrame(S.raf);\n    hush();\n    try { releaseMic(); if (IOS) setSession('playback'); } catch (e) {}\n")
 rep("  $('go').onclick = startRun;", "  window.__glAppStop = () => { try { if (S.running) endRun('quit'); } catch (e) {} try { hush(); releaseMic(); } catch (e) {} };\n  $('go').onclick = startRun;")
 FR = wrap('fretrecall', box['s'], rd('fretrecall.css'), theme_at_end=True)
 

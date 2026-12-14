@@ -98,7 +98,11 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-14-fills-licks',date:'14 Dec 2026',title:'Genre fills open with the genre licks',items:[
+s=s.replace(a,a+""" {v:'2026-12-14-metronome',date:'14 Dec 2026',title:'A louder metronome you can set',items:[
+  ['Volume up to 200%','The metronome volume slider goes from 0 to 200%, so you can hear it over your acoustic. Above 100% the click gets fuller and rings a little longer instead of crackling. The usual setting is already louder than before.'],
+  ['On your phone too','On a phone, tap the speaker button on the metronome bar to open the volume slider; tap anywhere else to close it. Your setting is remembered.'],
+  ['With the mic on','When Fret Recall, Ear studio or Key Chain has the mic open, an iPhone plays every sound through its quieter call speaker. The click now turns itself up while a mic is open (the speaker button turns green), and Fret Recall closes the mic as soon as a run ends, so the phone goes back to its loud speaker. Headphones or a Bluetooth speaker are louder still.']]},
+ {v:'2026-12-14-fills-licks',date:'14 Dec 2026',title:'Genre fills open with the genre licks',items:[
   ['A lick to start','In Fills & connections, Simple, many genre fills now open with a lick players of that genre use, then the line goes its own way: the blues curl (the ♭3 slipping up to the 3), the 1 → ♭7 → 5 turnaround tail, the gospel run 6 → 5 → 3 → 1, the 6 → 5 sigh in soul, an enclosure of the 3 in jazz, a chromatic approach from below in bossa nova, a G-run style walk in country, the ♭6 → 5 sigh in dark and cinematic, the Phrygian ♭2 → 1 in Spanish, and more (three to six for each genre).'],
   ['Named under the fill','The line under the fill says which lick it opens with and over which chord, for example: opens over D7 with the blues curl. The degrees are counted from that chord.']]},
  {v:'2026-12-14-fills-hand',date:'14 Dec 2026',title:'Genre fills sit under one hand',items:[
