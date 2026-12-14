@@ -328,6 +328,10 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
  if(c.register==='auto'&&!c.exactEnds){const bTop=Math.max(...chordNotes(B,c.tuning).map(n=>n.m)),nearF=finals.filter(m=>Math.abs(m-bTop)<=5);if(nearF.length)finals=nearF}
  const openF=openFeature(c),openM=openSet(c),openFinals=openF?finals.filter(m=>openM.has(m)):[];
  const target=openFinals.length&&variation%3!==2?openFinals[(variation+Math.floor(random()*openFinals.length))%openFinals.length]:finals[(variation+Math.floor(random()*finals.length))%finals.length],sourceNotes=chordNotes(A,c.tuning),center=c.register==='low'?50:c.register==='middle'?62:c.register==='high'?76:Math.max(...sourceNotes.map(n=>n.m));
+ /* c.closeNotes (15 Dec 2026, genre fills, fills plan S3): a closing lick into chord B, semitones from B's root (or the key), the last one the landing note;
+    the line's last notes play it exactly, ending on the landing note */
+ const closeK=c.closeNotes?.length&&!c.exactEnds?c.closeNotes.length:0,closeAt=i=>closeK>0&&i>=N-closeK&&i<N-1,closeWant=i=>target+c.closeNotes[i-(N-closeK)]-c.closeNotes[closeK-1];
+ if(closeK&&N<closeK+2)return null;
  let starts=pitches.filter(m=>ap.has(mod(m))&&Math.abs(m-center)<=10);
  const keySteps=scaleSteps[c.keyMode]||scaleSteps.major;
  if(c.launch==='top')starts=pitches.filter(m=>m===Math.max(...sourceNotes.map(n=>n.m)));
@@ -374,17 +378,18 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
   if(c.seedShape?.length&&!c.seedNotes?.length&&i<c.seedShape.length&&i<N-2){const want=start+c.seedShape[i],near=pitches.filter(m=>Math.abs(m-want)<=1&&(scale.has(mod(m))||(!c.strictScale&&ap.has(mod(m))))).sort((a,b)=>Math.abs(a-want)-Math.abs(b-want));if(near.length)options=near.slice(0,2)}
   if(c.tech==='diminished'&&i>Math.floor(N/2)&&i<N-1)options=pitches.filter(m=>[0,3,6,9].includes(mod(m-(B.r-1)))&&Math.abs(m-desired)<9);
   if(c.tech==='secondary'&&i>Math.floor(N/2)&&i<N-1)options=pitches.filter(m=>[0,4,7,10].includes(mod(m-(B.r+7)))&&Math.abs(m-desired)<9);
-  if(i===N-2&&approach!=='free'&&!(c.tech==='walkup'&&options.length===1&&Math.abs(options[0]-target)===1)){
+  if(i===N-2&&!closeAt(i)&&approach!=='free'&&!(c.tech==='walkup'&&options.length===1&&Math.abs(options[0]-target)===1)){
    let close=pitches.filter(m=>approach==='below'?m===target-1:approach==='above'?m===target+1||m===target+2:approach==='enclose'?Math.abs(m-target)===1:Math.abs(m-target)>0&&Math.abs(m-target)<=2&&inPal(m));
    if(c.palette==='chord')close=close.filter(m=>ap.has(mod(m))||bp.has(mod(m)));
    if(close.length)options=close;else if(c.approach!=='auto'&&c.approach!=='free')return null;
   }
-  if(i===N-3&&approach==='enclose'&&c.palette!=='chord')options=uniq([...options,...pitches.filter(m=>m===target+1||m===target+2)]);
+  if(i===N-3&&!closeAt(i)&&approach==='enclose'&&c.palette!=='chord')options=uniq([...options,...pitches.filter(m=>m===target+1||m===target+2)]);
   if(tension>.3&&i<N-2&&i%4===2)options=uniq([...options,...pitches.filter(m=>Math.abs(m-desired)<=2)]);
   if(c.seedNotes?.length&&i<c.seedNotes.length){const motif=c.seedNotes[i];options=options.filter(m=>m===start+(motif.iv-c.seedNotes[0].iv)+(motif.octave-c.seedNotes[0].octave))}
   if(c.feature!=='off'&&i===clamp(Math.round((N-1)*Number(c.featureAt)),1,N-2)){const pc=c.feature.startsWith('key:')?mod(c.key+keySteps[+c.feature.slice(4)]):mod(Number(c.feature.replace('pc:','')));options=(c.seedNotes?.length&&i<c.seedNotes.length?options:pitches).filter(m=>mod(m)===pc&&Math.abs(m-desired)<=12)}
   // a chosen scale holds for the inner notes too (tension colours, guide tones, walk-ups and approach chords included) whenever an in-scale choice exists
   if(c.strictScale&&i<N-1){const f=options.filter(inPal);if(f.length)options=f}
+  if(closeAt(i))options=pitches.filter(m=>m===closeWant(i));
   if(!options.length)return null;
   options=options.sort((a,b)=>Math.abs(a-desired)-Math.abs(b-desired)).slice(0,14);
   let next=[];
@@ -410,7 +415,7 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
    /* one clear high point (13 Dec 2026, genre fills, S2): going back up to the top note already reached, after leaving it, costs */
    if(c.cellRhythm&&i>1&&i<N-1&&m!==prev&&m===Math.max(...p.line))cost+=1.5;
    if(i===N-1)cost+=(abs===0?2:abs<=2?-1:2)+(bp.has(mod(m))?-.7:1);
-   if(i===N-1&&approach==='enclose'&&i>1){const a=p.line.at(-2);if((a-target)*(prev-target)>=0)cost+=6;else cost-=2}
+   if(i===N-1&&approach==='enclose'&&i>1&&!closeK){const a=p.line.at(-2);if((a-target)*(prev-target)>=0)cost+=6;else cost-=2}
    next.push({line:p.line.concat(m),cost});
   }
   next.sort((a,b)=>a.cost-b.cost);const seen=new Set();beam=next.filter(p=>{const key=p.line.slice(-3).join(',');if(seen.has(key))return false;seen.add(key);return true}).slice(0,32);
@@ -465,6 +470,9 @@ function keepTech(events,c,art,pool){const mel=events.map(e=>({e,n:e.notes.find(
    if(c.exactEnds&&last&&s2!==b.n.s)continue;/* a landing note you tapped stays on its string */
    const p=at(s2,f2);if(!p||p.m!==(kind==='bend'?b.n.m-d:b.n.m))continue;
    if(nx&&nx.n.f>0&&f2>0&&Math.abs(nx.n.f-f2)>4)continue;if(!best||sc>best.sc)best={b,s2,f2,d,sc,from:a}}
+  /* a bend needs no note a step below it before (15 Dec 2026): the note itself is fretted a step lower and bent up into, on a held or landing note first */
+  if(!best&&kind==='bend')for(let i=1;i<mel.length;i++){const b=mel[i],nx=mel[i+1];if(b.e.notes.length!==1||b.n.g||b.n.harmonic||b.n.s<2)continue;const last=i===mel.length-1,long=(b.e.duration||0)>=.5;
+   for(const d of [2,1]){const f2=b.n.f-d;if(f2<Math.max(1,c.minFret))continue;const p=at(b.n.s,f2);if(!p||p.m!==b.n.m-d)continue;if(nx&&nx.n.f>0&&Math.abs(nx.n.f-f2)>4)continue;const sc=(last?3:0)+(long?2:0)+(d===2?.5:0);if(!best||sc>best.sc)best={b,s2:b.n.s,f2,d,sc,from:mel[i-1]};break}}
   if(!best)continue;const n=best.b.n,{d}=best;
   if(kind==='bend'){n.f=best.f2;n.g='b'+d;n.vibrato=n.vibrato||14;best.b.e.purpose+=' · bent up '+(d===2?'a whole step':'a half step')+' into it'}
   else{n.s=best.s2;n.f=best.f2;if(kind==='slide'){n.g=d>0?'/':'\\';n.from=best.from.n.m;best.b.e.purpose+=' · slid into from fret '+best.from.n.f}else{n.g=d>0?'h':'p';best.b.e.purpose+=d>0?' · hammered on':' · pulled off'}}}}

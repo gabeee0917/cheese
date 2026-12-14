@@ -98,7 +98,10 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-14-midnight',date:'14 Dec 2026',title:'Midnight, a darker look for playing at night',items:[
+s=s.replace(a,a+""" {v:'2026-12-15-fills-land',date:'15 Dec 2026',title:'Genre fills that land like a player',items:[
+  ['Closing licks','Many genre fills now land on the next chord with a lick of the genre: the gospel run 6 → 5 → 3 → 1, a blues ♭3 → 3 → 1 curl, a jazz enclosure of the 3 (4 → ♭3 → 3), a folk 5 → 6 → 7 → 1 walk up, a G-run ending in country, the Phrygian ♭2 → 1 in Spanish and more. The degrees are counted from the chord it lands on, and the line under the fill names the lick (lands on G with …). About as many fills now close with a lick as open with one.'],
+  ['Bends that are there','A fill named for bends always has one now: when no note before it sits a step lower, a held or landing note is fretted a step down and bent up into.']]},
+ {v:'2026-12-14-midnight',date:'14 Dec 2026',title:'Midnight, a darker look for playing at night',items:[
   ['Midnight','The whole site now uses Midnight: near black, soft white text, quiet greys and one warm amber for the 1. It is easy on the eyes in a dark room and nothing glares. The fonts and the layout are the same, and everything you have saved is untouched.'],
   ['Switch back any time','Settings, Appearance: Midnight, Daylight (the warm light look) or After hours (the soft green dark). Your choice is remembered, and the page opens straight in it with no white flash.']]},
  {v:'2026-12-14-fills-licks2',date:'14 Dec 2026',title:'More genre licks for jazz and cinematic',items:[
