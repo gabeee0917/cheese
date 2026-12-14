@@ -225,13 +225,13 @@ const SF_VOCAB={
  soul:[{n:'the 6 → 5 sigh into the 3',c:[9,7,4],over:'maj'},{n:'a slide from the 2 into the 3',c:[2,4,7],over:'maj'},{n:'a 4 → ♭3 → 1 sigh',c:[5,3,0],over:'min'}],
  neosoul:[{n:'a 9 → 1 → 5 fall',c:[14,12,7]},{n:'a 5 → 6 → 9 line',c:[7,9,14],over:'maj'},{n:'the 11 settling, 4 → ♭3 → 1',c:[5,3,0],over:'min'}],
  gospel:[{n:'the gospel run, 6 → 5 → 3 → 1',c:[9,7,4,0],over:'maj'},{n:'the ♭3 → 3 crush',c:[3,4,0],over:'maj',chrom:1},{n:'a 5 → 4 → ♭3 → 1 run',c:[7,5,3,0],over:'min'}],
- jazz:[{n:'an enclosure of the 3, 4 → ♭3 → 3',c:[5,3,4],over:'maj',chrom:1},{n:'an arpeggio from the 3 up to the 9',c:[4,7,11,14],over:'m7'},{n:'an arpeggio from the 3 up to the 9',c:[4,7,10,14],over:'dom'},{n:'an arpeggio from the ♭3 up to the 9',c:[3,7,10,14],over:'min'}],
+ jazz:[{n:'an enclosure of the 3, 4 → ♭3 → 3',c:[5,3,4],over:'maj',chrom:1},{n:'an arpeggio from the 3 up to the 9',c:[4,7,11,14],over:'m7'},{n:'an arpeggio from the 3 up to the 9',c:[4,7,10,14],over:'dom'},{n:'an arpeggio from the ♭3 up to the 9',c:[3,7,10,14],over:'min'},{n:'an arpeggio from the 3, 3 → 5 → ♭7',c:[4,7,10],over:'dom'},{n:'an arpeggio from the 3, 3 → 5 → 7',c:[4,7,11],over:'m7'},{n:'an arpeggio from the ♭3, ♭3 → 5 → ♭7',c:[3,7,10],over:'min'}],
  bossa:[{n:'a chromatic approach from below, 7 → 1 → 3',c:[-1,0,4],over:'maj',chrom:1},{n:'a 6 → 5 → 9 colour line',c:[9,7,14],over:'maj'},{n:'a 9 → ♭3 → 5 colour line',c:[14,15,19],over:'min'},{n:'a 9 → 1 → 6 → 5 line',c:[14,12,9,7],over:'maj'}],
  folk:[{n:'a 1 → 2 → 3 walk',c:[0,2,4],over:'maj'},{n:'a 5 → 6 → 5 neighbour',c:[7,9,7],over:'maj'},{n:'a 1 → 2 → ♭3 walk',c:[0,2,3],over:'min'}],
  country:[{n:'a 3 → 5 → 6 → 5 twang',c:[4,7,9,7],over:'maj'},{n:'a G-run style walk, 2 → ♭3 → 3',c:[2,3,4],over:'maj',chrom:1},{n:'a 6 → 5 → 3 sigh',c:[9,7,4],over:'maj'}],
  pop:[{n:'a singable hook, 5 → 6 → 5 → 3',c:[7,9,7,4],over:'maj'},{n:'a 3 → 2 → 1 hook',c:[4,2,0],over:'maj'},{n:'a ♭3 → 4 → 5 hook',c:[3,5,7],over:'min'}],
  dreamy:[{n:'a falling 9 → 7 → 5',c:[14,11,7],over:'m7'},{n:'a falling 9 → 1 → 5',c:[14,12,7]},{n:'a 5 → 9 → 3 ring',c:[7,14,16],over:'maj'}],
- cinematic:[{n:'the ♭6 → 5 sigh',c:[8,7,3],over:'min'},{n:'a minor swell, 1 → ♭3 → 5',c:[0,3,7],over:'min'},{n:'the key’s ♭6 → 5 sigh',c:[8,7],on:'key',mode:'minor'}],
+ cinematic:[{n:'the ♭6 → 5 sigh',c:[8,7,3],over:'min'},{n:'a minor swell, 1 → ♭3 → 5',c:[0,3,7],over:'min'},{n:'the key’s ♭6 → 5 sigh',c:[8,7],on:'key',mode:'minor'},{n:'a rising swell, 1 → 3 → 5',c:[0,4,7],over:'maj'},{n:'a 5 → 3 → 1 fall',c:[7,4,0],over:'maj'}],
  spanish:[{n:'the Phrygian ♭2 → 1',c:[1,0],on:'key'},{n:'a 4 → ♭3 → ♭2 → 1 descent',c:[5,3,1,0],on:'key'},{n:'the harmonic-minor 7 → 1',c:[11,12],on:'key',mode:'minor',chrom:1}]
 };
 /* the cell as seed-note words for the composer (3 2 1, b3, 1'), keeping its exact up/down shape; null when it does not fit */

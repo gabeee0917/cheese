@@ -98,7 +98,9 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-14-metronome',date:'14 Dec 2026',title:'A louder metronome you can set',items:[
+s=s.replace(a,a+""" {v:'2026-12-14-fills-licks2',date:'14 Dec 2026',title:'More genre licks for jazz and cinematic',items:[
+  ['Jazz and cinematic licks','A recheck of the new opening licks: they lean on a note next to a chord note on the beat (a sigh like 6 → 5) and step onto the chord, as players do. Jazz fills rarely opened with one, because most jazz scales here are chord-note scales, so jazz gets arpeggios from the 3 (3 → 5 → ♭7, 3 → 5 → 7, ♭3 → 5 → ♭7); dark and cinematic fills over a major chord get a rising 1 → 3 → 5 swell and a 5 → 3 → 1 fall.']]},
+ {v:'2026-12-14-metronome',date:'14 Dec 2026',title:'A louder metronome you can set',items:[
   ['Volume up to 200%','The metronome volume slider goes from 0 to 200%, so you can hear it over your acoustic. Above 100% the click gets fuller and rings a little longer instead of crackling. The usual setting is already louder than before.'],
   ['On your phone too','On a phone (or a narrow window), tap the speaker button on the metronome bar: a small panel opens with the click volume, the clicks (Accent 1, Even or 2 and 4) and each beat (quarters, 8ths, 16ths or triplets). Tap anywhere else to close it. Your choices are remembered.'],
   ['With the mic on','When Fret Recall, Ear studio or Key Chain has the mic open, an iPhone plays every sound through its quieter call speaker. The click now turns itself up while a mic is open (the speaker button turns green), and Fret Recall closes the mic as soon as a run ends, so the phone goes back to its loud speaker. Headphones or a Bluetooth speaker are louder still.']]},
