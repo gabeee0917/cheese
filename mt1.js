@@ -21,6 +21,12 @@ for(const [nm,o] of [['d',{viewport:{width:1440,height:900}}],['m',devices['iPho
   ok(L[.2].db<L[.45].db&&L[.45].db<L[1].db&&L[1].db<L[1.5].db&&L[1.5].db<L[2].db,`louder all the way up the slider (${[.2,.45,1,1.5,2].map(v=>Math.round(v*100)+'% '+L[v].db.toFixed(1)+' dB').join(', ')})`);
   ok(L[.45].db>o45+2&&L[2].db>=o1+6,`louder than before: at the usual 45% ${(L[.45].db-o45).toFixed(1)} dB, at 200% ${(L[2].db-o1).toFixed(1)} dB above the old 100%`);
   ok(Object.values(L).every(x=>x.pk<=1.0),`no clipping, even at 200% (highest peak ${Math.max(...Object.values(L).map(x=>x.pk)).toFixed(2)})`);
+  await p.setViewportSize({width:900,height:800});await p.waitForTimeout(200);
+  const nb=await p.evaluate(()=>({sel:getComputedStyle(document.getElementById('metro-accent')).display,slider:document.getElementById('metro-volume').getBoundingClientRect().width}));
+  await p.click('.metro-volume-icon');await p.waitForTimeout(150);
+  const np=await p.evaluate(()=>({open:document.getElementById('metro-pop').getBoundingClientRect().width>200,vol:getComputedStyle(document.querySelector('#metro-pop .mp-vol')).display}));
+  ok(nb.sel==='none'&&nb.slider>40&&np.open&&np.vol==='none',`${nm} at 900 px: the clicks menus hide on the bar, the slider stays (${Math.round(nb.slider)} px) and the speaker button opens the clicks panel`);
+  await p.keyboard.press('Escape');await p.setViewportSize({width:1440,height:900});await p.waitForTimeout(200);
   const b1=await level(p,1,'beat');ok(b1.db<L[1].db,`the 1 of the bar is still the loudest click (${L[1].db.toFixed(1)} vs ${b1.db.toFixed(1)} dB)`);
   ok(await p.evaluate(()=>{window.GuitarLabMic.report('t',1);const x=window.GuitarLabMic.boost();window.GuitarLabMic.report('t',0);return x})===1,`${nm}: on a computer an open mic changes nothing (no call speaker)`);
  }else{
@@ -28,13 +34,23 @@ for(const [nm,o] of [['d',{viewport:{width:1440,height:900}}],['m',devices['iPho
   const btn=await p.evaluate(()=>{const i=document.querySelector('.metro-volume-icon'),r=i.getBoundingClientRect();return {w:r.width,h:r.height,vis:getComputedStyle(i).display!=='none',in:r.right<=innerWidth}});
   ok(btn.vis&&btn.w>=36&&btn.h>=36&&btn.in,`${nm}: a speaker button on the bar (${Math.round(btn.w)}×${Math.round(btn.h)})`);
   await p.tap('.metro-volume-icon');await p.waitForTimeout(200);
-  const op=await p.evaluate(()=>{const s=document.getElementById('metro-volume'),r=s.getBoundingClientRect(),pc=document.querySelector('.metro-vol-pct');return {vis:r.width>150,inV:r.left>=0&&r.right<=innerWidth&&r.top>0,pct:pc&&getComputedStyle(pc).display!=='none'?pc.textContent:'',exp:document.querySelector('.metro-volume-icon').getAttribute('aria-expanded')}});
-  ok(op.vis&&op.inV&&/%$/.test(op.pct)&&op.exp==='true',`${nm}: tapping it opens the volume slider above the bar, on screen, with its percent (${op.pct})`);
-  const r=await p.evaluate(()=>{const s=document.getElementById('metro-volume').getBoundingClientRect();return [s.left,s.top,s.width,s.height]});
+  const op=await p.evaluate(()=>{const s=document.getElementById('metro-volume-pop'),r=s.getBoundingClientRect(),pp=document.getElementById('metro-pop').getBoundingClientRect(),pc=document.querySelector('.mp-pct');return {vis:r.width>150,inV:pp.left>=0&&pp.right<=innerWidth&&pp.top>0,pct:pc?pc.textContent:'',exp:document.querySelector('.metro-volume-icon').getAttribute('aria-expanded'),segs:[...document.querySelectorAll('#metro-pop .mp-seg button')].map(b=>b.textContent).join(' ')}});
+  ok(op.vis&&op.inV&&/%$/.test(op.pct)&&op.exp==='true'&&/Accent 1 Even 2 & 4 Quarters 8ths 16ths Triplets/.test(op.segs),`${nm}: tapping it opens a panel above the bar with the click volume (${op.pct}), the clicks and each beat (${op.segs})`);
+  // Even clicks and 8ths from the panel, as on the computer's menus
+  await p.tap('#metro-pop [data-for="metro-accent"] [data-v="all"]');await p.tap('#metro-pop [data-for="metro-sub"] [data-v="2"]');await p.waitForTimeout(150);
+  const ev=await p.evaluate(()=>({acc:document.getElementById('metro-accent').value,sub:document.getElementById('metro-sub').value,pressed:[...document.querySelectorAll('#metro-pop [aria-pressed="true"]')].map(b=>b.textContent).join(' ')}));
+  ok(ev.acc==='all'&&ev.sub==='2'&&ev.pressed==='Even 8ths',`${nm}: Even and 8ths set the metronome (${ev.acc}, ${ev.sub}; lit: ${ev.pressed})`);
+  const r=await p.evaluate(()=>{const s=document.getElementById('metro-volume-pop').getBoundingClientRect();return [s.left,s.top,s.width,s.height]});
   await p.touchscreen.tap(r[0]+r[2]*.95,r[1]+r[3]/2);await p.waitForTimeout(200);
   const v=await p.evaluate(()=>({v:+document.getElementById('metro-volume').value,pct:document.querySelector('.metro-vol-pct').textContent,saved:JSON.stringify(localStorage).includes('"volume":1.9')||JSON.stringify(localStorage).match(/\\?"volume\\?":(1\.[89]\d*|2)/)!==null}));
   ok(v.v>=1.8&&/^(18|19|20)\d%$|^200%$|^19\d%$|^18\d%$/.test(v.pct),`${nm}: sliding to the far end gives about 200% (${v.pct})`);
-  await p.reload();await p.waitForTimeout(1500);ok(await p.evaluate(()=>+document.getElementById('metro-volume').value)>=1.8,`${nm}: the volume is remembered after reloading`);
+  await p.reload();await p.waitForTimeout(1500);const kept=await p.evaluate(()=>({v:+document.getElementById('metro-volume').value,acc:document.getElementById('metro-accent').value,sub:document.getElementById('metro-sub').value}));
+  ok(kept.v>=1.8&&kept.acc==='all'&&kept.sub==='2',`${nm}: volume, Even clicks and 8ths are remembered after reloading (${Math.round(kept.v*100)}%, ${kept.acc}, ${kept.sub})`);
+  // 6/8: each beat is fixed and 2 & 4 does not apply, as on the bar
+  await p.evaluate(()=>{const m=document.getElementById('metro-meter');m.value='6';m.dispatchEvent(new Event('change',{bubbles:true}))});await p.tap('.metro-volume-icon');await p.waitForTimeout(150);
+  const six=await p.evaluate(()=>({sub:[...document.querySelectorAll('#metro-pop [data-for="metro-sub"] button')].every(b=>b.disabled),bb:document.querySelector('#metro-pop [data-v="backbeat"]').disabled}));
+  ok(six.sub&&six.bb,`${nm}: in 6/8 the panel greys out each beat and 2 & 4, like the bar does`);
+  await p.evaluate(()=>{const m=document.getElementById('metro-meter');m.value='4';m.dispatchEvent(new Event('change',{bubbles:true}))});await p.keyboard.press('Escape');
   await p.tap('.metro-volume-icon');await p.waitForTimeout(150);await p.touchscreen.tap(195,200);await p.waitForTimeout(200);
   ok(await p.evaluate(()=>!document.querySelector('.studio-transport').classList.contains('vol-open')),`${nm}: tapping elsewhere closes it`);
   // iPhone with a mic open: louder click, and back to normal when the mic closes
