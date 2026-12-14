@@ -98,7 +98,10 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-14-fills-licks2',date:'14 Dec 2026',title:'More genre licks for jazz and cinematic',items:[
+s=s.replace(a,a+""" {v:'2026-12-14-midnight',date:'14 Dec 2026',title:'Midnight, a darker look for playing at night',items:[
+  ['Midnight','The whole site now uses Midnight: near black, soft white text, quiet greys and one warm amber for the 1. It is easy on the eyes in a dark room and nothing glares. The fonts and the layout are the same, and everything you have saved is untouched.'],
+  ['Switch back any time','Settings, Appearance: Midnight, Daylight (the warm light look) or After hours (the soft green dark). Your choice is remembered, and the page opens straight in it with no white flash.']]},
+ {v:'2026-12-14-fills-licks2',date:'14 Dec 2026',title:'More genre licks for jazz and cinematic',items:[
   ['Jazz and cinematic licks','A recheck of the new opening licks: they lean on a note next to a chord note on the beat (a sigh like 6 → 5) and step onto the chord, as players do. Jazz fills rarely opened with one, because most jazz scales here are chord-note scales, so jazz gets arpeggios from the 3 (3 → 5 → ♭7, 3 → 5 → 7, ♭3 → 5 → ♭7); dark and cinematic fills over a major chord get a rising 1 → 3 → 5 swell and a 5 → 3 → 1 fall.']]},
  {v:'2026-12-14-metronome',date:'14 Dec 2026',title:'A louder metronome you can set',items:[
   ['Volume up to 200%','The metronome volume slider goes from 0 to 200%, so you can hear it over your acoustic. Above 100% the click gets fuller and rings a little longer instead of crackling. The usual setting is already louder than before.'],

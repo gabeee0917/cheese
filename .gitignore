@@ -23,6 +23,7 @@
 !/chords/
 !/neck/
 !/metro/
+!/night/
 !/reset/
 !/safe/
 !/writing/
@@ -68,6 +69,7 @@
 !/ap1.js
 !/ap2.js
 !/mt1.js
+!/nt1.js
 !/pw1.js
 !/port1.js
 !/fontui.js

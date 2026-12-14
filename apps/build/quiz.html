@@ -57,7 +57,7 @@
   theme();
   if (P) {
     try {
-      new P.MutationObserver(theme).observe(P.document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+      new P.MutationObserver(theme).observe(P.document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette', 'class'] });
       if (P.document.body) new P.MutationObserver(theme).observe(P.document.body, { attributes: true, attributeFilter: ['data-theme', 'class'] });
       P.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { setTimeout(theme, 30); });
     } catch (e) { /* theme stays as loaded */ }
