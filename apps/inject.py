@@ -139,6 +139,64 @@ rep("""    btns.append(button('btn text', 'Show me', () => playEcho(true)));
     clr.disabled = !e.got.length;
     btns.append(clr);
     btns.append(button('btn primary echo-next', e.state === 'done' ? 'Next' : 'Skip', newEcho));""")
+# The 1 anywhere on the neck (15 Dec 2026, Maddie): Settings, On the guitar: First frets (as before) · Up to fret 12 · Whole neck.
+# Each run puts the key's 1 on a random string and fret, shows that spot under the key, and sounds the run in its octave
+# when that octave is between A2 and D#4 (the recorded guitar stops at D5 and the notes above the 1 need room), else the nearest octave that is.
+rep("singTol: 50, singHear: false, guitarAnswer: false,", "singTol: 50, singHear: false, guitarAnswer: false, rootNeck: 'low',")
+rep("if ([25, 50].includes(+d.singTol)) s.singTol = +d.singTol;", "if ([25, 50].includes(+d.singTol)) s.singTol = +d.singTol;\n    if (['low', '12', 'all'].includes(d.rootNeck)) s.rootNeck = d.rootNeck;")
+rep("const noteMidi = (key, deg) => near(T.pc(key.tonic), NOTE_CENTRE) + T.MODES[key.mode].steps[deg];",
+    "const noteMidi = (key, deg) => near(T.pc(key.tonic), NOTE_CENTRE) + (key.oct || 0) + T.MODES[key.mode].steps[deg];")
+rep("Math.abs(m - NOTE_CENTRE) <= MIX_BAND", "Math.abs(m - NOTE_CENTRE - (key.oct || 0)) <= MIX_BAND")
+rep("const key = pre ? pre.run.key : T.makeKey(mode, +slot);", "const key = pre ? pre.run.key : glRunKey(T.makeKey(mode, +slot));")
+rep("key = T.makeKey(m, +sl);", "key = glRunKey(T.makeKey(m, +sl));")
+rep("  function startRun(pre) {", """  /* Guitar Lab (15 Dec 2026): where the run's 1 sits on the neck. First frets = as before (the lowest place it can be played).
+     Up to fret 12 / Whole neck (to fret 19): any string and fret that plays it, a different string from the run before;
+     the run sounds in that octave when it is between A2 and D#4, else in the nearest octave that is, so every note above the 1 is a recording. */
+  let glLastSpot = null;
+  function glRunKey(key) {
+    const where = S.settings.rootNeck;
+    if (!key || (where !== '12' && where !== 'all')) return key;
+    const pc = T.pc(key.tonic), top = where === 'all' ? 19 : 12, spots = [];
+    V.OPEN.forEach((open, s) => { for (let f = 0; f <= top; f++) if ((open + f) % 12 === pc) spots.push({ s, f, m: open + f }); });
+    if (!spots.length) return key;
+    const fresh = spots.filter(p => !glLastSpot || p.s !== glLastSpot.s), pool = fresh.length ? fresh : spots;
+    const spot = pool[Math.floor(Math.random() * pool.length)];
+    glLastSpot = spot;
+    const base = D.noteMidi(key, 0);
+    let play = spot.m;
+    while (play > 63) play -= 12;
+    while (play < 45) play += 12;
+    key.spot = spot;
+    key.oct = play - base;
+    return key;
+  }
+  function startRun(pre) {""")
+rep("renderGuitarRoot($('#keybar'),'train',n,T.name(key.tonic),'Note');", "renderGuitarRoot($('#keybar'),'train',n,T.name(key.tonic),'Note',key.spot);")
+rep("function renderGuitarRoot(anchor,id,midi,name,reference) {", "function renderGuitarRoot(anchor,id,midi,name,reference,prefer) {")
+rep("const signature=name+':'+midi+':'+reference;", "const signature=name+':'+midi+':'+reference+(prefer?':'+prefer.s+'/'+prefer.f:'');")
+rep("box.hidden=false;box.dataset.signature=signature;", """box.hidden=false;box.dataset.signature=signature;
+    if(prefer){
+      /* the run's own spot on the neck (Settings, Register: Where the 1 sits on the guitar) */
+      box.dataset.rootMidi=String(midi);box.dataset.guitarMidi=String(prefer.m);box.dataset.string=String(6-prefer.s);box.dataset.fret=String(prefer.f);
+      box.replaceChildren();
+      const head=el('p','guitar-root-head');
+      head.append(el('strong','','Root '+rootPitchLabel(name,prefer.m)),el('span','','Standard tuning'));
+      box.append(head,el('p','guitar-root-spot',guitarRootSpot(prefer)));
+      const also=(guitarRootPlacement(prefer.m)||{spots:[]}).spots.filter(p=>p.s!==prefer.s&&p.f<=19).slice(0,2);
+      if(also.length)box.append(el('p','guitar-root-also','Also: '+also.map(guitarRootSpot).join(' · ')));
+      if(prefer.m===midi)box.append(el('p','guitar-root-match','Same sounding octave as '+reference+'.'));
+      else{const k=Math.round((prefer.m-midi)/12),n=Math.abs(k);box.append(el('p','guitar-root-octave',reference+' sounds it '+(n===1?'an octave':'two octaves')+' '+(k>0?'lower':'higher')+', at '+rootPitchLabel(name,midi)+', so every note in the run is one of the trainer’s guitar recordings.'));}
+      return;
+    }""")
+rep("    v.append(g0);\n    const g = group('Chord voicings');", """    g0.append(el('p', 'subhead', 'Where the 1 sits on the guitar'));
+    g0.append(segmented('rootNeck', [['low', 'First frets'], ['12', 'Up to fret 12'], ['all', 'Whole neck']]));
+    g0.append(el('p', 'group-note',
+      'Each run shows where its 1 is on the neck, under the key. First frets: the lowest place it can be played, '
+      + 'as before. Up to fret 12 and Whole neck (to fret 19): any string and fret, a different string each run, and '
+      + 'the run sounds in that octave when the recordings reach it (else an octave or two away, and the key says so). '
+      + 'Starts with the next run.'));
+    v.append(g0);
+    const g = group('Chord voicings');""")
 EAR = wrap('ear', box['s'], rd('ear-melody.css') + '\n' + rd('ear-embed.css'))
 
 # ---------- Theory Quizzer (was Gooby Goober) ----------

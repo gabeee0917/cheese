@@ -98,7 +98,9 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-15-fills-land',date:'15 Dec 2026',title:'Genre fills that land like a player',items:[
+s=s.replace(a,a+""" {v:'2026-12-15-ear-neck',date:'15 Dec 2026',title:'Ear studio: the 1 anywhere on the neck',items:[
+  ['Where the 1 sits on the guitar','Ear studio, Settings, On the guitar: First frets (as before), Up to fret 12 or Whole neck (to fret 19). With the last two, each run puts its 1 on any string and fret, a different string each run, and the box under the key shows the spot (Root A4, 1st string, fret 5) with the other places it lives. The run sounds in that octave when the recordings reach it; for the highest spots it sounds an octave or two lower, and the box says so. Your choice is remembered.']]},
+ {v:'2026-12-15-fills-land',date:'15 Dec 2026',title:'Genre fills that land like a player',items:[
   ['Closing licks','Many genre fills now land on the next chord with a lick of the genre: the gospel run 6 → 5 → 3 → 1, a blues ♭3 → 3 → 1 curl, a jazz enclosure of the 3 (4 → ♭3 → 3), a folk 5 → 6 → 7 → 1 walk up, a G-run ending in country, the Phrygian ♭2 → 1 in Spanish and more. The degrees are counted from the chord it lands on, and the line under the fill names the lick (lands on G with …). About as many fills now close with a lick as open with one.'],
   ['Bends that are there','A fill named for bends always has one now: when no note before it sits a step lower, a held or landing note is fretted a step down and bent up into.']]},
  {v:'2026-12-14-midnight',date:'14 Dec 2026',title:'Midnight, a darker look for playing at night',items:[
