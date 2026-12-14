@@ -92,6 +92,13 @@ for(const dev of ['iPhone 14 landscape','iPhone 14']){const ctx=await b.newConte
  ok(t.n===1&&t.sel&&/^B3 · string 3, fret 4/.test(t.read),`${dev}: tapping the G string at fret 4 plays B3 and says so (${t.read})`);
  await H(()=>document.querySelector('[data-nk="panel:root"]').click());await p.waitForTimeout(150);await H(()=>document.querySelector('[data-nk="root:7"]').click());await p.waitForTimeout(250);
  ok(await H(()=>document.getElementById('fx-root').value)==='7'&&/3 of G/.test(await H(()=>document.querySelector('.rn-read').textContent)),`${dev}: Root: G from full screen (B is the 3 of G)`);
+ // the scale overlay from full screen (15 Dec 2026): Scale opens the Explorer's scales, the pick shows on the neck and full screen stays
+ await H(()=>document.querySelector('[data-nk="panel:scale"]').click());await p.waitForTimeout(150);
+ const sp=await H(()=>({n:document.querySelectorAll('.rn-scalepop [data-nk^="scale:"]').length,first:document.querySelector('.rn-scalepop [data-nk^="scale:"]')?.textContent}));
+ await H(()=>[...document.querySelectorAll('.rn-scalepop [data-nk^="scale:"]')].find(b=>b.textContent==='Minor pentatonic').click());await p.waitForTimeout(300);
+ const sc=await H(()=>{const ins=[...document.querySelectorAll('#fretExplorer .fx-cell.in-scale')],ok=new Set([7,10,0,2,5]),N=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],T=[40,45,50,55,59,64];
+  const bar=document.querySelector('.rn-fsbar');return {v:document.getElementById('fx-overlay').value,fs:document.getElementById('fretExplorer').classList.contains('rn-fs'),lab:document.querySelector('[data-nk="panel:scale"]').textContent,n:ins.length,bad:ins.filter(c=>{const [st,f]=c.dataset.fxPoint.split(':').map(Number);return !ok.has((T[st]+f)%12)}).length,fits:bar.scrollWidth<=bar.clientWidth+1,pop:!!document.querySelector('.rn-scalepop')}});
+ ok(sp.n===14&&sp.first==='No overlay'&&sc.v==='Minor pentatonic'&&sc.fs&&sc.lab==='Scale: Min. pent.'&&sc.n>0&&!sc.bad&&!sc.pop&&sc.fits,`${dev}: Scale from full screen: ${sp.n} choices, G minor pentatonic glows on ${sc.n} frets (${sc.bad} wrong), still full screen, ${sc.lab}, the bar still fits`);
  // several fingers at once mark several notes (Mark)
  const tp=(sel,id,type='pointerdown')=>H(([sel,id,type])=>{const c=document.querySelector(sel),r=c.getBoundingClientRect();const ev=new PointerEvent(type,{pointerId:id,pointerType:'touch',isPrimary:id===1,clientX:r.x+r.width/2,clientY:r.y+r.height/2,bubbles:true,cancelable:true});(type==='pointermove'?document:c).dispatchEvent(ev)},[sel,id,type]);
  await H(()=>document.querySelector('[data-fx-action="clear"]').click());await p.waitForTimeout(150);

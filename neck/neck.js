@@ -31,16 +31,24 @@ function fsBar(){const end=winEnd();
  <div class="rn-win"><button type="button" class="rn-btn" data-nk="win:-1" aria-label="Lower frets" ${ui.win<=0?'disabled':''}>‹</button><span class="rn-wl">${ui.win===0?'Open–'+end:'Frets '+ui.win+'–'+end}</span><button type="button" class="rn-btn" data-nk="win:1" aria-label="Higher frets" ${end>=24?'disabled':''}>›</button></div>
  ${zoomBtns()}${modeSeg()}
  <button type="button" class="rn-btn" data-nk="panel:root" aria-expanded="${ui.panel==='root'}">Root: ${esc(rootName())}</button>
+ <button type="button" class="rn-btn" data-nk="panel:scale" aria-expanded="${ui.panel==='scale'}" title="Scale overlay: ${esc(scaleName(true))}">${esc(scaleLabel())}</button>
  <span class="rn-sp"></span>
  <button type="button" class="rn-btn" data-fx-action="chord" title="Hear the marked notes together">▶</button>
  <button type="button" class="rn-btn" data-fx-action="undo" title="Undo">↶</button>
  <button type="button" class="rn-btn" data-fx-action="clear" title="Clear the notes">Clear</button>
  <button type="button" class="rn-btn${ui.drone?' rn-on':''}" data-nk="panel:sound" aria-expanded="${ui.panel==='sound'}" title="View and sound: string order, note names, volume, echo, reverb, drone">♪</button></div>
- <div class="rn-read" aria-live="polite">${readout()}</div>${ui.panel==='sound'?soundPanel(true):ui.panel==='root'?rootPanel():''}<div class="rn-turn">Turn your phone sideways</div>`}
+ <div class="rn-read" aria-live="polite">${readout()}</div>${ui.panel==='sound'?soundPanel(true):ui.panel==='root'?rootPanel():ui.panel==='scale'?scalePanel():''}<div class="rn-turn">Turn your phone sideways</div>`}
 function rootSel(){return D.getElementById('fx-root')}
 function rootPc(){const s=rootSel();if(s&&s.value!=='auto')return +s.value;const a=analysis();return a&&a.root!=null?a.root:null}
 function rootName(){const s=rootSel();if(!s||s.value==='auto'){const r=rootPc();return 'Auto'+(r==null?'':' ('+NN[r]+')')}return NN[+s.value]}
 function rootPanel(){const s=rootSel(),cur=s?s.value:'auto';return `<div class="rn-pop rn-rootpop" role="group" aria-label="Reference root"><p>Reference root: the note everything is measured from.</p><div class="rn-grid">${[['auto','Auto']].concat(NN.map((n,i)=>[String(i),n])).map(([v,t])=>`<button type="button" class="rn-btn" data-nk="root:${v}" aria-pressed="${v===cur}">${t}</button>`).join('')}</div></div>`}
+/* the scale overlay in full screen (15 Dec 2026, Maddie): change the scale without leaving full screen; it works the Explorer's own Scale overlay menu */
+function scaleSel(){return D.getElementById('fx-overlay')}
+const SC_SHORT={'Major / Ionian':'Major','Natural minor / Aeolian':'Minor','Harmonic minor':'Harm. minor','Melodic minor':'Mel. minor','Major pentatonic':'Maj. pent.','Minor pentatonic':'Min. pent.','Half-whole diminished':'Dim.'};
+function scaleName(full){const s=scaleSel();if(!s||s.value==='none')return full?'none':'None';return full?s.value:(SC_SHORT[s.value]||s.value)}
+function scaleLabel(){return 'Scale: '+scaleName()}
+function scalePanel(){const s=scaleSel();if(!s)return '';const r=rootPc();
+ return `<div class="rn-pop rn-scalepop" role="group" aria-label="Scale overlay"><p>Scale overlay: the notes of the scale from the root glow on the neck${r==null?'. Pick a Root (or mark a note) to see it.':' (root '+NN[r]+').'}</p><div class="rn-scgrid">${[...s.options].map((op,i)=>`<button type="button" class="rn-btn" data-nk="scale:${i}" aria-pressed="${i===s.selectedIndex}">${esc(op.value==='none'?'No overlay':op.textContent)}</button>`).join('')}</div></div>`}
 /* what the marked notes are */
 const midiOf=(()=>{let map=null;return name=>{if(!map){map={};const m=M();if(m)for(let k=16;k<=112;k++)map[m.note(k)]=k}return map[name]}})();
 function points(){return [...D.querySelectorAll('#fretExplorer .fx-cell.selected')].map(c=>({k:c.dataset.fxPoint,lab:c.getAttribute('aria-label')||''}))}
@@ -76,7 +84,7 @@ function move(dir){const step=Math.max(3,ui.n-3);if(dir>0)ui.win=ui.win===0?Math
 function redraw(){W.GuitarLabFretExplorer?.render?.()}
 function after(el){el.style.setProperty('--nkZ',String(o.zoom));if(ui.full){if(!el.classList.contains('rn-fs'))el.classList.add('rn-fs');fit()}
  /* the bar is drawn before the new neck exists, so the parts that read the neck are filled in now */
- const rb=el.querySelector('[data-nk="panel:root"]');if(rb)rb.textContent='Root: '+rootName();refreshRead();const dl=el.querySelector('.rn-dnl');if(dl)dl.textContent=o.fx.dNote==='root'?'Root ('+NN[droneNote()]+')':NN[+o.fx.dNote];
+ const rb=el.querySelector('[data-nk="panel:root"]');if(rb)rb.textContent='Root: '+rootName();const sb=el.querySelector('[data-nk="panel:scale"]');if(sb){sb.textContent=scaleLabel();sb.title='Scale overlay: '+scaleName(true)}refreshRead();const dl=el.querySelector('.rn-dnl');if(dl)dl.textContent=o.fx.dNote==='root'?'Root ('+NN[droneNote()]+')':NN[+o.fx.dNote];
  el.querySelectorAll('[data-nk^="root:"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.nk.slice(5)===(rootSel()?.value||'auto'))));droneFollow()}
 /* ---------- the string rings from where it is fretted to the bridge ---------- */
 const timers=new Map();
@@ -154,6 +162,7 @@ D.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(n==='full'){fsOn(v==='1');return}if(n==='win'){move(+v);return}
   if(n==='mode'){o.mode=v;played=[];ptr.clear()}if(n==='zoom'){const i=Math.max(0,Math.min(ZOOMS.length-1,zi()+(+v)));o.zoom=ZOOMS[i];if(ui.full&&ui.win>0)ui.win=Math.max(1,ui.win)}
   if(n==='root'){ui.panel='';W.GuitarLabFretExplorer?.setRoot?.(v==='auto'?null:+v);save();droneFollow();return}
+  if(n==='scale'){ui.panel='';const sl=scaleSel();if(sl&&sl.options[+v]){sl.selectedIndex=+v;sl.dispatchEvent(new Event('change',{bubbles:true}))}else redraw();save();return}
   if(n==='sus')o.fx.sus=v;if(n==='drone'){A.dn?droneStop():droneStart()}if(n==='dfifth'){o.fx.dFifth=!o.fx.dFifth;droneFollow()}
   if(n==='dnote'){const order=['root',...NN.map((x,i)=>String(i))];let i=order.indexOf(String(o.fx.dNote));i=(i+(+v)+order.length)%order.length;o.fx.dNote=order[i];droneFollow()}
   save();redraw();return}
