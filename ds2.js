@@ -10,7 +10,7 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
  ok(seg.join('|')==='Single notes*|A few double-stops|As the genre plays',`${nm}: Simple view, Notes at once: ${seg.join(' · ')}`);
  // what one fill holds: two notes struck together that are not a thumb bass, and how the line moves
  const stat=()=>H(()=>{const ev=window.GuitarLabSimpleFills.events(),mel=ev.map(e=>(e.notes||[]).find(n=>n.role==='melody')||(e.notes||[])[0]).filter(Boolean),ps=mel.map(n=>n.m);
-  return {ds:ev.some(e=>(e.notes||[]).filter(n=>n.role!=='bass').length>=2),bass:ev.some(e=>(e.notes||[]).some(n=>n.role==='bass')),pcs:new Set(ps.map(x=>x%12)).size,tech:mel.some(n=>n.g&&/^[hpb\/\\]/.test(n.g)),turns:ps.slice(2).filter((x,i)=>Math.sign(x-ps[i+1])&&Math.sign(ps[i+1]-ps[i])&&Math.sign(x-ps[i+1])!==Math.sign(ps[i+1]-ps[i])).length,pp:ps.slice(3).some((x,i)=>x===ps[i+1]&&ps[i+2]===ps[i]&&ps[i]!==ps[i+1]),span:(f=>f.length?Math.max(...f)-Math.min(...f):0)(mel.map(n=>n.f).filter(f=>f>0)),slide:mel.some(n=>/^[\/\\]/.test(n.g||''))}});
+  return {ds:ev.some(e=>(e.notes||[]).filter(n=>n.role!=='bass').length>=2),bass:ev.some(e=>(e.notes||[]).some(n=>n.role==='bass')),pcs:new Set(ps.map(x=>x%12)).size,tech:mel.some(n=>n.g&&/^[hpb\/\\]/.test(n.g)),turns:ps.slice(2).filter((x,i)=>Math.sign(x-ps[i+1])&&Math.sign(ps[i+1]-ps[i])&&Math.sign(x-ps[i+1])!==Math.sign(ps[i+1]-ps[i])).length,pp:ps.slice(3).some((x,i)=>x===ps[i+1]&&ps[i+2]===ps[i]&&ps[i]!==ps[i+1]),span:(f=>f.length?Math.max(...f)-Math.min(...f):0)(mel.map(n=>n.f).filter(f=>f>0)),slide:mel.some(n=>/^[\/\\]/.test(n.g||'')),story:(document.querySelector('#sfStory .sfStoryLine')||{}).textContent||''}});
  const make=async g=>{await H(g=>document.querySelector(`.sfGenre[data-genre="${g}"]`).click(),g);await p.waitForTimeout(300);await H(()=>window.GuitarLabSimpleFills.make(false));return stat()};
  const N=nm==='d'?4:2;
  if(nm==='d'){const res={};let all=[];for(const g of ['soul','neosoul','gospel','jazz','funk','rock','blues','dreamy']){res[g]=[];for(let i=0;i<N;i++){const s=await make(g);res[g].push(s);all.push(s)}}
@@ -19,6 +19,8 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
   ok(pcs>=3.5&&tech>=all.length*.4&&turns>=all.length*.7,`and the lines still move: ${pcs.toFixed(1)} different notes on average, ${tech}/${all.length} with a hammer-on, slide or bend, ${turns}/${all.length} change direction`);
   const pp=all.filter(s=>s.pp).length;ok(pp<=1,`and they flow: ${pp}/${all.length} go back and forth between two notes (x y x y)`);
   // one hand position (14 Dec 2026): a fill stays within 5 frets unless it slides somewhere
+  // genre vocabulary (14 Dec 2026): many fills open with a named lick of the genre, and say so
+  const lick=all.filter(s=>/opens (over \S+ )?with /.test(s.story)).length;ok(lick>=6,`and many open with a genre lick, named under the fill (${lick}/${all.length}: ${(all.find(s=>/opens /.test(s.story))||{story:''}).story.match(/opens[^,]*,?[^,]*/)?.[0]||''})`);
   const wide=all.filter(s=>s.span>5&&!s.slide).length;ok(wide<=1,`and one hand can play them: ${wide}/${all.length} stretch over more than 5 frets without a slide`);
   const folk=[];for(let i=0;i<N;i++)folk.push(await make('folk'));ok(folk.every(s=>!s.ds),`folk keeps its thumb bass under a single line (${folk.filter(s=>s.bass).length}/${N} with bass, 0 double-stops)`);
   // As the genre plays brings them back

@@ -339,7 +339,7 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
  if(c.seedNotes?.length){const first=c.seedNotes[0];starts=(c.launch==='auto'?pitches:starts).filter(m=>mod(m)===first.pc&&Math.abs(m-center-first.octave)<=12)}
  if(c.exactEnds)starts=uniq(chordNotes(A,c.tuning).map(n=>n.m)).filter(m=>pitches.includes(m));
  if(!starts.length)return null;
- if(c.register==='auto'&&c.launch==='auto'&&!c.exactEnds&&!c.seedNotes?.length){const near=starts.filter(m=>Math.abs(m-center)<=5);if(near.length)starts=near}
+ if(c.register==='auto'&&c.launch==='auto'&&!c.exactEnds&&(!c.seedNotes?.length||c.seedOpen)){const near=starts.filter(m=>Math.abs(m-center)<=5);if(near.length)starts=near}
  starts.sort((a,b)=>Math.abs(a-center)-(openF&&openM.has(a)?5:0)-(Math.abs(b-center)-(openF&&openM.has(b)?5:0)));const start=starts[(variation+Math.floor(random()*Math.min(4,starts.length)))%Math.min(4,starts.length)];
  let ladder=pitchLadder(new Set(c.strictScale?[...scale]:[...scale,...ap,...bp])),si=nearIndex(ladder,start),ti=nearIndex(ladder,target),cell=cells[form]||cells.answer;
  const tension=c.palette==='chord'?0:Math.max(c.palette==='chromatic'?.55:0,c.tension/100),approach=c.approach==='auto'?(c.strictScale?'step':form==='enclosure'?'enclose':form==='suspension'?'above':c.tech==='walkup'?(variation%2?'above':'below'):c.tech==='chromatic'||c.tech==='jz'?'enclose':'step'):c.approach;
@@ -365,7 +365,8 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
    desired=ladder[clamp(Math.round(si+(ti-si)*phase+arc+(variation%3-1)),0,ladder.length-1)];
   }
   let options=i===N-1?[target]:pitches.filter(m=>Math.abs(m-desired)<=7&&inPal(m));
-  if(c.seedNotes?.length&&i<N-2){const motif=c.seedNotes[i%c.seedNotes.length],want=start+(motif.iv-c.seedNotes[0].iv)+(motif.octave-c.seedNotes[0].octave);if(i<c.seedNotes.length){options=pitches.filter(m=>m===want)}else{desired=want+(form==='sequence'?Math.floor(i/c.seedNotes.length)*2:0);options=pitches.filter(m=>Math.abs(m-desired)<=4&&inPal(m))}}
+  /* c.seedOpen (genre fills' opening lick, 14 Dec 2026): the seed notes open the line, then it goes its own way (no restating) */
+  if(c.seedNotes?.length&&i<N-2&&!(c.seedOpen&&i>=c.seedNotes.length)){const motif=c.seedNotes[i%c.seedNotes.length],want=start+(motif.iv-c.seedNotes[0].iv)+(motif.octave-c.seedNotes[0].octave);if(i<c.seedNotes.length){options=pitches.filter(m=>m===want)}else{desired=want+(form==='sequence'?Math.floor(i/c.seedNotes.length)*2:0);options=pitches.filter(m=>Math.abs(m-desired)<=4&&inPal(m))}}
   if(c.palette==='chord'&&i<N-1)options=options.filter(m=>(c.harmony==='anticipate'&&phase>.65?bp:ap).has(mod(m)));
   if((c.tech==='arpeggio'||c.tech==='crosspick'||form==='crosspick'||c.tech==='sweep'||(form==='arpsweep'&&phase<.6))&&i<N-1)options=options.filter(m=>(phase>.65?bp:ap).has(mod(m)));
   if((c.tech==='guidetone'||form==='guide')&&i<N-1){const g=guideOf(phase>.6?B:A),near=pitches.filter(m=>g.has(mod(m))&&Math.abs(m-desired)<=7);if(near.length)options=near}
@@ -586,7 +587,7 @@ function world(raw){const P=prepare(raw);if(P.error)return{error:P.error};return
 function compose(raw){
  const P=prepare(raw);if(P.error)return{variants:[],error:P.error};
  const {c,A,B,mood,profile,palette,scale,pool,supportPool}=P;if(raw.__opened)c.scaleOpened=true;
- const formsUsed=c.form==='auto'?(c.seedNotes.length?['hook','answer','sequence']:TECH_FORMS[c.tech]||profile.forms||mood.forms).concat(openFeature(c)&&!c.seedNotes.length?['pedal','pedalhigh']:[]).filter((f,i,a)=>a.indexOf(f)===i):[c.form],variants=[],seen=new Set(),attempts=clamp(c.variants||48,8,96),seed=Number(c.seed)||1;
+ const formsUsed=c.form==='auto'?(c.seedNotes.length&&!c.seedOpen?['hook','answer','sequence']:TECH_FORMS[c.tech]||profile.forms||mood.forms).concat(openFeature(c)&&!c.seedNotes.length?['pedal','pedalhigh']:[]).filter((f,i,a)=>a.indexOf(f)===i):[c.form],variants=[],seen=new Set(),attempts=clamp(c.variants||48,8,96),seed=Number(c.seed)||1;
  let lastError='These targets and fretboard choices do not make a playable phrase. Try clearing the interior target or seed, choosing more time, or widening the fret window.';
  for(let v=0;v<attempts*2&&variants.length<Math.min(attempts,48);v++){
   const random=rngFor(seed+v*7919),form=formsUsed[v%formsUsed.length],R=timing(c,profile,mood,random,form);if(R.error){lastError=R.error;continue}

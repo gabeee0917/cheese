@@ -98,7 +98,10 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-14-fills-hand',date:'14 Dec 2026',title:'Genre fills sit under one hand',items:[
+s=s.replace(a,a+""" {v:'2026-12-14-fills-licks',date:'14 Dec 2026',title:'Genre fills open with the genre licks',items:[
+  ['A lick to start','In Fills & connections, Simple, many genre fills now open with a lick players of that genre use, then the line goes its own way: the blues curl (the ♭3 slipping up to the 3), the 1 → ♭7 → 5 turnaround tail, the gospel run 6 → 5 → 3 → 1, the 6 → 5 sigh in soul, an enclosure of the 3 in jazz, a chromatic approach from below in bossa nova, a G-run style walk in country, the ♭6 → 5 sigh in dark and cinematic, the Phrygian ♭2 → 1 in Spanish, and more (three to six for each genre).'],
+  ['Named under the fill','The line under the fill says which lick it opens with and over which chord, for example: opens over D7 with the blues curl. The degrees are counted from that chord.']]},
+ {v:'2026-12-14-fills-hand',date:'14 Dec 2026',title:'Genre fills sit under one hand',items:[
   ['One hand position','In Fills & connections, Simple, a genre fill now stays where one hand can play it: within about 5 frets, unless it slides somewhere on purpose. Before, about a third of the fills crept up or down the neck one note at a time and ended 6 to 9 frets from where they started. The notes are the same kind of lines as before; only where they are played changed.']]},
  {v:'2026-12-13-fills-rhythm',date:'13 Dec 2026',title:'Genre fills: a rhythm that comes back, and a breath',items:[
   ['A rhythm you can hear come back','In Fills & connections, Simple, each genre fill now repeats a small rhythm, like long-short-short or short-short-long, the way a player repeats a figure. The story under the fill names it.'],

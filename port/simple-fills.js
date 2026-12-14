@@ -191,7 +191,11 @@ async function sfMake(play){
    // a scale you chose holds to the last note: land on any note of B in it when the genre's landing note is outside it
    if(SF.scale!=='genre'&&MC.scaleSteps[SF.scale]&&/^iv:/.test(String(cand.settings.target))){const sp=new Set(MC.scaleSteps[SF.scale].map(d=>mod(cand.key+d)));if(!sp.has(mod(cand.to.r+(+String(cand.settings.target).slice(3)))))cand.settings.target='any'}
    const config={...cand.settings,...exact,cellRhythm:genre.id,from:mfEndpoint(cand.from),to:mfEndpoint(cand.to),key:cand.key,keyMode:cand.keyMode,tuning:T.slice(),seed:cand.seed,variants:12};
-   const composed=MC.compose({...config,target:String(config.target).replace('col:','iv:')});
+   // most fills open with a lick from the genre's vocabulary (not with My chords, where your own notes start it); the rest roam freely
+   const voc=!mine&&a<30&&Math.random()<.7?sfVocab(genre.id,config.from,cand.key,cand.keyMode,cand.settings.palette,SF.scale!=='genre',+config.count||8):null;
+   if(voc){config.motif=voc.words;config.seedOpen=true;config.vocab={name:voc.v.n,out:voc.out,over:voc.v.on==='key'?'':config.from.label||''}}
+   let composed=MC.compose({...config,target:String(config.target).replace('col:','iv:')});
+   if(voc&&!composed.variants?.length){delete config.motif;delete config.seedOpen;delete config.vocab;composed=MC.compose({...config,target:String(config.target).replace('col:','iv:')})}
    if(composed.variants.length){chosen=cand;result=composed;break}
   }
   if(!chosen&&SF.open&&kp!=null&&!(km==='minor'?[9,4,2]:[0,7,2,9,4]).includes(+kp)){sfLast=null;sfStoryEmpty();sfSay('Open position needs a key with open chords: C, G, D, A or E major, or A, E or D minor.');return}
@@ -210,6 +214,40 @@ async function sfMake(play){
  finally{sfBusy=false;if(btn){btn.disabled=false;btn.removeAttribute('aria-busy')}}
 }
 // what makes a fill sound like its genre, as a score (only used to put the best example first)
+/* Genre vocabulary (14 Dec 2026, fills plan S3): the lick a player of the genre would open with, as a cell the line then develops
+   (the composer's seed notes). cell = semitones from chord A's root (on:'A') or from the key's 1 (on:'key'); over = the chord it needs
+   (maj = a major 3rd, min = a minor 3rd, dom = major 3rd + ♭7, m7 = maj7, any); chrom = the note outside the scale is the point of it
+   (named in the story). Names use bare degrees of chord A (or of the key for on:'key'). */
+const SF_VOCAB={
+ blues:[{n:'the blues curl, the ♭3 slipping up to the 3',c:[3,4,7],over:'maj',chrom:1},{n:'a 4 → ♭5 → 5 walk',c:[5,6,7],chrom:1},{n:'the 1 → ♭7 → 5 turnaround tail',c:[12,10,7]},{n:'a ♭7 → 5 → ♭3 call',c:[10,7,3],chrom:1}],
+ rock:[{n:'a pentatonic box run, 1 → ♭7 → 5 → 4',c:[12,10,7,5]},{n:'a ♭3 → 4 → 5 climb',c:[3,5,7]},{n:'a 5 → ♭7 → 1 lift',c:[7,10,12]},{n:'a major-pentatonic fall, 6 → 5 → 3',c:[9,7,4],over:'maj'},{n:'a 5 → 6 → 1 climb',c:[7,9,12],over:'maj'}],
+ funk:[{n:'a Mixolydian cell, 5 → ♭7 → 1',c:[7,10,12],over:'dom'},{n:'a Dorian cell, ♭3 → 4 → 6',c:[3,5,9],over:'min'},{n:'a ♭7 → 1 → 5 snap',c:[10,12,7]},{n:'a 3 → 5 → 6 stab',c:[4,7,9],over:'maj'},{n:'a 1 → ♭3 → 4 stab',c:[0,3,5],over:'min'}],
+ soul:[{n:'the 6 → 5 sigh into the 3',c:[9,7,4],over:'maj'},{n:'a slide from the 2 into the 3',c:[2,4,7],over:'maj'},{n:'a 4 → ♭3 → 1 sigh',c:[5,3,0],over:'min'}],
+ neosoul:[{n:'a 9 → 1 → 5 fall',c:[14,12,7]},{n:'a 5 → 6 → 9 line',c:[7,9,14],over:'maj'},{n:'the 11 settling, 4 → ♭3 → 1',c:[5,3,0],over:'min'}],
+ gospel:[{n:'the gospel run, 6 → 5 → 3 → 1',c:[9,7,4,0],over:'maj'},{n:'the ♭3 → 3 crush',c:[3,4,0],over:'maj',chrom:1},{n:'a 5 → 4 → ♭3 → 1 run',c:[7,5,3,0],over:'min'}],
+ jazz:[{n:'an enclosure of the 3, 4 → ♭3 → 3',c:[5,3,4],over:'maj',chrom:1},{n:'an arpeggio from the 3 up to the 9',c:[4,7,11,14],over:'m7'},{n:'an arpeggio from the 3 up to the 9',c:[4,7,10,14],over:'dom'},{n:'an arpeggio from the ♭3 up to the 9',c:[3,7,10,14],over:'min'}],
+ bossa:[{n:'a chromatic approach from below, 7 → 1 → 3',c:[-1,0,4],over:'maj',chrom:1},{n:'a 6 → 5 → 9 colour line',c:[9,7,14],over:'maj'},{n:'a 9 → ♭3 → 5 colour line',c:[14,15,19],over:'min'},{n:'a 9 → 1 → 6 → 5 line',c:[14,12,9,7],over:'maj'}],
+ folk:[{n:'a 1 → 2 → 3 walk',c:[0,2,4],over:'maj'},{n:'a 5 → 6 → 5 neighbour',c:[7,9,7],over:'maj'},{n:'a 1 → 2 → ♭3 walk',c:[0,2,3],over:'min'}],
+ country:[{n:'a 3 → 5 → 6 → 5 twang',c:[4,7,9,7],over:'maj'},{n:'a G-run style walk, 2 → ♭3 → 3',c:[2,3,4],over:'maj',chrom:1},{n:'a 6 → 5 → 3 sigh',c:[9,7,4],over:'maj'}],
+ pop:[{n:'a singable hook, 5 → 6 → 5 → 3',c:[7,9,7,4],over:'maj'},{n:'a 3 → 2 → 1 hook',c:[4,2,0],over:'maj'},{n:'a ♭3 → 4 → 5 hook',c:[3,5,7],over:'min'}],
+ dreamy:[{n:'a falling 9 → 7 → 5',c:[14,11,7],over:'m7'},{n:'a falling 9 → 1 → 5',c:[14,12,7]},{n:'a 5 → 9 → 3 ring',c:[7,14,16],over:'maj'}],
+ cinematic:[{n:'the ♭6 → 5 sigh',c:[8,7,3],over:'min'},{n:'a minor swell, 1 → ♭3 → 5',c:[0,3,7],over:'min'},{n:'the key’s ♭6 → 5 sigh',c:[8,7],on:'key',mode:'minor'}],
+ spanish:[{n:'the Phrygian ♭2 → 1',c:[1,0],on:'key'},{n:'a 4 → ♭3 → ♭2 → 1 descent',c:[5,3,1,0],on:'key'},{n:'the harmonic-minor 7 → 1',c:[11,12],on:'key',mode:'minor',chrom:1}]
+};
+/* the cell as seed-note words for the composer (3 2 1, b3, 1'), keeping its exact up/down shape; null when it does not fit */
+function sfVocab(gid,A,key,mode,palette,userScale,count){
+ const list=SF_VOCAB[gid];if(!list||!A)return null;
+ const pcs=new Set((A.pcs||[]).map(p=>mod(p-A.r))),maj=pcs.has(4),min=pcs.has(3)&&!pcs.has(4),fits=v=>{if(v.mode&&v.mode!==mode)return false;if(v.on==='key')return true;
+  return !v.over||v.over==='any'||(v.over==='maj'&&maj)||(v.over==='min'&&min)||(v.over==='dom'&&maj&&pcs.has(10))||(v.over==='m7'&&maj&&pcs.has(11))};
+ const steps=MC.scaleSteps,scale=new Set(((steps[palette]||steps[mode]||steps.major)).map(d=>mod(key+d)));
+ const ok=list.filter(v=>fits(v)&&v.c.length+2<=count).map(v=>{const base=v.on==='key'?key:A.r,abs=v.c.map(x=>base+x);
+   const out=abs.filter(p=>!scale.has(mod(p)));if(out.length&&(!v.chrom||userScale))return null;
+   // words: a plain degree in the key's own scale, else ♭/♯ of the major scale's degree; then octave marks so every step keeps its size
+   const mj=steps.major,md=steps[mode]||mj,word=off=>{for(let d=1;d<=7;d++)if(mod(md[d-1])===off)return{w:''+d,iv:md[d-1]};for(let d=1;d<=7;d++){if(mod(mj[d-1]-1)===off)return{w:'b'+d,iv:mj[d-1]-1};if(mod(mj[d-1]+1)===off)return{w:'#'+d,iv:mj[d-1]+1}}return null};
+   const W=abs.map(p=>word(mod(p-key)));if(W.some(x=>!x))return null;
+   for(const o0 of [0,12]){const oct=abs.map((p,i)=>(p-abs[0])-(W[i].iv-W[0].iv)+o0);if(oct.every(o=>o===0||o===12))return{v,words:W.map((x,i)=>x.w+(oct[i]?"'":'')).join(' '),out:out.map(p=>mod(p))}}
+   return null}).filter(Boolean);
+ return ok.length?ok[Math.floor(Math.random()*ok.length)]:null}
 function sfSignature(g,events,key,mode,dia){const mel=events.map(e=>(e.notes||[]).find(n=>n.role==='melody')).filter(Boolean),iv=n=>mod(n.m-key),has=f=>mel.some(f);
  const bend=has(n=>n.g&&n.g[0]==='b'),ds=events.some(e=>(e.notes||[]).filter(n=>n.role!=='bass').length>=2),bass=events.some(e=>(e.notes||[]).some(n=>n.role==='bass')),opens=mel.filter(n=>n.f===0).length,
   legato=has(n=>n.g&&/^[hp\/\\]$/.test(n.g)),outside=has(n=>!dia.includes(iv(n))),blue=has(n=>(mode==='minor'?[6,10]:[3,10]).includes(iv(n))),short=events.filter(e=>e.duration<=.3).length>=events.length/2;
@@ -231,8 +269,9 @@ function sfStory(){
   if(out.length){const sp=pc=>{try{return MR.spellIn(pc,cf.key,cf.keyMode)}catch(e){return roots[pc]}};outside=', with chromatic passing note'+(out.length>1?'s ':' ')+out.map(sp).join(' ')}}}catch(e){}
  const head=sfEl('p','sfStoryHead');head.append(sfEl('b',null,(sfLast.surprise?'Surprise · ':'')+genre.name+' in '+story.key+': '+story.from+' → '+story.to));
  /* the rhythm cell that comes back, in plain words (13 Dec 2026, S2): long-short-short, and the breath before the answer */
+ let vocTxt='';try{const vb=mfCurrent&&mfCurrent.config&&mfCurrent.config.vocab;if(vb&&vb.name)vocTxt='opens '+(vb.over?'over '+vb.over+' ':'')+'with '+vb.name}catch(e){}
  let cellTxt='';try{const cl=mfCurrent&&mfCurrent.cell;if(cl&&cl.length){const mx=Math.max(...cl),mn=Math.min(...cl);cellTxt='a '+cl.map(v=>v===mx?'long':v===mn?'short':'medium').join('-')+' rhythm that comes back'+(mfCurrent.cellBreath?', with a breath before the answer':'')}}catch(e){}
- const line=sfEl('p','sfStoryLine',[story.move+', '+story.why,'Scale: '+sc+outside,[tech,rh,cellTxt].filter(Boolean).join(', '),chosen.bpm+' BPM'+(story.artist&&!/own/i.test(story.artist)?', after '+story.artist:'')].filter(Boolean).join(' · '));
+ const line=sfEl('p','sfStoryLine',[story.move+', '+story.why,'Scale: '+sc+outside,[vocTxt,tech,rh,cellTxt].filter(Boolean).join(', '),chosen.bpm+' BPM'+(story.artist&&!/own/i.test(story.artist)?', after '+story.artist:'')].filter(Boolean).join(' · '));
  const why=sfEl('p','sfStoryWhy',genre.name+': '+genre.why+'.');
  st.append(head,line,why)}
 // ↺ Reset also puts the Simple choices back (the view you are in stays)
