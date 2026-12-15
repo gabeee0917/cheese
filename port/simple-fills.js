@@ -265,7 +265,9 @@ function sfClose(gid,B,key,mode,palette,userScale,count){
    if(!bp.has(land)||!scale.has(land))return null;
    // the landing note is in the scale; a note outside it only as a real chromatic step (a half step into the next note of the lick)
    const outI=abs.slice(0,-1).map((p,i)=>scale.has(mod(p))?-1:i).filter(i=>i>=0),out=outI.map(i=>abs[i]);if(out.length&&(!v.chrom||userScale||outI.some(i=>Math.abs(abs[i+1]-abs[i])!==1)))return null;
-   return{close:true,v,cells:abs.map(p=>p-B.r),target:'iv:'+mod(land-B.r),out:out.map(p=>mod(p))}}).filter(Boolean);
+   // "home" only when chord B is the key's own 1 chord (15 Dec 2026 recheck: "lands on G with the gospel run home" over a 5 chord said too much)
+   const name=mod(B.r-key)===0?v.n:v.n.replace(/ home\b/,'');
+   return{close:true,v:{...v,n:name},cells:abs.map(p=>p-B.r),target:'iv:'+mod(land-B.r),out:out.map(p=>mod(p))}}).filter(Boolean);
  return ok.length?ok[Math.floor(Math.random()*ok.length)]:null}
 /* the cell as seed-note words for the composer (3 2 1, b3, 1'), keeping its exact up/down shape; null when it does not fit */
 function sfVocab(gid,A,key,mode,palette,userScale,count){

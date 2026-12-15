@@ -462,18 +462,22 @@ function fits(notes,stretch){const f=notes.filter(n=>n.f>0).map(n=>n.f);return n
 function keepTech(events,c,art,pool){const mel=events.map(e=>({e,n:e.notes.find(x=>x.role==='melody')})).filter(x=>x.n);if(mel.length<2)return;
  const tech=c.tech,wants=[];if(tech==='slides'||art==='slides')wants.push('slide');if(tech==='legato'||art==='legato')wants.push('leg');if(['bends','bl','oblique'].includes(tech)||art==='bends')wants.push('bend');
  const has={slide:g=>g==='/'||g==='\\',leg:g=>g==='h'||g==='p',bend:g=>/^b\d/.test(g)},at=(s,f)=>pool.find(p=>p.s===s&&p.f===f&&!p.harmonic);
+ /* 15 Dec 2026 recheck: the technique the fill is named for (c.tech) goes first, and when no note is free for it, it may take a note that carries one of the other two */
+ const main=tech==='slides'?'slide':tech==='legato'?'leg':['bends','bl','oblique'].includes(tech)?'bend':null;if(main&&wants.includes(main)){wants.splice(wants.indexOf(main),1);wants.unshift(main)}
+ const other=(g,kind)=>!!g&&/^(b\d|h|p|\/|\\)$/.test(g)&&!has[kind](g);
  for(const kind of wants){if(mel.some(x=>has[kind](x.n.g||'')))continue;let best=null;
-  for(let i=1;i<mel.length;i++){const a=mel[i-1],b=mel[i],nx=mel[i+1];if(b.e.notes.length!==1||a.e.notes.length!==1||b.n.g||b.n.harmonic||a.n.harmonic)continue;const d=b.n.m-a.n.m,ad=Math.abs(d),last=i===mel.length-1,long=(b.e.duration||0)>=.5;let s2,f2,sc=0;
+  const scan=relax=>{for(let i=1;i<mel.length;i++){const a=mel[i-1],b=mel[i],nx=mel[i+1];if(b.e.notes.length!==1||a.e.notes.length!==1||(b.n.g&&!(relax&&other(b.n.g,kind)))||b.n.harmonic||a.n.harmonic)continue;const d=b.n.m-a.n.m,ad=Math.abs(d),last=i===mel.length-1,long=(b.e.duration||0)>=.5;let s2,f2,sc=0;
    if(kind==='bend'){if(!(d>=1&&d<=2)||b.n.s<2||b.n.f-d<Math.max(1,c.minFret))continue;s2=b.n.s;f2=b.n.f-d;sc=(last?3:0)+(long?2:0)+(d===2?.5:0)}
    else{if(kind==='slide'&&!(ad>=1&&ad<=5&&a.n.f>0))continue;if(kind==='leg'&&!(ad>=1&&ad<=4))continue;s2=a.n.s;f2=a.n.f+d;if(f2<(kind==='slide'?1:0)||f2>Math.max(c.maxFret,a.n.f)+1)continue;if(kind==='leg'&&(f2===0&&d>0||a.n.f===0&&d<0))continue;
     sc=(b.n.s===a.n.s?2:0)+(kind==='slide'?(last?3:0)+(long?1.5:0)+(ad>=2&&ad<=3?1:0):((a.e.duration||1)<=.5?2:0)+(ad<=2?1:0)+(d>0?.3:0))}
    if(c.exactEnds&&last&&s2!==b.n.s)continue;/* a landing note you tapped stays on its string */
    const p=at(s2,f2);if(!p||p.m!==(kind==='bend'?b.n.m-d:b.n.m))continue;
-   if(nx&&nx.n.f>0&&f2>0&&Math.abs(nx.n.f-f2)>4)continue;if(!best||sc>best.sc)best={b,s2,f2,d,sc,from:a}}
+   if(nx&&nx.n.f>0&&f2>0&&Math.abs(nx.n.f-f2)>4)continue;if(!best||sc>best.sc)best={b,s2,f2,d,sc,from:a}}};scan(false);
   /* a bend needs no note a step below it before (15 Dec 2026): the note itself is fretted a step lower and bent up into, on a held or landing note first */
   if(!best&&kind==='bend')for(let i=1;i<mel.length;i++){const b=mel[i],nx=mel[i+1];if(b.e.notes.length!==1||b.n.g||b.n.harmonic||b.n.s<2)continue;const last=i===mel.length-1,long=(b.e.duration||0)>=.5;if(c.exactEnds&&last)continue;/* a landing note you tapped is played where you tapped it */
    for(const d of [2,1]){const f2=b.n.f-d;if(f2<Math.max(1,c.minFret))continue;const p=at(b.n.s,f2);if(!p||p.m!==b.n.m-d)continue;if(nx&&nx.n.f>0&&Math.abs(nx.n.f-f2)>4)continue;const sc=(last?3:0)+(long?2:0)+(d===2?.5:0);if(!best||sc>best.sc)best={b,s2:b.n.s,f2,d,sc,from:mel[i-1]};break}}
-  if(!best)continue;const n=best.b.n,{d}=best;
+  if(!best&&kind===main)scan(true);
+  if(!best)continue;const n=best.b.n,{d}=best;if(n.g){n.g='';delete n.from;best.b.e.purpose=(best.b.e.purpose||'').replace(/ · (bent up [^·]*into it|slid into from fret \d+|hammered on|pulled off)/,'')}
   if(kind==='bend'){n.f=best.f2;n.g='b'+d;n.vibrato=n.vibrato||14;best.b.e.purpose+=' · bent up '+(d===2?'a whole step':'a half step')+' into it'}
   else{n.s=best.s2;n.f=best.f2;if(kind==='slide'){n.g=d>0?'/':'\\';n.from=best.from.n.m;best.b.e.purpose+=' · slid into from fret '+best.from.n.f}else{n.g=d>0?'h':'p';best.b.e.purpose+=d>0?' · hammered on':' · pulled off'}}}}
 function enrich(c,A,B,main,R,form,profile,scale,pool,random){
