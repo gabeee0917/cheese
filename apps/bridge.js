@@ -52,7 +52,7 @@
   theme();
   if (P) {
     try {
-      new P.MutationObserver(theme).observe(P.document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+      new P.MutationObserver(theme).observe(P.document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette', 'class'] });
       if (P.document.body) new P.MutationObserver(theme).observe(P.document.body, { attributes: true, attributeFilter: ['data-theme', 'class'] });
       P.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { setTimeout(theme, 30); });
     } catch (e) { /* theme stays as loaded */ }
@@ -152,6 +152,26 @@
       window.Audio = WrappedAudio;
     }
   } catch (e) { /* leave audio elements alone */ }
+  /* Mics: the site hears how many mic tracks this tool has open (14 Dec 2026), so the metronome can play louder while an
+     iPhone sends sound through its call speaker, and the iPhone goes back to its loudspeaker once every mic is closed. */
+  try {
+    var md = navigator.mediaDevices, mics = [], micId = 'f' + Math.random().toString(36).slice(2), lastN = -1, micT = 0;
+    var micReport = function () {
+      mics = mics.filter(function (t) { return t.readyState === 'live'; });
+      if (mics.length !== lastN) { lastN = mics.length; try { if (P && P.GuitarLabMic) P.GuitarLabMic.report(micId, lastN); } catch (e) { /* site gone */ } }
+      clearTimeout(micT); if (mics.length) micT = setTimeout(micReport, 700);
+    };
+    if (md && typeof md.getUserMedia === 'function') {
+      var gum = md.getUserMedia.bind(md);
+      md.getUserMedia = function (c) {
+        return gum(c).then(function (st) {
+          try { st.getAudioTracks().forEach(function (t) { mics.push(t); t.addEventListener('ended', micReport); }); micReport(); } catch (e) { /* not a stream */ }
+          return st;
+        });
+      };
+    }
+    window.addEventListener('pagehide', function () { try { if (P && P.GuitarLabMic) P.GuitarLabMic.report(micId, 0); } catch (e) { /* gone */ } });
+  } catch (e) { /* leave the mic alone */ }
   window.__glStop = function () {
     try { if (typeof window.__glAppStop === 'function') window.__glAppStop(); } catch (e) { /* tool's own stop failed */ }
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* no speech */ }

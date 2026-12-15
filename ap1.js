@@ -21,9 +21,9 @@ ok(await H(()=>/Ear studio/.test(document.querySelector('#ear .glAppSee')?.textC
 // 2 Ear studio opens, fits, is themed
 await tab('earStudio');await p.waitForTimeout(2600);
 let F=await frameOf('earStudio');
-const t1=await H(()=>{const pg=document.getElementById('earStudio'),f=pg.querySelector('iframe'),d=f.contentDocument;return {ready:pg.classList.contains('glAppReady'),fh:f.getBoundingClientRect().height,bh:d.body.getBoundingClientRect().height,accent:d.documentElement.style.getPropertyValue('--accent'),font:getComputedStyle(d.body).fontFamily,title:getComputedStyle(d.querySelector('.top .title')).display,crumb:document.getElementById('studio-crumb')&&document.getElementById('studio-crumb').textContent}});
+const t1=await H(()=>{const pg=document.getElementById('earStudio'),f=pg.querySelector('iframe'),d=f.contentDocument;return {ready:pg.classList.contains('glAppReady'),fh:f.getBoundingClientRect().height,bh:d.body.getBoundingClientRect().height,accent:d.documentElement.style.getPropertyValue('--accent'),site:getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),font:getComputedStyle(d.body).fontFamily,title:getComputedStyle(d.querySelector('.top .title')).display,crumb:document.getElementById('studio-crumb')&&document.getElementById('studio-crumb').textContent}});
 ok(t1.ready&&Math.abs(t1.fh-t1.bh)<3,nm+': Ear studio loads and the frame is exactly as tall as the tool ('+Math.round(t1.fh)+'px)');
-ok(t1.accent==='#315d48'&&/GLHelvetica/.test(t1.font)&&t1.title==='none',nm+': site green, Helvetica, no second title · '+t1.accent+' '+t1.font.slice(0,20));
+ok(t1.accent===t1.site&&/GLHelvetica/.test(t1.font)&&t1.title==='none',nm+': the site accent (Midnight since 14 Dec), Helvetica, no second title · '+t1.accent+' '+t1.font.slice(0,20));
 ok(await noSide(),nm+': no sideways scroll on Ear studio');
 ok(await F.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),nm+': nothing inside Ear studio is wider than the page');
 const tabsFit=await F.evaluate(()=>{const s=document.querySelector('.top > .seg');return s.scrollWidth<=s.clientWidth+1});ok(tabsFit,nm+': all seven Ear tabs fit');

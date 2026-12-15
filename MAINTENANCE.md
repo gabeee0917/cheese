@@ -215,3 +215,25 @@ the larger bank. Native ds1/hz28 were attempted but remain blocked by missing
 Chromium; native data safety, 390/1440 layouts and listening remain for Claude.
 Keep the existing review branch and continuing task; no live publication or
 personal-data change is performed by this continuation.
+
+## 16 December 2026 · Retain chosen harmony in A/B versions
+
+Continue the **open draft PR 3**, `harmonizer/phrase-alternatives`, for harmonizer
+review. PR 2 / `harmonizer/development` is already merged history. Latest main's
+fill, Explorer, metronome and Midnight changes are retained. Do not recreate the
+writing migration or publish duplicate copies.
+
+The existing Versions tool now retains the chosen harmony/grips and composition
+context, with undo and common playback settings. The same version key and old
+note-only records remain readable; failure/stale-write handling and backup
+checks protect stored work. A restored Your chords comparison is an independent
+working copy and never implicitly writes that progression store. No personal
+backup or recording was used for testing or added to Git.
+
+Source-verified familiar-phrase comparisons cover 24 versions, 548 grips and
+48 exact playback-event restores. Build, 154 focused/bridge checks, 113 writing
+checks and 52 script parses pass. Native ds1 and new hz38 cannot launch because
+Chromium is missing; its matching download returns HTTP 403. Full native suite,
+390/1440 rendered layouts, native data safety, audio rendering and listening
+remain for Claude before merging. Source review is not live-site publication.
+The harmonizer plan and dated research record retain evidence and the next step.

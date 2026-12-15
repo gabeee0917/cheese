@@ -51,13 +51,19 @@ function hzDeselectAll(){const n=hzSelNotes().length;if(!n&&!hz.selX)return;if(h
 function hzSelectSet(list){const S=hzSelObjs();S.clear();hz.selX=null;hz.stackArm=null;list=list.filter(n=>hz.notes.includes(n));list.forEach(n=>S.add(n));hz.sel=list.length?hz.notes.indexOf(list[list.length-1]):-1}
 /* ---------- undo / redo ---------- */
 function hzState(){return JSON.stringify({notes:hz.notes,lead:hz.lead||0,ts:hzTS()})}
+/* Chosen harmony has composition settings; tempo and sound stay shared for A/B. */
+const HZ_CONTEXT_FIELDS=['hzRhythm','hzVocab','hzTexture','hzEnding','hzPos','hzOpen'];
+function hzHarmonySettings(){const fields={};HZ_CONTEXT_FIELDS.forEach(id=>{const e=$(id);if(e)fields[id]={value:e.value,checked:!!e.checked}});
+ return {fields,arr:typeof hzArrTex==='function'?hzArrTex():hz.arr||null,voice:typeof hzVoice==='function'?hzVoice():hz.voice||'top',tune:hzTuning(),prog:hz.prog||null}}
+function hzApplyHarmonySettings(c){if(!c)return;HZ_CONTEXT_FIELDS.forEach(id=>{const e=$(id),v=c.fields&&c.fields[id];if(e&&v){if(typeof v.value==='string')e.value=v.value;if(typeof v.checked==='boolean')e.checked=v.checked}});
+ if('prog' in c){hz.prog=c.prog?JSON.parse(JSON.stringify(c.prog)):null;if(typeof hzProgStyles==='function')hzProgStyles(!!hz.prog)}if('arr' in c)hz.arr=c.arr;if(c.voice)hz.voice=c.voice;if(c.tune){hz.tune=JSON.parse(JSON.stringify(c.tune));hzApplyTuning()}}
 /* undo steps also remember the key and scale, so a key change can be undone */
 function hzStateK(K,mode,context=false){const o={notes:hz.notes,lead:hz.lead||0,ts:hzTS(),K:K!=null?String(K):$('hzKey').value,mode:mode||$('hzMode').value,example:hz.example||null};
  // Only replacing a whole line needs the larger, in-memory harmony snapshot.
- if(context)o.context={rhythm:$('hzRhythm').value,style:hz.style,idx:hz.idx,opts:hz.opts,loopR:hz.loopR,cur:hz.cur,ringAll:hzView().ringAll};return JSON.stringify(o)}
+ if(context)o.context={rhythm:$('hzRhythm').value,style:hz.style,idx:hz.idx,opts:hz.opts,loopR:hz.loopR,cur:hz.cur,ringAll:hzView().ringAll,settings:hzHarmonySettings()};return JSON.stringify(o)}
 function hzSnapshot(K,mode,context=false){hz.hist=hz.hist||[];hz.hist.push(hzStateK(K,mode,context));if(hz.hist.length>200)hz.hist.shift();hz.fut=[]}
 function hzRestore(st){const o=JSON.parse(st);if(o.K!=null&&(o.K!==$('hzKey').value||o.mode!==$('hzMode').value)){$('hzKey').value=o.K;hz.lastK=+o.K;$('hzMode').value=o.mode;hz.lastMode=o.mode;hzRenderPad()}hz.notes=o.notes;hz.lead=o.lead||0;hz.ts=o.ts;hz.example=o.example||null;hz.sel=-1;hz.selRest=null;hz.selX=null;hzSelObjs().clear();hz.stackArm=null;
- if(o.context){stopAll();$('hzRhythm').value=o.context.rhythm;hz.loopR=o.context.loopR;hz.cur=o.context.cur;if('ringAll' in o.context)hzView().ringAll=o.context.ringAll}hzChanged();
+ if(o.context){stopAll();hzApplyHarmonySettings(o.context.settings);$('hzRhythm').value=o.context.rhythm;hz.loopR=o.context.loopR;hz.cur=o.context.cur;if('ringAll' in o.context)hzView().ringAll=o.context.ringAll}hzChanged();
  if(o.context){hz.style=o.context.style;hz.idx=o.context.idx;hz.opts=o.context.opts;
   // JSON snapshots duplicate note objects: reconnect each option to the restored line.
   Object.values(hz.opts).forEach(opts=>opts.forEach(opt=>(opt.segs||[]).forEach(seg=>{seg.notes=hz.notes.slice(seg.start,seg.start+seg.notes.length)})));hzRender();hzRenderMel()}

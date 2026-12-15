@@ -20,6 +20,8 @@ Guitar Lab is Maddie's guitar practice and songwriting site. Three of us work on
 | Fingerpick it | `pick/` |
 | Ear training, Ear studio, Theory quizzer, Key chain, Fret Recall | `apps/` (the tools' own files in `apps/src/*.orig.html`, patched by `apps/inject.py`) |
 | Fretboard Explorer Real neck look (ebony neck, 3D, string rings) | `neck/` (`neck.css`, `neck.js`) on top of the Explorer in `pre-vault.html` |
+| Metronome volume (slider to 200%, phone volume button, louder while a mic is open on an iPhone) | `metro/` (`metro.js`, `metro.css`, `inject.py`) |
+| Midnight look (Settings, Appearance: Midnight, Daylight, After hours; set before the first paint) | `night/` (`night.css`, `night-head.js`, `inject.py`) |
 | Fonts and UI polish | `font/` (`ui.css`, `ui.js`) |
 | Reset buttons | `reset/` |
 | Backup and restore | `safe/inject.py` |

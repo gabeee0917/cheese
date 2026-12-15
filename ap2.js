@@ -69,6 +69,17 @@ for(const [nm,opts] of [['d',{viewport:{width:1440,height:1000}}],['m',{viewport
  ok(e1.got===2&&e1.back&&e1.clr&&e2.got===1&&e3.got===0&&e3.state==='listen'&&e1.w<=e1.iw+1,`${nm}: Echo ⌫ takes back the last note, Clear wipes the answer (${e1.got} → ${e2.got} → ${e3.got}), fits`);
  for(const m of ph)await tapPad(m);const e4=await est();await f.click('#padEchoBox .echo-clear');const e5=await est();for(const m of ph)await tapPad(m);const e6=await est();
  ok(e4.state==='done'&&e4.n===es.n+1&&e5.state==='listen'&&e5.got===0&&e5.back&&e6.state==='done'&&e6.n===e4.n,`${nm}: after a phrase is marked, Clear lets you try it again; only the first try counts (${es.n} → ${e4.n} → ${e6.n})`);
+ // Where the 1 sits on the guitar (15 Dec 2026): Settings, On the guitar: First frets · Up to fret 12 · Whole neck; each run shows its spot under the key
+ {const view=n=>f.evaluate(n=>{const b=[...document.querySelectorAll('.top .seg button')].find(x=>x.textContent.trim()===n);b&&b.click()},n);
+  const root=()=>f.evaluate(()=>{const g=document.getElementById('guitarRoot-train');return g&&!g.hidden?{s:+g.dataset.string,f:+g.dataset.fret,m:+g.dataset.rootMidi,gm:+g.dataset.guitarMidi,t:g.innerText,note:document.getElementById('keyNoteSub').textContent,key:document.getElementById('keyName').textContent}:null});
+  await view('Settings');await p.waitForTimeout(250);const seg=await f.evaluate(()=>[...document.querySelectorAll('[data-setting=rootNeck]')].map(b=>b.textContent+(b.getAttribute('aria-pressed')==='true'?'*':'')));
+  ok(seg.join('|')==='First frets*|Up to fret 12|Whole neck',`${nm}: Ear Settings, On the guitar: where the 1 sits on the guitar (${seg.join(' · ')})`);
+  const runs=[];for(let i=0;i<12;i++){const v=i%3===2?'12':'all';await view('Settings');await f.evaluate(v=>document.querySelector(`[data-setting=rootNeck][data-value="${v}"]`).click(),v);await view('Train');await p.waitForTimeout(150);const r=await root();if(r)runs.push({...r,v})}
+  const strs=new Set(runs.map(r=>r.s)),hi=Math.max(...runs.map(r=>r.f)),bad=runs.filter(r=>!(r.m>=45&&r.m<=63&&(r.gm-r.m)%12===0&&(r.v!=='12'||r.f<=12)&&r.f<=19&&(r.gm===r.m?/Same sounding octave/.test(r.t):/sounds it (an octave|two octaves) (lower|higher), at /.test(r.t))&&r.note.length));
+  ok(runs.length===12&&strs.size>=3&&hi>=6&&!bad.length,`${nm}: Up to fret 12 / Whole neck put the 1 anywhere: ${runs.map(r=>r.s+'·'+r.f).join(' ')} (strings ${strs.size}, highest fret ${hi}); Note sounds between A2 and D♯4 and says so when it is another octave${bad.length?' · BAD '+JSON.stringify(bad[0]):''}`);
+  await view('Settings');await f.evaluate(()=>document.querySelector('[data-setting=rootNeck][data-value="low"]').click());await view('Train');await p.waitForTimeout(150);const lo=await root();
+  ok(lo&&lo.f<=5&&lo.gm===lo.m,`${nm}: First frets is as before (${lo&&lo.s+'·'+lo.f})`);
+  const fit=await f.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);ok(fit,`${nm}: the key bar still fits`)}
  // ---------- Key Chain: the newest version ----------
  await open(p,'keyChain');f=await frameOf(p,'keyChain');
  const kc=await f.evaluate(()=>({tabs:[...document.querySelectorAll('#tabs button')].map(b=>b.textContent),key:document.getElementById('key-name').textContent,play:!!document.getElementById('play'),w:document.documentElement.scrollWidth,iw:innerWidth,stop:typeof window.__glAppStop}));

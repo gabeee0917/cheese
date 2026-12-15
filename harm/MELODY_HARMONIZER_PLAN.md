@@ -54,9 +54,9 @@ by itself establish greater musicality or a different mood.
 
 ## Familiar melody bank
 
-Three identified edition excerpts now have source-checked native-event fixtures
+Five identified edition excerpts now have source-checked native-event fixtures
 in `fixtures/familiar-melodies.json`. See the 8 December progress record below
-for the edition choices, results and listening limits. Broader repertoire still
+and the 14 December modal-bank record for the edition choices, results and listening limits. Broader repertoire still
 needs verification. Traditional tunes and later arrangements can differ.
 Include only reusable material in the public repo; keep private examples private.
 
@@ -430,3 +430,46 @@ refine internal cadence timing and audition the retained density,
 guide-tone and bass tradeoffs in complete phrases. Preserve melody events and
 tempo/tone/level while comparing moods. Keep H1 listening, full reference-setting
 comparisons and H4 completion open until their evidence exists.
+
+### 16 December 2026: chosen-harmony A/B versions (H7)
+
+- Resumed the unfinished version-retention fix after scratch pruning. Recovered
+  open draft PR 3, `harmonizer/phrase-alternatives`, and integrated current main,
+  preserving Claude's fill, Explorer, metronome and Midnight work. PR 2 remains
+  merged history; no duplicate migration, branch or scheduled task was made.
+- Versions now retain the selected harmonic route, guitar grips/locks, key/mode,
+  tuning, harmonic controls and independent working progression. Switching is
+  undoable and keeps tempo/sound shared. Same-melody/articulation status helps
+  compare the complete setting. Use existing With chords and Versions controls.
+- Kept the existing version key/list/state-string format. Old melody-only
+  versions disclose their missing harmony; unknown fields and longer preexisting
+  lists survive. Quota, malformed-read and observed stale-tab failures preserve
+  stored versions. Loading performs no writes to personal/global preference
+  stores. A loaded Your chords choice cannot implicitly rewrite that store.
+- Re-opened the Felts and Schmeling primary instruction and re-parsed the current
+  published Ode and New Britain sources: all 30/16 pitches/durations match;
+  pickup, metre, dotted endings, eighth pairs and phrase shape remain fixed.
+  Refreshed only source blob/date metadata. Other fixture musical hashes stay
+  fixed and retain their prior verification; no raw licensed material is copied.
+- Complete-phrase audit: five familiar excerpts plus the earlier 3–2–1 control,
+  Diatonic/settled baseline, Borrowed/wistful, Jazz/colour and Pedal/floating
+  targets, same bar grid/Smart texture/80 BPM/clean/pluck/levels. **24 versions,
+  548 grips, 48 restores** retain exact selected chords, grips and full playback
+  events through in-session and fresh-app reload. Five familiar tunes yield
+  four distinct routes each; the short control yields three. Earlier A/B code
+  reproduces the lost-harmony defect. No new search/voice-leading gain inferred.
+- Public build, **154 focused/bridge checks**, **113 writing checks**, **52 inline
+  script parses**, Python/source syntax, source-event comparisons and diff checks
+  pass. New hz37 covers persistence/undo/locks/failure/backup cases; hz38 is in
+  runall for native A/B, playback handoff, disposable ds-seed and 390/1440 checks.
+- ds1 and hz38 were attempted but cannot launch without Chromium headless shell
+  v1234; the matching official download again returns HTTP 403. Full native
+  suite, rendered layouts/data safety, actual audio rendering and listening
+  remain for Claude. **Heard: none; rendered sound: none.** No live publication
+  or completed daily release claimed; this is source review in existing PR 3.
+- [Sources, implementation rationale, evidence and reproduction](research/2026-12-16-harmony-versions.md)
+  and [summary](research/2026-12-16-version-summary.json).
+- Next: native A/B/data/layout checks and full-phrase source-reference versus
+  requested target/alternative listening. Continue the recorded internal
+  cadence/inner-voice tradeoffs and permitted pop/jazz examples afterward.
+  H1 listening, H3 mood validation and H4 voice tradeoffs remain open.

@@ -57,7 +57,7 @@
   theme();
   if (P) {
     try {
-      new P.MutationObserver(theme).observe(P.document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+      new P.MutationObserver(theme).observe(P.document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette', 'class'] });
       if (P.document.body) new P.MutationObserver(theme).observe(P.document.body, { attributes: true, attributeFilter: ['data-theme', 'class'] });
       P.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { setTimeout(theme, 30); });
     } catch (e) { /* theme stays as loaded */ }
@@ -157,6 +157,26 @@
       window.Audio = WrappedAudio;
     }
   } catch (e) { /* leave audio elements alone */ }
+  /* Mics: the site hears how many mic tracks this tool has open (14 Dec 2026), so the metronome can play louder while an
+     iPhone sends sound through its call speaker, and the iPhone goes back to its loudspeaker once every mic is closed. */
+  try {
+    var md = navigator.mediaDevices, mics = [], micId = 'f' + Math.random().toString(36).slice(2), lastN = -1, micT = 0;
+    var micReport = function () {
+      mics = mics.filter(function (t) { return t.readyState === 'live'; });
+      if (mics.length !== lastN) { lastN = mics.length; try { if (P && P.GuitarLabMic) P.GuitarLabMic.report(micId, lastN); } catch (e) { /* site gone */ } }
+      clearTimeout(micT); if (mics.length) micT = setTimeout(micReport, 700);
+    };
+    if (md && typeof md.getUserMedia === 'function') {
+      var gum = md.getUserMedia.bind(md);
+      md.getUserMedia = function (c) {
+        return gum(c).then(function (st) {
+          try { st.getAudioTracks().forEach(function (t) { mics.push(t); t.addEventListener('ended', micReport); }); micReport(); } catch (e) { /* not a stream */ }
+          return st;
+        });
+      };
+    }
+    window.addEventListener('pagehide', function () { try { if (P && P.GuitarLabMic) P.GuitarLabMic.report(micId, 0); } catch (e) { /* gone */ } });
+  } catch (e) { /* leave the mic alone */ }
   window.__glStop = function () {
     try { if (typeof window.__glAppStop === 'function') window.__glAppStop(); } catch (e) { /* tool's own stop failed */ }
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* no speech */ }
@@ -4775,7 +4795,7 @@ const Drills = (() => {
     if (d > 5) d -= 12;
     return target + d;
   }
-  const noteMidi = (key, deg) => near(T.pc(key.tonic), NOTE_CENTRE) + T.MODES[key.mode].steps[deg];
+  const noteMidi = (key, deg) => near(T.pc(key.tonic), NOTE_CENTRE) + (key.oct || 0) + T.MODES[key.mode].steps[deg];
 
   /* ===== Mixing the octave =====
      Off by default. When on, a degree sounds in whichever octave near the
@@ -4800,7 +4820,7 @@ const Drills = (() => {
     const opts = [];
     for (let k = -2; k <= 2; k++) {
       const m = base + k * 12;
-      if (m >= V.LOW && m <= V.HIGH && Math.abs(m - NOTE_CENTRE) <= MIX_BAND) opts.push(m);
+      if (m >= V.LOW && m <= V.HIGH && Math.abs(m - NOTE_CENTRE - (key.oct || 0)) <= MIX_BAND) opts.push(m);
     }
     return opts.length ? pick(opts) : base;
   }
@@ -7313,7 +7333,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     feel: false, drone: false, droneLevel: 'soft', droneFifth: false, resolve: 'off',
     levels: 'off', mixDrill: false, borrowed: false, daily: false, dailyMins: 10,
     statsMix: true, statsTime: true,
-    singTol: 50, singHear: false, guitarAnswer: false,
+    singTol: 50, singHear: false, guitarAnswer: false, rootNeck: 'low',
     anchorsOn: true, anchors: { iv: {}, deg: {} },
     offline: true,
     /* Chord voicings. Variety is on: each chord is played in a voicing drawn
@@ -7424,13 +7444,34 @@ if (typeof module !== 'undefined') module.exports = { Voice };
      them, which is the only person who knows when that is. */
   // `pre` is a question already made ahead (see planAhead) — with its new
   // key, when it opens one.
+  /* Guitar Lab (15 Dec 2026): where the run's 1 sits on the neck. First frets = as before (the lowest place it can be played).
+     Up to fret 12 / Whole neck (to fret 19): any string and fret that plays it, a different string from the run before;
+     the run sounds in that octave when it is between A2 and D#4, else in the nearest octave that is, so every note above the 1 is a recording. */
+  let glLastSpot = null;
+  function glRunKey(key) {
+    const where = S.settings.rootNeck;
+    if (!key || (where !== '12' && where !== 'all')) return key;
+    const pc = T.pc(key.tonic), top = where === 'all' ? 19 : 12, spots = [];
+    V.OPEN.forEach((open, s) => { for (let f = 0; f <= top; f++) if ((open + f) % 12 === pc) spots.push({ s, f, m: open + f }); });
+    if (!spots.length) return key;
+    const fresh = spots.filter(p => !glLastSpot || p.s !== glLastSpot.s), pool = fresh.length ? fresh : spots;
+    const spot = pool[Math.floor(Math.random() * pool.length)];
+    glLastSpot = spot;
+    const base = D.noteMidi(key, 0);
+    let play = spot.m;
+    while (play > 63) play -= 12;
+    while (play < 45) play += 12;
+    key.spot = spot;
+    key.oct = play - base;
+    return key;
+  }
   function startRun(pre) {
     if (!(pre && pre.run)) { pre = null; S.upcoming = null; }
     const id = pre ? pre.run.id : S.bags.key.next();
     const [mode, slot] = id.split(':');
     // The made-ahead key itself, not a remake: an enharmonic slot is spelt
     // either way at random, and she has already said which.
-    const key = pre ? pre.run.key : T.makeKey(mode, +slot);
+    const key = pre ? pre.run.key : glRunKey(T.makeKey(mode, +slot));
     S.run = { key, id, i: 0, len: S.settings.runLength, checks: 0 };
     S.droneArmed = !!S.settings.drone && S.droneArmed;
     syncDrone();
@@ -7491,7 +7532,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     const n = D.noteMidi(key, 0);
     $('#keyChordSub').textContent = ch ? ch.chord.name : '—';
     $('#keyNoteSub').textContent = rootPitchLabel(T.name(key.tonic),n);
-    renderGuitarRoot($('#keybar'),'train',n,T.name(key.tonic),'Note');
+    renderGuitarRoot($('#keybar'),'train',n,T.name(key.tonic),'Note',key.spot);
     $('#keyChordBtn').disabled = !ch;
   }
 
@@ -10590,7 +10631,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
       let key = S.run.key;
       if (S.run.i >= S.run.len) {
         const id = copy.key.next(), [m, sl] = id.split(':');
-        key = T.makeKey(m, +sl);
+        key = glRunKey(T.makeKey(m, +sl));
         run = { id, key };
       }
       q = makeQ(copy.drill.next(), key);
@@ -11176,6 +11217,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     if (['off', 'auto', '1', '2', '3'].includes(d.levels)) s.levels = d.levels;
     if ([5, 10, 15].includes(+d.dailyMins)) s.dailyMins = +d.dailyMins;
     if ([25, 50].includes(+d.singTol)) s.singTol = +d.singTol;
+    if (['low', '12', 'all'].includes(d.rootNeck)) s.rootNeck = d.rootNeck;
     if (d.anchors && typeof d.anchors === 'object') {
       ['iv', 'deg'].forEach(part => {
         const src = d.anchors[part];
@@ -12105,6 +12147,13 @@ if (typeof module !== 'undefined') module.exports = { Voice };
       () => !!S.settings.tabAfter, val => { S.settings.tabAfter = val; touched(); }));
     g0.append(l0);
     g0.append(el('p', 'group-note', 'Chords show the grip they were played in. Notes are recordings with no string of their own, so they get one ordinary way to play them, in one hand position — and a single note lists everywhere else it lives on the neck.'));
+    g0.append(el('p', 'subhead', 'Where the 1 sits on the guitar'));
+    g0.append(segmented('rootNeck', [['low', 'First frets'], ['12', 'Up to fret 12'], ['all', 'Whole neck']]));
+    g0.append(el('p', 'group-note',
+      'Each run shows where its 1 is on the neck, under the key. First frets: the lowest place it can be played, '
+      + 'as before. Up to fret 12 and Whole neck (to fret 19): any string and fret, a different string each run, and '
+      + 'the run sounds in that octave when the recordings reach it (else an octave or two away, and the key says so). '
+      + 'Starts with the next run.'));
     v.append(g0);
     const g = group('Chord voicings');
     const l = el('div', 'list');
@@ -13835,13 +13884,13 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     return numbers[spot.s]+' string ('+STRING_WORD[spot.s]+') · '
       +(spot.f===0?'open (fret 0)':'fret '+spot.f);
   }
-  function renderGuitarRoot(anchor,id,midi,name,reference) {
+  function renderGuitarRoot(anchor,id,midi,name,reference,prefer) {
     if(!anchor)return;
     let box=$('#guitarRoot-'+id);
     if(!Number.isInteger(midi)) {if(box)box.hidden=true;return;}
     const placement=guitarRootPlacement(midi);
     if(!placement) {if(box)box.hidden=true;return;}
-    const signature=name+':'+midi+':'+reference;
+    const signature=name+':'+midi+':'+reference+(prefer?':'+prefer.s+'/'+prefer.f:'');
     if(box&&box.dataset.signature===signature&&!box.hidden)return;
     if(!box){
       box=el('aside','guitar-root');box.id='guitarRoot-'+id;
@@ -13849,6 +13898,19 @@ if (typeof module !== 'undefined') module.exports = { Voice };
       anchor.insertAdjacentElement('afterend',box);
     }
     box.hidden=false;box.dataset.signature=signature;
+    if(prefer){
+      /* the run's own spot on the neck (Settings, Register: Where the 1 sits on the guitar) */
+      box.dataset.rootMidi=String(midi);box.dataset.guitarMidi=String(prefer.m);box.dataset.string=String(6-prefer.s);box.dataset.fret=String(prefer.f);
+      box.replaceChildren();
+      const head=el('p','guitar-root-head');
+      head.append(el('strong','','Root '+rootPitchLabel(name,prefer.m)),el('span','','Standard tuning'));
+      box.append(head,el('p','guitar-root-spot',guitarRootSpot(prefer)));
+      const also=(guitarRootPlacement(prefer.m)||{spots:[]}).spots.filter(p=>p.s!==prefer.s&&p.f<=19).slice(0,2);
+      if(also.length)box.append(el('p','guitar-root-also','Also: '+also.map(guitarRootSpot).join(' · ')));
+      if(prefer.m===midi)box.append(el('p','guitar-root-match','Same sounding octave as '+reference+'.'));
+      else{const k=Math.round((prefer.m-midi)/12),n=Math.abs(k);box.append(el('p','guitar-root-octave',reference+' sounds it '+(n===1?'an octave':'two octaves')+' '+(k>0?'lower':'higher')+', at '+rootPitchLabel(name,midi)+', so every note in the run is one of the trainer’s guitar recordings.'));}
+      return;
+    }
     box.dataset.rootMidi=String(midi);box.dataset.guitarMidi=String(placement.guitarMidi);
     const primary=placement.spots[0];
     box.dataset.string=String(6-primary.s);box.dataset.fret=String(primary.f);

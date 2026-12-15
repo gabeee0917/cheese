@@ -73,6 +73,17 @@
 .rn-hint{font-size:11px;color:var(--ink-2);margin:10px 0 0}
 .rn-rootpop p{font-size:11px;color:var(--ink-2);margin:0 0 8px}
 .rn-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.rn-scalepop p{font-size:11px;color:var(--ink-2);margin:0 0 8px}
+.rn-scgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px}
+/* the info window over the neck in full screen (Enter / ⓘ; Backspace goes back) */
+#fretExplorer.rn-fs .rn-info{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;background:var(--canvas);color:var(--ink);padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));outline:none}
+#fretExplorer.rn-fs .rn-info-head{display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--hair)}
+#fretExplorer.rn-fs .rn-info-head b{font-size:15px;white-space:nowrap}
+#fretExplorer.rn-fs .rn-info-head span{flex:1;min-width:0;color:var(--ink-2);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fretExplorer.rn-fs .rn-info-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px 2px 8px;display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:16px;align-items:start}
+#fretExplorer.rn-fs .rn-info-body>.fl-inspector{position:static;max-height:none;margin:0}
+#fretExplorer.rn-fs .rn-info-body>.fx-workspace{margin:0;min-width:0}
+@media(max-width:900px){#fretExplorer.rn-fs .rn-info-body{grid-template-columns:1fr}}
 .rn-turn,.rn-fsbar,.rn-read{display:none}
 /* ---------- full screen: the neck fills the screen ---------- */
 html.rn-fs-on,html.rn-fs-on body{overflow:hidden!important;overscroll-behavior:none}

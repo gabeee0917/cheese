@@ -1,0 +1,29 @@
+/* Metronome volume and clicks (14 Dec 2026): a wider slider with its percent; 950 px and narrower, the speaker button opens
+   a small panel above the bar with the click volume (phones), the clicks and what each beat holds */
+.studio-transport .metro-volume{width:96px}
+.studio-transport .metro-vol-pct{font:600 11px/1 var(--font,inherit);color:var(--ink-2);min-width:34px;font-variant-numeric:tabular-nums}
+.studio-transport .metro-volume-icon{border-radius:8px;padding:4px}
+.studio-transport .metro-volume-icon:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html[data-gl-mic] .studio-transport .metro-volume-icon{color:var(--accent)}
+.studio-transport .metro-pop{display:none}
+@media(max-width:950px){
+ .studio-transport .metro-volume{width:64px}
+ .studio-transport .transport-end{position:relative}
+ .studio-transport .metro-volume-icon{cursor:pointer}
+ .studio-transport.vol-open .metro-pop{display:grid;gap:10px;position:absolute;right:-4px;bottom:calc(100% + 16px);width:min(330px,calc(100vw - 24px));box-sizing:border-box;padding:12px 14px 14px;background:var(--surface,#fff);border:1px solid var(--hair,rgba(0,0,0,.12));border-radius:16px;box-shadow:var(--shadow,0 10px 30px rgba(0,0,0,.14));z-index:40}
+ .metro-pop .mp-row{display:grid;gap:6px}
+ .metro-pop .mp-vol{display:none}
+ .metro-pop .mp-lab{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);display:flex;justify-content:space-between}
+ .metro-pop .mp-pct{font-size:12px;letter-spacing:0;color:var(--ink);font-variant-numeric:tabular-nums}
+ .metro-pop input[type=range]{width:100%;height:26px;margin:0;accent-color:var(--accent)}
+ .metro-pop .mp-seg{display:flex;gap:4px;background:var(--seg-bg,var(--fill,#eef0ea));border-radius:11px;padding:3px}
+ .metro-pop .mp-seg button{flex:1 1 0;min-width:0;min-height:36px;border:0;border-radius:8px;background:none;color:var(--ink-2);font:600 13px/1.1 var(--font,inherit);padding:4px 2px;cursor:pointer}
+ .metro-pop .mp-seg button[aria-pressed="true"]{background:var(--seg-thumb,var(--surface,#fff));color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+ .metro-pop .mp-seg button:disabled{opacity:.38;cursor:default}
+}
+@media(max-width:720px){
+ .studio-transport .metro-volume-icon{display:flex!important;width:40px;height:40px;align-items:center;justify-content:center;padding:0;margin-right:2px}
+ .studio-transport .metro-volume-icon .ic{width:20px!important;height:20px!important}
+ .studio-transport .metro-volume,.studio-transport .metro-vol-pct{display:none!important}
+ .metro-pop .mp-vol{display:grid}
+}

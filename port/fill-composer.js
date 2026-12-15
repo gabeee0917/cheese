@@ -328,6 +328,10 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
  if(c.register==='auto'&&!c.exactEnds){const bTop=Math.max(...chordNotes(B,c.tuning).map(n=>n.m)),nearF=finals.filter(m=>Math.abs(m-bTop)<=5);if(nearF.length)finals=nearF}
  const openF=openFeature(c),openM=openSet(c),openFinals=openF?finals.filter(m=>openM.has(m)):[];
  const target=openFinals.length&&variation%3!==2?openFinals[(variation+Math.floor(random()*openFinals.length))%openFinals.length]:finals[(variation+Math.floor(random()*finals.length))%finals.length],sourceNotes=chordNotes(A,c.tuning),center=c.register==='low'?50:c.register==='middle'?62:c.register==='high'?76:Math.max(...sourceNotes.map(n=>n.m));
+ /* c.closeNotes (15 Dec 2026, genre fills, fills plan S3): a closing lick into chord B, semitones from B's root (or the key), the last one the landing note;
+    the line's last notes play it exactly, ending on the landing note */
+ const closeK=c.closeNotes?.length&&!c.exactEnds?c.closeNotes.length:0,closeAt=i=>closeK>0&&i>=N-closeK&&i<N-1,closeWant=i=>target+c.closeNotes[i-(N-closeK)]-c.closeNotes[closeK-1];
+ if(closeK&&N<closeK+2)return null;
  let starts=pitches.filter(m=>ap.has(mod(m))&&Math.abs(m-center)<=10);
  const keySteps=scaleSteps[c.keyMode]||scaleSteps.major;
  if(c.launch==='top')starts=pitches.filter(m=>m===Math.max(...sourceNotes.map(n=>n.m)));
@@ -339,7 +343,7 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
  if(c.seedNotes?.length){const first=c.seedNotes[0];starts=(c.launch==='auto'?pitches:starts).filter(m=>mod(m)===first.pc&&Math.abs(m-center-first.octave)<=12)}
  if(c.exactEnds)starts=uniq(chordNotes(A,c.tuning).map(n=>n.m)).filter(m=>pitches.includes(m));
  if(!starts.length)return null;
- if(c.register==='auto'&&c.launch==='auto'&&!c.exactEnds&&!c.seedNotes?.length){const near=starts.filter(m=>Math.abs(m-center)<=5);if(near.length)starts=near}
+ if(c.register==='auto'&&c.launch==='auto'&&!c.exactEnds&&(!c.seedNotes?.length||c.seedOpen)){const near=starts.filter(m=>Math.abs(m-center)<=5);if(near.length)starts=near}
  starts.sort((a,b)=>Math.abs(a-center)-(openF&&openM.has(a)?5:0)-(Math.abs(b-center)-(openF&&openM.has(b)?5:0)));const start=starts[(variation+Math.floor(random()*Math.min(4,starts.length)))%Math.min(4,starts.length)];
  let ladder=pitchLadder(new Set(c.strictScale?[...scale]:[...scale,...ap,...bp])),si=nearIndex(ladder,start),ti=nearIndex(ladder,target),cell=cells[form]||cells.answer;
  const tension=c.palette==='chord'?0:Math.max(c.palette==='chromatic'?.55:0,c.tension/100),approach=c.approach==='auto'?(c.strictScale?'step':form==='enclosure'?'enclose':form==='suspension'?'above':c.tech==='walkup'?(variation%2?'above':'below'):c.tech==='chromatic'||c.tech==='jz'?'enclose':'step'):c.approach;
@@ -365,7 +369,8 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
    desired=ladder[clamp(Math.round(si+(ti-si)*phase+arc+(variation%3-1)),0,ladder.length-1)];
   }
   let options=i===N-1?[target]:pitches.filter(m=>Math.abs(m-desired)<=7&&inPal(m));
-  if(c.seedNotes?.length&&i<N-2){const motif=c.seedNotes[i%c.seedNotes.length],want=start+(motif.iv-c.seedNotes[0].iv)+(motif.octave-c.seedNotes[0].octave);if(i<c.seedNotes.length){options=pitches.filter(m=>m===want)}else{desired=want+(form==='sequence'?Math.floor(i/c.seedNotes.length)*2:0);options=pitches.filter(m=>Math.abs(m-desired)<=4&&inPal(m))}}
+  /* c.seedOpen (genre fills' opening lick, 14 Dec 2026): the seed notes open the line, then it goes its own way (no restating) */
+  if(c.seedNotes?.length&&i<N-2&&!(c.seedOpen&&i>=c.seedNotes.length)){const motif=c.seedNotes[i%c.seedNotes.length],want=start+(motif.iv-c.seedNotes[0].iv)+(motif.octave-c.seedNotes[0].octave);if(i<c.seedNotes.length){options=pitches.filter(m=>m===want)}else{desired=want+(form==='sequence'?Math.floor(i/c.seedNotes.length)*2:0);options=pitches.filter(m=>Math.abs(m-desired)<=4&&inPal(m))}}
   if(c.palette==='chord'&&i<N-1)options=options.filter(m=>(c.harmony==='anticipate'&&phase>.65?bp:ap).has(mod(m)));
   if((c.tech==='arpeggio'||c.tech==='crosspick'||form==='crosspick'||c.tech==='sweep'||(form==='arpsweep'&&phase<.6))&&i<N-1)options=options.filter(m=>(phase>.65?bp:ap).has(mod(m)));
   if((c.tech==='guidetone'||form==='guide')&&i<N-1){const g=guideOf(phase>.6?B:A),near=pitches.filter(m=>g.has(mod(m))&&Math.abs(m-desired)<=7);if(near.length)options=near}
@@ -373,17 +378,18 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
   if(c.seedShape?.length&&!c.seedNotes?.length&&i<c.seedShape.length&&i<N-2){const want=start+c.seedShape[i],near=pitches.filter(m=>Math.abs(m-want)<=1&&(scale.has(mod(m))||(!c.strictScale&&ap.has(mod(m))))).sort((a,b)=>Math.abs(a-want)-Math.abs(b-want));if(near.length)options=near.slice(0,2)}
   if(c.tech==='diminished'&&i>Math.floor(N/2)&&i<N-1)options=pitches.filter(m=>[0,3,6,9].includes(mod(m-(B.r-1)))&&Math.abs(m-desired)<9);
   if(c.tech==='secondary'&&i>Math.floor(N/2)&&i<N-1)options=pitches.filter(m=>[0,4,7,10].includes(mod(m-(B.r+7)))&&Math.abs(m-desired)<9);
-  if(i===N-2&&approach!=='free'&&!(c.tech==='walkup'&&options.length===1&&Math.abs(options[0]-target)===1)){
+  if(i===N-2&&!closeAt(i)&&approach!=='free'&&!(c.tech==='walkup'&&options.length===1&&Math.abs(options[0]-target)===1)){
    let close=pitches.filter(m=>approach==='below'?m===target-1:approach==='above'?m===target+1||m===target+2:approach==='enclose'?Math.abs(m-target)===1:Math.abs(m-target)>0&&Math.abs(m-target)<=2&&inPal(m));
    if(c.palette==='chord')close=close.filter(m=>ap.has(mod(m))||bp.has(mod(m)));
    if(close.length)options=close;else if(c.approach!=='auto'&&c.approach!=='free')return null;
   }
-  if(i===N-3&&approach==='enclose'&&c.palette!=='chord')options=uniq([...options,...pitches.filter(m=>m===target+1||m===target+2)]);
+  if(i===N-3&&!closeAt(i)&&approach==='enclose'&&c.palette!=='chord')options=uniq([...options,...pitches.filter(m=>m===target+1||m===target+2)]);
   if(tension>.3&&i<N-2&&i%4===2)options=uniq([...options,...pitches.filter(m=>Math.abs(m-desired)<=2)]);
   if(c.seedNotes?.length&&i<c.seedNotes.length){const motif=c.seedNotes[i];options=options.filter(m=>m===start+(motif.iv-c.seedNotes[0].iv)+(motif.octave-c.seedNotes[0].octave))}
   if(c.feature!=='off'&&i===clamp(Math.round((N-1)*Number(c.featureAt)),1,N-2)){const pc=c.feature.startsWith('key:')?mod(c.key+keySteps[+c.feature.slice(4)]):mod(Number(c.feature.replace('pc:','')));options=(c.seedNotes?.length&&i<c.seedNotes.length?options:pitches).filter(m=>mod(m)===pc&&Math.abs(m-desired)<=12)}
   // a chosen scale holds for the inner notes too (tension colours, guide tones, walk-ups and approach chords included) whenever an in-scale choice exists
   if(c.strictScale&&i<N-1){const f=options.filter(inPal);if(f.length)options=f}
+  if(closeAt(i))options=pitches.filter(m=>m===closeWant(i));
   if(!options.length)return null;
   options=options.sort((a,b)=>Math.abs(a-desired)-Math.abs(b-desired)).slice(0,14);
   let next=[];
@@ -409,7 +415,7 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
    /* one clear high point (13 Dec 2026, genre fills, S2): going back up to the top note already reached, after leaving it, costs */
    if(c.cellRhythm&&i>1&&i<N-1&&m!==prev&&m===Math.max(...p.line))cost+=1.5;
    if(i===N-1)cost+=(abs===0?2:abs<=2?-1:2)+(bp.has(mod(m))?-.7:1);
-   if(i===N-1&&approach==='enclose'&&i>1){const a=p.line.at(-2);if((a-target)*(prev-target)>=0)cost+=6;else cost-=2}
+   if(i===N-1&&approach==='enclose'&&i>1&&!closeK){const a=p.line.at(-2);if((a-target)*(prev-target)>=0)cost+=6;else cost-=2}
    next.push({line:p.line.concat(m),cost});
   }
   next.sort((a,b)=>a.cost-b.cost);const seen=new Set();beam=next.filter(p=>{const key=p.line.slice(-3).join(',');if(seen.has(key))return false;seen.add(key);return true}).slice(0,32);
@@ -456,15 +462,22 @@ function fits(notes,stretch){const f=notes.filter(n=>n.f>0).map(n=>n.f);return n
 function keepTech(events,c,art,pool){const mel=events.map(e=>({e,n:e.notes.find(x=>x.role==='melody')})).filter(x=>x.n);if(mel.length<2)return;
  const tech=c.tech,wants=[];if(tech==='slides'||art==='slides')wants.push('slide');if(tech==='legato'||art==='legato')wants.push('leg');if(['bends','bl','oblique'].includes(tech)||art==='bends')wants.push('bend');
  const has={slide:g=>g==='/'||g==='\\',leg:g=>g==='h'||g==='p',bend:g=>/^b\d/.test(g)},at=(s,f)=>pool.find(p=>p.s===s&&p.f===f&&!p.harmonic);
+ /* 15 Dec 2026 recheck: the technique the fill is named for (c.tech) goes first, and when no note is free for it, it may take a note that carries one of the other two */
+ const main=tech==='slides'?'slide':tech==='legato'?'leg':['bends','bl','oblique'].includes(tech)?'bend':null;if(main&&wants.includes(main)){wants.splice(wants.indexOf(main),1);wants.unshift(main)}
+ const other=(g,kind)=>!!g&&/^(b\d|h|p|\/|\\)$/.test(g)&&!has[kind](g);
  for(const kind of wants){if(mel.some(x=>has[kind](x.n.g||'')))continue;let best=null;
-  for(let i=1;i<mel.length;i++){const a=mel[i-1],b=mel[i],nx=mel[i+1];if(b.e.notes.length!==1||a.e.notes.length!==1||b.n.g||b.n.harmonic||a.n.harmonic)continue;const d=b.n.m-a.n.m,ad=Math.abs(d),last=i===mel.length-1,long=(b.e.duration||0)>=.5;let s2,f2,sc=0;
+  const scan=relax=>{for(let i=1;i<mel.length;i++){const a=mel[i-1],b=mel[i],nx=mel[i+1];if(b.e.notes.length!==1||a.e.notes.length!==1||(b.n.g&&!(relax&&other(b.n.g,kind)))||b.n.harmonic||a.n.harmonic)continue;const d=b.n.m-a.n.m,ad=Math.abs(d),last=i===mel.length-1,long=(b.e.duration||0)>=.5;let s2,f2,sc=0;
    if(kind==='bend'){if(!(d>=1&&d<=2)||b.n.s<2||b.n.f-d<Math.max(1,c.minFret))continue;s2=b.n.s;f2=b.n.f-d;sc=(last?3:0)+(long?2:0)+(d===2?.5:0)}
    else{if(kind==='slide'&&!(ad>=1&&ad<=5&&a.n.f>0))continue;if(kind==='leg'&&!(ad>=1&&ad<=4))continue;s2=a.n.s;f2=a.n.f+d;if(f2<(kind==='slide'?1:0)||f2>Math.max(c.maxFret,a.n.f)+1)continue;if(kind==='leg'&&(f2===0&&d>0||a.n.f===0&&d<0))continue;
     sc=(b.n.s===a.n.s?2:0)+(kind==='slide'?(last?3:0)+(long?1.5:0)+(ad>=2&&ad<=3?1:0):((a.e.duration||1)<=.5?2:0)+(ad<=2?1:0)+(d>0?.3:0))}
    if(c.exactEnds&&last&&s2!==b.n.s)continue;/* a landing note you tapped stays on its string */
    const p=at(s2,f2);if(!p||p.m!==(kind==='bend'?b.n.m-d:b.n.m))continue;
-   if(nx&&nx.n.f>0&&f2>0&&Math.abs(nx.n.f-f2)>4)continue;if(!best||sc>best.sc)best={b,s2,f2,d,sc,from:a}}
-  if(!best)continue;const n=best.b.n,{d}=best;
+   if(nx&&nx.n.f>0&&f2>0&&Math.abs(nx.n.f-f2)>4)continue;if(!best||sc>best.sc)best={b,s2,f2,d,sc,from:a}}};scan(false);
+  /* a bend needs no note a step below it before (15 Dec 2026): the note itself is fretted a step lower and bent up into, on a held or landing note first */
+  if(!best&&kind==='bend')for(let i=1;i<mel.length;i++){const b=mel[i],nx=mel[i+1];if(b.e.notes.length!==1||b.n.g||b.n.harmonic||b.n.s<2)continue;const last=i===mel.length-1,long=(b.e.duration||0)>=.5;if(c.exactEnds&&last)continue;/* a landing note you tapped is played where you tapped it */
+   for(const d of [2,1]){const f2=b.n.f-d;if(f2<Math.max(1,c.minFret))continue;const p=at(b.n.s,f2);if(!p||p.m!==b.n.m-d)continue;if(nx&&nx.n.f>0&&Math.abs(nx.n.f-f2)>4)continue;const sc=(last?3:0)+(long?2:0)+(d===2?.5:0);if(!best||sc>best.sc)best={b,s2:b.n.s,f2,d,sc,from:mel[i-1]};break}}
+  if(!best&&kind===main)scan(true);
+  if(!best)continue;const n=best.b.n,{d}=best;if(n.g){n.g='';delete n.from;best.b.e.purpose=(best.b.e.purpose||'').replace(/ · (bent up [^·]*into it|slid into from fret \d+|hammered on|pulled off)/,'')}
   if(kind==='bend'){n.f=best.f2;n.g='b'+d;n.vibrato=n.vibrato||14;best.b.e.purpose+=' · bent up '+(d===2?'a whole step':'a half step')+' into it'}
   else{n.s=best.s2;n.f=best.f2;if(kind==='slide'){n.g=d>0?'/':'\\';n.from=best.from.n.m;best.b.e.purpose+=' · slid into from fret '+best.from.n.f}else{n.g=d>0?'h':'p';best.b.e.purpose+=d>0?' · hammered on':' · pulled off'}}}}
 function enrich(c,A,B,main,R,form,profile,scale,pool,random){
@@ -585,8 +598,8 @@ function realize(raw,line,R0,form0){
 function world(raw){const P=prepare(raw);if(P.error)return{error:P.error};return{pitches:uniq(P.pool.map(n=>n.m)).sort((a,b)=>a-b),scale:[...P.scale],A:[...chordPcs(P.A)],B:[...chordPcs(P.B)],palette:P.palette}}
 function compose(raw){
  const P=prepare(raw);if(P.error)return{variants:[],error:P.error};
- const {c,A,B,mood,profile,palette,scale,pool,supportPool}=P;if(raw.__opened)c.scaleOpened=true;
- const formsUsed=c.form==='auto'?(c.seedNotes.length?['hook','answer','sequence']:TECH_FORMS[c.tech]||profile.forms||mood.forms).concat(openFeature(c)&&!c.seedNotes.length?['pedal','pedalhigh']:[]).filter((f,i,a)=>a.indexOf(f)===i):[c.form],variants=[],seen=new Set(),attempts=clamp(c.variants||48,8,96),seed=Number(c.seed)||1;
+ const {c,A,B,mood,profile,palette,scale,pool,supportPool}=P;if(raw.__opened)c.scaleOpened=true;delete c.keepScale;
+ const formsUsed=c.form==='auto'?(c.seedNotes.length&&!c.seedOpen?['hook','answer','sequence']:TECH_FORMS[c.tech]||profile.forms||mood.forms).concat(openFeature(c)&&!c.seedNotes.length?['pedal','pedalhigh']:[]).filter((f,i,a)=>a.indexOf(f)===i):[c.form],variants=[],seen=new Set(),attempts=clamp(c.variants||48,8,96),seed=Number(c.seed)||1;
  let lastError='These targets and fretboard choices do not make a playable phrase. Try clearing the interior target or seed, choosing more time, or widening the fret window.';
  for(let v=0;v<attempts*2&&variants.length<Math.min(attempts,48);v++){
   const random=rngFor(seed+v*7919),form=formsUsed[v%formsUsed.length],R=timing(c,profile,mood,random,form);if(R.error){lastError=R.error;continue}
@@ -598,7 +611,7 @@ function compose(raw){
   result.events.forEach(e=>e.summary=undefined);result.events[0].summary=summary;
   variants.push({events:result.events,summary,cost:phrase.cost+(pos.cost-(pos.spanC||0))*.25});
  }
- if(!variants.length&&c.strictScale&&!raw.__strictRetry)return compose({...raw,scaleNotes:'loose',__strictRetry:true,__opened:true});
+ /* raw.keepScale (15 Dec 2026): a genre lick that only fits by leaving the chosen scale is dropped by the caller instead */if(!variants.length&&c.strictScale&&!raw.__strictRetry&&!raw.keepScale)return compose({...raw,scaleNotes:'loose',__strictRetry:true,__opened:true});
  variants.sort((a,b)=>a.cost-b.cost);
  // Interleave contours and endings so Next explores ideas rather than tiny near-duplicates.
  const arranged=[],remaining=variants.slice();while(remaining.length){let ix=remaining.findIndex(v=>!arranged.length||v.summary.formId!==arranged.at(-1).summary.formId||v.summary.target!==arranged.at(-1).summary.target);if(ix<0)ix=0;arranged.push(remaining.splice(ix,1)[0])}

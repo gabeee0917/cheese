@@ -1,0 +1,62 @@
+/* Midnight (14 Dec 2026, Maddie): the darkest, calmest look, for playing at night.
+   Neutral near-black greys, soft white text, one warm amber for the notes that matter.
+   It sits on top of the dark theme (data-theme="dark"), so every dark-mode fix still applies.
+   Daylight and After hours stay in Settings. Only colours change: no fonts, sizes or layout. */
+:root[data-theme="dark"][data-palette="midnight"]{
+  --canvas:#09090b;--surface:#111113;--fill:#18181b;
+  --ink:#ececee;--ink-2:#a1a1aa;--ink-3:#71717a;
+  --hair:#1f1f23;--hair-solid:#2a2a30;
+  --accent:#e4e4e7;--accent-ink:#09090b;--accent-tint:#1f1f23;
+  --good:#86c5a2;--good-tint:#13201a;--bad:#e8857b;--bad-tint:#2a1614;--warn:#d6a65f;--warn-tint:#261d10;
+  --key:#18181b;--key-shadow:0 0 0 1px #2a2a30;
+  --seg-bg:#151518;--seg-thumb:#2a2a30;--seg-shadow:0 1px 2px rgba(0,0,0,.6);--switch-on:#e4e4e7;
+  --sand:#16140f;--gold:#d4a65a;--violet:#a8a6c4;
+  --shadow:none;
+  color-scheme:dark}
+/* the few places that had their own green */
+:root[data-palette="midnight"] .brand-mark{background:var(--fill);color:var(--ink);box-shadow:inset 0 0 0 1px var(--hair-solid)}
+:root[data-palette="midnight"] .practice-hero,:root[data-palette="midnight"] .mm-hero{background:linear-gradient(155deg,#151517 0%,#0e0e10 100%);color:var(--ink);box-shadow:inset 0 0 0 1px var(--hair)}
+:root[data-palette="midnight"] .practice-hero h2{color:#f4f4f5!important}
+:root[data-palette="midnight"] .practice-hero p,:root[data-palette="midnight"] .mm-hero-copy>p{color:var(--ink-2)}
+:root[data-palette="midnight"] .practice-hero .s-btn,:root[data-palette="midnight"] .mm-hero .s-btn{background:var(--accent);color:var(--accent-ink)}
+:root[data-palette="midnight"] .mm-hero .s-btn.mm-quiet{background:transparent;color:var(--ink);border:1px solid var(--hair-solid)}
+:root[data-palette="midnight"] .mm-hero:before,:root[data-palette="midnight"] .mm-hero:after{border-color:#ffffff0d}
+:root[data-palette="midnight"] .mm-overline,:root[data-palette="midnight"] .mm-hero-copy>small,:root[data-palette="midnight"] .mm-ring-text>span,:root[data-palette="midnight"] .mm-ring-text>small{color:var(--ink-3)}
+:root[data-palette="midnight"] .mm-ring-text>strong>span{color:var(--ink-2)}
+:root[data-palette="midnight"] .mm-ring{stroke:#ffffff12}
+:root[data-palette="midnight"] .mm-ring .fill{stroke:var(--accent)}
+:root[data-palette="midnight"] .hero-art rect,:root[data-palette="midnight"] .hero-art path{stroke:#fff}
+:root[data-palette="midnight"] .hero-art circle[fill="#c59d62"]{fill:var(--gold)}
+:root[data-palette="midnight"] .hero-art circle[fill="#b1c29a"]{fill:#d4d4d8}
+:root[data-palette="midnight"] .hero-art circle[stroke="#b1c29a"]{stroke:#d4d4d8}
+:root[data-palette="midnight"] .week-day .bar.filled{background:var(--accent)}
+:root[data-palette="midnight"] .activity-cell.level1{background:#27272a}
+:root[data-palette="midnight"] .activity-cell.level2{background:#52525b}
+:root[data-palette="midnight"] .activity-cell.level3{background:#a1a1aa}
+:root[data-palette="midnight"] .activity-cell.level4{background:#e4e4e7}
+:root[data-palette="midnight"] #progress span[style*="#315d48"]{color:var(--ink-2)!important}
+:root[data-palette="midnight"] .atlas-cell .atlas-note.tonic{background:var(--gold);color:#09090b;border-color:var(--gold)}
+:root[data-palette="midnight"] .atlas-legend i.tonic{background:var(--gold)}
+:root[data-palette="midnight"] .atlas-cell .atlas-note.fifth{background:#52525b;color:#fafafa;border-color:#52525b}
+:root[data-palette="midnight"] .wn-btn .wn-dot{background:var(--gold)}
+:root[data-palette="midnight"] .s-modal,:root[data-palette="midnight"] .mm-dialog{box-shadow:0 20px 80px rgba(0,0,0,.7)}
+/* text that sat on the accent: dark on light, never white on white */
+:root[data-palette="midnight"] #lab #harmonic .hmNeonBuild #hmNeonBuildBtn[aria-pressed="true"],:root[data-palette="midnight"] #lab .step.voice.selected{color:var(--accent-ink)!important}
+:root[data-palette="midnight"] #lab .hpSwActs .hpSwUse,:root[data-palette="midnight"] #lab .pkActs .pkUse,:root[data-palette="midnight"] .tu-primary,:root[data-palette="midnight"] #lab .hpSN-c.on{color:var(--accent-ink)}
+/* Harmony map side panel: the neon green steps become the accent */
+:root[data-palette="midnight"] .hmNeonSide li.on .nk-step{border-left-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+:root[data-palette="midnight"] .hmNeonSide .nk-sn{background:var(--accent);color:var(--accent-ink)}
+:root[data-palette="midnight"] .hmNeonSide .nk-game .ng-fb.ok{color:var(--good)}
+:root[data-palette="midnight"] .hmNeonSide .nk-game .ng-fb.no{color:var(--bad)}
+/* Fretboard Explorer, Real neck: the neck keeps its ebony; picked notes are pearl, the controls are Midnight */
+:root[data-palette="midnight"] #fretExplorer .rn-real .fx-cell.selected>span{color:#09090b;text-shadow:none;background:radial-gradient(circle at 34% 27%,#ffffff 0,#f1f1f3 22%,#c9c9cf 62%,#7a7a84 100%);box-shadow:0 2px 0 rgba(0,0,0,.35),0 6px 12px rgba(0,0,0,.65),0 0 16px rgba(255,255,255,.22)}
+:root[data-palette="midnight"] #fretExplorer .rn-real .fx-cell.selected>small{background:#1f1f23;color:#ececee}
+:root[data-palette="midnight"] #fretExplorer .rn-real .fx-cell:focus-visible>span{outline-color:#e4e4e7}
+:root[data-palette="midnight"] #fretExplorer.rn-fs .rn-fsbar .rn-btn,:root[data-palette="midnight"] #fretExplorer.rn-fs .rn-fsbar .rn-seg button,:root[data-palette="midnight"] #fretExplorer.rn-fs .rn-fsbar .rn-seg,:root[data-palette="midnight"] #fretExplorer.rn-fs .rn-pop .rn-btn,:root[data-palette="midnight"] #fretExplorer.rn-fs .rn-pop .rn-seg button,:root[data-palette="midnight"] #fretExplorer.rn-fs .rn-pop .rn-seg{background:#18181b;color:#ececee;border-color:#2a2a30}
+:root[data-palette="midnight"] #fretExplorer.rn-fs .rn-fsbar .rn-seg button+button{border-left-color:#2a2a30}
+:root[data-palette="midnight"] #fretExplorer.rn-fs .rn-pop{background:#111113;color:#ececee;border-color:#2a2a30}
+:root[data-palette="midnight"] #fretExplorer.rn-fs .rn-fsbar [aria-pressed="true"],:root[data-palette="midnight"] #fretExplorer.rn-fs .rn-fsbar .rn-on,:root[data-palette="midnight"] #fretExplorer.rn-fs .rn-fsbar [aria-expanded="true"],:root[data-palette="midnight"] #fretExplorer.rn-fs .rn-pop [aria-pressed="true"],:root[data-palette="midnight"] #fretExplorer.rn-fs .rn-pop .rn-on{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:var(--accent)!important}
+:root[data-palette="midnight"] #fretExplorer.rn-fs .rn-read,:root[data-palette="midnight"] #fretExplorer.rn-fs .rn-pop .rn-sl,:root[data-palette="midnight"] #fretExplorer.rn-fs .rn-pop p,:root[data-palette="midnight"] #fretExplorer.rn-fs .rn-pop .rn-hint{color:var(--ink-2)}
+:root[data-palette="midnight"] #fretExplorer.rn-fs .rn-read span{color:var(--ink)}
+:root[data-palette="midnight"] #fretExplorer.rn-fs .rn-pop .rn-drone{border-top-color:#2a2a30}
+:root[data-palette="midnight"] #fretExplorer.rn-fs .rn-pop input[type=range]{accent-color:var(--accent)}
