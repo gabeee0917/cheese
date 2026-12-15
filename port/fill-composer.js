@@ -598,7 +598,7 @@ function realize(raw,line,R0,form0){
 function world(raw){const P=prepare(raw);if(P.error)return{error:P.error};return{pitches:uniq(P.pool.map(n=>n.m)).sort((a,b)=>a-b),scale:[...P.scale],A:[...chordPcs(P.A)],B:[...chordPcs(P.B)],palette:P.palette}}
 function compose(raw){
  const P=prepare(raw);if(P.error)return{variants:[],error:P.error};
- const {c,A,B,mood,profile,palette,scale,pool,supportPool}=P;if(raw.__opened)c.scaleOpened=true;
+ const {c,A,B,mood,profile,palette,scale,pool,supportPool}=P;if(raw.__opened)c.scaleOpened=true;delete c.keepScale;
  const formsUsed=c.form==='auto'?(c.seedNotes.length&&!c.seedOpen?['hook','answer','sequence']:TECH_FORMS[c.tech]||profile.forms||mood.forms).concat(openFeature(c)&&!c.seedNotes.length?['pedal','pedalhigh']:[]).filter((f,i,a)=>a.indexOf(f)===i):[c.form],variants=[],seen=new Set(),attempts=clamp(c.variants||48,8,96),seed=Number(c.seed)||1;
  let lastError='These targets and fretboard choices do not make a playable phrase. Try clearing the interior target or seed, choosing more time, or widening the fret window.';
  for(let v=0;v<attempts*2&&variants.length<Math.min(attempts,48);v++){
@@ -611,7 +611,7 @@ function compose(raw){
   result.events.forEach(e=>e.summary=undefined);result.events[0].summary=summary;
   variants.push({events:result.events,summary,cost:phrase.cost+(pos.cost-(pos.spanC||0))*.25});
  }
- if(!variants.length&&c.strictScale&&!raw.__strictRetry)return compose({...raw,scaleNotes:'loose',__strictRetry:true,__opened:true});
+ /* raw.keepScale (15 Dec 2026): a genre lick that only fits by leaving the chosen scale is dropped by the caller instead */if(!variants.length&&c.strictScale&&!raw.__strictRetry&&!raw.keepScale)return compose({...raw,scaleNotes:'loose',__strictRetry:true,__opened:true});
  variants.sort((a,b)=>a.cost-b.cost);
  // Interleave contours and endings so Next explores ideas rather than tiny near-duplicates.
  const arranged=[],remaining=variants.slice();while(remaining.length){let ix=remaining.findIndex(v=>!arranged.length||v.summary.formId!==arranged.at(-1).summary.formId||v.summary.target!==arranged.at(-1).summary.target);if(ix<0)ix=0;arranged.push(remaining.splice(ix,1)[0])}

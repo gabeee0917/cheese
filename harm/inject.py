@@ -100,7 +100,8 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
 s=s.replace(a,a+""" {v:'2026-12-15-fills-recheck',date:'15 Dec 2026',title:'Fills say exactly what they play',items:[
   ['Home only when it is home','A closing lick is only called a run, curl or walk home when the fill lands on the 1 chord of the key; into any other chord it is just the run or the walk.'],
-  ['The named technique comes first','A fill named for hammer-ons, slides or bends now always has that technique, also on Hard, even when its other ornaments had taken every good spot.']]},
+  ['The named technique comes first','A fill named for hammer-ons, slides or bends now always has that technique, also on Hard, even when its other ornaments had taken every good spot.'],
+  ['Your scale holds with a lick','With a scale picked under Scale, a genre lick that would only fit by stepping outside it is left out, so every note stays in your scale. Before, about 1 fill in 25 added a passing note outside it.']]},
  {v:'2026-12-15-neck-info',date:'15 Dec 2026',title:'What your notes can be, in full screen',items:[
   ['Enter and Backspace','Fretboard Explorer, full screen: press Enter (or tap ⓘ in the bar) and everything the page shows about your notes lays over the neck: the note inspector (this note as the 1, 3, 5 or a colour of other chords, all 12 roots), your notes, the intervals between them, the twelve ways to look at them, chord ideas and the scales they fit. Every button still works. Backspace (or Back to the neck, or Esc) goes back to the neck, still in full screen.']]},
  {v:'2026-12-15-neck-scale',date:'15 Dec 2026',title:'Scales in full screen',items:[

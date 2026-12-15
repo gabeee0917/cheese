@@ -197,7 +197,8 @@ async function sfMake(play){
    const voc=vo&&vc?(Math.random()<.5?vo:vc):vo||vc,tgt0=config.target;
    if(voc&&voc.close){config.closeNotes=voc.cells;config.target=voc.target;config.vocab={name:voc.v.n,out:voc.out,over:config.to.label||'',kind:'close'}}
    else if(voc){config.motif=voc.words;config.seedOpen=true;config.vocab={name:voc.v.n,out:voc.out,over:voc.v.on==='key'?'':config.from.label||''}}
-   let composed=MC.compose({...config,target:String(config.target).replace('col:','iv:')});
+   // a lick never pulls the fill outside the scale: if it only fits by opening the scale, the fill goes without it
+   let composed=MC.compose({...config,...(voc?{keepScale:true}:{}),target:String(config.target).replace('col:','iv:')});
    if(voc&&!composed.variants?.length){delete config.motif;delete config.seedOpen;delete config.vocab;delete config.closeNotes;config.target=tgt0;composed=MC.compose({...config,target:String(config.target).replace('col:','iv:')})}
    if(composed.variants.length){chosen=cand;result=composed;break}
   }
