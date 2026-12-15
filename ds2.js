@@ -23,6 +23,11 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
   const lick=all.filter(s=>/(opens|lands) (over \S+ |on \S+ )?with /.test(s.story)).length,lands=all.filter(s=>/lands (on \S+ )?with /.test(s.story));ok(lick>=10,`and many open or land with a genre lick, named under the fill (${lick}/${all.length}: ${(lands[0]||all.find(s=>/opens /.test(s.story))||{story:''}).story.match(/(opens|lands)[^,]*,?[^,]*/)?.[0]||''})`);
   // closing licks (15 Dec 2026): the line ends with the lick exactly, on the note it names
   const cl=all.filter(s=>s.close!==null);ok(lands.length>=2&&cl.length===lands.length&&cl.every(s=>s.close),`and the closing licks are played as named, ending on their note (${cl.filter(s=>s.close).length}/${cl.length})`);
+  // Spanish (16 Dec 2026, fills plan S5): more keys and moves (the Andalusian fall step by step, 4 → 5, 1 → ♭2), and a scale that holds both chords
+  const sp=[];for(let i=0;i<12;i++){await make('spanish');sp.push(await H(()=>{const S=window.GuitarLabSimpleFills,L=S.last(),E=S.ends(),c=S.current(),cf=c.config||{},st=window.GuitarLabComposer.scaleSteps[cf.palette],m=x=>((x%12)+12)%12;
+   const sc=st?new Set(st.map(d=>m((cf.scaleRootPc??cf.key)+d))):null;return {move:L.story.move,key:L.story.key,scale:c.scaleName,holds:!!sc&&[...E.from.pcs,...E.to.pcs].every(x=>sc.has(m(x)))}}))}
+  const spM=new Set(sp.map(x=>x.move)),spK=new Set(sp.map(x=>x.key)),spH=sp.filter(x=>x.holds).length;
+  ok(spM.size>=4&&spK.size>=3&&spH>=11,`Spanish: ${spM.size} moves, ${spK.size} keys in 12 fills, and the scale holds every note of both chords in ${spH}/12 (${sp.slice(0,3).map(x=>x.key+' '+x.move+' · '+x.scale).join('; ')})`);
   const wide=all.filter(s=>s.span>5&&!s.slide).length;ok(wide<=1,`and one hand can play them: ${wide}/${all.length} stretch over more than 5 frets without a slide`);
   const folk=[];for(let i=0;i<N;i++)folk.push(await make('folk'));ok(folk.every(s=>!s.ds),`folk keeps its thumb bass under a single line (${folk.filter(s=>s.bass).length}/${N} with bass, 0 double-stops)`);
   // As the genre plays brings them back

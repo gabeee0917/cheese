@@ -98,7 +98,12 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-15-fills-recheck',date:'15 Dec 2026',title:'Fills say exactly what they play',items:[
+s=s.replace(a,a+""" {v:'2026-12-16-fills-spanish',date:'16 Dec 2026',title:'Spanish fills, more ground',items:[
+  ['Six keys, seven moves','Spanish fills now come in E, A, D, B, F sharp and G minor (was E and A), over seven chord moves: the Andalusian fall step by step (1 → ♭7, ♭7 → ♭6, ♭6 → 5), the Spanish half cadence 4 → 5, the Phrygian ♭2 → 1 and its rocking 1 → ♭2, and 5 → 1.'],
+  ['A scale that fits both chords','Each Spanish fill picks the scale that holds every note of both chords: Phrygian over ♭2 → 1, natural minor over the Andalusian steps, harmonic minor or the flamenco name for it, Phrygian dominant on the major chord, over 4 → 5 and ♭6 → 5. More notes on the beat now sit in the chord (about 9 in 10, was 3 in 4).'],
+  ['Two new licks','The Andalusian line 1 → ♭7 → ♭6 → 5, and the flamenco 3 → ♭2 → 1 fall with its step and a half.'],
+  ['Cleaner chromatic notes','In every genre, a lick note outside the scale is never a half step from the root, 3rd or 7th of the chord under it (no leading tone against a ♭7).']]},
+ {v:'2026-12-15-fills-recheck',date:'15 Dec 2026',title:'Fills say exactly what they play',items:[
   ['Home only when it is home','A closing lick is only called a run, curl or walk home when the fill lands on the 1 chord of the key; into any other chord it is just the run or the walk.'],
   ['The named technique comes first','A fill named for hammer-ons, slides or bends now always has that technique, also on Hard, even when its other ornaments had taken every good spot.'],
   ['Your scale holds with a lick','With a scale picked under Scale, a genre lick that would only fit by stepping outside it is left out, so every note stays in your scale. Before, about 1 fill in 25 added a passing note outside it.']]},
