@@ -5046,7 +5046,7 @@ function realize(raw,line,R0,form0){
 function world(raw){const P=prepare(raw);if(P.error)return{error:P.error};return{pitches:uniq(P.pool.map(n=>n.m)).sort((a,b)=>a-b),scale:[...P.scale],A:[...chordPcs(P.A)],B:[...chordPcs(P.B)],palette:P.palette}}
 function compose(raw){
  const P=prepare(raw);if(P.error)return{variants:[],error:P.error};
- const {c,A,B,mood,profile,palette,scale,pool,supportPool}=P;if(raw.__opened)c.scaleOpened=true;
+ const {c,A,B,mood,profile,palette,scale,pool,supportPool}=P;if(raw.__opened)c.scaleOpened=true;delete c.keepScale;
  const formsUsed=c.form==='auto'?(c.seedNotes.length&&!c.seedOpen?['hook','answer','sequence']:TECH_FORMS[c.tech]||profile.forms||mood.forms).concat(openFeature(c)&&!c.seedNotes.length?['pedal','pedalhigh']:[]).filter((f,i,a)=>a.indexOf(f)===i):[c.form],variants=[],seen=new Set(),attempts=clamp(c.variants||48,8,96),seed=Number(c.seed)||1;
  let lastError='These targets and fretboard choices do not make a playable phrase. Try clearing the interior target or seed, choosing more time, or widening the fret window.';
  for(let v=0;v<attempts*2&&variants.length<Math.min(attempts,48);v++){
@@ -5059,7 +5059,7 @@ function compose(raw){
   result.events.forEach(e=>e.summary=undefined);result.events[0].summary=summary;
   variants.push({events:result.events,summary,cost:phrase.cost+(pos.cost-(pos.spanC||0))*.25});
  }
- if(!variants.length&&c.strictScale&&!raw.__strictRetry)return compose({...raw,scaleNotes:'loose',__strictRetry:true,__opened:true});
+ /* raw.keepScale (15 Dec 2026): a genre lick that only fits by leaving the chosen scale is dropped by the caller instead */if(!variants.length&&c.strictScale&&!raw.__strictRetry&&!raw.keepScale)return compose({...raw,scaleNotes:'loose',__strictRetry:true,__opened:true});
  variants.sort((a,b)=>a.cost-b.cost);
  // Interleave contours and endings so Next explores ideas rather than tiny near-duplicates.
  const arranged=[],remaining=variants.slice();while(remaining.length){let ix=remaining.findIndex(v=>!arranged.length||v.summary.formId!==arranged.at(-1).summary.formId||v.summary.target!==arranged.at(-1).summary.target);if(ix<0)ix=0;arranged.push(remaining.splice(ix,1)[0])}
@@ -6792,7 +6792,8 @@ async function sfMake(play){
    const voc=vo&&vc?(Math.random()<.5?vo:vc):vo||vc,tgt0=config.target;
    if(voc&&voc.close){config.closeNotes=voc.cells;config.target=voc.target;config.vocab={name:voc.v.n,out:voc.out,over:config.to.label||'',kind:'close'}}
    else if(voc){config.motif=voc.words;config.seedOpen=true;config.vocab={name:voc.v.n,out:voc.out,over:voc.v.on==='key'?'':config.from.label||''}}
-   let composed=MC.compose({...config,target:String(config.target).replace('col:','iv:')});
+   // a lick never pulls the fill outside the scale: if it only fits by opening the scale, the fill goes without it
+   let composed=MC.compose({...config,...(voc?{keepScale:true}:{}),target:String(config.target).replace('col:','iv:')});
    if(voc&&!composed.variants?.length){delete config.motif;delete config.seedOpen;delete config.vocab;delete config.closeNotes;config.target=tgt0;composed=MC.compose({...config,target:String(config.target).replace('col:','iv:')})}
    if(composed.variants.length){chosen=cand;result=composed;break}
   }
@@ -17730,7 +17731,8 @@ scan();
 window.GL_UPDATES=[
  {v:'2026-12-15-fills-recheck',date:'15 Dec 2026',title:'Fills say exactly what they play',items:[
   ['Home only when it is home','A closing lick is only called a run, curl or walk home when the fill lands on the 1 chord of the key; into any other chord it is just the run or the walk.'],
-  ['The named technique comes first','A fill named for hammer-ons, slides or bends now always has that technique, also on Hard, even when its other ornaments had taken every good spot.']]},
+  ['The named technique comes first','A fill named for hammer-ons, slides or bends now always has that technique, also on Hard, even when its other ornaments had taken every good spot.'],
+  ['Your scale holds with a lick','With a scale picked under Scale, a genre lick that would only fit by stepping outside it is left out, so every note stays in your scale. Before, about 1 fill in 25 added a passing note outside it.']]},
  {v:'2026-12-15-neck-info',date:'15 Dec 2026',title:'What your notes can be, in full screen',items:[
   ['Enter and Backspace','Fretboard Explorer, full screen: press Enter (or tap ⓘ in the bar) and everything the page shows about your notes lays over the neck: the note inspector (this note as the 1, 3, 5 or a colour of other chords, all 12 roots), your notes, the intervals between them, the twelve ways to look at them, chord ideas and the scales they fit. Every button still works. Backspace (or Back to the neck, or Esc) goes back to the neck, still in full screen.']]},
  {v:'2026-12-15-neck-scale',date:'15 Dec 2026',title:'Scales in full screen',items:[
