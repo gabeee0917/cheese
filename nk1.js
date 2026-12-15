@@ -73,6 +73,17 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
  let fs=await H(()=>{const r=document.querySelector('#fretExplorer.rn-fs .fl-neck-column').getBoundingClientRect(),g=window.GuitarLabNeckLook.get();return {r:[r.x,r.y,r.width,r.height].map(Math.round),n:g.n,win:g.win,lock:document.documentElement.classList.contains('rn-fs-on')}});
  ok(fs.r.join()==='0,0,1440,1000'&&fs.lock&&fs.n>=12,`⤢ Full screen fills the window (${fs.r.join(' ')}, frets open–${fs.n})`);
  await H(()=>document.querySelector('[data-nk="win:1"]').click());await p.waitForTimeout(200);fs=await H(()=>window.GuitarLabNeckLook.get());ok(fs.win>0,`› moves up the neck (from fret ${fs.win})`);
+ // the info window (15 Dec 2026): Enter lays the Explorer's note inspector and analysis over the neck; Backspace goes back; typing a name is not a shortcut
+ {const st=()=>H(()=>({info:!!document.querySelector('#fretExplorer .rn-info'),ins:!!document.querySelector('.rn-info .fl-inspector'),ws:!!document.querySelector('.rn-info .fx-workspace'),fs:!!document.querySelector('#fretExplorer.rn-fs'),sel:document.querySelectorAll('#fretExplorer .fx-cell.selected').length,root:document.getElementById('fx-root').value}));
+  await H(()=>document.querySelector('[data-fx-point="1:3"]').click());await H(()=>document.querySelector('[data-fx-point="2:2"]').click());await p.waitForTimeout(150);const s0=await st();
+  await p.keyboard.press('Enter');await p.waitForTimeout(300);const s1=await st();
+  ok(s1.info&&s1.ins&&s1.ws&&s1.fs&&s1.sel===s0.sel,`Enter in full screen opens what your notes can be over the neck (inspector ${s1.ins}, analysis ${s1.ws}), the focused fret is not toggled (${s0.sel} → ${s1.sel})`);
+  await H(()=>document.querySelector('.rn-info [data-fx-root="9"]').click());await p.waitForTimeout(250);const s2=await st();ok(s2.info&&s2.root==='9','its buttons work and it stays open (twelve ways → root A)');
+  await p.click('.rn-info [data-flearn-open="chords"]');await p.waitForTimeout(400);const dl=await H(()=>!!document.querySelector('dialog[open]'));await p.keyboard.press('Escape');await p.waitForTimeout(250);const s3=await st();
+  ok(dl&&s3.info&&s3.fs,'the chord browser opens over it and Esc closes only the browser');
+  await p.focus('#fx-save-name');await p.keyboard.type('ab');await p.keyboard.press('Backspace');const nmv=await H(()=>document.getElementById('fx-save-name').value);ok(nmv==='a'&&(await st()).info,'Backspace while typing a name just deletes a letter');
+  await H(()=>document.activeElement.blur());await p.keyboard.press('Backspace');await p.waitForTimeout(250);const s4=await st();ok(!s4.info&&s4.fs&&s4.sel===s0.sel,'Backspace goes back to the neck, still full screen, notes kept');
+  await p.keyboard.press('Enter');await p.waitForTimeout(250);await p.keyboard.press('Escape');await p.waitForTimeout(250);const s5=await st();ok(!s5.info&&s5.fs,'Esc closes the info window first');}
  await p.keyboard.press('Escape');await p.waitForTimeout(250);ok(await H(()=>!document.querySelector('#fretExplorer.rn-fs')&&!document.documentElement.classList.contains('rn-fs-on')),'Esc leaves full screen');
  await p.reload();await p.waitForTimeout(1300);ok(await H(()=>JSON.parse(localStorage.getItem('guitarlab-neck-look-v1')).fx.vol)===.5,'sound settings are remembered');
  await ctx.close()}
@@ -99,6 +110,11 @@ for(const dev of ['iPhone 14 landscape','iPhone 14']){const ctx=await b.newConte
  const sc=await H(()=>{const ins=[...document.querySelectorAll('#fretExplorer .fx-cell.in-scale')],ok=new Set([7,10,0,2,5]),N=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],T=[40,45,50,55,59,64];
   const bar=document.querySelector('.rn-fsbar');return {v:document.getElementById('fx-overlay').value,fs:document.getElementById('fretExplorer').classList.contains('rn-fs'),lab:document.querySelector('[data-nk="panel:scale"]').textContent,n:ins.length,bad:ins.filter(c=>{const [st,f]=c.dataset.fxPoint.split(':').map(Number);return !ok.has((T[st]+f)%12)}).length,fits:bar.scrollWidth<=bar.clientWidth+1,pop:!!document.querySelector('.rn-scalepop')}});
  ok(sp.n===14&&sp.first==='No overlay'&&sc.v==='Minor pentatonic'&&sc.fs&&sc.lab==='Scale: Min. pent.'&&sc.n>0&&!sc.bad&&!sc.pop&&sc.fits,`${dev}: Scale from full screen: ${sp.n} choices, G minor pentatonic glows on ${sc.n} frets (${sc.bad} wrong), still full screen, ${sc.lab}, the bar still fits`);
+ // ⓘ opens the info window on a phone (no Enter key) and Back to the neck closes it
+ await H(()=>document.querySelector('[data-nk="info:1"]').click());await p.waitForTimeout(300);
+ const inf=await H(()=>{const b=document.querySelector('.rn-info');if(!b)return null;const r=b.getBoundingClientRect(),body=b.querySelector('.rn-info-body');return {cover:Math.round(r.width)===innerWidth&&Math.round(r.height)===innerHeight,ins:!!b.querySelector('.fl-inspector'),scroll:body.scrollHeight>body.clientHeight,side:document.documentElement.scrollWidth<=innerWidth+1}});
+ await H(()=>document.querySelector('.rn-info [data-nk="info:0"]').click());await p.waitForTimeout(250);const gone=await H(()=>!document.querySelector('.rn-info')&&!!document.querySelector('#fretExplorer.rn-fs'));
+ ok(inf&&inf.cover&&inf.ins&&inf.scroll&&inf.side&&gone,`${dev}: ⓘ lays what your notes can be over the whole screen (scrolls, no sideways scroll), Back to the neck closes it`);
  // several fingers at once mark several notes (Mark)
  const tp=(sel,id,type='pointerdown')=>H(([sel,id,type])=>{const c=document.querySelector(sel),r=c.getBoundingClientRect();const ev=new PointerEvent(type,{pointerId:id,pointerType:'touch',isPrimary:id===1,clientX:r.x+r.width/2,clientY:r.y+r.height/2,bubbles:true,cancelable:true});(type==='pointermove'?document:c).dispatchEvent(ev)},[sel,id,type]);
  await H(()=>document.querySelector('[data-fx-action="clear"]').click());await p.waitForTimeout(150);

@@ -11,7 +11,7 @@ const FX0={vol:1,sus:'normal',tone:.7,echo:0,verb:.25,dNote:'root',dFifth:true,d
 let o={look:'real',flip:false,names:false,mode:'mark',zoom:1,fx:{...FX0}};
 try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&typeof x==='object'){if(x.look==='diagram'||x.look==='real')o.look=x.look;o.flip=!!x.flip;o.names=!!x.names;if(x.mode==='play'||x.mode==='mark')o.mode=x.mode;if(typeof x.zoom==='number'&&x.zoom>=.6&&x.zoom<=1.8)o.zoom=x.zoom;
  if(x.fx&&typeof x.fx==='object')for(const k of Object.keys(FX0)){const v=x.fx[k];if(typeof v===typeof FX0[k])o.fx[k]=v}}}catch(e){}
-const ui={full:false,win:0,n:12,panel:'',last:null,drone:false};   // this visit only
+const ui={full:false,win:0,n:12,panel:'',last:null,drone:false,info:false,infoTop:0};   // this visit only
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
 const real=()=>o.look==='real'||ui.full;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -33,6 +33,7 @@ function fsBar(){const end=winEnd();
  <button type="button" class="rn-btn" data-nk="panel:root" aria-expanded="${ui.panel==='root'}">Root: ${esc(rootName())}</button>
  <button type="button" class="rn-btn" data-nk="panel:scale" aria-expanded="${ui.panel==='scale'}" title="Scale overlay: ${esc(scaleName(true))}">${esc(scaleLabel())}</button>
  <span class="rn-sp"></span>
+ <button type="button" class="rn-btn" data-nk="info:1" title="What your notes can be: every way the note fits, chords and scales (Enter)" aria-label="What your notes can be">ⓘ</button>
  <button type="button" class="rn-btn" data-fx-action="chord" title="Hear the marked notes together">▶</button>
  <button type="button" class="rn-btn" data-fx-action="undo" title="Undo">↶</button>
  <button type="button" class="rn-btn" data-fx-action="clear" title="Clear the notes">Clear</button>
@@ -61,7 +62,7 @@ function readout(){if(o.mode==='play')return playRead();const pts=points(),m=M()
 const TAPER=f=>76*Math.pow(2,-(f-1)/24);
 function winEnd(){return Math.min(24,ui.win===0?ui.n:ui.win+ui.n-1)}
 let undo=[];
-function fsOn(on){const el=D.getElementById('fretExplorer');if(!el)return;ui.full=on;ui.panel='';
+function fsOn(on){const el=D.getElementById('fretExplorer');if(!el)return;ui.full=on;ui.panel='';if(!on)ui.info=false;
  D.documentElement.classList.toggle('rn-fs-on',on);el.classList.toggle('rn-fs',on);
  if(on){undo=[];for(let a=el;a&&a!==D.documentElement;a=a.parentElement){const cs=getComputedStyle(a);if(cs.transform!=='none'||cs.filter!=='none'||cs.perspective!=='none'||(cs.backdropFilter&&cs.backdropFilter!=='none')||/transform|filter/.test(cs.willChange)||/paint|layout|strict|content/.test(cs.contain)||(cs.containerType&&cs.containerType!=='normal')){undo.push([a,a.getAttribute('style')]);a.style.setProperty('transform','none','important');a.style.setProperty('filter','none','important');a.style.setProperty('perspective','none','important');a.style.setProperty('will-change','auto','important');a.style.setProperty('contain','none','important');a.style.setProperty('animation','none','important')}}}
  else{undo.forEach(([a,s])=>s==null?a.removeAttribute('style'):a.setAttribute('style',s));undo=[];D.getElementById('nkWinStyle')?.remove()}
@@ -85,7 +86,15 @@ function redraw(){W.GuitarLabFretExplorer?.render?.()}
 function after(el){el.style.setProperty('--nkZ',String(o.zoom));if(ui.full){if(!el.classList.contains('rn-fs'))el.classList.add('rn-fs');fit()}
  /* the bar is drawn before the new neck exists, so the parts that read the neck are filled in now */
  const rb=el.querySelector('[data-nk="panel:root"]');if(rb)rb.textContent='Root: '+rootName();const sb=el.querySelector('[data-nk="panel:scale"]');if(sb){sb.textContent=scaleLabel();sb.title='Scale overlay: '+scaleName(true)}refreshRead();const dl=el.querySelector('.rn-dnl');if(dl)dl.textContent=o.fx.dNote==='root'?'Root ('+NN[droneNote()]+')':NN[+o.fx.dNote];
- el.querySelectorAll('[data-nk^="root:"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.nk.slice(5)===(rootSel()?.value||'auto'))));droneFollow()}
+ el.querySelectorAll('[data-nk^="root:"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.nk.slice(5)===(rootSel()?.value||'auto'))));droneFollow();infoAfter(el)}
+/* the info window (15 Dec 2026, Maddie): in full screen, Enter (or ⓘ) lays the Explorer's note inspector and analysis over the neck;
+   Backspace (or ✕ / Esc) goes back to the neck. They are the Explorer's own live panels, moved in after each redraw, so every button works. */
+function setInfo(on){ui.info=!!on&&ui.full;if(!ui.info)ui.infoTop=0;redraw();if(ui.info)setTimeout(()=>D.querySelector('#fretExplorer .rn-info')?.focus({preventScroll:true}),30);else setTimeout(()=>D.querySelector('#fretExplorer [data-nk="info:1"]')?.focus({preventScroll:true}),30)}
+function infoAfter(el){if(!ui.full||!ui.info)return;const col=el.querySelector('.fl-neck-column');if(!col)return;
+ const pts=points(),r=rootPc(),box=D.createElement('div');box.className='rn-info';box.tabIndex=-1;box.setAttribute('role','dialog');box.setAttribute('aria-label','What your notes can be');
+ box.innerHTML=`<div class="rn-info-head"><b>What your notes can be</b><span>${pts.length?pts.length+' note'+(pts.length>1?'s':'')+(r!=null?' · root '+NN[r]:''):'Mark a note on the neck first'} · Backspace goes back to the neck</span><button type="button" class="s-btn small" data-nk="info:0">⌫ Back to the neck</button></div><div class="rn-info-body"></div>`;
+ const body=box.querySelector('.rn-info-body'),ins=el.querySelector('.fl-inspector'),ws=el.querySelector('.fx-workspace');if(ins)body.append(ins);if(ws)body.append(ws);
+ col.append(box);body.scrollTop=ui.infoTop;body.addEventListener('scroll',()=>{ui.infoTop=body.scrollTop},{passive:true})}
 /* ---------- the string rings from where it is fretted to the bridge ---------- */
 const timers=new Map();
 function ring(s,f,delay=0){if(!real())return;const go=()=>{const cells=[];for(let k=Math.max(1,f+1);k<=24;k++){const c=D.querySelector(`.rn-real [data-fx-point="${s}:${k}"]`);if(c)cells.push(c)}
@@ -162,6 +171,7 @@ D.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(n==='full'){fsOn(v==='1');return}if(n==='win'){move(+v);return}
   if(n==='mode'){o.mode=v;played=[];ptr.clear()}if(n==='zoom'){const i=Math.max(0,Math.min(ZOOMS.length-1,zi()+(+v)));o.zoom=ZOOMS[i];if(ui.full&&ui.win>0)ui.win=Math.max(1,ui.win)}
   if(n==='root'){ui.panel='';W.GuitarLabFretExplorer?.setRoot?.(v==='auto'?null:+v);save();droneFollow();return}
+  if(n==='info'){ui.panel='';setInfo(v==='1');return}
   if(n==='scale'){ui.panel='';const sl=scaleSel();if(sl&&sl.options[+v]){sl.selectedIndex=+v;sl.dispatchEvent(new Event('change',{bubbles:true}))}else redraw();save();return}
   if(n==='sus')o.fx.sus=v;if(n==='drone'){A.dn?droneStop():droneStart()}if(n==='dfifth'){o.fx.dFifth=!o.fx.dFifth;droneFollow()}
   if(n==='dnote'){const order=['root',...NN.map((x,i)=>String(i))];let i=order.indexOf(String(o.fx.dNote));i=(i+(+v)+order.length)%order.length;o.fx.dNote=order[i];droneFollow()}
@@ -176,7 +186,11 @@ let saveT=0;D.addEventListener('input',e=>{const k=e.target.dataset&&e.target.da
 D.addEventListener('change',e=>{if(e.target.id==='nkNames'){o.names=e.target.checked;save();redraw()}if(e.target.id==='fx-root')setTimeout(droneFollow,0)});
 D.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#stop-all')){droneStop();setTimeout(refreshBar,0)}},true);
 /* with low E on top, the up and down arrows still move up and down on the screen; Esc leaves full screen */
-D.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.full){fsOn(false);return}
+D.addEventListener('keydown',e=>{
+ if(ui.full&&!D.querySelector('dialog[open]')){const t=e.target,typing=t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+  if(e.key==='Enter'&&!typing&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!(t.closest&&t.closest('.rn-info,.rn-pop,.rn-fsbar'))){e.preventDefault();e.stopPropagation();setInfo(!ui.info);return}
+  if(ui.info&&!typing&&(e.key==='Backspace'||e.key==='Escape')){e.preventDefault();e.stopPropagation();setInfo(false);return}}
+ if(e.key==='Escape'&&ui.full&&!D.querySelector('dialog[open]')){fsOn(false);return}
  if(!real()||!o.flip||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;const b=e.target.closest&&e.target.closest('[data-fx-point]');if(!b)return;
  let [s,f]=b.dataset.fxPoint.split(':').map(Number);s=e.key==='ArrowUp'?Math.max(0,s-1):Math.min(5,s+1);e.preventDefault();e.stopPropagation();D.querySelector(`[data-fx-point="${s}:${f}"]`)?.focus()},true);
 let rz=0;W.addEventListener('resize',()=>{if(!ui.full)return;clearTimeout(rz);rz=setTimeout(fit,80)});

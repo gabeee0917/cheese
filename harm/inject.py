@@ -98,7 +98,9 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-15-neck-scale',date:'15 Dec 2026',title:'Scales in full screen',items:[
+s=s.replace(a,a+""" {v:'2026-12-15-neck-info',date:'15 Dec 2026',title:'What your notes can be, in full screen',items:[
+  ['Enter and Backspace','Fretboard Explorer, full screen: press Enter (or tap ⓘ in the bar) and everything the page shows about your notes lays over the neck: the note inspector (this note as the 1, 3, 5 or a colour of other chords, all 12 roots), your notes, the intervals between them, the twelve ways to look at them, chord ideas and the scales they fit. Every button still works. Backspace (or Back to the neck, or Esc) goes back to the neck, still in full screen.']]},
+ {v:'2026-12-15-neck-scale',date:'15 Dec 2026',title:'Scales in full screen',items:[
   ['Scale beside Root','Fretboard Explorer, Real neck, full screen: a Scale button sits next to Root. Tap it for every scale overlay (major, the modes, harmonic and melodic minor, the pentatonics, whole tone, diminished) and the notes glow on the neck from your root, without leaving full screen.']]},
  {v:'2026-12-15-ear-neck',date:'15 Dec 2026',title:'Ear studio: the 1 anywhere on the neck',items:[
   ['Where the 1 sits on the guitar','Ear studio, Settings, On the guitar: First frets (as before), Up to fret 12 or Whole neck (to fret 19). With the last two, each run puts its 1 on any string and fret, a different string each run, and the box under the key shows the spot (Root A4, 1st string, fret 5) with the other places it lives. The run sounds in that octave when the recordings reach it; for the highest spots it sounds an octave or two lower, and the box says so. Your choice is remembered.']]},
