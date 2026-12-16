@@ -28,6 +28,10 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
    const sc=st?new Set(st.map(d=>m((cf.scaleRootPc??cf.key)+d))):null;return {move:L.story.move,key:L.story.key,scale:c.scaleName,holds:!!sc&&[...E.from.pcs,...E.to.pcs].every(x=>sc.has(m(x)))}}))}
   const spM=new Set(sp.map(x=>x.move)),spK=new Set(sp.map(x=>x.key)),spH=sp.filter(x=>x.holds).length;
   ok(spM.size>=4&&spK.size>=3&&spH>=11,`Spanish: ${spM.size} moves, ${spK.size} keys in 12 fills, and the scale holds every note of both chords in ${spH}/12 (${sp.slice(0,3).map(x=>x.key+' '+x.move+' · '+x.scale).join('; ')})`);
+  // Dark & cinematic (16 Dec 2026): the same scale fit ('auto' = the key's own scale)
+  const cn=[];for(let i=0;i<8;i++){await make('cinematic');cn.push(await H(()=>{const S=window.GuitarLabSimpleFills,L=S.last(),E=S.ends(),c=S.current(),cf=c.config||{},SS=window.GuitarLabComposer.scaleSteps,st=SS[cf.palette]||SS[/minor/.test(L.story.key)?'minor':'major'],m=x=>((x%12)+12)%12;
+   const sc=new Set(st.map(d=>m((cf.scaleRootPc??cf.key)+d)));return {move:L.story.from+' → '+L.story.to,scale:c.scaleName,holds:[...E.from.pcs,...E.to.pcs].every(x=>sc.has(m(x)))}}))}
+  const cnH=cn.filter(x=>x.holds).length;ok(cnH>=7,`Dark & cinematic: the scale holds every note of both chords in ${cnH}/8 (${cn.filter(x=>!x.holds).concat(cn).slice(0,2).map(x=>x.move+' · '+x.scale).join('; ')})`);
   const wide=all.filter(s=>s.span>5&&!s.slide).length;ok(wide<=1,`and one hand can play them: ${wide}/${all.length} stretch over more than 5 frets without a slide`);
   const folk=[];for(let i=0;i<N;i++)folk.push(await make('folk'));ok(folk.every(s=>!s.ds),`folk keeps its thumb bass under a single line (${folk.filter(s=>s.bass).length}/${N} with bass, 0 double-stops)`);
   // As the genre plays brings them back

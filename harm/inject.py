@@ -98,7 +98,10 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-16-fills-hand',date:'16 Dec 2026',title:'Fills stay under one hand',items:[
+s=s.replace(a,a+""" {v:'2026-12-16-fills-dark',date:'16 Dec 2026',title:'Dark fills fit their chords',items:[
+  ['A scale that fits both chords','Dark and cinematic fills now pick chords and a scale that belong together, as Spanish fills do since this morning: harmonic minor over 5 → 1 and ♭6 → 5, Phrygian over ♭2 → 1, natural minor over ♭6 → ♭7 and 1 → 4. Before, more than half of them named a scale that left out a note of one of the chords, like A Phrygian over an E major chord, with G against its G sharp.'],
+  ['More 5 → 1 in Spanish fills','Spanish fills now pick chord colours that fit a scale before choosing the move, so 5 → 1 comes up about as often as the other moves again.']]},
+ {v:'2026-12-16-fills-hand',date:'16 Dec 2026',title:'Fills stay under one hand',items:[
   ['Bends no longer stretch you','A bend is fretted a step or two below the note it reaches. In rock and blues fills that sometimes pulled the hand past 5 frets (about 1 fill in 5 in rock). A bend now goes only where the fill still fits under one hand, so rock and blues fills stay within 5 frets unless they slide somewhere (0 of 80 checked). The technique a fill is named for is still always there.']]},
  {v:'2026-12-16-fills-spanish',date:'16 Dec 2026',title:'Spanish fills, more ground',items:[
   ['Six keys, seven moves','Spanish fills now come in E, A, D, B, F sharp and G minor (was E and A), over seven chord moves: the Andalusian fall step by step (1 → ♭7, ♭7 → ♭6, ♭6 → 5), the Spanish half cadence 4 → 5, the Phrygian ♭2 → 1 and its rocking 1 → ♭2, and 5 → 1.'],
