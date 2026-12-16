@@ -98,7 +98,10 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-16-fills-dark',date:'16 Dec 2026',title:'Dark fills fit their chords',items:[
+s=s.replace(a,a+""" {v:'2026-12-17-fills-scales',date:'17 Dec 2026',title:'Fill scales that agree with the chords',items:[
+  ['No scale against the chords','A fill scale no longer holds the note next door to a chord note instead of the chord note itself, like C Mixolydian with its B flat over a G7 that has B. Such a scale is now counted from the chord instead (G Mixolydian over Dm7 → G7, the funk way) or swapped for another scale of the genre. Before, about 1 funk fill in 3 and 1 jazz fill in 6 had such a clash; now none do.'],
+  ['Blue notes stay','Minor pentatonic and blues scales keep their flat 3 over major and dominant chords in blues, rock and funk: that rub is the sound of the style.']]},
+ {v:'2026-12-16-fills-dark',date:'16 Dec 2026',title:'Dark fills fit their chords',items:[
   ['A scale that fits both chords','Dark and cinematic fills now pick chords and a scale that belong together, as Spanish fills do since this morning: harmonic minor over 5 → 1 and ♭6 → 5, Phrygian over ♭2 → 1, natural minor over ♭6 → ♭7 and 1 → 4. Before, more than half of them named a scale that left out a note of one of the chords, like A Phrygian over an E major chord, with G against its G sharp.'],
   ['More 5 → 1 in Spanish fills','Spanish fills now pick chord colours that fit a scale before choosing the move, so 5 → 1 comes up about as often as the other moves again.']]},
  {v:'2026-12-16-fills-hand',date:'16 Dec 2026',title:'Fills stay under one hand',items:[

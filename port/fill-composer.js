@@ -801,11 +801,20 @@ function drawMusical(options={}){
   const least=Math.min(...c.map(x=>x[3]));if(c.length)fit=pick(c.filter(x=>x[3]===least));
   /* chords no scale of the style can hold together (E7 → Am7 needs both G♯ and G): draw again (callers retry) */
   if(fit&&fit[3]>0)return null}
- let palette=fit?fit[0]:palette0;const sroot=fit?fit[2]:key;if(!fit&&!options.palette&&targets0.length&&!targets0.some(t=>holds(palette,t))){const alt=(palList.length?palList:[]).filter(p=>targets0.some(t=>holds(p,t)));if(alt.length)palette=pick(alt)}
+ let palette=fit?fit[0]:palette0;let sroot=fit?fit[2]:key;if(!fit&&!options.palette&&targets0.length&&!targets0.some(t=>holds(palette,t))){const alt=(palList.length?palList:[]).filter(p=>targets0.some(t=>holds(p,t)));if(alt.length)palette=pick(alt)}
+ /* no scale against the chords (17 Dec 2026 recheck): a named scale never holds the half-step neighbour of a chord tone instead of the tone (C Mixolydian's B♭ against G7's B,
+    G melodic minor's F♯ against Gm7's F). It is counted from chord A's or B's root instead (G Mixolydian over Dm7 → G7), or another of the style's scales is taken;
+    minor pentatonic and blues scales keep their blue notes (the idiom), and if nothing fits the first choice stays */
+ let reroot=null;{const BLUE=new Set(['minorPent','blues','majorBlues']),ct=new Set([...from.pcs,...to.pcs].map(x=>mod(x))),
+  clash=(p,r)=>{const st=stp(p);if(!st)return 0;const sc=new Set(st.map(d=>mod(r+d)));return [...ct].filter(x=>!sc.has(x)&&[x-1,x+1].some(y=>sc.has(mod(y))&&!ct.has(mod(y)))).length};
+  if(!fit&&!options.palette&&!ends&&!BLUE.has(palette)&&clash(palette,key)>0){const c=[];
+   for(const p of [palette,...palList.filter(q=>q!==palette)]){if(BLUE.has(p)||!stp(p))continue;for(const [rk,r] of [['key',key],['A',from.r],['B',to.r]]){if(rk!=='key'&&p==='auto')continue;if(c.some(x=>x[0]===p&&x[2]===r))continue;
+    if(!clash(p,r)&&(!targets0.length||targets0.some(t=>holds(p,t,r))))c.push([p,rk,r,(p===palette?0:1)+(rk==='key'?0:1)])}}
+   if(c.length){const lo=Math.min(...c.map(x=>x[3]));reroot=pick(c.filter(x=>x[3]===lo));palette=reroot[0];sroot=reroot[2]}}}
  const targets=targets0.filter(t=>holds(palette,t,sroot));
  const open=options.open||style.open||'allow';
  const settings={mood,artist:keepDS||!(MC.profiles.find(p=>p.id===artist)||{}).texture||!DS_TEX.includes((MC.profiles.find(p=>p.id===artist)||{}).texture)?artist:'own',ringUnder:keepDS,form:'auto',tech,texture,palette,rhythm,art,count,bars,meter,space:range(space),tension:range(tension),ornament:range(level.ornament),variation:MC.defaults.variation,register:'auto',motion:pick(level.motion),
-  target:targets.length?pick(targets):'any',approach:pick(style.approach||['auto','auto','step']),launch:'auto',minFret,maxFret,strings:'all',open,stretch:pick(level.stretch),reach:pick(level.reach),placement:'auto',bassLevel:integer(25,65),touch:range(level.touch),motif:'',feature:'off',featureAt:'.5',...(fit&&fit[1]!=='key'?{scaleRoot:fit[1]}:{})};
+  target:targets.length?pick(targets):'any',approach:pick(style.approach||['auto','auto','step']),launch:'auto',minFret,maxFret,strings:'all',open,stretch:pick(level.stretch),reach:pick(level.reach),placement:'auto',bassLevel:integer(25,65),touch:range(level.touch),motif:'',feature:'off',featureAt:'.5',...(fit&&fit[1]!=='key'?{scaleRoot:fit[1]}:reroot&&reroot[1]!=='key'?{scaleRoot:reroot[1]}:{})};
  const story={style:style.name,styleId:style.id,move:move.name,why:move.why,key:KEYN[keyMode][key]+' '+keyMode,from:from.label,to:to.label,mood:(MC.moods.find(m=>m.id===mood)||{}).name||mood,artist:(MC.profiles.find(p=>p.id===settings.artist)||{}).name||settings.artist};
  return {level:options.level||'medium',settings,from,to,key,keyMode,keyValue:key+'|'+keyMode,bpm:range(bpmR),seed:integer(1,1e9),story};
 }
