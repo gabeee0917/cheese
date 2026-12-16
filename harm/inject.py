@@ -98,10 +98,27 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-16-harmonizer-versions',date:'16 Dec 2026',title:'Compare the harmony you chose',items:[
+s=s.replace(a,a+""" {v:'2026-12-17-harmonizer-audition',date:'17 Dec 2026',title:'Hear two complete harmonizations',items:[
+  ['Hear A/B','In Melody harmonizer → Write & develop → Versions, Hear A/B plays the two settings you last compared from start to finish, with a bar between. It uses the current tempo and guitar sound, plucked chords and written note lengths.'],
+  ['Keep your place','Auditioning reads the saved grips while your working line, chosen harmony and undo history stay in place. Stop comparison also cancels a pending sound load.'],
+  ['Compare the same melody','The pair must keep the same notes, timing, articulation, tuning and capo. Older melody-only versions still load; save a harmonized version to include it in Hear A/B.']]},
+ {v:'2026-12-16-harmonizer-versions',date:'16 Dec 2026',title:'Compare the harmony you chose',items:[
   ['Versions keep chords and grips','In Melody harmonizer, Write & develop → Versions, saving a version now keeps the chosen chords, guitar grips, key and tuning with the melody. Save a second setting and use A/B flip to compare them. Use With chords to hear those grips.'],
   ['One shared listening setup','Tempo and guitar sound stay as set when you flip. The status says whether the written melody and articulation match. Compare a whole phrase before changing texture. Older versions still load their melody; their harmony was not stored.'],
   ['Keep saved work intact','Switching is undoable. A full browser store or changes from another tab leave the saved list intact. A loaded comparison uses an independent working copy of Your chords.']]},
+ {v:'2026-12-17-fills-scales',date:'17 Dec 2026',title:'Fill scales that agree with the chords',items:[
+  ['No scale against the chords','A fill scale no longer holds the note next door to a chord note instead of the chord note itself, like C Mixolydian with its B flat over a G7 that has B. Such a scale is now counted from the chord instead (G Mixolydian over Dm7 → G7, the funk way) or swapped for another scale of the genre. Before, about 1 funk fill in 3 and 1 jazz fill in 6 had such a clash; now none do.'],
+  ['Blue notes stay','Minor pentatonic and blues scales keep their flat 3 over major and dominant chords in blues, rock and funk: that rub is the sound of the style.']]},
+ {v:'2026-12-16-fills-dark',date:'16 Dec 2026',title:'Dark fills fit their chords',items:[
+  ['A scale that fits both chords','Dark and cinematic fills now pick chords and a scale that belong together, as Spanish fills do since this morning: harmonic minor over 5 → 1 and ♭6 → 5, Phrygian over ♭2 → 1, natural minor over ♭6 → ♭7 and 1 → 4. Before, more than half of them named a scale that left out a note of one of the chords, like A Phrygian over an E major chord, with G against its G sharp.'],
+  ['More 5 → 1 in Spanish fills','Spanish fills now pick chord colours that fit a scale before choosing the move, so 5 → 1 comes up about as often as the other moves again.']]},
+ {v:'2026-12-16-fills-hand',date:'16 Dec 2026',title:'Fills stay under one hand',items:[
+  ['Bends no longer stretch you','A bend is fretted a step or two below the note it reaches. In rock and blues fills that sometimes pulled the hand past 5 frets (about 1 fill in 5 in rock). A bend now goes only where the fill still fits under one hand, so rock and blues fills stay within 5 frets unless they slide somewhere (0 of 80 checked). The technique a fill is named for is still always there.']]},
+ {v:'2026-12-16-fills-spanish',date:'16 Dec 2026',title:'Spanish fills, more ground',items:[
+  ['Six keys, seven moves','Spanish fills now come in E, A, D, B, F sharp and G minor (was E and A), over seven chord moves: the Andalusian fall step by step (1 → ♭7, ♭7 → ♭6, ♭6 → 5), the Spanish half cadence 4 → 5, the Phrygian ♭2 → 1 and its rocking 1 → ♭2, and 5 → 1.'],
+  ['A scale that fits both chords','Each Spanish fill picks the scale that holds every note of both chords: Phrygian over ♭2 → 1, natural minor over the Andalusian steps, harmonic minor or the flamenco name for it, Phrygian dominant on the major chord, over 4 → 5 and ♭6 → 5. More notes on the beat now sit in the chord (about 9 in 10, was 3 in 4).'],
+  ['Two new licks','The Andalusian line 1 → ♭7 → ♭6 → 5, and the flamenco 3 → ♭2 → 1 fall with its step and a half.'],
+  ['Cleaner chromatic notes','In every genre, a lick note outside the scale is never a half step from the root, 3rd or 7th of the chord under it (no leading tone against a ♭7).']]},
  {v:'2026-12-15-fills-recheck',date:'15 Dec 2026',title:'Fills say exactly what they play',items:[
   ['Home only when it is home','A closing lick is only called a run, curl or walk home when the fill lands on the 1 chord of the key; into any other chord it is just the run or the walk.'],
   ['The named technique comes first','A fill named for hammer-ons, slides or bends now always has that technique, also on Hard, even when its other ornaments had taken every good spot.'],

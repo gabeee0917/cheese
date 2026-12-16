@@ -1,0 +1,847 @@
+{
+  "status": "completed-with-explicit-limits",
+  "date": "2026-12-17",
+  "method": "Every script in the shared runall.sh browser loop, plus its standalone harmonizer integrations. Isolated disposable browser contexts; no personal data. Exit status and FAIL markers checked before aggregation.",
+  "sourceWindow": "The broad loop ran while finalizing this review. Its initial failures are retained below. Final targeted checks cover the trailing-rest comparator, data safety, cancellation/layout and the latest integrated fill source; documented retries cover the changed native harness and disposable microphone setup. This is not a claim that every script passed on its first run or on one frozen build.",
+  "interruptionRecovery": "The long runner session disappeared after 76 completed scripts. Only the remaining fontchk script was resumed; earlier completed scripts were retained.",
+  "expectedScripts": 77,
+  "completedScripts": 77,
+  "initialPassingScripts": 71,
+  "passingScriptsAfterDocumentedReruns": 74,
+  "remainingLimits": [
+    "hz15: missing ignored backing/hum WAV fixtures; test incomplete.",
+    "fontui: two embedded-Helvetica assertions fail on the documented public system-font build.",
+    "fontchk: scan completes, with a file-origin console warning at each size; not counted as a clean pass.",
+    "pf1: initial intermittent phone click miss; unmodified retry and main baseline pass.",
+    "No subjective listening or mood validation is claimed."
+  ],
+  "finalPublicBuildSha256": "361c31cf2555515bf0a358c94e8e12a3aaccff5ddf85e9a6c4d0ea3bd629a3c7",
+  "integratedMain": "ebc97c4b41f54e81c248caa91ccb2f5c03cde82b",
+  "finalCoreBlobs": {
+    "harm/ideas.js": "d9c8f4a40bd1f4d2b77ab4bfa080642a1055da18",
+    "harm/play.js": "73013a685a0ac37dc187e136437df1fc3c65d1e9",
+    "harm/editor.js": "83934977ed30ecd093d3a6bded2359e911dc4c12",
+    "vault/vault-text.js": "3653a9992cc33fad6b673255e8b10dd08b7b6a96",
+    "harm/inject.py": "4b9b04e6dec6aa369e7cb18a19ef53040fd1fee4"
+  },
+  "cases": [
+    {
+      "script": "hz28.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 2,
+      "seconds": 41.0,
+      "logSha256": "5bfd670baaee21f00c19ba7aa397bd783fd7fdb759900e904f3ee7a4f893ecaa",
+      "result": "pass"
+    },
+    {
+      "script": "hz38.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 2,
+      "seconds": 24.9,
+      "logSha256": "049d58a2e8abd2af344b87777c323e76d5b1c48450c34f03c3d99f41b37d9716",
+      "result": "pass"
+    },
+    {
+      "script": "hz40.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 2,
+      "seconds": 34.3,
+      "logSha256": "92e304daab315cb9202f7b590fd149182297e745048de941d6f6625fd70b3036",
+      "result": "pass"
+    },
+    {
+      "script": "ds1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 0,
+      "seconds": 55.1,
+      "logSha256": "42013cc6de28fc1494b70f01a86a1090e92dc5da3910cd1bce0ffc33d73bc63d",
+      "result": "pass"
+    },
+    {
+      "script": "nk1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 77,
+      "seconds": 57.3,
+      "logSha256": "9ff0689ff417ce179caeee32ee0c736f21bdf635e04315737c448661aaecb0ac",
+      "result": "pass"
+    },
+    {
+      "script": "wr1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 0,
+      "seconds": 0.4,
+      "logSha256": "701002bef9e98979b7ca56f4e15001ac3f3b11a9354816b3483783f1d4739f1c",
+      "result": "pass"
+    },
+    {
+      "script": "ch1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 28,
+      "seconds": 43.0,
+      "logSha256": "691ef201609ce0e7d2928b1cf657f4de056737c4f61236def8557dcaaa106875",
+      "result": "pass"
+    },
+    {
+      "script": "bk1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 10,
+      "seconds": 24.5,
+      "logSha256": "e9c77359f20aa8a842ef7372a3b353d307fc0530e0a3255525e2e6b5319ca9b5",
+      "result": "pass"
+    },
+    {
+      "script": "bz1.js",
+      "exitCode": 0,
+      "failures": [
+        "FAIL a .zip re-made by Windows (compressed, inside a folder): every saved item is back — lost guitarlab-voicings-v1: DSKEEP explorer shape · guitarlab-voicings-v1: DSKEEP F spread · guitarlab-voicings-v1: DSKEEP Cmaj7 shape · guitarlab-voicings-v1: DSKEEP Eadd4 open",
+        "FAIL … recording back from the re-made .zip",
+        "FAIL an old .json backup still restores: every saved item is back — lost gl-backing-tracks-v1: DSKEEP track · guitarlab-home-progressions-v1: DSKEEP progression 1 · guitarlab-home-progressions-v1: DSKEEP progression 2 · gl-practice-v1: DSKEEP-idea"
+      ],
+      "passMarkers": 10,
+      "seconds": 34.0,
+      "logSha256": "29730df0d913e724289ded463e8cb7c628280c8b6d5480718c442e021df42b9b",
+      "result": "initial-failure",
+      "resultAfterRerun": "pass"
+    },
+    {
+      "script": "sc1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 22,
+      "seconds": 79.6,
+      "logSha256": "59fce92885d7caaf4281a96e6344a135349a36eb4f062b38d4905fa746ec4529",
+      "result": "pass"
+    },
+    {
+      "script": "hn1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 20,
+      "seconds": 44.1,
+      "logSha256": "927e1684f24fa7a26365caefc30d3a6af51790aeefc26dc1f3d81f53cc04a31e",
+      "result": "pass"
+    },
+    {
+      "script": "rk1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 6,
+      "seconds": 17.9,
+      "logSha256": "4befd6554f7aa571856db353c8914dbc15ae33c15c88c71dec44d9a9f3d97d54",
+      "result": "pass"
+    },
+    {
+      "script": "tk1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 36,
+      "seconds": 51.5,
+      "logSha256": "a4e874e8936a677f90958e9a6cd4b25f7401e6a9ad146c9635f4cfcff63b2c42",
+      "result": "pass"
+    },
+    {
+      "script": "md1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 22,
+      "seconds": 22.8,
+      "logSha256": "cc5d94d13e9c26072298ec002150dda5bc9d6fb7e37449ada099681b3b806788",
+      "result": "pass"
+    },
+    {
+      "script": "pt1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 37,
+      "seconds": 31.5,
+      "logSha256": "5d99e2609963e48e8d138dac84d4b3b5d35e55a1d3906b091afbc8b278fcbbd4",
+      "result": "pass"
+    },
+    {
+      "script": "dz1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 29,
+      "seconds": 21.5,
+      "logSha256": "0dfc76b7dca40d73dbf11ec987b8f27ad42a84681947b582c4707a600d12d7b9",
+      "result": "pass"
+    },
+    {
+      "script": "pf1.js",
+      "exitCode": 1,
+      "failures": [
+        "FAIL m: tapping the row adds a thumb slap on beat 2 ([])",
+        "FAIL m: its panel: Thumb slap · Palm hit · Body knock",
+        "FAIL m: ✕ Deselect lights up for a selected hit"
+      ],
+      "passMarkers": 19,
+      "seconds": 24.1,
+      "logSha256": "cce36b029057d0f6fc572e6b23f264c6ef1015933d9da0b17e0f81bb3bce603e",
+      "result": "initial-failure",
+      "resultAfterRerun": "pass"
+    },
+    {
+      "script": "sg1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 46,
+      "seconds": 28.8,
+      "logSha256": "e7f2f67fbcac54577a6e098ab9edfb41b1f0ba6c1ecff3b01aeb347eedac0591",
+      "result": "pass"
+    },
+    {
+      "script": "qm1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 41,
+      "seconds": 58.9,
+      "logSha256": "b2b1be0b42f4937a1346c52ec6515be1b738caa79ae24824fd5a9914524f5521",
+      "result": "pass"
+    },
+    {
+      "script": "fr1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 22,
+      "seconds": 19.9,
+      "logSha256": "49bf6ecd0e40e36023835a3ccf98681f84f3a89428326649bdb5f0b2ca964710",
+      "result": "pass"
+    },
+    {
+      "script": "ds2.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 23,
+      "seconds": 47.2,
+      "logSha256": "df681fb6833dc64af47ea2b9e0bc3e8871c2a03f3dc6d320906c50bad88deb3f",
+      "result": "pass"
+    },
+    {
+      "script": "fc1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 33,
+      "seconds": 44.4,
+      "logSha256": "71d29c009e8b912fb97155b30d2bdf5dbd2790a8ce18b0c310b9538d1f3317fe",
+      "result": "pass"
+    },
+    {
+      "script": "cn1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 57,
+      "seconds": 47.7,
+      "logSha256": "70c111fc14be2f9f2acc7d2f2ce30e65d454a0e0b660f579a8f28a05fd49697b",
+      "result": "pass"
+    },
+    {
+      "script": "mn1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 12,
+      "seconds": 10.3,
+      "logSha256": "6dd99c4acc4fc09ca4a8c1cbca193ff1b60dad94d5017d51a5e85d05dfe9dc7a",
+      "result": "pass"
+    },
+    {
+      "script": "wo1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 24,
+      "seconds": 15.8,
+      "logSha256": "97e146d6f099c17ef16722b9b2f8306213c22d4eef8840e13e3d48aa02c9a57c",
+      "result": "pass"
+    },
+    {
+      "script": "rv1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 14,
+      "seconds": 18.9,
+      "logSha256": "66f501790f51503f9b7164e8be336b119ab27a5ca99753447cee70ddb227f6bb",
+      "result": "pass"
+    },
+    {
+      "script": "rs1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 34,
+      "seconds": 45.9,
+      "logSha256": "b7f9a08742c6d1c31334b2ef6f44d143a4e4597d7d823b8fe9de5e8341916556",
+      "result": "pass"
+    },
+    {
+      "script": "dv2.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 28,
+      "seconds": 20.6,
+      "logSha256": "7e52ca0aaa7a0fa67ebe370583d505bbbdd8e12c8ac648d1866ebe308aa364b1",
+      "result": "pass"
+    },
+    {
+      "script": "dv3.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 14,
+      "seconds": 20.0,
+      "logSha256": "a06f5ce9b40e400296e39660f8603ed6eb1004453957b522a0ebaf8dc9555796",
+      "result": "pass"
+    },
+    {
+      "script": "rz1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 14,
+      "seconds": 10.2,
+      "logSha256": "b78947523fb498622b85e233d4a8a672d33f7da9bb5cf2ec3b3cb1bb2c3b4504",
+      "result": "pass"
+    },
+    {
+      "script": "rf2.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 50,
+      "seconds": 43.3,
+      "logSha256": "542007e23163bc1251f3f0434180cceaef977e78b01a25f336e50b09e7ba6669",
+      "result": "pass"
+    },
+    {
+      "script": "op1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 18,
+      "seconds": 23.7,
+      "logSha256": "0e4edf235964cb22f63ea2473fed40d9716a44ca647bf87e1602edc014acb7d2",
+      "result": "pass"
+    },
+    {
+      "script": "sm1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 61,
+      "seconds": 33.7,
+      "logSha256": "9574ab6dc4bade4099e486a2418737d8344579e689f8abb07109c767ddf6c23e",
+      "result": "pass"
+    },
+    {
+      "script": "pk1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 26,
+      "seconds": 28.3,
+      "logSha256": "c983404fc7f89a2edc594b3b9293b7a885bf229c1cafbc0780814b1169b688ad",
+      "result": "pass"
+    },
+    {
+      "script": "pk2.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 20,
+      "seconds": 39.0,
+      "logSha256": "334a2bd1622ff41df03d991faf1809b49b323a5d5d235e208789d444712f3ecd",
+      "result": "pass"
+    },
+    {
+      "script": "sf3.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 14,
+      "seconds": 13.0,
+      "logSha256": "29ea121a0ea844af85522149cb121de8147c1900171805668f5494d3e091ce56",
+      "result": "pass"
+    },
+    {
+      "script": "sf2.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 18,
+      "seconds": 12.1,
+      "logSha256": "3ed6531df30b6bb739aa0a85e4cea9a9b26ce283b050c9e1f6ec39e03ff0080f",
+      "result": "pass"
+    },
+    {
+      "script": "pg4.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 44,
+      "seconds": 37.6,
+      "logSha256": "3d31d0eafb6dab00315f4c2394bcfedc2c01f2ff2545d7a3c5bbee98b616160f",
+      "result": "pass"
+    },
+    {
+      "script": "pg3.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 38,
+      "seconds": 58.8,
+      "logSha256": "039a00881f20acc705f6e94d26e13509d1e61e10d495e1f186a30485a5071789",
+      "result": "pass"
+    },
+    {
+      "script": "sf1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 116,
+      "seconds": 51.7,
+      "logSha256": "dbd3df1282409a7cd9d7d87e5cd463cb5f8dcb9ce1ac00ef396af1d135ceb63a",
+      "result": "pass"
+    },
+    {
+      "script": "ap1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 73,
+      "seconds": 51.5,
+      "logSha256": "cfd2ed7e036b73aa7103f6262796e3f21aad7aac1c9e03266c47448986e30277",
+      "result": "pass"
+    },
+    {
+      "script": "ap2.js",
+      "exitCode": 0,
+      "failures": [
+        "FAIL d: Play it (mic) hears the guitar and finds the C (0 found, now C on A, 1 live mic)",
+        "FAIL m: Play it (mic) hears the guitar and finds the C (0 found, now C on A, 1 live mic)",
+        "FAIL L: Play it (mic) hears the guitar and finds the C (0 found, now C on A, 1 live mic)",
+        "ERRORS: 3"
+      ],
+      "passMarkers": 70,
+      "seconds": 115.6,
+      "logSha256": "f24dbf566fd17538ade830c2b92b55e459e02ac1caa2b4d5f676693023f55015",
+      "result": "initial-failure",
+      "resultAfterRerun": "pass"
+    },
+    {
+      "script": "mt1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 21,
+      "seconds": 24.9,
+      "logSha256": "13bc36911f54f2ac61b956cf02decd31e77d77339a5b08bb84b70c496fd942fe",
+      "result": "pass"
+    },
+    {
+      "script": "nt1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 0,
+      "seconds": 29.9,
+      "logSha256": "93a8af494c5e51c8efa2d8ac6003efaa24b1f2fa7891d9b583fe2ba3879f73b1",
+      "result": "pass"
+    },
+    {
+      "script": "pw1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 35,
+      "seconds": 39.9,
+      "logSha256": "9d116c4babca442c635c47991c662116012ec2b4c8e78a2403add7903c8ea591",
+      "result": "pass"
+    },
+    {
+      "script": "pg2.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 31,
+      "seconds": 27.1,
+      "logSha256": "d2989e6d302fe9b6e6c66954f15331b975d55656fb15709fd0526cd9ad522300",
+      "result": "pass"
+    },
+    {
+      "script": "hz24.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 37,
+      "seconds": 33.8,
+      "logSha256": "cfd90bc17225d473835acafcc0d8049eb30dbd70a4fecf0031a3e82f7a12d381",
+      "result": "pass"
+    },
+    {
+      "script": "hz25.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 37,
+      "seconds": 17.7,
+      "logSha256": "e3e070bd8293c69f57605a35c6906807f2b838a481a50e3477ffae6e4ebe44f9",
+      "result": "pass"
+    },
+    {
+      "script": "port1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 19,
+      "seconds": 15.9,
+      "logSha256": "b9ffb590527e099d9fe7de2bbb3c64b050d2e8bb9b42224fb221a19f1d8b4e0b",
+      "result": "pass"
+    },
+    {
+      "script": "fontui.js",
+      "exitCode": 0,
+      "failures": [
+        "FAIL list rows drawn in Helvetica: Liberation Sans(SYSTEM),DejaVu Sans",
+        "FAIL hint drawn in Helvetica: Liberation Sans(SYSTEM)"
+      ],
+      "passMarkers": 16,
+      "seconds": 17.7,
+      "logSha256": "86f102fa9afd955c6e962e816fe71544e866d0833267b58d4699304aee3e56aa",
+      "result": "font-assertions-failed",
+      "limitation": "Two Helvetica-family assertions fail on the public Linux build, which intentionally uses available system fonts (Liberation Sans and DejaVu Sans here). Private licensed fonts are absent; no font/runtime change is made."
+    },
+    {
+      "script": "hz23.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 12,
+      "seconds": 15.6,
+      "logSha256": "9763425b086c78c7a568e01f8134a953297c4a66a4941b3300b0ec071d0f22fb",
+      "result": "pass"
+    },
+    {
+      "script": "hz22.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 24,
+      "seconds": 19.5,
+      "logSha256": "478f05ad8e131b7273a764abc34ebd92807ec06571c2c75c71becfed1db2a1a5",
+      "result": "pass"
+    },
+    {
+      "script": "hz21.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 14,
+      "seconds": 22.4,
+      "logSha256": "d81b1bf5c2a239d00512a9bc23014ac586eae27bc2313850c9e9ea6fc0eb803d",
+      "result": "pass"
+    },
+    {
+      "script": "hz20.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 17,
+      "seconds": 27.4,
+      "logSha256": "850120f77d39d5a763b93d93f206e1b79d3921e37c4b68fbc58f4e6bf65cf955",
+      "result": "pass"
+    },
+    {
+      "script": "hz19.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 6,
+      "seconds": 7.9,
+      "logSha256": "c3d7a8d841f370c7375385b69f5eb006786079326f1715931e6b89a9f5c27916",
+      "result": "pass"
+    },
+    {
+      "script": "hz18.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 15,
+      "seconds": 18.4,
+      "logSha256": "a1ffc1b096a49e0fb364475a9e30d5288c90a7c64714e47d2dbf58566aefd2ff",
+      "result": "pass"
+    },
+    {
+      "script": "hz17.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 10,
+      "seconds": 17.8,
+      "logSha256": "594214f2c964b64102a21be4f9c058b50d746850689b7e7a40e73aafef63199f",
+      "result": "pass"
+    },
+    {
+      "script": "hz16.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 9,
+      "seconds": 12.0,
+      "logSha256": "cc38037435b82fa01cffac508261da17c7e59816c845ebacdf8a5cd37316bd5a",
+      "result": "pass"
+    },
+    {
+      "script": "hz15.js",
+      "exitCode": 1,
+      "failures": [],
+      "passMarkers": 2,
+      "seconds": 6.4,
+      "logSha256": "496d0f22f05be117f055a3e824bef9914461335ddb364076097cf1a071f88e67",
+      "result": "incomplete-missing-fixtures",
+      "limitation": "backing100.wav, hum90.wav and hum90_live.wav are ignored and absent. Execution stopped at the first missing backing file; backing/humming assertions were not completed."
+    },
+    {
+      "script": "hz14.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 33,
+      "seconds": 27.3,
+      "logSha256": "d97a610e50f9b56068dfbfb1a9a0f09c27c93eb008664fc050e8050990f9ccd8",
+      "result": "pass"
+    },
+    {
+      "script": "hz13.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 17,
+      "seconds": 20.9,
+      "logSha256": "c3a186f07399430fc5044eb3013c9f5bcf278ab454a314173c681e01d6bd830f",
+      "result": "pass"
+    },
+    {
+      "script": "hz12.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 0,
+      "seconds": 13.4,
+      "logSha256": "a4a9c83a1333157dd0dbaa2814b8530ac59bd68d4f51035d6281b5d9db61d36a",
+      "result": "pass"
+    },
+    {
+      "script": "hz11.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 0,
+      "seconds": 22.3,
+      "logSha256": "7e3b1f487b5e4588daa1040865838ae5626b51cb3c58a7b7f7640f828cc3940d",
+      "result": "pass"
+    },
+    {
+      "script": "hz10.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 0,
+      "seconds": 21.3,
+      "logSha256": "1fff12747f989a3de4ff3a3a343aef520b6c215f487f4c5971b40f48bc2eec38",
+      "result": "pass"
+    },
+    {
+      "script": "hz9.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 0,
+      "seconds": 59.6,
+      "logSha256": "2d8478ad21baadcca8640a77baf109870fc4589ccf18e96a26dd6c93f5a437f7",
+      "result": "pass"
+    },
+    {
+      "script": "hz8.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 0,
+      "seconds": 5.9,
+      "logSha256": "77be0cb554bc0c69312b67187e3903214136a204b5a814ee8a085df9ab676603",
+      "result": "pass"
+    },
+    {
+      "script": "hz7.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 0,
+      "seconds": 29.4,
+      "logSha256": "e7ec5cfcb4d4c858ecc81303db99baf6b817121deaf74928ada64998fd37d45d",
+      "result": "pass"
+    },
+    {
+      "script": "hz6.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 0,
+      "seconds": 18.3,
+      "logSha256": "8505f6cc9f081ef71b7dfd4ceeaa80ccd0a884dff30f6ebc7e39b6e1d25269ae",
+      "result": "pass"
+    },
+    {
+      "script": "hz5.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 0,
+      "seconds": 24.9,
+      "logSha256": "7eede8500da21165d1531a7d52e6e249def6fe481128176603c32373885f2a4c",
+      "result": "pass"
+    },
+    {
+      "script": "hz4.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 0,
+      "seconds": 28.8,
+      "logSha256": "f4d9fd6ab2cbdd1e912d550995afe9b0dadd5befa62115f1eb3f29c4f370bc97",
+      "result": "pass"
+    },
+    {
+      "script": "hz3.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 0,
+      "seconds": 20.2,
+      "logSha256": "ffe028458ab3899877430219f18a0056f9dcf3e8c50bb12fb89994d78817765f",
+      "result": "pass"
+    },
+    {
+      "script": "hz2.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 0,
+      "seconds": 62.3,
+      "logSha256": "588aa4e2f32ac8507730bd04054d46243793423e3ad50103655685070a846ea5",
+      "result": "pass"
+    },
+    {
+      "script": "hz1.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 0,
+      "seconds": 61.8,
+      "logSha256": "51a856057e3beab572c091d4386d58124d5bf5e38e3e032fe3dacef94a2707fc",
+      "result": "pass"
+    },
+    {
+      "script": "tour.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 0,
+      "seconds": 44.3,
+      "logSha256": "2a316297ccfefcb4704c5544de4c4c4775be101344422fa50f95f886370267c5",
+      "result": "pass"
+    },
+    {
+      "script": "tv5.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 0,
+      "seconds": 35.4,
+      "logSha256": "50b6e417d40eb1a2e68ac3424b4865a8767c92542e17f7c4c3fd2e5bad72b2ee",
+      "result": "pass"
+    },
+    {
+      "script": "neon13.js",
+      "exitCode": 0,
+      "failures": [],
+      "passMarkers": 0,
+      "seconds": 18.0,
+      "logSha256": "91e887f7577ba477d5d06003aff276b5f5bfe5b8b0e45114178c54ec02a40dbb",
+      "result": "pass"
+    },
+    {
+      "script": "fontchk.js",
+      "exitCode": 0,
+      "failures": [
+        "errors: 1 console Unsafe attempt to load URL file://<checkout>/current.html from frame with URL file://<checkout>/current.html. 'file:' URLs are treated as unique security origins.",
+        "errors: 1 console Unsafe attempt to load URL file://<checkout>/current.html from frame with URL file://<checkout>/current.html. 'file:' URLs are treated as unique security origins."
+      ],
+      "passMarkers": 0,
+      "seconds": 86.0,
+      "resumedSeparately": true,
+      "logSha256": "6b9a448aba6f45e5a8fad0361b8ee9a07a436a59a164f492b61e3711a0ba4bd6",
+      "result": "file-origin-warnings",
+      "limitation": "The full font scan completed 4,151 desktop and 3,745 phone elements, but logged one file-origin console warning at each size. These warnings are retained, not counted as a clean pass or an HTTPS-site result."
+    }
+  ],
+  "documentedReruns": [
+    {
+      "script": "bz1.js",
+      "exitCode": 0,
+      "reason": "Wait for actual restore-dialog opening and completed navigation; original fixed sleeps raced fixture restoration. No backup runtime change.",
+      "logSha256": "ce36fd7b61e8b5478f1359cbe891d653e1dfbaa362b1105aa748abe79283e3d3",
+      "failures": [],
+      "passMarkers": 13
+    },
+    {
+      "script": "pf1.js",
+      "exitCode": 0,
+      "reason": "Unmodified retry passed after the initial phone click miss; unchanged main also passes. Keep the intermittent harness caveat; no percussion or test-geometry change.",
+      "logSha256": "cd6247fe88744a1a57000f89c39f8c4cd783f640c8634df651b4d042b49c7b17",
+      "failures": [],
+      "passMarkers": 37
+    },
+    {
+      "script": "ap2.js",
+      "exitCode": 0,
+      "reason": "Fresh browser run with deterministic synthetic C3 plucks; the ignored fake-microphone input had been missing. The reusable setup retains existing files.",
+      "logSha256": "5ef68ae67285a15404ba7d68721a97df9f2de93bccc67c497c3cb0d03e4ab939",
+      "failures": [],
+      "passMarkers": 73
+    }
+  ],
+  "percussionUnchangedMainBaseline": {
+    "main": "62754f2",
+    "exitCode": 0,
+    "logSha256": "d33d350688850185544ab4264abe97da2b06760a7344725a461be158f5e5dcdc",
+    "failures": [],
+    "passMarkers": 37
+  },
+  "finalTargetedChecks": [
+    {
+      "script": "ds1.js",
+      "exitCode": 0,
+      "logSha256": "42013cc6de28fc1494b70f01a86a1090e92dc5da3910cd1bce0ffc33d73bc63d",
+      "failures": [],
+      "passMarkers": 0
+    },
+    {
+      "script": "hz40.js",
+      "exitCode": 0,
+      "logSha256": "92e304daab315cb9202f7b590fd149182297e745048de941d6f6625fd70b3036",
+      "failures": [],
+      "passMarkers": 2
+    },
+    {
+      "script": "sm1.js",
+      "exitCode": 0,
+      "logSha256": "30e786c0463b822550f3d1af1df9406fda114471cd7e34317e4adb5580b9607f",
+      "failures": [],
+      "passMarkers": 61
+    }
+  ],
+  "focusedChecks": {
+    "count": 164,
+    "passed": 164,
+    "logSha256": "f7cacad7e43326ae0596e259f9d59d577d65e09eebc1489d76ce2cda5a73d855"
+  },
+  "writingChecks": {
+    "count": 113,
+    "passed": 113,
+    "logSha256": "c46b9450e1443f4bf99a741f8fe84974c05298800d10b3731f896ff3b4955693"
+  },
+  "syntax": {
+    "inlineJavaScriptBlocks": 52,
+    "jsonPayloads": 1,
+    "pass": true
+  },
+  "microphoneFixture": {
+    "type": "synthetic C3 plucks, not a personal recording",
+    "midi": 48,
+    "sampleRate": 48000,
+    "seconds": 12,
+    "sha256": "0a6cd78d58904f20bf44cdeaa9d7f352b677807d877b738af92fc9e8a02ffcbc",
+    "ignored": true,
+    "existingFilesRetained": true
+  },
+  "rendererOutputSafety": {
+    "freshNativeRender": "pass",
+    "seconds": 53.05,
+    "clippedPcmSamples": 0,
+    "existingOutputBytesUnchanged": true,
+    "sourceSymlinkOutputRejected": true
+  },
+  "dataSafety": {
+    "seededKeys": 27,
+    "savedItemsCheckedAfterEachStep": 34,
+    "steps": 12,
+    "result": "all saved data retained"
+  },
+  "audio": {
+    "comparisonsRendered": 2,
+    "engine": "actual GuitarLabVault compile/playEvent, native OfflineAudioContext",
+    "subjectiveListening": false,
+    "metrics": "2026-12-17-audio-summary.json"
+  }
+}

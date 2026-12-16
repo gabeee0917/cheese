@@ -237,3 +237,30 @@ Chromium is missing; its matching download returns HTTP 403. Full native suite,
 390/1440 rendered layouts, native data safety, audio rendering and listening
 remain for Claude before merging. Source review is not live-site publication.
 The harmonizer plan and dated research record retain evidence and the next step.
+
+## 17 December 2026 · Whole-phrase A/B audition and available native checks
+
+Continue existing draft PR 3 / `harmonizer/phrase-alternatives`. Current shared
+main's Spanish/cinematic fill, scale-fit and bend-reach changes are retained.
+Versions → Hear A/B now plays two full saved settings using one tempo/sound
+setup, preserving the working composition and stores. The main Stop/Space and
+navigation cancel pending audio loading; the shared player respects cancellation.
+No user data key/format or backing-recording store is changed.
+
+Matching Chromium is available from the official storage origin this round.
+Native data safety, backup restore, prior harmonizer regressions and 390/1440
+comparison checks pass. The hz38/bz1 harnesses now wait/seed correctly. The
+unchanged percussion check had an intermittent phone click miss; baseline and
+retry pass, with evidence retained. Build, 164 focused/bridge checks, 113 writing
+checks and 52 script parses pass. Consult the dated research/native record for
+full-suite details rather than treating earlier missing-browser limits as current.
+The ignored microphone fixture can be prepared synthetically without replacing
+existing files. The separate backing/hum WAV fixtures and licensed Helvetica
+are absent here; hz15 and two fontui assertions remain documented limits. The
+full font scan completes with file-origin console warnings, also retained.
+
+Two complete source-verified Ode/Grace comparisons were rendered through the
+app's actual guitar engine; subjectively heard/mood validation remains pending.
+Audio deliverables stay outside public Git. The plan records source joins,
+full-phrase evidence and the next musical priority. Claude still tests/merges;
+this review does not publish generated index.html or duplicate downstream apps.

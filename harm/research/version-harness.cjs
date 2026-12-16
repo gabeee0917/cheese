@@ -18,9 +18,9 @@ module.exports=function app(options={}){
   HZSTYLES:['diatonic','borrowed','chromatic','jazz','planing','pedal','yours'].map(id=>({id})),C:{CHORDS:{maj:[0,4,7],maj7:[0,4,7,11],m7:[0,3,7,10],7:[0,4,7,10],m9:[0,3,7,10,14]}},
   clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),
   localStorage:{getItem(k){if(c.readFails)throw Error('Unreadable');return store.get(k)??null},setItem(k,v){if(c.writeFails)throw Error('QuotaExceededError');store.set(k,v);writes.push(k)}},
-  hzRenderPad(){},hzRender(){},hzRenderMel(){},hzExampleInfo(){},hzIdeasRender(){},hzEnsure(){},stopAll(){hz.playing=null},
+  hzEdSync(){},hzRenderPad(){},hzRender(){},hzRenderMel(){},hzExampleInfo(){},hzIdeasRender(){},hzEnsure(){},stopAll(){hz.playing=null},
   hzChanged(){hz.opts={diatonic:[{fresh:true}],jazz:[{fresh:true}]};hz.idx={diatonic:0,jazz:0};hz.changes=(hz.changes||0)+1},
-  hzArrTex:()=>hz.arr,hzVoice:()=>hz.voice,hzKey:()=>({K:+fields.get('hzKey').value}),DN:n=>String(n),mod:n=>(n%12+12)%12,
+  stopAllOld(){},hzBkStop(){},hzPlayEnded(){hz.playing=null},hzArrTex:()=>hz.arr,hzVoice:()=>hz.voice,hzKey:()=>({K:+fields.get('hzKey').value}),DN:n=>String(n),mod:n=>(n%12+12)%12,
   btn:(label,cls,go)=>Object.assign(new Element(),{label,go}),el:()=>new Element(),hzP:()=>new Element()});
  const read=p=>fs.readFileSync(path.join(root,p),'utf8');
  const ed=read('harm/editor.js');vm.runInContext(ed.slice(0,ed.indexOf('/* ---------- zoom ---------- */')),c);
@@ -30,6 +30,7 @@ module.exports=function app(options={}){
  const ideas=options.ideas||read('harm/ideas.js');vm.runInContext(ideas.slice(ideas.indexOf('function hzVersions()')),c);
  const play=read('harm/play.js');vm.runInContext(play.slice(0,play.indexOf('async function hzPlayFrom(')),c);
  c.hzEndBeat=()=>{const tm=c.hzTiming(),last=tm.at(-1);return last?last.t+last.n.len:0};
+ vm.runInContext(play.split('\n').find(s=>s.startsWith('function stopAll(')),c);
  c.choose=(quality='maj')=>{const shapes=hz.notes.map(n=>({frets:[null,null,null,null,quality==='m7'?1:3,n.s===5?n.f:null],kind:'full',mel:n.s,held:[]}));
   const option={segs:[{start:0,notes:hz.notes,beat:hz.lead,beats:hz.notes.reduce((a,n)=>a+n.len+(n.gap||0),0)}],
    slots:[{ch:{r:0,q:quality},v:shapes[0],shapes,sel:0,alts:shapes}],arr:{alts:[{large:'discard this alternative cache'}]},locks:{0:'selected'},voiceLocks:{1:'top'}};

@@ -473,3 +473,53 @@ comparisons and H4 completion open until their evidence exists.
   requested target/alternative listening. Continue the recorded internal
   cadence/inner-voice tradeoffs and permitted pop/jazz examples afterward.
   H1 listening, H3 mood validation and H4 voice tradeoffs remain open.
+
+### 17 December 2026: read-only whole-phrase A/B audition and native validation
+
+- Continued existing PR 3 and integrated the latest shared Spanish/cinematic
+  fill, scale-fit and bend-reach work. No competing branch, task or publication.
+- Added Hear A/B to Versions: two complete saved settings, a metrical separator,
+  common tempo/sound/speed, plucked chords and written lengths, including
+  final rests before the separator. The working
+  line, selected harmony, cursor, undo/history and stores stay in place.
+  Mismatched melody/articulation/tuning or missing grips are explained before
+  playback. Existing loading/flipping and old version records remain readable.
+- Stop comparison, main Stop/Space and leaving the harmonizer cancel playback.
+  The shared player checks cancellation after sound loading, so an obsolete
+  preview cannot start late. No new app data key/format or recording-store access.
+- Re-read Felts/Schmeling primary instruction and the current Chubb Ode and
+  Dunlop Grace scores; all 30/16 source melody events match. Re-parsed source
+  accompaniment at selected joins: Ode's internal cadential change and Grace's
+  G/B ending retain concrete reference evidence for later musical evaluation.
+- Mechanical checks: five familiar excerpts plus the earlier 3–2–1 control,
+  24 versions/548 grips/48 restores, **18 complete comparison pairs**; exact
+  player events and working state retained. Targets are settled, wistful,
+  floating/open and Jazz, with common performance setup; no mood success inferred.
+- Chromium is now available from the matching official storage origin. Native
+  ds1, backup restores, hz13/hz19/hz20/hz28/hz38 and new hz40 pass; phone/desktop
+  audition and cancellation behavior are checked at 390/1440. Native harnesses
+  now wait for actual restore navigation and seed only once. Full shared-suite
+  results and initial-failure/retry details are retained in the native record.
+- Build, **164 focused/bridge checks**, **113 writing checks**, **52 script
+  parses**, syntax and diff checks pass. The unchanged phone-percussion check
+  had an intermittent click miss; unchanged main and an unmodified retry pass.
+  No percussion implementation or geometry-test change is included. A synthetic
+  C3 fixture makes clean-checkout microphone checks reproducible without
+  overwriting files. Missing backing/hum WAVs and private Helvetica remain
+  explicit hz15/fontui limits, not passed checks. The full font scan also logs
+  file-origin console warnings; only its unfinished run was resumed after the
+  long runner ended, retaining the preceding 76 script results.
+- **Rendered: two complete A/B audio comparisons via the actual app guitar
+  engine** (Ode settled/Jazz; Grace wistful/Pedal). Exact events, shared programmed
+  levels, non-silence and zero clipped PCM samples are checked. Reports pin the
+  sources and build/audio hashes. **Subjective listening: none.** Audio files
+  are delivered outside public Git and are not personal recordings.
+- [Sources, behavior, source-join observations and reproduction](research/2026-12-17-whole-phrase-audition.md),
+  [comparison summary](research/2026-12-17-audition-summary.json),
+  [audio metrics](research/2026-12-17-audio-summary.json) and
+  [native checks](research/2026-12-17-native-checks.json).
+- Next: compare full rendered phrases with the named source observations and
+  target/alternative settings, then improve internal-cadence/voice tradeoffs and
+  add permitted pop/jazz examples. H1 reference listening, H3 mood validation,
+  H4 voice quality and gospel/soulful/dark targets remain open. Claude retains
+  production merge/publication; source review is not a live-site release.

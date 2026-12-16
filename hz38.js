@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
 (async()=>{const browser=await chromium.launch();try{for(const width of [390,1440]){
  const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
- await context.addInitScript(seed=>{for(const [k,v]of Object.entries(seed))localStorage.setItem(k,v)},JSON.parse(fs.readFileSync('ds-seed.json','utf8')));
+ await context.addInitScript(seed=>{if(sessionStorage.getItem('hz38Seeded'))return;for(const [k,v]of Object.entries(seed))localStorage.setItem(k,v);sessionStorage.setItem('hz38Seeded','1')},JSON.parse(fs.readFileSync('ds-seed.json','utf8')));
  await page.goto('file://'+process.cwd()+'/current.html');await page.waitForFunction(()=>window.GuitarLabHzExamples);
  await page.evaluate(()=>document.querySelector('[data-tab=harmonizer]').click());
  await page.evaluate(()=>{GuitarLabHzExamples.load('amazing-grace-new-britain-dunlop');const hz=GuitarLabHzDebug().hz;hz.view.ringAll=false;hz.view.tone='clean';hz.view.strum='pluck';document.getElementById('hzBpm').value='80';const d=document.getElementById('hzIdeas');d.open=true});

@@ -5,7 +5,7 @@ const engineHarness=require('./engine-harness.cjs'),versionHarness=require('./ve
 const {prepare,bank,regression}=require('./audit-non-chord-context.cjs');
 const plain=x=>JSON.parse(JSON.stringify(x)),key='guitarlab-hz-versions',engine=engineHarness();
 const previous=execFileSync('git',['show','a26fd16:harm/ideas.js'],{encoding:'utf8'});
-const result=[];
+const result=[],audition=process.argv.includes('--audition');
 for(const melody of [...bank,regression]){
  prepare(engine,melody,'bar');const {api,C,context}=engine,segs=api.hzSegments(),a=versionHarness(),old=versionHarness({ideas:previous}),rows=[];
  for(const [style,target] of [['diatonic','warm / settled baseline'],['borrowed','wistful comparison'],['jazz','jazz colours'],['pedal','floating / open']]){
@@ -26,10 +26,15 @@ for(const melody of [...bank,regression]){
  }
  // Earlier code reloads only the notes, so its selected harmony is regenerated.
  old.c.hzVerLoad(0);assert.deepEqual(plain(old.hz.notes),plain(api.hz.notes));assert.notDeepEqual(plain(old.c.curOpt()?.slots?.map(s=>C.chordName(s.ch.r,s.ch.q))||[]),rows[0].chords);
+ const auditions=[];if(audition)for(let target=1;target<rows.length;target++){
+  a.hz.verCur=target;a.hz.prevVer=0;const before=a.c.hzStateK(null,null,true),pair=a.c.hzVerComparison();assert.ok(pair);let start=0;
+  for(const [i,row]of [rows[0],rows[target]].entries()){const ns=row.playback.notes;assert.deepEqual(plain(pair.creation.notes.slice(start,start+ns.length).map(n=>({...n,id:n.id.slice(2),t:n.t-(i?pair.offset:0)}))),ns);start+=ns.length}
+  assert.equal(a.c.hzStateK(null,null,true),before);auditions.push({styles:[rows[0].style,rows[target].style],secondStart:pair.offset,end:pair.end,events:pair.creation.notes.length,workingStateKept:true,exactPlaybackEvents:true});
+ }
  assert.equal(a.store.get(key),raw);assert.deepEqual(a.writes,[key,key,key,key]);assert.deepEqual(fresh.writes,[]);
  result.push({id:melody.id,notes:melody.notes.length,phraseEnds:melody.phraseEnds,lead:melody.lead,ts:melody.ts,
-  distinctRoutes:new Set(rows.map(r=>JSON.stringify([r.chords,r.pedal]))).size,versionBytes:Buffer.byteLength(raw),roundTrips:8,
+  auditions:audition?auditions:undefined,distinctRoutes:new Set(rows.map(r=>JSON.stringify([r.chords,r.pedal]))).size,versionBytes:Buffer.byteLength(raw),roundTrips:8,
   allWrittenEventsAndFullPlaybackPreserved:true,chosenGripsPreserved:true,previousVersionLostHarmony:true,
   routes:rows.map(({playback,grips,...r})=>({...r,joins:melody.phraseEnds.map(end=>{const sounding=playback.notes.filter(n=>n.t<end&&n.t+n.d>=end-.0001);return {end,pitches:sounding.map(n=>playback.tuning[n.s]+playback.capo+n.f).sort((a,b)=>a-b)}})}))});
 }
-console.log(JSON.stringify({method:'Actual built engines and own playback-event creator, 80 BPM clean/pluck at fixed note levels. Version storage is disposable in-memory storage. No browser, sound rendering or listening.',baseline:'a26fd16',totals:{melodies:result.length,versions:result.length*4,roundTrips:result.length*8,chosenGrips:result.reduce((n,r)=>n+r.routes.reduce((s,v)=>s+v.shapes,0),0)},examples:result},null,2));
+console.log(JSON.stringify({method:audition?'Whole-phrase A/B event composition through the actual app builder at 80 BPM clean/pluck. Disposable memory; native playback/audio rendering/listening are separate.':'Actual built engines and own playback-event creator, 80 BPM clean/pluck at fixed note levels. Version storage is disposable in-memory storage. No browser, sound rendering or listening.',baseline:'a26fd16',totals:{melodies:result.length,versions:result.length*4,roundTrips:result.length*8,chosenGrips:result.reduce((n,r)=>n+r.routes.reduce((s,v)=>s+v.shapes,0),0)},examples:audition&&process.argv.includes('--summary')?result.map(({id,notes,phraseEnds,lead,ts,auditions,distinctRoutes})=>({id,notes,phraseEnds,lead,ts,auditions,distinctRoutes})):result},null,2));

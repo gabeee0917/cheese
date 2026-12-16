@@ -465,6 +465,8 @@ function keepTech(events,c,art,pool){const mel=events.map(e=>({e,n:e.notes.find(
  /* 15 Dec 2026 recheck: the technique the fill is named for (c.tech) goes first, and when no note is free for it, it may take a note that carries one of the other two */
  const main=tech==='slides'?'slide':tech==='legato'?'leg':['bends','bl','oblique'].includes(tech)?'bend':null;if(main&&wants.includes(main)){wants.splice(wants.indexOf(main),1);wants.unshift(main)}
  const other=(g,kind)=>!!g&&/^(b\d|h|p|\/|\\)$/.test(g)&&!has[kind](g);
+ /* one hand position (16 Dec 2026 recheck): a bend or hammer-on put in here never stretches the fill past 5 frets (or past what it already spans); a slide may move the hand */
+ const spanWith=(b,f2)=>{const fs=mel.map(x=>x===b?f2:x.n.f).filter(f=>f>0);return fs.length?Math.max(...fs)-Math.min(...fs):0},span0=spanWith(null,0),reach=(kind,b,f2)=>kind==='slide'||spanWith(b,f2)<=Math.max(5,span0);
  for(const kind of wants){if(mel.some(x=>has[kind](x.n.g||'')))continue;let best=null;
   const scan=relax=>{for(let i=1;i<mel.length;i++){const a=mel[i-1],b=mel[i],nx=mel[i+1];if(b.e.notes.length!==1||a.e.notes.length!==1||(b.n.g&&!(relax&&other(b.n.g,kind)))||b.n.harmonic||a.n.harmonic)continue;const d=b.n.m-a.n.m,ad=Math.abs(d),last=i===mel.length-1,long=(b.e.duration||0)>=.5;let s2,f2,sc=0;
    if(kind==='bend'){if(!(d>=1&&d<=2)||b.n.s<2||b.n.f-d<Math.max(1,c.minFret))continue;s2=b.n.s;f2=b.n.f-d;sc=(last?3:0)+(long?2:0)+(d===2?.5:0)}
@@ -472,10 +474,10 @@ function keepTech(events,c,art,pool){const mel=events.map(e=>({e,n:e.notes.find(
     sc=(b.n.s===a.n.s?2:0)+(kind==='slide'?(last?3:0)+(long?1.5:0)+(ad>=2&&ad<=3?1:0):((a.e.duration||1)<=.5?2:0)+(ad<=2?1:0)+(d>0?.3:0))}
    if(c.exactEnds&&last&&s2!==b.n.s)continue;/* a landing note you tapped stays on its string */
    const p=at(s2,f2);if(!p||p.m!==(kind==='bend'?b.n.m-d:b.n.m))continue;
-   if(nx&&nx.n.f>0&&f2>0&&Math.abs(nx.n.f-f2)>4)continue;if(!best||sc>best.sc)best={b,s2,f2,d,sc,from:a}}};scan(false);
+   if(nx&&nx.n.f>0&&f2>0&&Math.abs(nx.n.f-f2)>4)continue;if(!reach(kind,b,f2))continue;if(!best||sc>best.sc)best={b,s2,f2,d,sc,from:a}}};scan(false);
   /* a bend needs no note a step below it before (15 Dec 2026): the note itself is fretted a step lower and bent up into, on a held or landing note first */
   if(!best&&kind==='bend')for(let i=1;i<mel.length;i++){const b=mel[i],nx=mel[i+1];if(b.e.notes.length!==1||b.n.g||b.n.harmonic||b.n.s<2)continue;const last=i===mel.length-1,long=(b.e.duration||0)>=.5;if(c.exactEnds&&last)continue;/* a landing note you tapped is played where you tapped it */
-   for(const d of [2,1]){const f2=b.n.f-d;if(f2<Math.max(1,c.minFret))continue;const p=at(b.n.s,f2);if(!p||p.m!==b.n.m-d)continue;if(nx&&nx.n.f>0&&Math.abs(nx.n.f-f2)>4)continue;const sc=(last?3:0)+(long?2:0)+(d===2?.5:0);if(!best||sc>best.sc)best={b,s2:b.n.s,f2,d,sc,from:mel[i-1]};break}}
+   for(const d of [2,1]){const f2=b.n.f-d;if(f2<Math.max(1,c.minFret))continue;const p=at(b.n.s,f2);if(!p||p.m!==b.n.m-d)continue;if(nx&&nx.n.f>0&&Math.abs(nx.n.f-f2)>4)continue;if(!reach('bend',b,f2))continue;const sc=(last?3:0)+(long?2:0)+(d===2?.5:0);if(!best||sc>best.sc)best={b,s2:b.n.s,f2,d,sc,from:mel[i-1]};break}}
   if(!best&&kind===main)scan(true);
   if(!best)continue;const n=best.b.n,{d}=best;if(n.g){n.g='';delete n.from;best.b.e.purpose=(best.b.e.purpose||'').replace(/ · (bent up [^·]*into it|slid into from fret \d+|hammered on|pulled off)/,'')}
   if(kind==='bend'){n.f=best.f2;n.g='b'+d;n.vibrato=n.vibrato||14;best.b.e.purpose+=' · bent up '+(d===2?'a whole step':'a half step')+' into it'}
@@ -492,8 +494,8 @@ function enrich(c,A,B,main,R,form,profile,scale,pool,random){
   }
   // Bends (3 Dec 2026): a note a half or whole step above the one before, held or landing, is bent up into from there; the
   // middle and the last note may be bent up a half step. Before, a bend needed the ornament roll as well and came in about 1 fill in 10.
-  if(art==='bends'&&texture!=='octaves'&&prev&&!n.harmonic&&!n.g&&n.s>=2&&n.f>=2){const up=n.m-prev.m,step=up>=1&&up<=2,spot=last||i===Math.floor(main.length/2)||(step&&R.durs[i]>=.55);
-   if(spot&&random()<(step?.7:.4)+orn*.3){const amount=step?up:1;if(n.f-amount>=Math.max(1,c.minFret)){n.f-=amount;n.g='b'+amount;}}}
+  if(art==='bends'&&texture!=='octaves'&&prev&&!n.harmonic&&!n.g&&n.s>=2&&n.f>=2&&!(c.exactEnds&&last)){/* a landing note you tapped is played where you tapped it (16 Dec 2026) */const up=n.m-prev.m,step=up>=1&&up<=2,spot=last||i===Math.floor(main.length/2)||(step&&R.durs[i]>=.55);
+   if(spot&&random()<(step?.7:.4)+orn*.3){const amount=step?up:1;/* one hand position (16 Dec 2026): fretting it lower for the bend never stretches the fill past 5 frets */const fs=main.map((x,j)=>j===i?n.f-amount:x.f).filter(f=>f>0),f0=main.map(x=>x.f).filter(f=>f>0),sp=a=>a.length?Math.max(...a)-Math.min(...a):0;if(n.f-amount>=Math.max(1,c.minFret)&&sp(fs)<=Math.max(5,sp(f0))){n.f-=amount;n.g='b'+amount;}}}
   if(art==='ornate'&&!n.harmonic&&!n.g){const up=pool.filter(p=>p.s===n.s&&p.m>n.m&&p.m<=n.m+2&&(scale.has(mod(p.m))||(!c.strictScale&&context.has(mod(p.m))))).sort((a,b)=>a.m-b.m)[0],down=pool.filter(p=>p.s===n.s&&p.m<n.m&&p.m>=n.m-2&&p.f>0&&(scale.has(mod(p.m))||(!c.strictScale&&context.has(mod(p.m))))).sort((a,b)=>b.m-a.m)[0];
    if(R.durs[i]>=.55&&up&&!last&&random()<.35+orn*.5){n.g='tr';n.tm=up.m;n.tf=up.f}
    else if(down&&random()<.2+orn*.45){n.g='gr';n.gm=down.m;n.gf=down.f}}
@@ -701,6 +703,11 @@ const MOVES={
  dorian:{mode:'minor',a:[0,'m'],b:[5,'M'],name:'1 → 4 (major)',why:'the major 4: Dorian brightness',target:['iv:4','iv:0']},
  relmaj:{mode:'minor',a:[0,'m'],b:[3,'M'],name:'1 → ♭3',why:'minor opening to its relative major',target:['iv:4','iv:0']},
  phryg:{mode:'minor',a:[1,'M'],b:[0,'m'],name:'♭2 → 1',why:'the ♭2 slides home, dark and Spanish',target:['iv:0','iv:3']},
+ /* Spanish moves (16 Dec 2026, fills plan S5): the Andalusian fall step by step, the Phrygian rocking and the Spanish half cadence */
+ andalstart:{mode:'minor',a:[0,'m'],b:[10,'M'],name:'1 → ♭7',why:'the Andalusian fall begins, a whole step down',target:['iv:4','iv:0']},
+ andalmid:{mode:'minor',a:[10,'M'],b:[8,'M'],name:'♭7 → ♭6',why:'the middle of the Andalusian fall',target:['iv:4','iv:0']},
+ minfive:{mode:'minor',a:[5,'m'],b:[7,'D'],name:'4 → 5',why:'the minor 4 rising to the major 5, the Spanish half cadence',target:['iv:4','iv:10']},
+ phrygup:{mode:'minor',a:[0,'m'],b:[1,'M'],name:'1 → ♭2',why:'home lifting a half step to the ♭2, the Phrygian rocking',target:['iv:4','iv:0']},
  blues14:{mode:'major',a:[0,'D'],b:[5,'D'],name:'1 → 4',why:'the blues move to the 4',target:['iv:4','iv:10']},
  blues51:{mode:'major',a:[7,'D'],b:[5,'D'],name:'5 → 4',why:'the blues turnaround falling back',target:['iv:4','iv:0']}};
 const STYLES=[
@@ -713,9 +720,9 @@ const STYLES=[
  {id:'bossa',name:'Bossa nova',moods:['laidback','bittersweet','warm','nostalgic'],artists:['gilberto','lage','metheny'],tech:['fs','voice','chromatic','guidetone'],texture:['fingerstyle','alternating','single'],rhythm:['bossa','syncopated'],art:['legato','picked'],palette:['auto','chord'],bpm:[110,140],keys:{major:[0,5,2,7,10]},moves:['twofive','home','circle','soulstep'],M:['maj7','6','6/9','maj9'],m:['m7','m9'],D:['7','9','7b9'],open:'allow',space:[35,65]},
  {id:'anthem',name:'Rock anthem',moods:['triumphant','uplifting','yearning','cinematic'],artists:['gilmour','santana','beck','hendrix','knopfler'],tech:['bends','slides','voice','pentseq'],texture:['single','single','octaves'],rhythm:['straight','song','halftime'],art:['bends','bends','vibrato'],palette:['majorPent','minorPent','auto'],bpm:[68,112],keys:{major:[4,9,2,7,0],minor:[4,9,2,11]},moves:['hero','mixo','climb','popdrop','away','minhero','minmixo'],M:['maj','5','sus4','add9'],m:['min','m7'],D:['maj','sus4'],open:'allow',space:[30,65]},
  {id:'neosoul',name:'Neo-soul',moods:['soulful','dreamy','yearning','laidback'],artists:['asato','teeple','sharkey','lettieri','mayer','henson'],tech:['double','embellish','slides','legato','triads','movingds'],texture:['moving','thirds','triads','single'],rhythm:['pocket','syncopated','displaced','push'],art:['slides','legato','ornate'],palette:['auto','majorPent','dorian'],bpm:[66,94],keys:{major:[3,8,1,4,11,6]},moves:['soulstep','twofive','circle','lift','borrow'],M:['maj9','maj7','add9','6/9'],m:['m9','m7','m11'],D:['9','13','7sus4'],open:'allow',space:[30,65],tension:[20,55]},
- {id:'dark',name:'Dark & cinematic',moods:['dark','mysterious','cinematic','tense','lonely'],artists:['own','greenwood','gilmour','frisell'],tech:['voice','arpeggio','pedal','chromatic','campanella'],texture:['single','pedal','ringing','spread'],rhythm:['spacious','halftime','straight'],art:['legato','vibrato','picked'],palette:['harmonicMinor','auto','phrygian'],bpm:[56,86],keys:{minor:[4,9,2,11,0,7]},moves:['andal','minhome','minfour','minhero','phryg'],M:['maj','maj7','add9'],m:['min','madd9','m7'],D:['maj','7','7b9'],open:'allow',space:[50,85],tension:[25,70]},
+ {id:'dark',name:'Dark & cinematic',moods:['dark','mysterious','cinematic','tense','lonely'],artists:['own','greenwood','gilmour','frisell'],tech:['voice','arpeggio','pedal','chromatic','campanella'],texture:['single','pedal','ringing','spread'],rhythm:['spacious','halftime','straight'],art:['legato','vibrato','picked'],palette:['harmonicMinor','auto','phrygian'],fit:true,bpm:[56,86],keys:{minor:[4,9,2,11,0,7]},moves:['andal','minhome','minfour','minhero','phryg'],M:['maj','maj7','add9'],m:['min','madd9','m7'],D:['maj','7','7b9'],open:'allow',space:[50,85],tension:[25,70]},
  {id:'funk',name:'Funk groove',moods:['groovy','playful','restless'],artists:['rodgers','wong','prince','frusciante','lettieri'],tech:['rhythm','double','sixths','embellish'],texture:['single','thirds','sixths'],rhythm:['funk','sixteenths','syncopated'],art:['picked','slides'],palette:['dorian','minorPent','mixolydian'],bpm:[92,116],keys:{minor:[4,9,2,7]},moves:['dorian','minfour','minmixo'],M:['7','9','maj'],m:['m7','m9'],D:['7','9'],open:'allow',space:[20,50]},
- {id:'spanish',name:'Spanish colour',moods:['tense','dark','cinematic','mysterious'],artists:['paco','own'],tech:['voice','arpeggio','chromatic','fs'],texture:['single','fingerstyle'],rhythm:['straight','triplet','hemiola'],art:['picked','legato'],palette:['phrygianDominant','phrygian','harmonicMinor'],bpm:[84,130],keys:{minor:[4,9]},moves:['phryg','andal','minhome'],M:['maj','maj7'],m:['min','m7'],D:['maj','7'],open:'prefer',space:[25,60]}];
+ {id:'spanish',name:'Spanish colour',moods:['tense','dark','cinematic','mysterious'],artists:['paco','own'],tech:['voice','arpeggio','chromatic','fs'],texture:['single','fingerstyle'],rhythm:['straight','triplet','hemiola'],art:['picked','legato'],palette:['phrygianDominant','phrygian','harmonicMinor','minor'],fit:true,bpm:[84,130],keys:{minor:[4,9,2,11,6,7]},moves:['phryg','andal','minhome','andalstart','andalmid','minfive','phrygup'],M:['maj','maj7'],m:['min','m7'],D:['maj','7'],open:'prefer',space:[25,60]}];
 /* ---------- Simple view (3 Dec 2026): genres ----------
    Six more styles (shuffle blues, rock riffing, funk in major, gospel, pop, minor jazz), and GENRES: what the Simple view of
    Fills & connections offers. Each genre is one or more styles (their moods, players, techniques, textures, rhythms, colours,
@@ -741,7 +748,7 @@ const GENRES=[
  {id:'pop',name:'Pop',sub:'singing lines, hooks',styles:['pop'],scales:['majorPent','major','minorPent','minor'],why:'short singable hooks over the familiar pop moves'},
  {id:'dreamy',name:'Dreamy',sub:'ringing, spacious',styles:['dream'],scales:['lydian','majorPent','major','hirajoshi','wholeTone'],why:'ringing strings, open colours and lots of space'},
  {id:'cinematic',name:'Dark & cinematic',sub:'minor, tension',styles:['dark'],scales:['harmonicMinor','phrygian','minor','hirajoshi','diminished'],why:'minor-key tension, pedal notes and the ♭6 → 5 fall'},
- {id:'spanish',name:'Spanish',sub:'♭2, flamenco colour',styles:['spanish'],scales:['phrygianDominant','phrygian','harmonicMinor'],why:'the ♭2 sliding home and the flamenco scale'}];
+ {id:'spanish',name:'Spanish',sub:'♭2, flamenco colour',styles:['spanish'],scales:['phrygianDominant','phrygian','harmonicMinor','minor'],why:'the ♭2 sliding home and the flamenco scale'}];
 /* techniques and textures that put two or more notes together (6 Dec 2026, Notes at once) */
 const DS_TECH=['tenths','spread','chordmelody','oblique','dyadslides','double','sixths','fourths','movingds','octaves','triads','shells','ns'],DS_TEX=['thirds','sixths','fourths','octaves','moving','triads','shells','tenths','spread','chordmelody','oblique'],BASS_TEX=['fingerstyle','alternating','pedal','counterpoint','basswalk'];
 function drawMusical(options={}){
@@ -760,8 +767,14 @@ function drawMusical(options={}){
  const roleQ=(role,r)=>{let l=(style[role]||['maj']).filter(has).filter(q=>r==null||inKey(q,r));if(easy)l=l.filter(q=>['maj','min','7','sus2','sus4','5','6'].includes(q));if(level.qualities)l=l.filter(q=>level.qualities.includes(q)||(q==='7'&&!easy));if(!l.length)l=[role==='m'?'min':role==='D'?(has('7')?'7':'maj'):'maj'].filter(has);return l};
  const shapesFor=(r,q)=>(options.getShapes?.(r,q)||[]).filter(sh=>sh.frets&&sh.frets.some(f=>f!==null)&&sh.frets.every(f=>f===null||(f>=0&&f<=level.position))&&(()=>{const st=sh.frets.filter(f=>f>0);return !st.length||Math.max(...st)-Math.min(...st)<=Math.max(...level.stretch)})());
  const pos=fr=>{const st=fr.filter(f=>f>0);return st.length?Math.min(...st):0},opens=fr=>fr.filter(f=>f===0).length;
- // choose qualities and shapes for both chords together: close on the neck, open strings when the style likes them
+ /* the scale fits both chords (16 Dec 2026, styles marked fit: Spanish, dark): the style's scales ('auto' = the key's own), counted from the key,
+    or Phrygian dominant from a chord's root; each with how many notes of the two chords it leaves out */
+ const fitPals=style.fit?(inter(style.palette,level.palette)||['auto']).filter(p=>keyMode==='minor'?!['majorPent','majorBlues','major','lydian','mixolydian','bebopMajor','bebopDominant'].includes(p):!['minor','harmonicMinor','melodicMinor','phrygian','phrygianDominant','dorian','locrian'].includes(p)):[];
+ const stp=p=>(MC.scaleSteps&&MC.scaleSteps[p==='auto'?(keyMode==='minor'?'minor':'major'):p])||null,qpcs=(r,q)=>{const k=catalog.find(c=>c.q===q);return k?k.intervals.map(i=>mod(r+i)):[r]};
+ const scaleFits=(fa,fb)=>{const need=[...new Set([...fa.pcs,...fb.pcs].map(x=>mod(x)))],c=[];for(const p of fitPals){const st=stp(p);if(!st)continue;for(const [rk,r] of [['key',key],['A',fa.r],['B',fb.r]]){if(rk!=='key'&&p!=='phrygianDominant')continue;const sc=new Set(st.map(d=>mod(r+d)));if(!c.some(x=>x[0]===p&&x[2]===r))c.push([p,rk,r,need.filter(x=>!sc.has(x)).length])}}return c};
+ // choose qualities and shapes for both chords together: close on the neck, open strings when the style likes them (and, for fit styles, chords one of its scales holds together)
  let best=null;if(!ends)for(let t=0;t<10;t++){const ra=mod(key+move.a[0]),rb=mod(key+move.b[0]),qa=pick(roleQ(move.a[1],ra)),qb=pick(roleQ(move.b[1],rb)),A=shapesFor(ra,qa),B=shapesFor(rb,qb);if(!A.length||!B.length)continue;
+  if(style.fit&&!scaleFits({r:ra,pcs:qpcs(ra,qa)},{r:rb,pcs:qpcs(rb,qb)}).some(x=>!x[3]))continue;
   for(const sa of A.slice(0,14))for(const sb of B.slice(0,14)){const cost=Math.abs(pos(sa.frets)-pos(sb.frets))+(style.open==='prefer'?-.6*(opens(sa.frets)+opens(sb.frets)):style.open==='avoid'?.5*(opens(sa.frets)+opens(sb.frets)):0)+(sa.frets.filter(f=>f!==null).length<3||sb.frets.filter(f=>f!==null).length<3?2:0)+R()*1.2;
    if(!best||cost<best.cost)best={cost,qa,qb,ra,rb,sa,sb}}if(best&&t>2)break}
  if(!best&&!ends)return null;
@@ -780,12 +793,28 @@ function drawMusical(options={}){
  const toPcs=new Set(to.pcs),targets0=move.target.filter(t=>toPcs.has(mod(to.r+(+t.slice(3)))));
  /* the scale a fill is named for holds the note it lands on (7 Dec 2026, accuracy: a D minor pentatonic fill landing on B over G).
     Another of the style's scales that holds it (D Dorian there), else a landing note of B the scale holds. */
- const stepsOf=p=>(MC.scaleSteps&&MC.scaleSteps[p])||null,holds=(p,t)=>{const st=stepsOf(p);return !st||st.some(d=>mod(key+d)===mod(to.r+(+t.slice(3))))};
- let palette=palette0;if(!options.palette&&targets0.length&&!targets0.some(t=>holds(palette,t))){const alt=(palList.length?palList:[]).filter(p=>targets0.some(t=>holds(p,t)));if(alt.length)palette=pick(alt)}
- const targets=targets0.filter(t=>holds(palette,t));
+ const stepsOf=p=>(MC.scaleSteps&&MC.scaleSteps[p])||null,holds=(p,t,r=key)=>{const st=stepsOf(p);return !st||st.some(d=>mod(r+d)===mod(to.r+(+t.slice(3))))};
+ /* the scale fits both chords (16 Dec 2026, Spanish, fills plan S5): a style marked fit takes one of its scales that holds every note of chord A and chord B,
+    counted from the key, or Phrygian dominant from the major chord's root (E Phrygian dominant over F → E in A minor: the flamenco name for those notes) */
+ let fit=null;if(style.fit&&!options.palette&&!ends){const c=scaleFits(from,to);
+  /* a scale that holds every note of both chords */
+  const least=Math.min(...c.map(x=>x[3]));if(c.length)fit=pick(c.filter(x=>x[3]===least));
+  /* chords no scale of the style can hold together (E7 → Am7 needs both G♯ and G): draw again (callers retry) */
+  if(fit&&fit[3]>0)return null}
+ let palette=fit?fit[0]:palette0;let sroot=fit?fit[2]:key;if(!fit&&!options.palette&&targets0.length&&!targets0.some(t=>holds(palette,t))){const alt=(palList.length?palList:[]).filter(p=>targets0.some(t=>holds(p,t)));if(alt.length)palette=pick(alt)}
+ /* no scale against the chords (17 Dec 2026 recheck): a named scale never holds the half-step neighbour of a chord tone instead of the tone (C Mixolydian's B♭ against G7's B,
+    G melodic minor's F♯ against Gm7's F). It is counted from chord A's or B's root instead (G Mixolydian over Dm7 → G7), or another of the style's scales is taken;
+    minor pentatonic and blues scales keep their blue notes (the idiom), and if nothing fits the first choice stays */
+ let reroot=null;{const BLUE=new Set(['minorPent','blues','majorBlues']),ct=new Set([...from.pcs,...to.pcs].map(x=>mod(x))),
+  clash=(p,r)=>{const st=stp(p);if(!st)return 0;const sc=new Set(st.map(d=>mod(r+d)));return [...ct].filter(x=>!sc.has(x)&&[x-1,x+1].some(y=>sc.has(mod(y))&&!ct.has(mod(y)))).length};
+  if(!fit&&!options.palette&&!ends&&!BLUE.has(palette)&&clash(palette,key)>0){const c=[];
+   for(const p of [palette,...palList.filter(q=>q!==palette)]){if(BLUE.has(p)||!stp(p))continue;for(const [rk,r] of [['key',key],['A',from.r],['B',to.r]]){if(rk!=='key'&&p==='auto')continue;if(c.some(x=>x[0]===p&&x[2]===r))continue;
+    if(!clash(p,r)&&(!targets0.length||targets0.some(t=>holds(p,t,r))))c.push([p,rk,r,(p===palette?0:1)+(rk==='key'?0:1)])}}
+   if(c.length){const lo=Math.min(...c.map(x=>x[3]));reroot=pick(c.filter(x=>x[3]===lo));palette=reroot[0];sroot=reroot[2]}}}
+ const targets=targets0.filter(t=>holds(palette,t,sroot));
  const open=options.open||style.open||'allow';
  const settings={mood,artist:keepDS||!(MC.profiles.find(p=>p.id===artist)||{}).texture||!DS_TEX.includes((MC.profiles.find(p=>p.id===artist)||{}).texture)?artist:'own',ringUnder:keepDS,form:'auto',tech,texture,palette,rhythm,art,count,bars,meter,space:range(space),tension:range(tension),ornament:range(level.ornament),variation:MC.defaults.variation,register:'auto',motion:pick(level.motion),
-  target:targets.length?pick(targets):'any',approach:pick(style.approach||['auto','auto','step']),launch:'auto',minFret,maxFret,strings:'all',open,stretch:pick(level.stretch),reach:pick(level.reach),placement:'auto',bassLevel:integer(25,65),touch:range(level.touch),motif:'',feature:'off',featureAt:'.5'};
+  target:targets.length?pick(targets):'any',approach:pick(style.approach||['auto','auto','step']),launch:'auto',minFret,maxFret,strings:'all',open,stretch:pick(level.stretch),reach:pick(level.reach),placement:'auto',bassLevel:integer(25,65),touch:range(level.touch),motif:'',feature:'off',featureAt:'.5',...(fit&&fit[1]!=='key'?{scaleRoot:fit[1]}:reroot&&reroot[1]!=='key'?{scaleRoot:reroot[1]}:{})};
  const story={style:style.name,styleId:style.id,move:move.name,why:move.why,key:KEYN[keyMode][key]+' '+keyMode,from:from.label,to:to.label,mood:(MC.moods.find(m=>m.id===mood)||{}).name||mood,artist:(MC.profiles.find(p=>p.id===settings.artist)||{}).name||settings.artist};
  return {level:options.level||'medium',settings,from,to,key,keyMode,keyValue:key+'|'+keyMode,bpm:range(bpmR),seed:integer(1,1e9),story};
 }

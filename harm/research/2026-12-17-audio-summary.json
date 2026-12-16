@@ -1,0 +1,112 @@
+{
+  "method": "Native rendering through the app Hear A/B creation and shared GuitarLabVault scheduling/compile/synthesis engine, in OfflineAudioContext. Same 80 BPM, clean sound and programmed note levels; no per-take normalization. Rendered audio, not subjective listening.",
+  "renderedExamples": [
+    {
+      "melody": "amazing-grace-new-britain-dunlop",
+      "title": "Amazing Grace / New Britain",
+      "edition": "Steve Dunlop, Mutopia-2008/02/19-1283, soprano, pickup through the first seven complete bars",
+      "source": "https://github.com/MutopiaProject/MutopiaProject/blob/master/ftp/Anonymous/new_britain/new_britain.ly",
+      "sourceBlob": "6c0e7012fb8b30b0f3569501c4f37d0e1042aeba",
+      "notes": 16,
+      "phraseEnds": [
+        14,
+        24
+      ],
+      "styles": [
+        "borrowed",
+        "pedal"
+      ],
+      "bpm": 80,
+      "tone": "clean",
+      "texture": "smart",
+      "performance": "pluck, written note lengths, fixed programmed melody/chord levels",
+      "eventSha256": "46226ad504460f80e093985ffe7e3e17cfe62d6b4a68664c3727a06ff7de5a4f",
+      "file": "guitar-lab-amazing-grace-new-britain-dunlop-ab.wav",
+      "bytes": 7108964,
+      "wavSha256": "302da8849c5a0d04ad3fe42268fb3b49aa6e2c37ff0753746dc22d067025da2a",
+      "seconds": 40.3,
+      "sampleRate": 44100,
+      "channels": 2,
+      "pcmBits": 16,
+      "sharedOutputGain": 1,
+      "clippedPcmSamples": 0,
+      "originalPeak": 0.7224078178405762,
+      "outputPeak": 0.7224078178405762,
+      "rms": 0.07693851372365249,
+      "secondTakeBeat": 27,
+      "secondTakeSeconds": 20.3,
+      "takes": [
+        {
+          "peak": 0.6792864799499512,
+          "rms": 0.07694676114212964
+        },
+        {
+          "peak": 0.7224078178405762,
+          "rms": 0.07702628528689094
+        }
+      ],
+      "audioEngine": "GuitarLabVault.readyExt/schedExt → compile/playEvent → native OfflineAudioContext",
+      "subjectiveListening": false,
+      "sources": {
+        "harm/ideas.js": "83e3a3f411c046d3dd0a71488ada0fd4e9a76984662fa40c0560a52218c21f0b",
+        "harm/play.js": "b47dee416d794abf462316b4715ce2df950348f4487fba357ab9ca069d044bac",
+        "vault/vault-text.js": "67c7fe5ab47e6e9cbd8b774d769e3d6bcee43257102d691ed5832821117097e8"
+      },
+      "builtHtmlSha256": "b14bea9bbfef160e16c5a5fc12d9ef45ccb0c7009b80079f77e61aa814c4b1e7"
+    },
+    {
+      "melody": "ode-to-joy-chubb-opening",
+      "title": "Ode to Joy",
+      "edition": "Peter Chubb, Mutopia-2009/08/05-528, soprano, first eight bars",
+      "source": "https://github.com/MutopiaProject/MutopiaProject/blob/master/ftp/BeethovenLv/ode/ode.ly",
+      "sourceBlob": "46cb6b64635d1aab2aa599b71cdd2efbe5c7080f",
+      "notes": 30,
+      "phraseEnds": [
+        16,
+        32
+      ],
+      "styles": [
+        "diatonic",
+        "jazz"
+      ],
+      "bpm": 80,
+      "tone": "clean",
+      "texture": "smart",
+      "performance": "pluck, written note lengths, fixed programmed melody/chord levels",
+      "eventSha256": "bc0ab96b6668e100bc83f07743e9677a798c9d4ee61bfc413d0081a812cdbcaa",
+      "file": "guitar-lab-ode-to-joy-chubb-opening-ab.wav",
+      "bytes": 9358064,
+      "wavSha256": "a4d7cc9e1dd3e0a0d434b609b583d10b98787113ad858cd0976966645d6a290d",
+      "seconds": 53.05,
+      "sampleRate": 44100,
+      "channels": 2,
+      "pcmBits": 16,
+      "sharedOutputGain": 1,
+      "clippedPcmSamples": 0,
+      "originalPeak": 0.7791252136230469,
+      "outputPeak": 0.7791252136230469,
+      "rms": 0.08716575389486195,
+      "secondTakeBeat": 36,
+      "secondTakeSeconds": 27.05,
+      "takes": [
+        {
+          "peak": 0.6449856162071228,
+          "rms": 0.07687486514717956
+        },
+        {
+          "peak": 0.7791252136230469,
+          "rms": 0.0967756760233286
+        }
+      ],
+      "audioEngine": "GuitarLabVault.readyExt/schedExt → compile/playEvent → native OfflineAudioContext",
+      "subjectiveListening": false,
+      "sources": {
+        "harm/ideas.js": "83e3a3f411c046d3dd0a71488ada0fd4e9a76984662fa40c0560a52218c21f0b",
+        "harm/play.js": "b47dee416d794abf462316b4715ce2df950348f4487fba357ab9ca069d044bac",
+        "vault/vault-text.js": "67c7fe5ab47e6e9cbd8b774d769e3d6bcee43257102d691ed5832821117097e8"
+      },
+      "builtHtmlSha256": "b14bea9bbfef160e16c5a5fc12d9ef45ccb0c7009b80079f77e61aa814c4b1e7"
+    }
+  ],
+  "subjectiveListening": false
+}

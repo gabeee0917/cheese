@@ -186,14 +186,15 @@ async function sfMake(play){
    const styleDef=pool[Math.floor(Math.random()*pool.length)];
    let cand=null;try{cand=MR.drawMusical({ends,stacks:sfStacks(),level,levelOver,styleDef,key:kp==null?null:+kp,keyMode:km||null,keysOver,palette:SF.scale==='genre'?null:SF.scale,open:SF.open?'feature':null,seed:Math.floor(Math.random()*4294967295)+1,chords,grips:mfGrips,getShapes:(r,q)=>sfShapes(r,q,SF.open)})}catch(e){cand=null}
    if(!cand)continue;
-   Object.assign(cand.settings,{scaleRoot:'key',scaleNotes:'strict'},SF.open?{open:'feature',minFret:0,maxFret:4}:{});
+   /* the genre's scale may count from a chord's root (Spanish: E Phrygian dominant over F → E in A minor); a scale you pick counts from the key */
+   Object.assign(cand.settings,{scaleRoot:SF.scale==='genre'&&cand.settings.scaleRoot||'key',scaleNotes:'strict'},SF.open?{open:'feature',minFret:0,maxFret:4}:{});
    const exact=mine?{exactEnds:true}:{};
    // a scale you chose holds to the last note: land on any note of B in it when the genre's landing note is outside it
    if(SF.scale!=='genre'&&MC.scaleSteps[SF.scale]&&/^iv:/.test(String(cand.settings.target))){const sp=new Set(MC.scaleSteps[SF.scale].map(d=>mod(cand.key+d)));if(!sp.has(mod(cand.to.r+(+String(cand.settings.target).slice(3)))))cand.settings.target='any'}
    const config={...cand.settings,...exact,cellRhythm:genre.id,from:mfEndpoint(cand.from),to:mfEndpoint(cand.to),key:cand.key,keyMode:cand.keyMode,tuning:T.slice(),seed:cand.seed,variants:12};
    // most fills open with a lick from the genre's vocabulary (not with My chords, where your own notes start it); the rest roam freely
    // a lick from the genre's vocabulary: opening over chord A, or (15 Dec 2026) closing into chord B, about half and half where both fit
-   const usr=SF.scale!=='genre',cnt=+config.count||8,want=!mine&&a<30&&Math.random()<.7,vo=want?sfVocab(genre.id,config.from,cand.key,cand.keyMode,cand.settings.palette,usr,cnt):null,vc=want?sfClose(genre.id,config.to,cand.key,cand.keyMode,cand.settings.palette,usr,cnt):null;
+   const usr=SF.scale!=='genre',cnt=+config.count||8,want=!mine&&a<30&&Math.random()<.7,sr=cand.settings.scaleRoot==='A'?cand.from.r:cand.settings.scaleRoot==='B'?cand.to.r:cand.key,vo=want?sfVocab(genre.id,config.from,cand.key,cand.keyMode,cand.settings.palette,usr,cnt,sr):null,vc=want?sfClose(genre.id,config.to,cand.key,cand.keyMode,cand.settings.palette,usr,cnt,sr,config.from):null;
    const voc=vo&&vc?(Math.random()<.5?vo:vc):vo||vc,tgt0=config.target;
    if(voc&&voc.close){config.closeNotes=voc.cells;config.target=voc.target;config.vocab={name:voc.v.n,out:voc.out,over:config.to.label||'',kind:'close'}}
    else if(voc){config.motif=voc.words;config.seedOpen=true;config.vocab={name:voc.v.n,out:voc.out,over:voc.v.on==='key'?'':config.from.label||''}}
@@ -236,7 +237,7 @@ const SF_VOCAB={
  pop:[{n:'a singable hook, 5 → 6 → 5 → 3',c:[7,9,7,4],over:'maj'},{n:'a 3 → 2 → 1 hook',c:[4,2,0],over:'maj'},{n:'a ♭3 → 4 → 5 hook',c:[3,5,7],over:'min'}],
  dreamy:[{n:'a falling 9 → 7 → 5',c:[14,11,7],over:'m7'},{n:'a falling 9 → 1 → 5',c:[14,12,7]},{n:'a 5 → 9 → 3 ring',c:[7,14,16],over:'maj'}],
  cinematic:[{n:'the ♭6 → 5 sigh',c:[8,7,3],over:'min'},{n:'a minor swell, 1 → ♭3 → 5',c:[0,3,7],over:'min'},{n:'the key’s ♭6 → 5 sigh',c:[8,7],on:'key',mode:'minor'},{n:'a rising swell, 1 → 3 → 5',c:[0,4,7],over:'maj'},{n:'a 5 → 3 → 1 fall',c:[7,4,0],over:'maj'}],
- spanish:[{n:'the Phrygian ♭2 → 1',c:[1,0],on:'key'},{n:'a 4 → ♭3 → ♭2 → 1 descent',c:[5,3,1,0],on:'key'},{n:'the harmonic-minor 7 → 1',c:[11,12],on:'key',mode:'minor',chrom:1}]
+ spanish:[{n:'the Phrygian ♭2 → 1',c:[1,0],on:'key'},{n:'a 4 → ♭3 → ♭2 → 1 descent',c:[5,3,1,0],on:'key'},{n:'the harmonic-minor 7 → 1',c:[11,12],on:'key',mode:'minor',chrom:1},{n:'the Andalusian line 1 → ♭7 → ♭6 → 5',c:[12,10,8,7],on:'key',mode:'minor'},{n:'the flamenco 3 → ♭2 → 1 fall, a step and a half',c:[4,1,0],over:'maj'}]
 };
 /* Closing licks (15 Dec 2026, fills plan S3): how a player of the genre lands on the next chord. cell = semitones from chord B's root (or the key's 1
    for on:'key'), the last one the landing note (a note of B); over = chord B's quality; names use bare degrees of chord B. */
@@ -254,30 +255,33 @@ const SF_CLOSE={
  pop:[{n:'a 3 → 2 → 1 resolution',c:[4,2,0],over:'maj'},{n:'a 4 → 3 sigh onto the 3',c:[5,4],over:'maj'},{n:'a 4 → ♭3 → 1 resolution',c:[5,3,0],over:'min'}],
  dreamy:[{n:'a falling 9 → 7 → 5',c:[14,11,7],over:'m7'},{n:'the 6 settling onto the 5',c:[9,7],over:'maj'},{n:'the 9 settling onto the 1',c:[14,12]}],
  cinematic:[{n:'the ♭6 → 5 sigh onto the 5',c:[8,7],over:'min'},{n:'a ♭3 → 2 → 1 fall',c:[3,2,0],over:'min'},{n:'a 4 → 3 sigh onto the 3',c:[5,4],over:'maj'}],
- spanish:[{n:'the Phrygian ♭2 → 1 landing',c:[1,0]},{n:'a 4 → ♭3 → ♭2 → 1 descent',c:[5,3,1,0]},{n:'the harmonic-minor 7 → 1 into the key',c:[11,12],on:'key',mode:'minor',chrom:1}]
+ spanish:[{n:'the Phrygian ♭2 → 1 landing',c:[1,0]},{n:'a 4 → ♭3 → ♭2 → 1 descent',c:[5,3,1,0]},{n:'the harmonic-minor 7 → 1 into the key',c:[11,12],on:'key',mode:'minor',chrom:1},{n:'the Andalusian line 1 → ♭7 → ♭6 → 5',c:[12,10,8,7],on:'key',mode:'minor'},{n:'the flamenco 3 → ♭2 → 1 fall, a step and a half',c:[4,1,0],over:'maj'}]
 };
 /* a closing lick that fits chord B, the key and the scale: {close:true, v, cells (semitones from B's root, landing last), target ('iv:' from B's root), out} */
-function sfClose(gid,B,key,mode,palette,userScale,count){
+/* a chromatic lick note never rubs a half step against a chord's root, 3rd or 7th (16 Dec 2026: the harmonic-minor 7 against an m7 chord's ♭7, A♯ over an A chord).
+   Opening licks: chord A; closing licks: chords A and B (their notes before the landing still sound over A). A half step off the 5th stays (the blues ♭6 → 6 into the next chord). */
+function sfRub(abs,scale,...chs){const core=new Set(chs.filter(Boolean).flatMap(A=>(A.pcs||[]).filter(p=>[0,3,4,10,11].includes(mod(p-A.r))).map(p=>mod(p))));return abs.some((p,i)=>!scale.has(mod(p))&&[p-1,p+1].some(q=>core.has(mod(q))&&(i+1>=abs.length||mod(q)!==mod(abs[i+1]))))}
+function sfClose(gid,B,key,mode,palette,userScale,count,root,A){
  const list=SF_CLOSE[gid];if(!list||!B)return null;
  const bp=new Set((B.pcs||[]).map(p=>mod(p))),pcs=new Set([...bp].map(p=>mod(p-B.r))),maj=pcs.has(4),min=pcs.has(3)&&!pcs.has(4);
  const fits=v=>{if(v.mode&&v.mode!==mode)return false;if(v.on==='key')return true;return !v.over||v.over==='any'||(v.over==='maj'&&maj)||(v.over==='min'&&min)||(v.over==='dom'&&maj&&pcs.has(10))||(v.over==='m7'&&maj&&pcs.has(11))};
- const steps=MC.scaleSteps,scale=new Set(((steps[palette]||steps[mode]||steps.major)).map(d=>mod(key+d)));
+ const steps=MC.scaleSteps,scale=new Set(((steps[palette]||steps[mode]||steps.major)).map(d=>mod((steps[palette]&&root!=null?root:key)+d)));
  const ok=list.filter(v=>fits(v)&&v.c.length+2<=count).map(v=>{const base=v.on==='key'?key:B.r,abs=v.c.map(x=>base+x),land=mod(abs.at(-1));
    if(!bp.has(land)||!scale.has(land))return null;
    // the landing note is in the scale; a note outside it only as a real chromatic step (a half step into the next note of the lick)
-   const outI=abs.slice(0,-1).map((p,i)=>scale.has(mod(p))?-1:i).filter(i=>i>=0),out=outI.map(i=>abs[i]);if(out.length&&(!v.chrom||userScale||outI.some(i=>Math.abs(abs[i+1]-abs[i])!==1)))return null;
+   const outI=abs.slice(0,-1).map((p,i)=>scale.has(mod(p))?-1:i).filter(i=>i>=0),out=outI.map(i=>abs[i]);if(out.length&&(!v.chrom||userScale||outI.some(i=>Math.abs(abs[i+1]-abs[i])!==1)||sfRub(abs,scale,A,B)))return null;
    // "home" only when chord B is the key's own 1 chord (15 Dec 2026 recheck: "lands on G with the gospel run home" over a 5 chord said too much)
    const name=mod(B.r-key)===0?v.n:v.n.replace(/ home\b/,'');
    return{close:true,v:{...v,n:name},cells:abs.map(p=>p-B.r),target:'iv:'+mod(land-B.r),out:out.map(p=>mod(p))}}).filter(Boolean);
  return ok.length?ok[Math.floor(Math.random()*ok.length)]:null}
 /* the cell as seed-note words for the composer (3 2 1, b3, 1'), keeping its exact up/down shape; null when it does not fit */
-function sfVocab(gid,A,key,mode,palette,userScale,count){
+function sfVocab(gid,A,key,mode,palette,userScale,count,root){
  const list=SF_VOCAB[gid];if(!list||!A)return null;
  const pcs=new Set((A.pcs||[]).map(p=>mod(p-A.r))),maj=pcs.has(4),min=pcs.has(3)&&!pcs.has(4),fits=v=>{if(v.mode&&v.mode!==mode)return false;if(v.on==='key')return true;
   return !v.over||v.over==='any'||(v.over==='maj'&&maj)||(v.over==='min'&&min)||(v.over==='dom'&&maj&&pcs.has(10))||(v.over==='m7'&&maj&&pcs.has(11))};
- const steps=MC.scaleSteps,scale=new Set(((steps[palette]||steps[mode]||steps.major)).map(d=>mod(key+d)));
+ const steps=MC.scaleSteps,scale=new Set(((steps[palette]||steps[mode]||steps.major)).map(d=>mod((steps[palette]&&root!=null?root:key)+d)));
  const ok=list.filter(v=>fits(v)&&v.c.length+2<=count).map(v=>{const base=v.on==='key'?key:A.r,abs=v.c.map(x=>base+x);
-   const out=abs.filter(p=>!scale.has(mod(p)));if(out.length&&(!v.chrom||userScale))return null;
+   const out=abs.filter(p=>!scale.has(mod(p)));if(out.length&&(!v.chrom||userScale||sfRub(abs,scale,A)))return null;
    // words: a plain degree in the key's own scale, else ♭/♯ of the major scale's degree; then octave marks so every step keeps its size
    const mj=steps.major,md=steps[mode]||mj,word=off=>{for(let d=1;d<=7;d++)if(mod(md[d-1])===off)return{w:''+d,iv:md[d-1]};for(let d=1;d<=7;d++){if(mod(mj[d-1]-1)===off)return{w:'b'+d,iv:mj[d-1]-1};if(mod(mj[d-1]+1)===off)return{w:'#'+d,iv:mj[d-1]+1}}return null};
    const W=abs.map(p=>word(mod(p-key)));if(W.some(x=>!x))return null;
