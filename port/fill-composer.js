@@ -465,6 +465,8 @@ function keepTech(events,c,art,pool){const mel=events.map(e=>({e,n:e.notes.find(
  /* 15 Dec 2026 recheck: the technique the fill is named for (c.tech) goes first, and when no note is free for it, it may take a note that carries one of the other two */
  const main=tech==='slides'?'slide':tech==='legato'?'leg':['bends','bl','oblique'].includes(tech)?'bend':null;if(main&&wants.includes(main)){wants.splice(wants.indexOf(main),1);wants.unshift(main)}
  const other=(g,kind)=>!!g&&/^(b\d|h|p|\/|\\)$/.test(g)&&!has[kind](g);
+ /* one hand position (16 Dec 2026 recheck): a bend or hammer-on put in here never stretches the fill past 5 frets (or past what it already spans); a slide may move the hand */
+ const spanWith=(b,f2)=>{const fs=mel.map(x=>x===b?f2:x.n.f).filter(f=>f>0);return fs.length?Math.max(...fs)-Math.min(...fs):0},span0=spanWith(null,0),reach=(kind,b,f2)=>kind==='slide'||spanWith(b,f2)<=Math.max(5,span0);
  for(const kind of wants){if(mel.some(x=>has[kind](x.n.g||'')))continue;let best=null;
   const scan=relax=>{for(let i=1;i<mel.length;i++){const a=mel[i-1],b=mel[i],nx=mel[i+1];if(b.e.notes.length!==1||a.e.notes.length!==1||(b.n.g&&!(relax&&other(b.n.g,kind)))||b.n.harmonic||a.n.harmonic)continue;const d=b.n.m-a.n.m,ad=Math.abs(d),last=i===mel.length-1,long=(b.e.duration||0)>=.5;let s2,f2,sc=0;
    if(kind==='bend'){if(!(d>=1&&d<=2)||b.n.s<2||b.n.f-d<Math.max(1,c.minFret))continue;s2=b.n.s;f2=b.n.f-d;sc=(last?3:0)+(long?2:0)+(d===2?.5:0)}
@@ -472,10 +474,10 @@ function keepTech(events,c,art,pool){const mel=events.map(e=>({e,n:e.notes.find(
     sc=(b.n.s===a.n.s?2:0)+(kind==='slide'?(last?3:0)+(long?1.5:0)+(ad>=2&&ad<=3?1:0):((a.e.duration||1)<=.5?2:0)+(ad<=2?1:0)+(d>0?.3:0))}
    if(c.exactEnds&&last&&s2!==b.n.s)continue;/* a landing note you tapped stays on its string */
    const p=at(s2,f2);if(!p||p.m!==(kind==='bend'?b.n.m-d:b.n.m))continue;
-   if(nx&&nx.n.f>0&&f2>0&&Math.abs(nx.n.f-f2)>4)continue;if(!best||sc>best.sc)best={b,s2,f2,d,sc,from:a}}};scan(false);
+   if(nx&&nx.n.f>0&&f2>0&&Math.abs(nx.n.f-f2)>4)continue;if(!reach(kind,b,f2))continue;if(!best||sc>best.sc)best={b,s2,f2,d,sc,from:a}}};scan(false);
   /* a bend needs no note a step below it before (15 Dec 2026): the note itself is fretted a step lower and bent up into, on a held or landing note first */
   if(!best&&kind==='bend')for(let i=1;i<mel.length;i++){const b=mel[i],nx=mel[i+1];if(b.e.notes.length!==1||b.n.g||b.n.harmonic||b.n.s<2)continue;const last=i===mel.length-1,long=(b.e.duration||0)>=.5;if(c.exactEnds&&last)continue;/* a landing note you tapped is played where you tapped it */
-   for(const d of [2,1]){const f2=b.n.f-d;if(f2<Math.max(1,c.minFret))continue;const p=at(b.n.s,f2);if(!p||p.m!==b.n.m-d)continue;if(nx&&nx.n.f>0&&Math.abs(nx.n.f-f2)>4)continue;const sc=(last?3:0)+(long?2:0)+(d===2?.5:0);if(!best||sc>best.sc)best={b,s2:b.n.s,f2,d,sc,from:mel[i-1]};break}}
+   for(const d of [2,1]){const f2=b.n.f-d;if(f2<Math.max(1,c.minFret))continue;const p=at(b.n.s,f2);if(!p||p.m!==b.n.m-d)continue;if(nx&&nx.n.f>0&&Math.abs(nx.n.f-f2)>4)continue;if(!reach('bend',b,f2))continue;const sc=(last?3:0)+(long?2:0)+(d===2?.5:0);if(!best||sc>best.sc)best={b,s2:b.n.s,f2,d,sc,from:mel[i-1]};break}}
   if(!best&&kind===main)scan(true);
   if(!best)continue;const n=best.b.n,{d}=best;if(n.g){n.g='';delete n.from;best.b.e.purpose=(best.b.e.purpose||'').replace(/ · (bent up [^·]*into it|slid into from fret \d+|hammered on|pulled off)/,'')}
   if(kind==='bend'){n.f=best.f2;n.g='b'+d;n.vibrato=n.vibrato||14;best.b.e.purpose+=' · bent up '+(d===2?'a whole step':'a half step')+' into it'}
@@ -492,8 +494,8 @@ function enrich(c,A,B,main,R,form,profile,scale,pool,random){
   }
   // Bends (3 Dec 2026): a note a half or whole step above the one before, held or landing, is bent up into from there; the
   // middle and the last note may be bent up a half step. Before, a bend needed the ornament roll as well and came in about 1 fill in 10.
-  if(art==='bends'&&texture!=='octaves'&&prev&&!n.harmonic&&!n.g&&n.s>=2&&n.f>=2){const up=n.m-prev.m,step=up>=1&&up<=2,spot=last||i===Math.floor(main.length/2)||(step&&R.durs[i]>=.55);
-   if(spot&&random()<(step?.7:.4)+orn*.3){const amount=step?up:1;if(n.f-amount>=Math.max(1,c.minFret)){n.f-=amount;n.g='b'+amount;}}}
+  if(art==='bends'&&texture!=='octaves'&&prev&&!n.harmonic&&!n.g&&n.s>=2&&n.f>=2&&!(c.exactEnds&&last)){/* a landing note you tapped is played where you tapped it (16 Dec 2026) */const up=n.m-prev.m,step=up>=1&&up<=2,spot=last||i===Math.floor(main.length/2)||(step&&R.durs[i]>=.55);
+   if(spot&&random()<(step?.7:.4)+orn*.3){const amount=step?up:1;/* one hand position (16 Dec 2026): fretting it lower for the bend never stretches the fill past 5 frets */const fs=main.map((x,j)=>j===i?n.f-amount:x.f).filter(f=>f>0),f0=main.map(x=>x.f).filter(f=>f>0),sp=a=>a.length?Math.max(...a)-Math.min(...a):0;if(n.f-amount>=Math.max(1,c.minFret)&&sp(fs)<=Math.max(5,sp(f0))){n.f-=amount;n.g='b'+amount;}}}
   if(art==='ornate'&&!n.harmonic&&!n.g){const up=pool.filter(p=>p.s===n.s&&p.m>n.m&&p.m<=n.m+2&&(scale.has(mod(p.m))||(!c.strictScale&&context.has(mod(p.m))))).sort((a,b)=>a.m-b.m)[0],down=pool.filter(p=>p.s===n.s&&p.m<n.m&&p.m>=n.m-2&&p.f>0&&(scale.has(mod(p.m))||(!c.strictScale&&context.has(mod(p.m))))).sort((a,b)=>b.m-a.m)[0];
    if(R.durs[i]>=.55&&up&&!last&&random()<.35+orn*.5){n.g='tr';n.tm=up.m;n.tf=up.f}
    else if(down&&random()<.2+orn*.45){n.g='gr';n.gm=down.m;n.gf=down.f}}
