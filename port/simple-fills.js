@@ -193,7 +193,9 @@ async function sfMake(play){
    const exact=mine?{exactEnds:true}:{};
    // a scale you chose holds to the last note: land on any note of B in it when the genre's landing note is outside it
    if(SF.scale!=='genre'&&MC.scaleSteps[SF.scale]&&/^iv:/.test(String(cand.settings.target))){const sp=new Set(MC.scaleSteps[SF.scale].map(d=>mod(cand.key+d)));if(!sp.has(mod(cand.to.r+(+String(cand.settings.target).slice(3)))))cand.settings.target='any'}
-   const config={...cand.settings,...exact,cellRhythm:genre.id,from:mfEndpoint(cand.from),to:mfEndpoint(cand.to),key:cand.key,keyMode:cand.keyMode,tuning:T.slice(),seed:cand.seed,variants:12};
+   /* the push into the next chord (18 Dec 2026, S4): how early the landing may come and how often, per genre */
+   const push=SF_PUSH[genre.id];
+   const config={...cand.settings,...exact,cellRhythm:genre.id,...(push?{anticipate:push[0],anticipateP:push[1]}:{}),from:mfEndpoint(cand.from),to:mfEndpoint(cand.to),key:cand.key,keyMode:cand.keyMode,tuning:T.slice(),seed:cand.seed,variants:12};
    // most fills open with a lick from the genre's vocabulary (not with My chords, where your own notes start it); the rest roam freely
    // a lick from the genre's vocabulary: opening over chord A, or (15 Dec 2026) closing into chord B, about half and half where both fit
    const usr=SF.scale!=='genre',cnt=+config.count||8,want=!mine&&a<30&&Math.random()<.7,sr=cand.settings.scaleRoot==='A'?cand.from.r:cand.settings.scaleRoot==='B'?cand.to.r:cand.key,vo=want?sfVocab(genre.id,config.from,cand.key,cand.keyMode,cand.settings.palette,usr,cnt,sr):null,vc=want?sfClose(genre.id,config.to,cand.key,cand.keyMode,cand.settings.palette,usr,cnt,sr,config.from):null;
@@ -248,6 +250,8 @@ const SF_VOCAB={
 };
 /* Closing licks (15 Dec 2026, fills plan S3): how a player of the genre lands on the next chord. cell = semitones from chord B's root (or the key's 1
    for on:'key'), the last one the landing note (a note of B); over = chord B's quality; names use bare degrees of chord B. */
+/* anticipations (18 Dec 2026, fills plan S4): [how early in beats, how often]; bossa lives on them, funk and neo-soul push by a 16th */
+const SF_PUSH={bossa:[.5,.6],pop:[.5,.35],soul:[.5,.35],gospel:[.5,.3],funk:[.25,.4],neosoul:[.25,.15],rock:[.5,.1],country:[.5,.08]};
 const SF_CLOSE={
  blues:[{n:'a ♭3 → 3 → 1 curl home',c:[3,4,0],over:'maj',chrom:1},{n:'the blues-scale fall, 4 → ♭3 → 1',c:[5,3,0],chrom:1},{n:'a 5 → ♭7 → 1 climb',c:[-5,-2,0],chrom:1}],
  rock:[{n:'a 5 → ♭7 → 1 climb',c:[-5,-2,0],chrom:1},{n:'a pentatonic fall, 4 → ♭3 → 1',c:[5,3,0],chrom:1},{n:'a 6 → 5 → 3 fall onto the 3',c:[9,7,4],over:'maj'}],
@@ -318,6 +322,8 @@ function sfStory(){
  /* the rhythm cell that comes back, in plain words (13 Dec 2026, S2): long-short-short, and the breath before the answer */
  let vocTxt='';try{const vb=mfCurrent&&mfCurrent.config&&mfCurrent.config.vocab;if(vb&&vb.name)vocTxt=vb.kind==='close'?'lands '+(vb.over?'on '+vb.over+' ':'')+'with '+vb.name:'opens '+(vb.over?'over '+vb.over+' ':'')+'with '+vb.name}catch(e){}
  let cellTxt='';try{const cl=mfCurrent&&mfCurrent.cell;if(cl&&cl.length){const mx=Math.max(...cl),mn=Math.min(...cl);cellTxt='a '+cl.map(v=>v===mx?'long':v===mn?'short':'medium').join('-')+' rhythm that comes back'+(mfCurrent.cellBreath?', with a breath before the answer':'')}}catch(e){}
+ /* the push, in plain words (18 Dec 2026) */
+ try{const pu=mfCurrent&&mfCurrent.pushed;if(pu)cellTxt=[cellTxt,'landing '+(pu<.3?'a 16th':'an 8th')+' early, pushed into the next chord'].filter(Boolean).join(', ')}catch(e){}
  const line=sfEl('p','sfStoryLine',[story.move+', '+story.why,'Scale: '+sc+outside,[vocTxt,tech,rh,cellTxt].filter(Boolean).join(', '),chosen.bpm+' BPM'+(story.artist&&!/own/i.test(story.artist)?', after '+story.artist:'')].filter(Boolean).join(' · '));
  const why=sfEl('p','sfStoryWhy',genre.name+': '+genre.why+'.');
  st.append(head,line,why)}

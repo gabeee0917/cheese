@@ -98,7 +98,10 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-17-fills-leaps',date:'17 Dec 2026',title:'Leaps that come back',items:[
+s=s.replace(a,a+""" {v:'2026-12-18-fills-push',date:'18 Dec 2026',title:'Fills that push into the chord',items:[
+  ['Landing an 8th early','Bossa, soul, pop and gospel fills now sometimes push: the whole line comes an 8th early, so the landing note arrives just before the next chord and is held into it, the way a band pushes the change. Funk and neo-soul push by a 16th. A fill with the Push feel nearly always does it. The story under the fill says so.'],
+  ['Jazz swings','Jazz fills now swing their 8ths about two times in three (was about one in three).']]},
+ {v:'2026-12-17-fills-leaps',date:'17 Dec 2026',title:'Leaps that come back',items:[
   ['A wide leap gets a step back','When a fill leaps wider than a 5th, the next note now steps back the other way, as a singer would, instead of carrying on in the same direction. On Hard, rock and country fills now make a wide leap in about 1 of 40 fills, down from about 1 in 8.'],
   ['A new rhythm too','The next fill in the same genre also avoids the exact rhythm you just heard when another line fits.']]},
  {v:'2026-12-17-fills-fresh',date:'17 Dec 2026',title:'Something new every press',items:[
