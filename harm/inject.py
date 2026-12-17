@@ -98,7 +98,14 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-18-fills-push',date:'18 Dec 2026',title:'Fills that push into the chord',items:[
+s=s.replace(a,a+""" {v:'2026-12-18-licks',date:'18 Dec 2026',title:'Lick library, and licks over your progressions',items:[
+  ['Lick library','Your Lick library is now a page of Guitar Lab, under Fills and connections: every lick in any key, with its degrees, tab, tempo and backing chords. New licks arrive every night.'],
+  ['Licks over the changes','In the Progression generator, open Licks over the changes: for every chord change you get the licks whose own chords move the same way, moved to your key, with the tab. Use it, and Hear progression plays the lick over your chords; it is saved with the progression. A lick that carries on over several chords is listed where it starts.']]},
+ {v:'2026-12-18-grooves',date:'18 Dec 2026',title:'Grooves, with a Thumb pick section',items:[
+  ['Grooves','Rhythm Lab and the Dmaj9 slap grooves are now one page, Grooves, under Play and train: every strum, fingerpicking, percussive and slap groove on a step grid you can hear and change.'],
+  ['Thumb pick','A new section for a thumb pick: slap the low E for the backbeat, play the bass on the A and D strings, fingers on top. 43 grooves in groups (foundations, syncopation, bass lines, ghosts and dynamics, genre feels, fingers on top, timing drills), and an Idea machine that writes a new groove from a feel and says why it works. Keep it saves it to My grooves.'],
+  ['Your Rhythm Lab grooves','The Rhythm Lab page has a new Copy my grooves button; paste into Grooves, Bring in your Rhythm Lab grooves, and they join My grooves.']]},
+ {v:'2026-12-18-fills-push',date:'18 Dec 2026',title:'Fills that push into the chord',items:[
   ['Landing an 8th early','Bossa, soul, pop and gospel fills now sometimes push: the whole line comes an 8th early, so the landing note arrives just before the next chord and is held into it, the way a band pushes the change. Funk and neo-soul push by a 16th. A fill with the Push feel nearly always does it. The story under the fill says so.'],
   ['Jazz swings','Jazz fills now swing their 8ths about two times in three (was about one in three).']]},
  {v:'2026-12-17-fills-leaps',date:'17 Dec 2026',title:'Leaps that come back',items:[

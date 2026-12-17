@@ -3,7 +3,7 @@
    scrolls as one. Leaving the page or pressing Stop all quiets it. */
 (function () {
   const D = document;
-  const PAGES = { earStudio: 'ear', keyChain: 'keychain', theoryQuiz: 'quiz', fretRecall: 'fretrecall', grooves: 'grooves' };
+  const PAGES = { earStudio: 'ear', keyChain: 'keychain', theoryQuiz: 'quiz', fretRecall: 'fretrecall', grooves: 'grooves', licks: 'licks' };
   const state = {};
   const pageOf = id => D.getElementById(id);
   const frameOf = id => { const p = pageOf(id); return p && p.querySelector('iframe.glAppFrame'); };
