@@ -98,7 +98,10 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-17-fills-fresh',date:'17 Dec 2026',title:'Something new every press',items:[
+s=s.replace(a,a+""" {v:'2026-12-17-fills-leaps',date:'17 Dec 2026',title:'Leaps that come back',items:[
+  ['A wide leap gets a step back','When a fill leaps wider than a 5th, the next note now steps back the other way, as a singer would, instead of carrying on in the same direction. On Hard, rock and country fills now make a wide leap in about 1 of 40 fills, down from about 1 in 8.'],
+  ['A new rhythm too','The next fill in the same genre also avoids the exact rhythm you just heard when another line fits.']]},
+ {v:'2026-12-17-fills-fresh',date:'17 Dec 2026',title:'Something new every press',items:[
   ['A new move and key each time','Pressing New fill again in the same genre now always brings another chord move and, unless you picked the key, another key. Before, about 1 press in 5 gave the same move as the one before, and 1 in 8 the same key.'],
   ['No lick twice in a row','The genre lick you just heard is not used again on the next fill; another lick or a free line comes instead.']]},
  {v:'2026-12-17-fills-scales',date:'17 Dec 2026',title:'Fill scales that agree with the chords',items:[
