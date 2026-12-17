@@ -98,7 +98,10 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-17-fills-scales',date:'17 Dec 2026',title:'Fill scales that agree with the chords',items:[
+s=s.replace(a,a+""" {v:'2026-12-17-fills-fresh',date:'17 Dec 2026',title:'Something new every press',items:[
+  ['A new move and key each time','Pressing New fill again in the same genre now always brings another chord move and, unless you picked the key, another key. Before, about 1 press in 5 gave the same move as the one before, and 1 in 8 the same key.'],
+  ['No lick twice in a row','The genre lick you just heard is not used again on the next fill; another lick or a free line comes instead.']]},
+ {v:'2026-12-17-fills-scales',date:'17 Dec 2026',title:'Fill scales that agree with the chords',items:[
   ['No scale against the chords','A fill scale no longer holds the note next door to a chord note instead of the chord note itself, like C Mixolydian with its B flat over a G7 that has B. Such a scale is now counted from the chord instead (G Mixolydian over Dm7 → G7, the funk way) or swapped for another scale of the genre. Before, about 1 funk fill in 3 and 1 jazz fill in 6 had such a clash; now none do.'],
   ['Blue notes stay','Minor pentatonic and blues scales keep their flat 3 over major and dominant chords in blues, rock and funk: that rub is the sound of the style.']]},
  {v:'2026-12-16-fills-dark',date:'16 Dec 2026',title:'Dark fills fit their chords',items:[
