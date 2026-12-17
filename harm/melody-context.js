@@ -37,5 +37,30 @@
  function key(segs,beatLength){return JSON.stringify([beatLength,segs.map(s=>[s.beat,s.beats,s.notes.map(n=>[
   n.m,n.len,n.gap||0,n.acc||0,n.conn||(n.tie?'tie':''),!!n.ph,!!(n.x&&n.x.dead),!!(n.x&&n.x.perc),
   (n.with||[]).filter(e=>!e.gen).map(e=>e.m)])])])}
- return {analyse,penalty,key};
+ // Describe a separately attacked anticipation at a known chord change.
+ function anticipation(notes, index, options = {}) {
+  const approach = notes[index - 1];
+  const early = notes[index];
+  const arrival = notes[index + 1];
+  const beat = options.beatLength ?? 1;
+  if (![approach, early, arrival].every(n => pitched(n) && Number.isFinite(n.len) && n.len > 0)) return null;
+  if (!Number.isFinite(beat) || beat <= 0 || early.acc || early.len >= beat - 1e-6) return null;
+
+  const linked = n => tied(n) || n.leg || ['h', 'sl', 'ss'].includes(n.conn) || n.x?.leg || n.x?.sl;
+  if ([approach, early].some(n => linked(n) || Math.abs(n.gap || 0) > 1e-6)) return null;
+  if (!step(early.m - approach.m) || arrival.m !== early.m) return null;
+
+  const before = new Set((options.chordPcs || []).map(pc));
+  const after = new Set((options.nextChordPcs || []).map(pc));
+  if (!before.has(pc(approach.m)) || before.has(pc(early.m)) || !after.has(pc(arrival.m))) return null;
+
+  let onset = options.startBeat ?? 0;
+  for (let i = 0; i < index; i++) onset += notes[i].len + (notes[i].gap || 0);
+  const resolveAt = onset + early.len;
+  const onBeat = t => Math.abs(t / beat - Math.round(t / beat)) < 1e-6;
+  if (!Number.isFinite(onset) || onBeat(onset) || !onBeat(resolveAt)) return null;
+
+  return {kind: 'anticipation', index, resolution: index + 1, onset, resolveAt, beatsBefore: early.len / beat};
+ }
+ return {analyse,penalty,key,anticipation};
 });

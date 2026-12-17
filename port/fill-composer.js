@@ -402,6 +402,8 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
    if(!inside&&i<N-1)cost+=strong?(c.cellRhythm?2.6:1.4):.1;
    if(openF&&i<N-1&&openM.has(m)&&known){cost-=inside?.85:.55;if(openM.has(prev)&&i>1&&openM.has(p.line[i-2])&&m===p.line[i-2])cost+=1.6}
    if(!known)cost+=1.7*(1-tension)+(R.durs[i]>.45?2:0);
+   /* a leap wider than a 5th is answered by a step back the other way (17 Dec 2026 recheck: rock and blues at Hard fell a 7th and kept falling into the landing) */
+   {const pj=p.line.length>1?prev-p.line.at(-2):0;if(Math.abs(pj)>7&&(Math.sign(jump)===Math.sign(pj)||abs>4))cost+=2.5}
    if(abs===0)cost+=['hook','pedal','suspension','breath','pedalhigh'].includes(form)?.15:2.4;
    if(i>1){const before=p.line[i-2],prior=prev-before;if(Math.abs(prior)>=5&&!(abs<=2&&Math.sign(jump)!==Math.sign(prior)))cost+=2;
     if(!scale.has(mod(prev))&&!ap.has(mod(prev))&&!bp.has(mod(prev))&&abs!==1)cost+=5;

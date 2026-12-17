@@ -28,6 +28,10 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
    const sc=st?new Set(st.map(d=>m((cf.scaleRootPc??cf.key)+d))):null;return {move:L.story.move,key:L.story.key,scale:c.scaleName,holds:!!sc&&[...E.from.pcs,...E.to.pcs].every(x=>sc.has(m(x)))}}))}
   const spM=new Set(sp.map(x=>x.move)),spK=new Set(sp.map(x=>x.key)),spH=sp.filter(x=>x.holds).length;
   ok(spM.size>=4&&spK.size>=3&&spH>=11,`Spanish: ${spM.size} moves, ${spK.size} keys in 12 fills, and the scale holds every note of both chords in ${spH}/12 (${sp.slice(0,3).map(x=>x.key+' '+x.move+' · '+x.scale).join('; ')})`);
+  // something new each time (17 Dec 2026, S5): back-to-back fills in one genre change the move and the key, and never reuse the lick just heard
+  await make('soul');const rp=[];for(let i=0;i<8;i++){await H(()=>window.GuitarLabSimpleFills.make(false));rp.push(await H(()=>{const S=window.GuitarLabSimpleFills,L=S.last(),c=S.current().config||{};return {move:L.story.move,key:L.story.key,lick:c.vocab&&c.vocab.name||''}}))}
+  const rpSame=rp.slice(1).filter((x,i)=>x.move===rp[i].move||x.key===rp[i].key||(x.lick&&x.lick===rp[i].lick)).length;
+  ok(rpSame===0,`Soul, 8 fills in a row: ${rpSame} repeat the move, key or lick of the one before (${rp.slice(0,3).map(x=>x.key+' '+x.move).join(' · ')})`);
   // Dark & cinematic (16 Dec 2026): the same scale fit ('auto' = the key's own scale)
   const cn=[];for(let i=0;i<8;i++){await make('cinematic');cn.push(await H(()=>{const S=window.GuitarLabSimpleFills,L=S.last(),E=S.ends(),c=S.current(),cf=c.config||{},SS=window.GuitarLabComposer.scaleSteps,st=SS[cf.palette]||SS[/minor/.test(L.story.key)?'minor':'major'],m=x=>((x%12)+12)%12;
    const sc=new Set(st.map(d=>m((cf.scaleRootPc??cf.key)+d)));return {move:L.story.from+' → '+L.story.to,scale:c.scaleName,holds:[...E.from.pcs,...E.to.pcs].every(x=>sc.has(m(x)))}}))}

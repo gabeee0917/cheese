@@ -523,3 +523,33 @@ comparisons and H4 completion open until their evidence exists.
   add permitted pop/jazz examples. H1 reference listening, H3 mood validation,
   H4 voice quality and gospel/soulful/dark targets remain open. Claude retains
   production merge/publication; source review is not a live-site release.
+
+### 18 December 2026 · Explain anticipations and compare source settings
+
+- Resumed the draft PR 3 continuation from `0da59ab` and integrated Claude's
+  fill variety and leap recovery changes from main at `863cb9f`.
+- The held grip and Why line now explain a supported anticipation from the
+  written timing and the selected accompaniment. A real chord arrival, held
+  strings and the bass or pedal inform the explanation. The scope covers
+  short, separately attacked figures approached by step.
+- Verified the Chubb Ode and Dunlop New Britain score blobs again. The source
+  parser matched all 30 and 16 melody events, metre and pickup, and checked
+  the earlier phrase boundaries. It can supply the four written voices to the
+  reference render check. [Sources](research/2026-12-18-anticipation-sources.json)
+- Compared all 118 complete settings and 2,734 guitar grips with the previous
+  review baseline. The audit matched the routes, bass and inner-voice join
+  snapshots, and every playback event. Maximum fretted span was four.
+  [Baseline comparison](research/2026-12-18-anticipation-summary.json)
+- Rendered both full score references and 30 generated phrases with 390 and
+  1440 browser checks. Diatonic, Borrowed, Chromatic, Jazz and Pedal shared
+  80 BPM, clean guitar and the same programmed levels. The two scores and
+  3–2–1 regression retained their melody events. Listening review is pending.
+- Build, 179 focused and bridge checks, 113 writing checks and 52 inline
+  scripts passed. Native data safety, backup/recording restoration, versions,
+  A/B, earlier sequence and Jazz checks, and the shared fill test passed.
+  The earlier full-suite record retains its separate limits.
+  [Check record](research/2026-12-18-anticipation-checks.json)
+- Next, compare the source and generated timing of Grace's bass change on its
+  last D, then try a phrase-aware alternative where the evidence supports it.
+  Continue the listening assessment, gospel target and broader source bank.
+  [Research and reproduction](research/2026-12-18-anticipations.md).

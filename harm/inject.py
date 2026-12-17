@@ -36,6 +36,7 @@ examples=json.load(open(H+'fixtures/familiar-melodies.json',encoding='utf-8'))['
 patch='const HZ_FAMILIAR='+json.dumps(examples,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+';\n'
 patch+='\n'.join(open(H+f,encoding='utf-8').read() for f in ['legacy-patch.js','editor.js','tech.js','play.js','hline.js','ideas.js','vary.js','backing.js','hum.js','suggest.js','harmony.js','keyfind.js','songflow.js','examples.js'])
 rep("fillSel($('hzPreset'),PRESETS,'');","fillSel($('hzPreset'),PRESETS,'');hzInitExamples();")
+rep('Every 2 beats (others are passing notes)','Every 2 beats')
 rep("const v=$('hzPreset').value;if(!v)return;const {mode}=hzKey();","const v=$('hzPreset').value;if(!v)return;if(v.startsWith('example:')){hzLoadExample(v.slice(8));$('hzPreset').value='';return}hz.example=null;hzExampleInfo();const {mode}=hzKey();")
 # 1 engine + css before the legacy harmony module
 anchor='<script data-source="assets/legacy-6.js">'
@@ -98,7 +99,9 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-17-harmonizer-audition',date:'17 Dec 2026',title:'Hear two complete harmonizations',items:[
+s=s.replace(a,a+""" {v:'2026-12-18-harmonizer-anticipations',date:'18 Dec 2026',title:'Explain early melody notes',items:[
+  ['Anticipations','Try familiar Ode to Joy with Diatonic, Smart mix and Every 2 beats. Why this works and the held grip explain the early G before the next chord. The explanation checks the notes sounding in the guitar grip and bass.']]},
+ {v:'2026-12-17-harmonizer-audition',date:'17 Dec 2026',title:'Hear two complete harmonizations',items:[
   ['Hear A/B','In Melody harmonizer → Write & develop → Versions, Hear A/B plays the two settings you last compared from start to finish, with a bar between. It uses the current tempo and guitar sound, plucked chords and written note lengths.'],
   ['Keep your place','Auditioning reads the saved grips while your working line, chosen harmony and undo history stay in place. Stop comparison also cancels a pending sound load.'],
   ['Compare the same melody','The pair must keep the same notes, timing, articulation, tuning and capo. Older melody-only versions still load; save a harmonized version to include it in Hear A/B.']]},
@@ -106,6 +109,12 @@ s=s.replace(a,a+""" {v:'2026-12-17-harmonizer-audition',date:'17 Dec 2026',title
   ['Versions keep chords and grips','In Melody harmonizer, Write & develop → Versions, saving a version now keeps the chosen chords, guitar grips, key and tuning with the melody. Save a second setting and use A/B flip to compare them. Use With chords to hear those grips.'],
   ['One shared listening setup','Tempo and guitar sound stay as set when you flip. The status says whether the written melody and articulation match. Compare a whole phrase before changing texture. Older versions still load their melody; their harmony was not stored.'],
   ['Keep saved work intact','Switching is undoable. A full browser store or changes from another tab leave the saved list intact. A loaded comparison uses an independent working copy of Your chords.']]},
+ {v:'2026-12-17-fills-leaps',date:'17 Dec 2026',title:'Leaps that come back',items:[
+  ['A wide leap gets a step back','When a fill leaps wider than a 5th, the next note now steps back the other way, as a singer would, instead of carrying on in the same direction. On Hard, rock and country fills now make a wide leap in about 1 of 40 fills, down from about 1 in 8.'],
+  ['A new rhythm too','The next fill in the same genre also avoids the exact rhythm you just heard when another line fits.']]},
+ {v:'2026-12-17-fills-fresh',date:'17 Dec 2026',title:'Something new every press',items:[
+  ['A new move and key each time','Pressing New fill again in the same genre now always brings another chord move and, unless you picked the key, another key. Before, about 1 press in 5 gave the same move as the one before, and 1 in 8 the same key.'],
+  ['No lick twice in a row','The genre lick you just heard is not used again on the next fill; another lick or a free line comes instead.']]},
  {v:'2026-12-17-fills-scales',date:'17 Dec 2026',title:'Fill scales that agree with the chords',items:[
   ['No scale against the chords','A fill scale no longer holds the note next door to a chord note instead of the chord note itself, like C Mixolydian with its B flat over a G7 that has B. Such a scale is now counted from the chord instead (G Mixolydian over Dm7 → G7, the funk way) or swapped for another scale of the genre. Before, about 1 funk fill in 3 and 1 jazz fill in 6 had such a clash; now none do.'],
   ['Blue notes stay','Minor pentatonic and blues scales keep their flat 3 over major and dominant chords in blues, rock and funk: that rub is the sound of the style.']]},

@@ -169,9 +169,90 @@ function hzOptSummary(opt,K,mode){const sl=opt.slots,n=sl.length,parts=[],nm=s=>
  const col=sl.filter(s=>HZ_SUS.has(s.ch.q)||HZ_ADD9.has(s.ch.q)).length;if(col)parts.push(col>1?`there are ${col} sus or add9 colours`:'there’s a sus or add9 colour');
  let end;const p=sl[n-2]&&sl[n-2].ch;if(hzOpenEnd()&&!(l.r===K&&l.b==null&&!HZ_SUS.has(l.q)&&!HZ_ADD9.has(l.q)))end=`ends open on ${nm(sl.at(-1))}, so it hangs in the air`;else if(l.r===K){const cad=p?hzCadenceName(p,l,K,mode):'';end=`lands home on ${nm(sl.at(-1))}${cad?` (${cad})`:''}`}else if(mod(l.r-K)===7)end=`stops on the 5 chord (${nm(sl.at(-1))}), a half cadence that wants to go on`;else end=`ends on ${nm(sl.at(-1))}`;
  const body=parts.slice(1);return `${parts[0]}${body.length?', '+body.slice(0,-1).join(', ')+(body.length>1?' and ':'')+body.at(-1):''}, then ${end}.`}
+/* Explain the join using the selected grips and the written chord boundary. */
+function hzSlotAnticipation(opt, slot) {
+ const context = window.GuitarLabMelodyContext;
+ const segment = opt?.segs?.[slot];
+ const following = opt?.segs?.[slot + 1];
+ if (!context?.anticipation || !segment?.notes || segment.notes.length < 2 || !following?.notes?.length) return null;
+
+ const current = opt.slots?.[slot];
+ const next = opt.slots?.[slot + 1];
+ const previousGrip = current?.shapes?.at(-2);
+ const earlyGrip = current?.shapes?.at(-1);
+ const arrivalGrip = next?.shapes?.[0];
+ if (earlyGrip?.kind !== 'held' || earlyGrip.passing || !Array.isArray(earlyGrip.held) || !earlyGrip.held.length) return null;
+ if (!Array.isArray(previousGrip?.frets) || !Array.isArray(earlyGrip.frets) || !Array.isArray(arrivalGrip?.frets)) return null;
+ if (arrivalGrip.passing || arrivalGrip.chName || !C.CHORDS[current.ch?.q] || !C.CHORDS[next.ch?.q]) return null;
+
+ const tuning = hzTuning();
+ const pitchAt = (fret, string) => mod(tuning.n[string] + tuning.capo + fret);
+ const currentChord = pcsOf(current.ch.r, current.ch.q);
+ const nextChord = pcsOf(next.ch.r, next.ch.q);
+ const holdsGrip = earlyGrip.held.every(string => Number.isFinite(earlyGrip.frets[string]) &&
+  earlyGrip.frets[string] === previousGrip.frets[string]);
+ if (!holdsGrip || !earlyGrip.held.some(string => currentChord.includes(pitchAt(earlyGrip.frets[string], string)))) return null;
+
+ const accompaniment = earlyGrip.frets.flatMap((fret, string) =>
+  string !== earlyGrip.mel && Number.isFinite(fret) ? [pitchAt(fret, string)] : []);
+ const before = [...currentChord, ...accompaniment];
+ const after = [...nextChord];
+ if (current.ch.b != null) before.push(current.ch.b);
+ if (next.ch.b != null) after.push(next.ch.b);
+ if (opt.pedal != null) {
+  before.push(opt.pedal);
+  after.push(opt.pedal);
+ }
+ const hasArrivalHarmony = arrivalGrip.frets.some((fret, string) => {
+  if (string === arrivalGrip.mel || !Number.isFinite(fret)) return false;
+  const pitch = pitchAt(fret, string);
+  return after.includes(pitch) && !accompaniment.includes(pitch);
+ });
+ if (!hasArrivalHarmony) return null;
+
+ const last = segment.notes.length - 1;
+ const index = segment.start + last;
+ if (!Number.isInteger(index) || following.start !== index + 1) return null;
+ const notes = [...segment.notes, following.notes[0]];
+ const figure = context.anticipation(notes, last, {
+  chordPcs: before,
+  nextChordPcs: after,
+  startBeat: segment.beat,
+  beatLength: hzBeatLen()
+ });
+ if (!figure || !Number.isFinite(following.beat) || Math.abs(figure.resolveAt - following.beat) > 1e-6) return null;
+ return {
+  ...figure, index, resolution: following.start, slot,
+  text: `The melody reaches ${hzNoteLetter(notes[last].m)} before ${slotName(next,opt)}, then repeats when that chord begins (an anticipation). The held strings carry the previous harmony.`
+ };
+}
+
+function hzAnticipations(opt) {
+ return opt?.segs?.map((_, slot) => hzSlotAnticipation(opt, slot)).filter(Boolean) || [];
+}
+
+function hzShapeDescription(shape, anticipation) {
+ if (anticipation && shape?.kind === 'held') return anticipation.text;
+ return typeof shape?.desc === 'string' ? shape.desc : '';
+}
 function hzWhyExtras(){try{hzCardsClarity()}catch(e){console.warn(e)}const opt=curOpt(),ul=document.querySelector('#hzResults .hzWhy ul');if(!opt||!ul||ul.dataset.dev)return;ul.dataset.dev='1';const {K,mode}=hzKey();const lis=[...ul.children];
  try{const sm=hzOptSummary(opt,K,mode);if(sm){const pEl=document.createElement('p');pEl.className='hzWhySum';const b=document.createElement('b');b.textContent='In short: ';pEl.append(b,document.createTextNode(sm));ul.before(pEl)}}catch(e){console.warn(e)}
- opt.slots.forEach((s,i)=>{if(i===0)return;const notes=hzDeviceNote(opt.slots[i-1],s,K,mode);if(!notes.length)return;const li=lis[i-1];if(li)li.append(document.createTextNode(` Into ${slotName(s,opt)}: ${notes.join('; ')}.`))})}
+ opt.slots.forEach((s,i)=>{if(i===0)return;const notes=hzDeviceNote(opt.slots[i-1],s,K,mode);if(!notes.length)return;const li=lis[i-1];if(li)li.append(document.createTextNode(` Into ${slotName(s,opt)}: ${notes.join('; ')}.`))});
+ const early = hzAnticipations(opt);
+ for (const anticipation of early.slice(0, 3)) {
+  const line = lis[anticipation.slot];
+  if (!line) {
+   ul.append(el('li', 'hzAnticipation', anticipation.text));
+   continue;
+  }
+  for (const node of line.childNodes) {
+   if (node.nodeType === Node.TEXT_NODE) node.textContent = node.textContent.replace(' The other melody notes in this chord are passing notes over it.', '');
+  }
+  line.append(document.createTextNode(' ' + anticipation.text));
+  line.classList.add('hzAnticipation');
+ }
+ if (early.length > 3) ul.append(el('li', 'hzAnticipation', `${early.length - 3} more early melody arrivals occur later in the phrase.`));
+}
 
 function pedalOpts(segs){const o=pedalOptsOld(segs);o.forEach(x=>x.slots.forEach(s=>{delete s.ch.b;delete s.ch.inv}));return o}
 

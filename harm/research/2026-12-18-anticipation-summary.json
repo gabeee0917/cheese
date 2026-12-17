@@ -1,0 +1,874 @@
+{
+  "method": "Read-only supported-anticipation explanations through actual built engines.",
+  "baselineCommit": "0da59aba4d31f9ca31385f249e9577012bb85300",
+  "melodies": 6,
+  "settings": 118,
+  "grips": 2734,
+  "exactBaselineRoutesAndJoins": true,
+  "exactBaselineGripsAndPlaybackEvents": true,
+  "maximumFrettedSpan": 4,
+  "annotations": [
+    {
+      "id": "ode-to-joy-chubb-opening",
+      "rhythm": "beat2",
+      "style": "diatonic",
+      "option": 1,
+      "early": [
+        {
+          "kind": "anticipation",
+          "index": 28,
+          "resolution": 29,
+          "onset": 29.5,
+          "resolveAt": 30,
+          "beatsBefore": 0.5,
+          "slot": 14,
+          "text": "The melody reaches G before Gmaj7, then repeats when that chord begins (an anticipation). The held strings carry the previous harmony."
+        }
+      ]
+    },
+    {
+      "id": "ode-to-joy-chubb-opening",
+      "rhythm": "beat2",
+      "style": "diatonic",
+      "option": 2,
+      "early": [
+        {
+          "kind": "anticipation",
+          "index": 28,
+          "resolution": 29,
+          "onset": 29.5,
+          "resolveAt": 30,
+          "beatsBefore": 0.5,
+          "slot": 14,
+          "text": "The melody reaches G before Gmaj7, then repeats when that chord begins (an anticipation). The held strings carry the previous harmony."
+        }
+      ]
+    },
+    {
+      "id": "ode-to-joy-chubb-opening",
+      "rhythm": "beat2",
+      "style": "borrowed",
+      "option": 1,
+      "early": [
+        {
+          "kind": "anticipation",
+          "index": 28,
+          "resolution": 29,
+          "onset": 29.5,
+          "resolveAt": 30,
+          "beatsBefore": 0.5,
+          "slot": 14,
+          "text": "The melody reaches G before Gmaj7, then repeats when that chord begins (an anticipation). The held strings carry the previous harmony."
+        }
+      ]
+    },
+    {
+      "id": "ode-to-joy-chubb-opening",
+      "rhythm": "beat2",
+      "style": "borrowed",
+      "option": 2,
+      "early": [
+        {
+          "kind": "anticipation",
+          "index": 28,
+          "resolution": 29,
+          "onset": 29.5,
+          "resolveAt": 30,
+          "beatsBefore": 0.5,
+          "slot": 14,
+          "text": "The melody reaches G before Gmaj7, then repeats when that chord begins (an anticipation). The held strings carry the previous harmony."
+        }
+      ]
+    },
+    {
+      "id": "ode-to-joy-chubb-opening",
+      "rhythm": "beat2",
+      "style": "chromatic",
+      "option": 1,
+      "early": [
+        {
+          "kind": "anticipation",
+          "index": 28,
+          "resolution": 29,
+          "onset": 29.5,
+          "resolveAt": 30,
+          "beatsBefore": 0.5,
+          "slot": 14,
+          "text": "The melody reaches G before G, then repeats when that chord begins (an anticipation). The held strings carry the previous harmony."
+        }
+      ]
+    },
+    {
+      "id": "ode-to-joy-chubb-opening",
+      "rhythm": "beat2",
+      "style": "chromatic",
+      "option": 2,
+      "early": [
+        {
+          "kind": "anticipation",
+          "index": 13,
+          "resolution": 14,
+          "onset": 13.5,
+          "resolveAt": 14,
+          "beatsBefore": 0.5,
+          "slot": 6,
+          "text": "The melody reaches A before F♯m7, then repeats when that chord begins (an anticipation). The held strings carry the previous harmony."
+        },
+        {
+          "kind": "anticipation",
+          "index": 28,
+          "resolution": 29,
+          "onset": 29.5,
+          "resolveAt": 30,
+          "beatsBefore": 0.5,
+          "slot": 14,
+          "text": "The melody reaches G before G6, then repeats when that chord begins (an anticipation). The held strings carry the previous harmony."
+        }
+      ]
+    }
+  ],
+  "comparedJoins": [
+    {
+      "id": "ode-to-joy-chubb-opening",
+      "rhythm": "beat2",
+      "settings": [
+        {
+          "style": "diatonic",
+          "chords": [
+            "Gmaj7",
+            "Am7",
+            "D7",
+            "Gmaj7",
+            "Am7",
+            "Bm7",
+            "Asus2",
+            "D7",
+            "Gmaj7",
+            "Am7",
+            "D7",
+            "Gmaj7",
+            "Cmaj7",
+            "Gmaj7",
+            "D7/F♯",
+            "Gmaj7"
+          ],
+          "phraseEnds": [
+            {
+              "end": 16,
+              "melody": 69,
+              "chord": "D7",
+              "root": 2,
+              "bass": 2
+            },
+            {
+              "end": 32,
+              "melody": 67,
+              "chord": "Gmaj7",
+              "root": 7,
+              "bass": 7
+            }
+          ],
+          "lastJoin": {
+            "previousChord": {
+              "at": 28,
+              "bass": 42,
+              "inner": [
+                48,
+                50,
+                59
+              ],
+              "melody": 69
+            },
+            "lastChord": {
+              "at": 30,
+              "bass": 43,
+              "inner": [
+                50,
+                55,
+                59
+              ],
+              "melody": 67
+            },
+            "finalMelody": {
+              "at": 30,
+              "bass": 43,
+              "inner": [
+                50,
+                55,
+                59
+              ],
+              "melody": 67
+            }
+          },
+          "unconfirmedTones": 5,
+          "maxFrettedSpan": 4
+        },
+        {
+          "style": "borrowed",
+          "chords": [
+            "Gmaj7",
+            "E♭maj7",
+            "D7",
+            "Gmaj7",
+            "Am7♭5",
+            "Bm7",
+            "Asus2",
+            "D7",
+            "Gmaj7",
+            "E♭maj7",
+            "D7",
+            "Gmaj7",
+            "E♭maj7",
+            "Fmaj7",
+            "D7/F♯",
+            "Gmaj7"
+          ],
+          "phraseEnds": [
+            {
+              "end": 16,
+              "melody": 69,
+              "chord": "D7",
+              "root": 2,
+              "bass": 2
+            },
+            {
+              "end": 32,
+              "melody": 67,
+              "chord": "Gmaj7",
+              "root": 7,
+              "bass": 7
+            }
+          ],
+          "lastJoin": {
+            "previousChord": {
+              "at": 28,
+              "bass": 54,
+              "inner": [
+                60,
+                62
+              ],
+              "melody": 69
+            },
+            "lastChord": {
+              "at": 30,
+              "bass": 55,
+              "inner": [
+                59
+              ],
+              "melody": 67
+            },
+            "finalMelody": {
+              "at": 30,
+              "bass": 55,
+              "inner": [
+                59
+              ],
+              "melody": 67
+            }
+          },
+          "unconfirmedTones": 4,
+          "maxFrettedSpan": 4
+        },
+        {
+          "style": "jazz",
+          "chords": [
+            "Gmaj9",
+            "E7♭9",
+            "A7sus4",
+            "D9",
+            "G13",
+            "Cmaj9",
+            "D9",
+            "G13",
+            "Cmaj9",
+            "B♭9",
+            "A7sus4",
+            "D9",
+            "G13",
+            "Cmaj9",
+            "F9",
+            "G"
+          ],
+          "phraseEnds": [
+            {
+              "end": 16,
+              "melody": 69,
+              "chord": "G13",
+              "root": 7,
+              "bass": 7
+            },
+            {
+              "end": 32,
+              "melody": 67,
+              "chord": "G",
+              "root": 7,
+              "bass": 7
+            }
+          ],
+          "lastJoin": {
+            "previousChord": {
+              "at": 28,
+              "bass": 41,
+              "inner": [
+                48,
+                50,
+                55,
+                63
+              ],
+              "melody": 69
+            },
+            "lastChord": {
+              "at": 30,
+              "bass": 43,
+              "inner": [
+                50,
+                55,
+                59
+              ],
+              "melody": 67
+            },
+            "finalMelody": {
+              "at": 30,
+              "bass": 43,
+              "inner": [
+                50,
+                55,
+                59
+              ],
+              "melody": 67
+            }
+          },
+          "unconfirmedTones": 0,
+          "maxFrettedSpan": 4
+        },
+        {
+          "style": "pedal",
+          "chords": [
+            "Gmaj7",
+            "Am7",
+            "D7",
+            "Gmaj7",
+            "Am7",
+            "Bm7",
+            "Asus2",
+            "D7",
+            "Gmaj7",
+            "Am7",
+            "D7",
+            "Gmaj7",
+            "Cmaj7",
+            "Gmaj7",
+            "D7",
+            "Gmaj7"
+          ],
+          "phraseEnds": [
+            {
+              "end": 16,
+              "melody": 69,
+              "chord": "D7",
+              "root": 2,
+              "bass": 7
+            },
+            {
+              "end": 32,
+              "melody": 67,
+              "chord": "Gmaj7",
+              "root": 7,
+              "bass": 7
+            }
+          ],
+          "lastJoin": {
+            "previousChord": {
+              "at": 28,
+              "bass": 55,
+              "inner": [
+                60
+              ],
+              "melody": 69
+            },
+            "lastChord": {
+              "at": 30,
+              "bass": 55,
+              "inner": [
+                59
+              ],
+              "melody": 67
+            },
+            "finalMelody": {
+              "at": 30,
+              "bass": 55,
+              "inner": [
+                59
+              ],
+              "melody": 67
+            }
+          },
+          "unconfirmedTones": 5,
+          "maxFrettedSpan": 4
+        }
+      ]
+    },
+    {
+      "id": "amazing-grace-new-britain-dunlop",
+      "rhythm": "beat2",
+      "settings": [
+        {
+          "style": "diatonic",
+          "chords": [
+            "Gmaj7",
+            "Cmaj7",
+            "Gmaj7",
+            "Am7",
+            "Em7",
+            "D7/F♯",
+            "Gmaj7",
+            "Cmaj7",
+            "Gmaj7",
+            "D7"
+          ],
+          "phraseEnds": [
+            {
+              "end": 14,
+              "melody": 62,
+              "chord": "D7",
+              "root": 2,
+              "bass": 6
+            },
+            {
+              "end": 24,
+              "melody": 74,
+              "chord": "D7",
+              "root": 2,
+              "bass": 2
+            }
+          ],
+          "lastJoin": {
+            "previousChord": {
+              "at": 18,
+              "bass": 50,
+              "inner": [
+                55,
+                66
+              ],
+              "melody": 71
+            },
+            "lastChord": {
+              "at": 20,
+              "bass": 50,
+              "inner": [
+                60,
+                66
+              ],
+              "melody": 69
+            },
+            "finalMelody": {
+              "at": 21,
+              "bass": 50,
+              "inner": [
+                66
+              ],
+              "melody": 74
+            }
+          },
+          "unconfirmedTones": 0,
+          "maxFrettedSpan": 4
+        },
+        {
+          "style": "borrowed",
+          "chords": [
+            "Gmaj7",
+            "Cmaj7/D",
+            "Gmaj7",
+            "E♭maj7",
+            "Fmaj7",
+            "D7/F♯",
+            "Gmaj7",
+            "Cmaj7/D",
+            "Gmaj7",
+            "D7"
+          ],
+          "phraseEnds": [
+            {
+              "end": 14,
+              "melody": 62,
+              "chord": "D7",
+              "root": 2,
+              "bass": 6
+            },
+            {
+              "end": 24,
+              "melody": 74,
+              "chord": "D7",
+              "root": 2,
+              "bass": 2
+            }
+          ],
+          "lastJoin": {
+            "previousChord": {
+              "at": 18,
+              "bass": 50,
+              "inner": [
+                55,
+                66
+              ],
+              "melody": 71
+            },
+            "lastChord": {
+              "at": 20,
+              "bass": 50,
+              "inner": [
+                60,
+                66
+              ],
+              "melody": 69
+            },
+            "finalMelody": {
+              "at": 21,
+              "bass": 50,
+              "inner": [
+                66
+              ],
+              "melody": 74
+            }
+          },
+          "unconfirmedTones": 0,
+          "maxFrettedSpan": 4
+        },
+        {
+          "style": "jazz",
+          "chords": [
+            "Gmaj9",
+            "A7sus4",
+            "D7♯5",
+            "G13",
+            "C9",
+            "B7♭9",
+            "E7♭9",
+            "A7sus4",
+            "D7♯5",
+            "Gmaj7"
+          ],
+          "phraseEnds": [
+            {
+              "end": 14,
+              "melody": 62,
+              "chord": "B7♭9",
+              "root": 11,
+              "bass": 11
+            },
+            {
+              "end": 24,
+              "melody": 74,
+              "chord": "Gmaj7",
+              "root": 7,
+              "bass": 7
+            }
+          ],
+          "lastJoin": {
+            "previousChord": {
+              "at": 18,
+              "bass": 50,
+              "inner": [
+                60,
+                66
+              ],
+              "melody": 71
+            },
+            "lastChord": {
+              "at": 20,
+              "bass": 47,
+              "inner": [
+                50,
+                55,
+                66
+              ],
+              "melody": 69
+            },
+            "finalMelody": {
+              "at": 21,
+              "bass": 47,
+              "inner": [
+                50,
+                55,
+                66
+              ],
+              "melody": 74
+            }
+          },
+          "unconfirmedTones": 0,
+          "maxFrettedSpan": 3
+        },
+        {
+          "style": "pedal",
+          "chords": [
+            "Gmaj7",
+            "Cmaj7",
+            "Gmaj7",
+            "Am7",
+            "Em7",
+            "D7",
+            "Gmaj7",
+            "Cmaj7",
+            "Gmaj7",
+            "D7"
+          ],
+          "phraseEnds": [
+            {
+              "end": 14,
+              "melody": 62,
+              "chord": "D7",
+              "root": 2,
+              "bass": 7
+            },
+            {
+              "end": 24,
+              "melody": 74,
+              "chord": "D7",
+              "root": 2,
+              "bass": 7
+            }
+          ],
+          "lastJoin": {
+            "previousChord": {
+              "at": 18,
+              "bass": 55,
+              "inner": [
+                66
+              ],
+              "melody": 71
+            },
+            "lastChord": {
+              "at": 20,
+              "bass": 55,
+              "inner": [
+                66
+              ],
+              "melody": 69
+            },
+            "finalMelody": {
+              "at": 21,
+              "bass": 55,
+              "inner": [
+                66
+              ],
+              "melody": 74
+            }
+          },
+          "unconfirmedTones": 0,
+          "maxFrettedSpan": 4
+        }
+      ]
+    },
+    {
+      "id": "earlier-3-2-1",
+      "rhythm": "beat2",
+      "settings": [
+        {
+          "style": "diatonic",
+          "chords": [
+            "G7",
+            "Cmaj7"
+          ],
+          "phraseEnds": [
+            {
+              "end": 4,
+              "melody": 60,
+              "chord": "Cmaj7",
+              "root": 0,
+              "bass": 0
+            }
+          ],
+          "lastJoin": {
+            "previousChord": {
+              "at": 0,
+              "bass": 43,
+              "inner": [
+                47,
+                53,
+                55,
+                62
+              ],
+              "melody": 64
+            },
+            "lastChord": {
+              "at": 2,
+              "bass": 40,
+              "inner": [
+                47,
+                50,
+                55
+              ],
+              "melody": 60
+            },
+            "finalMelody": {
+              "at": 2,
+              "bass": 40,
+              "inner": [
+                47,
+                50,
+                55
+              ],
+              "melody": 60
+            }
+          },
+          "unconfirmedTones": 0,
+          "maxFrettedSpan": 1
+        },
+        {
+          "style": "borrowed",
+          "chords": [
+            "B♭maj7",
+            "Cmaj7"
+          ],
+          "phraseEnds": [
+            {
+              "end": 4,
+              "melody": 60,
+              "chord": "Cmaj7",
+              "root": 0,
+              "bass": 0
+            }
+          ],
+          "lastJoin": {
+            "previousChord": {
+              "at": 0,
+              "bass": 41,
+              "inner": [
+                45,
+                50,
+                55
+              ],
+              "melody": 64
+            },
+            "lastChord": {
+              "at": 2,
+              "bass": 40,
+              "inner": [
+                47,
+                50,
+                55
+              ],
+              "melody": 60
+            },
+            "finalMelody": {
+              "at": 2,
+              "bass": 40,
+              "inner": [
+                47,
+                50,
+                55
+              ],
+              "melody": 60
+            }
+          },
+          "unconfirmedTones": 0,
+          "maxFrettedSpan": 2
+        },
+        {
+          "style": "jazz",
+          "chords": [
+            "G9",
+            "Cmaj7"
+          ],
+          "phraseEnds": [
+            {
+              "end": 4,
+              "melody": 60,
+              "chord": "Cmaj7",
+              "root": 0,
+              "bass": 0
+            }
+          ],
+          "lastJoin": {
+            "previousChord": {
+              "at": 0,
+              "bass": 43,
+              "inner": [
+                45,
+                53,
+                55,
+                59
+              ],
+              "melody": 64
+            },
+            "lastChord": {
+              "at": 2,
+              "bass": 40,
+              "inner": [
+                47,
+                50,
+                55
+              ],
+              "melody": 60
+            },
+            "finalMelody": {
+              "at": 2,
+              "bass": 40,
+              "inner": [
+                47,
+                50,
+                55
+              ],
+              "melody": 60
+            }
+          },
+          "unconfirmedTones": 0,
+          "maxFrettedSpan": 1
+        },
+        {
+          "style": "pedal",
+          "chords": [
+            "G7",
+            "Cmaj7"
+          ],
+          "phraseEnds": [
+            {
+              "end": 4,
+              "melody": 60,
+              "chord": "Cmaj7",
+              "root": 0,
+              "bass": 0
+            }
+          ],
+          "lastJoin": {
+            "previousChord": {
+              "at": 0,
+              "bass": 48,
+              "inner": [
+                53,
+                55,
+                59
+              ],
+              "melody": 64
+            },
+            "lastChord": {
+              "at": 2,
+              "bass": 48,
+              "inner": [
+                52,
+                55
+              ],
+              "melody": 60
+            },
+            "finalMelody": {
+              "at": 2,
+              "bass": 48,
+              "inner": [
+                52,
+                55
+              ],
+              "melody": 60
+            }
+          },
+          "unconfirmedTones": 0,
+          "maxFrettedSpan": 2
+        }
+      ]
+    }
+  ],
+  "sourceVersions": {
+    "ode": "46cb6b64635d1aab2aa599b71cdd2efbe5c7080f",
+    "grace": "6c0e7012fb8b30b0f3569501c4f37d0e1042aeba"
+  },
+  "subjectiveListening": false
+}

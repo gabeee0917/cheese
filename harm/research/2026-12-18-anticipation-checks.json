@@ -1,0 +1,419 @@
+{
+  "checkedOn": "2026-12-18",
+  "publicBuildSha256": "2ed7ab947f7a64fe6462fb010fa423c37bd5aac0f5ce68d62771063caadcae8f",
+  "chromium": "151.0.7922.34",
+  "focusedAndBridge": {
+    "passed": 179,
+    "failed": 0,
+    "logSha256": "6e3bd420d2e6950416b7328cd0837891402a899d6e2352f74ba54931cd670002"
+  },
+  "writing": {
+    "passed": 113,
+    "failed": 0,
+    "logSha256": "5c7a1ba9e5059a44bf7908e48aef363f423e681acc5f97100dbb3cdb536b61d6"
+  },
+  "syntax": {
+    "scripts": 52,
+    "json": 1
+  },
+  "nativeChecks": [
+    {
+      "script": "hz42.js",
+      "exitCode": 0,
+      "failures": [],
+      "seconds": 41.0,
+      "logSha256": "90e1a86f47c725b16d3f9d5aa445b48a177ee339f40b8dabae7d8fe617fb7373"
+    },
+    {
+      "script": "ds1.js",
+      "exitCode": 0,
+      "failures": [],
+      "seconds": 54.1,
+      "logSha256": "42013cc6de28fc1494b70f01a86a1090e92dc5da3910cd1bce0ffc33d73bc63d"
+    },
+    {
+      "script": "bz1.js",
+      "exitCode": 0,
+      "failures": [],
+      "seconds": 30.0,
+      "logSha256": "a5d4127b34764c28fd8d504e66155e0f7b98791adb909f91b2fc3d180687cfed"
+    },
+    {
+      "script": "hz19.js",
+      "exitCode": 0,
+      "failures": [],
+      "seconds": 8.3,
+      "logSha256": "c3d7a8d841f370c7375385b69f5eb006786079326f1715931e6b89a9f5c27916"
+    },
+    {
+      "script": "hz20.js",
+      "exitCode": 0,
+      "failures": [],
+      "seconds": 26.0,
+      "logSha256": "850120f77d39d5a763b93d93f206e1b79d3921e37c4b68fbc58f4e6bf65cf955"
+    },
+    {
+      "script": "hz28.js",
+      "exitCode": 0,
+      "failures": [],
+      "seconds": 32.2,
+      "logSha256": "5bfd670baaee21f00c19ba7aa397bd783fd7fdb759900e904f3ee7a4f893ecaa"
+    },
+    {
+      "script": "hz38.js",
+      "exitCode": 0,
+      "failures": [],
+      "seconds": 21.2,
+      "logSha256": "049d58a2e8abd2af344b87777c323e76d5b1c48450c34f03c3d99f41b37d9716"
+    },
+    {
+      "script": "hz40.js",
+      "exitCode": 0,
+      "failures": [],
+      "seconds": 27.4,
+      "logSha256": "92e304daab315cb9202f7b590fd149182297e745048de941d6f6625fd70b3036"
+    },
+    {
+      "script": "ds2.js",
+      "exitCode": 0,
+      "failures": [],
+      "seconds": 47.8,
+      "logSha256": "721f25524980f15398a181d1e2c094a11b8a404d06b81bb8673d91a4c560dc1c"
+    }
+  ],
+  "dataSafety": {
+    "seededKeys": 27,
+    "savedItems": 34,
+    "steps": 12,
+    "result": "all saved data kept"
+  },
+  "extendedPhraseChecks": {
+    "logSha256": "8cb0aa30647ae07b8e9059fee73bbfaa409839bd464bf430c37756db6744a039",
+    "viewports": [
+      390,
+      1440
+    ],
+    "generatedRenders": 30,
+    "scoreReferenceRenders": 2,
+    "bpm": 80,
+    "tone": "clean",
+    "melodyVelocity": 0.82,
+    "accompanimentVelocity": 0.5,
+    "perTakeGainAdjustment": false,
+    "audioEngine": "GuitarLabVault compile/playEvent via native OfflineAudioContext",
+    "peakRange": [
+      0.5668195486068726,
+      0.934337854385376
+    ],
+    "allFiniteAndNonSilent": true,
+    "subjectiveListening": false,
+    "closingJoins": [
+      {
+        "melody": "ode-to-joy-chubb-opening",
+        "setting": "verified source",
+        "beats": [
+          29.5,
+          30
+        ],
+        "melodyMidi": [
+          67,
+          67
+        ],
+        "accompanimentMidi": [
+          [
+            50,
+            62,
+            66
+          ],
+          [
+            43,
+            59,
+            62
+          ]
+        ],
+        "peak": 0.7819613218307495
+      },
+      {
+        "melody": "amazing-grace-new-britain-dunlop",
+        "setting": "verified source",
+        "beats": [
+          20,
+          21
+        ],
+        "melodyMidi": [
+          69,
+          74
+        ],
+        "accompanimentMidi": [
+          [
+            48,
+            54,
+            62
+          ],
+          [
+            47,
+            55,
+            62
+          ]
+        ],
+        "peak": 0.7695765495300293
+      },
+      {
+        "melody": "ode-to-joy-chubb-opening",
+        "setting": "diatonic",
+        "beats": [
+          29.5,
+          30
+        ],
+        "melodyMidi": [
+          67,
+          67
+        ],
+        "accompanimentMidi": [
+          [
+            42,
+            48,
+            50,
+            59
+          ],
+          [
+            43,
+            50,
+            55,
+            59
+          ]
+        ],
+        "peak": 0.6233410835266113
+      },
+      {
+        "melody": "ode-to-joy-chubb-opening",
+        "setting": "borrowed",
+        "beats": [
+          29.5,
+          30
+        ],
+        "melodyMidi": [
+          67,
+          67
+        ],
+        "accompanimentMidi": [
+          [
+            54,
+            60,
+            62
+          ],
+          [
+            55,
+            59
+          ]
+        ],
+        "peak": 0.6229263544082642
+      },
+      {
+        "melody": "ode-to-joy-chubb-opening",
+        "setting": "chromatic",
+        "beats": [
+          29.5,
+          30
+        ],
+        "melodyMidi": [
+          67,
+          67
+        ],
+        "accompanimentMidi": [
+          [
+            42,
+            45,
+            54,
+            60,
+            63
+          ],
+          [
+            43,
+            50,
+            55,
+            59
+          ]
+        ],
+        "peak": 0.9341987371444702
+      },
+      {
+        "melody": "ode-to-joy-chubb-opening",
+        "setting": "jazz",
+        "beats": [
+          29.5,
+          30
+        ],
+        "melodyMidi": [
+          67,
+          67
+        ],
+        "accompanimentMidi": [
+          [
+            41,
+            48,
+            50,
+            55,
+            63
+          ],
+          [
+            43,
+            50,
+            55,
+            59
+          ]
+        ],
+        "peak": 0.7946336269378662
+      },
+      {
+        "melody": "ode-to-joy-chubb-opening",
+        "setting": "pedal",
+        "beats": [
+          29.5,
+          30
+        ],
+        "melodyMidi": [
+          67,
+          67
+        ],
+        "accompanimentMidi": [
+          [
+            55,
+            60,
+            67
+          ],
+          [
+            55,
+            59,
+            67
+          ]
+        ],
+        "peak": 0.9188778400421143
+      },
+      {
+        "melody": "amazing-grace-new-britain-dunlop",
+        "setting": "diatonic",
+        "beats": [
+          20,
+          21
+        ],
+        "melodyMidi": [
+          69,
+          74
+        ],
+        "accompanimentMidi": [
+          [
+            50,
+            60,
+            66
+          ],
+          [
+            50,
+            66
+          ]
+        ],
+        "peak": 0.8049794435501099
+      },
+      {
+        "melody": "amazing-grace-new-britain-dunlop",
+        "setting": "borrowed",
+        "beats": [
+          20,
+          21
+        ],
+        "melodyMidi": [
+          69,
+          74
+        ],
+        "accompanimentMidi": [
+          [
+            50,
+            60,
+            66
+          ],
+          [
+            50,
+            66
+          ]
+        ],
+        "peak": 0.7146273255348206
+      },
+      {
+        "melody": "amazing-grace-new-britain-dunlop",
+        "setting": "chromatic",
+        "beats": [
+          20,
+          21
+        ],
+        "melodyMidi": [
+          69,
+          74
+        ],
+        "accompanimentMidi": [
+          [
+            50,
+            60,
+            66
+          ],
+          [
+            50,
+            66
+          ]
+        ],
+        "peak": 0.8041942119598389
+      },
+      {
+        "melody": "amazing-grace-new-britain-dunlop",
+        "setting": "jazz",
+        "beats": [
+          20,
+          21
+        ],
+        "melodyMidi": [
+          69,
+          74
+        ],
+        "accompanimentMidi": [
+          [
+            47,
+            50,
+            55,
+            66
+          ],
+          [
+            47,
+            50,
+            55,
+            66
+          ]
+        ],
+        "peak": 0.8157188892364502
+      },
+      {
+        "melody": "amazing-grace-new-britain-dunlop",
+        "setting": "pedal",
+        "beats": [
+          20,
+          21
+        ],
+        "melodyMidi": [
+          69,
+          74
+        ],
+        "accompanimentMidi": [
+          [
+            55,
+            66,
+            69
+          ],
+          [
+            55,
+            66
+          ]
+        ],
+        "peak": 0.8461447954177856
+      }
+    ]
+  },
+  "previousFullSuite": "2026-12-17-native-checks.json"
+}

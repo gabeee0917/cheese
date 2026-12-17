@@ -21,7 +21,7 @@ const SF_LEN={short:['Short','3–6 notes',{count:[3,6],bars:[1,1]}],medium:['Me
 const SF_LEVELS={easy:['Easy','slower, simple chords'],medium:['Medium','more notes and colour chords'],hard:['Hard','faster, wider, more colour']};
 const SF_MAJ=[[0,'C'],[7,'G'],[2,'D'],[9,'A'],[4,'E'],[11,'B'],[5,'F'],[10,'B♭'],[3,'E♭'],[8,'A♭'],[1,'D♭'],[6,'F♯']];
 const SF_MIN=[[9,'A'],[4,'E'],[11,'B'],[6,'F♯'],[1,'C♯'],[2,'D'],[7,'G'],[0,'C'],[5,'F'],[10,'B♭'],[3,'E♭'],[8,'G♯']];
-let SF={...SF_DEF},sfView='simple',sfBusy=false,sfLast=null,sfCallout=null;
+let SF={...SF_DEF},sfView='simple',sfBusy=false,sfLast=null,sfCallout=null,sfPrev=null;
 try{const o=JSON.parse(localStorage.getItem(SF_KEY)||'null');if(o&&typeof o==='object')SF={...SF_DEF,...o}}catch(e){}
 try{const v=localStorage.getItem(SF_VIEW);if(v==='detailed'||v==='simple')sfView=v}catch(e){}
 const SF_OPEN=[[0,'maj',[null,3,2,0,1,0]],[7,'maj',[3,2,0,0,0,3]],[2,'maj',[null,null,0,2,3,2]],[9,'maj',[null,0,2,2,2,0]],[4,'maj',[0,2,2,1,0,0]],[5,'maj',[null,null,3,2,1,1]],[11,'min',[null,2,4,4,3,2]],
@@ -180,12 +180,14 @@ async function sfMake(play){
   const levelOver={rhythm:undefined,tech:undefined,art:undefined,palette:undefined,...(level==='easy'?{}:{texture:undefined}),count:len.count,bars:len.bars,...(SF.open?{position:4}:{})};
   const keysOver=SF.open?{major:[0,7,2,9,4],minor:[9,4,2]}:null;
   const all=genre.styles.map(id=>MR.styles.find(s=>s.id===id)).filter(Boolean),fit=km?all.filter(st=>st.keys[km]):all,pool=fit.length?fit:all;
-  let chosen=null,result=null;
+  let chosen=null,result=null;const prev0=sfPrev;
   for(let a=0;a<40;a++){
    if(a%3===0)await new Promise(r=>setTimeout(r,0));
    const styleDef=pool[Math.floor(Math.random()*pool.length)];
    let cand=null;try{cand=MR.drawMusical({ends,stacks:sfStacks(),level,levelOver,styleDef,key:kp==null?null:+kp,keyMode:km||null,keysOver,palette:SF.scale==='genre'?null:SF.scale,open:SF.open?'feature':null,seed:Math.floor(Math.random()*4294967295)+1,chords,grips:mfGrips,getShapes:(r,q)=>sfShapes(r,q,SF.open)})}catch(e){cand=null}
    if(!cand)continue;
+   /* something new each time (17 Dec 2026, fills plan S5): in the same genre, the next fill takes another chord move (first 24 tries) and, when the key is left to the genre, another key (first 12) */
+   if(sfPrev&&!mine&&sfPrev.genre===genre.id&&(a<24&&cand.story.move===sfPrev.move||a<12&&kp==null&&cand.story.key===sfPrev.key))continue;
    /* the genre's scale may count from a chord's root (Spanish: E Phrygian dominant over F → E in A minor); a scale you pick counts from the key */
    Object.assign(cand.settings,{scaleRoot:SF.scale==='genre'&&cand.settings.scaleRoot||'key',scaleNotes:'strict'},SF.open?{open:'feature',minFret:0,maxFret:4}:{});
    const exact=mine?{exactEnds:true}:{};
@@ -195,13 +197,15 @@ async function sfMake(play){
    // most fills open with a lick from the genre's vocabulary (not with My chords, where your own notes start it); the rest roam freely
    // a lick from the genre's vocabulary: opening over chord A, or (15 Dec 2026) closing into chord B, about half and half where both fit
    const usr=SF.scale!=='genre',cnt=+config.count||8,want=!mine&&a<30&&Math.random()<.7,sr=cand.settings.scaleRoot==='A'?cand.from.r:cand.settings.scaleRoot==='B'?cand.to.r:cand.key,vo=want?sfVocab(genre.id,config.from,cand.key,cand.keyMode,cand.settings.palette,usr,cnt,sr):null,vc=want?sfClose(genre.id,config.to,cand.key,cand.keyMode,cand.settings.palette,usr,cnt,sr,config.from):null;
-   const voc=vo&&vc?(Math.random()<.5?vo:vc):vo||vc,tgt0=config.target;
+   let voc=vo&&vc?(Math.random()<.5?vo:vc):vo||vc;const tgt0=config.target;
+   // nor the lick it just used
+   if(voc&&sfPrev&&sfPrev.genre===genre.id&&voc.v.n===sfPrev.voc){const alt=[vo,vc].filter(x=>x&&x.v.n!==sfPrev.voc);voc=alt.length?alt[0]:null}
    if(voc&&voc.close){config.closeNotes=voc.cells;config.target=voc.target;config.vocab={name:voc.v.n,out:voc.out,over:config.to.label||'',kind:'close'}}
    else if(voc){config.motif=voc.words;config.seedOpen=true;config.vocab={name:voc.v.n,out:voc.out,over:voc.v.on==='key'?'':config.from.label||''}}
    // a lick never pulls the fill outside the scale: if it only fits by opening the scale, the fill goes without it
    let composed=MC.compose({...config,...(voc?{keepScale:true}:{}),target:String(config.target).replace('col:','iv:')});
    if(voc&&!composed.variants?.length){delete config.motif;delete config.seedOpen;delete config.vocab;delete config.closeNotes;config.target=tgt0;composed=MC.compose({...config,target:String(config.target).replace('col:','iv:')})}
-   if(composed.variants.length){chosen=cand;result=composed;break}
+   if(composed.variants.length){chosen=cand;result=composed;sfPrev={genre:genre.id,move:cand.story.move,key:cand.story.key,voc:config.vocab?.name||''};break}
   }
   if(!chosen&&SF.open&&kp!=null&&!(km==='minor'?[9,4,2]:[0,7,2,9,4]).includes(+kp)){sfLast=null;sfStoryEmpty();sfSay('Open position needs a key with open chords: C, G, D, A or E major, or A, E or D minor.');return}
   if(!chosen&&mine){sfLast=null;sfStoryEmpty();sfSay('No '+genre.name.toLowerCase()+' fill fits between '+tsName(getTsChord('From'))+' and '+tsName(getTsChord('To'))+(SF.open?' in open position. Try turning Open position off.':' this time. Press ✦ New fill again, or try another genre or scale.'));return}
@@ -210,7 +214,10 @@ async function sfMake(play){
   if(!mine)sfKeepMine();if(!mine){sfLoad('From',chosen.from);sfLoad('To',chosen.to)}if(!mine)$('tsKey').value=chosen.keyValue;if(!mine){SF.wrote=sfChordSig();sfSave()}mfSeed=chosen.seed;
   const settings=chosen.settings,keyLaunch=String(settings.launch).startsWith('key:');$('tsStartDeg').value=keyLaunch?settings.launch.slice(4):'auto';
   mfApply({...settings,launch:keyLaunch?'key':settings.launch,bpm:chosen.bpm});$('mfPreset').value='';mfSig='';
-  {const c0=chosen,dia=c0.keyMode==='minor'?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],sig=v=>sfSignature(genre.id,v.events,c0.key,c0.keyMode,dia);result.variants.forEach((v,i)=>{v._sig=sig(v);v._i=i});result.variants.sort((a,b)=>b._sig-a._sig||a._i-b._i)}
+  {const c0=chosen,dia=c0.keyMode==='minor'?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],sig=v=>sfSignature(genre.id,v.events,c0.key,c0.keyMode,dia);result.variants.forEach((v,i)=>{v._sig=sig(v);v._i=i});
+   /* nor the exact rhythm just heard (17 Dec 2026): a line with the last fill's rhythm goes behind the others */
+   const rhOf=v=>{const b=(v.events||[]).filter(e=>(e.notes||[]).some(n=>n.role!=='bass')).map(e=>e.beat).sort((x,y)=>x-y);return b.slice(1).map((x,i)=>+(x-b[i]).toFixed(2)).join(' ')},same=v=>prev0&&prev0.genre===genre.id&&prev0.rh&&rhOf(v)===prev0.rh?1:0;
+   result.variants.sort((a,b)=>same(a)-same(b)||b._sig-a._sig||a._i-b._i);if(sfPrev)sfPrev.rh=rhOf(result.variants[0])}
   result.variants.forEach(v=>{v.summary.randomLevel=level;v.summary.genreTag=genre.name+' · '+SF_LEVELS[level][0]});generateMusicalPhrase(1,result,true);
   sfLast={genre,chosen,surprise:SF.genre==='surprise'};sfStory();
   sfSay(mine?'Another idea → under the tab gives more. ✦ New fill writes a new one between your chords.':'Another idea → under the tab gives more over these chords. ✦ New fill starts somewhere new.');

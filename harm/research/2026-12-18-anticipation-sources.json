@@ -1,0 +1,88 @@
+{
+  "checkedOn": "2026-12-18",
+  "sourceMaterial": "CC0-1.0",
+  "ode": {
+    "sourceBlob": "46cb6b64635d1aab2aa599b71cdd2efbe5c7080f",
+    "exactMelodyEvents": 30,
+    "metre": [
+      4,
+      4
+    ],
+    "lead": 0,
+    "retainedPhraseEnds": [
+      16,
+      32
+    ],
+    "eventsPerVoice": {
+      "soprano": 30,
+      "alto": 30,
+      "tenor": 30,
+      "bass": 30
+    },
+    "cadenceVoicesSATB": {
+      "28": [
+        69,
+        67,
+        62,
+        50
+      ],
+      "29": [
+        69,
+        66,
+        62,
+        50
+      ],
+      "29.5": [
+        67,
+        66,
+        62,
+        50
+      ],
+      "30": [
+        67,
+        62,
+        59,
+        43
+      ]
+    }
+  },
+  "grace": {
+    "sourceBlob": "6c0e7012fb8b30b0f3569501c4f37d0e1042aeba",
+    "exactMelodyEvents": 16,
+    "metre": [
+      3,
+      4
+    ],
+    "lead": 2,
+    "retainedPhraseEnds": [
+      14,
+      24
+    ],
+    "eventsPerVoice": {
+      "soprano": 16,
+      "alto": 14,
+      "tenor": 14,
+      "bass": 16
+    },
+    "cadenceVoicesSATB": {
+      "18": [
+        71,
+        62,
+        55,
+        50
+      ],
+      "20": [
+        69,
+        62,
+        54,
+        48
+      ],
+      "21": [
+        74,
+        62,
+        55,
+        47
+      ]
+    }
+  }
+}

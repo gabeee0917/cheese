@@ -264,3 +264,22 @@ app's actual guitar engine; subjectively heard/mood validation remains pending.
 Audio deliverables stay outside public Git. The plan records source joins,
 full-phrase evidence and the next musical priority. Claude still tests/merges;
 this review does not publish generated index.html or duplicate downstream apps.
+
+### 18 December 2026 · Anticipations and score references
+
+PR 3 explains a separately attacked early melody note across a chord change.
+The Why line and held grip use the written timing, held pitches, bass and
+the sounded arrival. The two-beat setting retains its existing value.
+The baseline audit matched 118 settings, 2,734 grips and every playback event.
+
+The source checker verified the Chubb and Dunlop scores and all four written
+voices in the selected excerpts. Native Chromium rendered both references
+and 30 generated phrases through the app engine with shared settings.
+Data safety, backup restoration, saved versions, A/B, phone and desktop
+layout, sequence and Jazz regressions, and Claude's new fill test passed.
+The build passed 179 focused and bridge checks, 113 writing checks and 52
+script parses. Subjective listening remains open.
+
+The dated research and check records track exact source blobs and the
+selected joins. They retain the previous full-suite limits for Claude's
+review. Draft PR 3 carries the source update for review and integration.
