@@ -55,6 +55,50 @@
     }));
     return { ev, len: at };
   }
+  /* The batches are plain data: ADDED = '…'; lines and L(…) calls with strings, numbers and lists of strings. They are read
+     here without running them as code (no eval), so a page that forbids eval still gets its licks. */
+  function readBatches(txt, mk) {
+    let i = 0, added = '';
+    const ws = () => {
+      for (;;) {
+        while (i < txt.length && /\s/.test(txt[i])) i++;
+        if (txt.startsWith('/*', i)) { const j = txt.indexOf('*/', i + 2); i = j < 0 ? txt.length : j + 2; continue; }
+        if (txt.startsWith('//', i)) { const j = txt.indexOf('\n', i); i = j < 0 ? txt.length : j + 1; continue; }
+        return;
+      }
+    };
+    const str = () => {
+      const q = txt[i++]; let out = '';
+      while (i < txt.length && txt[i] !== q) {
+        if (txt[i] !== '\\') { out += txt[i++]; continue; }
+        const c = txt[i + 1]; i += 2;
+        if (c === 'n') out += '\n';
+        else if (c === 't') out += '\t';
+        else if (c === 'u') {
+          if (txt[i] === '{') { const j = txt.indexOf('}', i); out += String.fromCodePoint(parseInt(txt.slice(i + 1, j), 16)); i = j + 1; }
+          else { out += String.fromCharCode(parseInt(txt.substr(i, 4), 16)); i += 4; }
+        } else if (c === 'x') { out += String.fromCharCode(parseInt(txt.substr(i, 2), 16)); i += 2; }
+        else if (c !== '\n') out += c;
+      }
+      if (i >= txt.length) throw new Error('unclosed string');
+      i++; return out;
+    };
+    const list = (close) => { const a = []; ws(); while (i < txt.length && txt[i] !== close) { a.push(val()); ws(); if (txt[i] === ',') { i++; ws(); } else if (txt[i] !== close) throw new Error('expected , at ' + i); } i++; return a; };
+    const val = () => {
+      ws(); const c = txt[i];
+      if (c === "'" || c === '"' || c === '`') return str();
+      if (c === '[') { i++; return list(']'); }
+      const m = /^-?\d+(\.\d+)?/.exec(txt.slice(i, i + 24)); if (m) { i += m[0].length; return +m[0]; }
+      if (txt.startsWith('null', i)) { i += 4; return null; }
+      throw new Error('value at ' + i);
+    };
+    for (;;) {
+      ws(); if (i >= txt.length) return;
+      if (/^ADDED\s*=/.test(txt.slice(i, i + 12))) { i = txt.indexOf('=', i) + 1; added = val(); ws(); if (txt[i] === ';') i++; continue; }
+      if (txt.startsWith('L(', i)) { i += 2; const args = list(')'); ws(); if (txt[i] === ';') i++; mk(added, ...args); continue; }
+      throw new Error('unexpected at ' + i + ': ' + txt.slice(i, i + 30));
+    }
+  }
   let LIB = null, why = '';
   function load() {
     if (LIB) return LIB;
@@ -70,7 +114,7 @@
         out.push({ id, lvl, name, key, kpc: keyOf(key)[1], bpm, ch, segs, ev: t.ev, len: t.len, desc: String(desc || ''), tags: tags || [], src: from || '', added });
       } catch (e) { out.push({ id, bad: true }); }
     };
-    try { new Function('Lraw', "let ADDED = '';\nconst L = (...x) => Lraw(ADDED, ...x);\n" + src.slice(a, b))(mk); }
+    try { readBatches(src.slice(a, b), mk); }
     catch (e) { why = 'The Lick library could not be read.'; return []; }
     LIB = out.filter(x => !x.bad);
     return LIB;
@@ -343,7 +387,6 @@
     if (sig !== lastSig) { lastSig = sig; shown = {}; openTab = {}; }
     groups = new Map();
     for (let i = 0; i < n; i++) {
-      if (i === n - 1 && n === 2) continue; /* two chords: the change back is the same pair the other way, listed once it fits */
       const list = all.filter(f => f.i === i && (f.m === 2 || (f.cut.whole && !f.wrap)));
       if (list.length) groups.set(i, list);
     }
