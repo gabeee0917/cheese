@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Grooves</title>
+<style>
+/* Grooves (18 Dec 2026): Rhythm Lab and Slap Grooves in one page of Guitar Lab, plus a Thumb pick section.
+   VOICE everyday practice tool, calm and exact
+   IDEA a drum-machine step sequencer for guitar hands, sibling of Gooby Goober (iOS system look)
+   PICTURE the step grid: one lane per hand/finger, live playhead, tap-to-hear cells, scrub strip
+   COLOUR Gooby canvas + white cards; orange downs, teal ups, blue slap, indigo plucks, brown body
+   TYPE system SF stack, SF Rounded for counts, tempo and hit letters
+   LAYOUT one 560px column: grid card, transport, library, settings, mix; same order on phone */
+:root {
+  --canvas: #F2F2F7; --surface: #FFFFFF; --ink: #1D1D1F; --ink-2: #6E6E73; --ink-3: #AEAEB2;
+  --hair: rgba(60, 60, 67, 0.16); --accent: #0071E3; --accent-ink: #FFFFFF; --accent-tint: rgba(0, 113, 227, 0.1); --bad: #D70015;
+  --seg-bg: rgba(118, 118, 128, 0.12); --seg-thumb: #FFFFFF; --seg-shadow: 0 2px 6px rgba(0, 0, 0, 0.1), 0 0 0 0.5px rgba(0, 0, 0, 0.05);
+  --switch-off: rgba(120, 120, 128, 0.16); --switch-on: #34C759;
+  --dn: #FF9500; --dn-f: #1D1D1F; --dnt: rgba(255, 149, 0, 0.2); --dnt-f: #A84A00;
+  --up: #0E7C8C; --up-f: #FFFFFF; --upt: rgba(14, 124, 140, 0.16); --upt-f: #0B6370;
+  --mu: #3A3A3C; --mu-f: #FFFFFF; --ch: #E0245E; --ch-f: #FFFFFF; --pm: #8E6E4E; --pm-f: #FFFFFF;
+  --bs: #6E6E73; --bs-f: #FFFFFF; --bst: rgba(110, 110, 115, 0.2); --bst-f: #48484A; --sl: var(--accent); --sl-f: #FFFFFF;
+  --pl: #5856D6; --pl-f: #FFFFFF; --kn: #7A5230; --kn-f: #FFFFFF; --tp: rgba(122, 82, 48, 0.2); --tp-f: #6B4526;
+  --rk: #B24A00; --rk-f: #FFFFFF;
+  --xs: #0B5CAD; --xs-f: #FFFFFF; --gh: rgba(110, 110, 115, 0.12); --gh-f: #8E8E93;
+  --line: rgba(60, 60, 67, 0.26); --shade: #F6F6F9; --ph: #DCEAFB;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, system-ui, sans-serif;
+  --font-round: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas: #000000; --surface: #1C1C1E; --ink: #F5F5F7; --ink-2: #A1A1A6; --ink-3: #636366;
+    --hair: rgba(84, 84, 88, 0.6); --accent: #0A84FF; --accent-tint: rgba(10, 132, 255, 0.2); --bad: #FF453A;
+    --seg-bg: rgba(118, 118, 128, 0.24); --seg-thumb: #636366; --seg-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    --switch-off: rgba(120, 120, 128, 0.32); --switch-on: #30D158;
+    --dn: #FF9F0A; --dnt: rgba(255, 159, 10, 0.24); --dnt-f: #FFB340; --up: #40C8E0; --up-f: #062B33; --upt: rgba(64, 200, 224, 0.2); --upt-f: #7AD9EA;
+    --mu: #636366; --ch: #FF375F; --pm: #AC8E68; --pm-f: #1D1D1F; --bs: #5A5A5E; --bst: rgba(142, 142, 147, 0.24); --bst-f: #C7C7CC;
+    --pl: #7D7AFF; --kn: #A2845E; --kn-f: #1D1D1F; --tp: rgba(162, 132, 94, 0.26); --tp-f: #D4B48C; --rk: #FF8A3D; --rk-f: #1D1D1F;
+    --xs: #409CFF; --xs-f: #04203F; --gh: rgba(142, 142, 147, 0.16); --gh-f: #8E8E93; --line: rgba(235, 235, 245, 0.2); --shade: #242427; --ph: #11304F;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --canvas: #000000; --surface: #1C1C1E; --ink: #F5F5F7; --ink-2: #A1A1A6; --ink-3: #636366;
+  --hair: rgba(84, 84, 88, 0.6); --accent: #0A84FF; --accent-tint: rgba(10, 132, 255, 0.2); --bad: #FF453A;
+  --seg-bg: rgba(118, 118, 128, 0.24); --seg-thumb: #636366; --seg-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  --switch-off: rgba(120, 120, 128, 0.32); --switch-on: #30D158;
+  --dn: #FF9F0A; --dnt: rgba(255, 159, 10, 0.24); --dnt-f: #FFB340; --up: #40C8E0; --up-f: #062B33; --upt: rgba(64, 200, 224, 0.2); --upt-f: #7AD9EA;
+  --mu: #636366; --ch: #FF375F; --pm: #AC8E68; --pm-f: #1D1D1F; --bs: #5A5A5E; --bst: rgba(142, 142, 147, 0.24); --bst-f: #C7C7CC;
+  --pl: #7D7AFF; --kn: #A2845E; --kn-f: #1D1D1F; --tp: rgba(162, 132, 94, 0.26); --tp-f: #D4B48C; --rk: #FF8A3D; --rk-f: #1D1D1F;
+  --xs: #409CFF; --xs-f: #04203F; --gh: rgba(142, 142, 147, 0.16); --gh-f: #8E8E93; --line: rgba(235, 235, 245, 0.2); --shade: #242427; --ph: #11304F;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font: 400 15px/1.45 var(--font); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overflow-x: clip; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+p { margin: 0; }
+.app { max-width: 560px; margin: 0 auto; padding: 14px 16px 40px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.title { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.022em; }
+.card { background: var(--surface); border-radius: 20px; padding: 16px; margin-bottom: 14px; }
+.card h3 { margin: 0; font-size: 17px; font-weight: 700; }
+
+/* Controls, as in Gooby Goober */
+.seg { display: inline-flex; background: var(--seg-bg); border-radius: 9px; padding: 2px; gap: 2px; }
+.seg button { font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 7px; white-space: nowrap; transition: background-color 0.15s; }
+.seg button[aria-pressed="true"] { background: var(--seg-thumb); box-shadow: var(--seg-shadow); }
+.seg.wide { display: flex; }
+.seg.wide button { flex: 1; padding: 7px 4px; }
+.sw { width: 51px; height: 31px; border-radius: 16px; background: var(--switch-off); position: relative; transition: background-color 0.2s; flex: none; }
+.sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(0, 0, 0, 0.16); transition: transform 0.2s; }
+.sw[aria-checked="true"] { background: var(--switch-on); }
+.sw[aria-checked="true"]::after { transform: translateX(20px); }
+select, input[type=text], input[type=search] { font: 16px var(--font); color: var(--ink); background: var(--seg-bg); border: 0; border-radius: 10px; height: 40px; padding: 0 12px; width: 100%; }
+select { -webkit-appearance: none; appearance: none; padding-right: 30px; background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 50%), linear-gradient(135deg, var(--ink-2) 50%, transparent 50%); background-position: calc(100% - 17px) 18px, calc(100% - 12px) 18px; background-size: 5px 5px; background-repeat: no-repeat; }
+input[type=range] { width: 100%; height: 44px; margin: 0; -webkit-appearance: none; appearance: none; background: none; --p: 50%; }
+input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(var(--accent), var(--accent)) 0 / var(--p) 100% no-repeat, var(--hair); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25), 0 0 0 0.5px rgba(0, 0, 0, 0.06); }
+input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--hair); }
+input[type=range]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
+input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+.pill { min-height: 36px; padding: 0 14px; border-radius: 18px; background: var(--accent-tint); color: var(--accent); font-weight: 600; font-size: 14px; }
+
+/* Grid card */
+.ghead { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; text-align: center; }
+.ghead h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.meta { color: var(--ink-2); font-size: 13px; }
+#pdesc { color: var(--ink-2); font-size: 14px; margin-top: 6px; text-align: center; }
+.acts { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+.nav { width: 44px; height: 44px; border-radius: 50%; background: var(--seg-bg); display: grid; place-items: center; }
+.nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.now { display: flex; align-items: baseline; gap: 12px; margin: 14px 2px 6px; }
+.count { font: 700 40px/1 var(--font-round); font-variant-numeric: tabular-nums; min-width: 1.4em; color: var(--accent); }
+.where { color: var(--ink-2); font-size: 14px; }
+.grid { user-select: none; -webkit-user-select: none; }
+.grid.editing { touch-action: none; }
+.row { display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: center; gap: 6px; margin-top: 6px; }
+.beats { display: grid; gap: 8px; }
+.beat { display: grid; gap: 3px; }
+.lab { font: 700 13px var(--font-round); color: var(--ink-2); text-align: center; }
+.hc { display: grid; place-items: center; height: 20px; font: 600 13px var(--font-round); color: var(--ink-3); }
+.hc.b { color: var(--ink); }
+.hc.on { color: var(--accent); }
+.cell { height: 42px; border-radius: 8px; background: var(--seg-bg); display: grid; place-items: center; font: 700 14px var(--font-round); cursor: pointer; }
+.grid.editing .cell { cursor: crosshair; }
+.cell.on { outline: 2px solid var(--ink); outline-offset: 1px; }
+.cell.e.on { background: var(--accent-tint); outline-color: var(--accent); }
+.scrub { touch-action: none; cursor: ew-resize; margin-top: 10px; border-radius: 8px; }
+.sc { height: 14px; border-radius: 7px; background: var(--seg-bg); }
+.sc.on { background: var(--accent); }
+.cD { background: var(--dn); color: var(--dn-f); } .cd { background: var(--dnt); color: var(--dnt-f); }
+.cU { background: var(--up); color: var(--up-f); } .cu { background: var(--upt); color: var(--upt-f); }
+.cx { background: var(--mu); color: var(--mu-f); } .cc { background: var(--ch); color: var(--ch-f); } .cm { background: var(--pm); color: var(--pm-f); }
+.cB { background: var(--bs); color: var(--bs-f); } .cb { background: var(--bst); color: var(--bst-f); } .cS { background: var(--sl); color: var(--sl-f); }
+.co { background: var(--pl); color: var(--pl-f); } .cK { background: var(--kn); color: var(--kn-f); } .ct { background: var(--tp); color: var(--tp-f); }
+.cr { background: var(--rk); color: var(--rk-f); }
+.cX { background: var(--xs); color: var(--xs-f); } .cg { background: var(--gh); color: var(--gh-f); box-shadow: inset 0 0 0 1px var(--hair); }
+.ce { background: var(--seg-bg); color: var(--ink-2); }
+.tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
+.tag { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--seg-bg); color: var(--ink-2); }
+.flab { font-size: 13px; font-weight: 600; color: var(--ink-2); align-self: center; margin-right: 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 16px; font-size: 13px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.mc { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; font: 700 13px var(--font-round); flex: none; }
+.note { margin-top: 8px; font-size: 13px; color: var(--ink-2); }
+
+/* Editor */
+.edit { margin-top: 14px; padding-top: 14px; border-top: 0.5px solid var(--hair); display: grid; gap: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px 5px 5px; border-radius: 10px; background: var(--seg-bg); font-size: 13px; font-weight: 600; min-height: 40px; }
+.chip[aria-pressed="true"] { background: var(--accent-tint); box-shadow: 0 0 0 2px var(--accent) inset; }
+.hint { font-size: 13px; color: var(--ink-2); }
+.ef { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px; }
+.fld { display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); font-weight: 600; }
+#swf { grid-column: 1 / -1; }
+.ebtn { display: flex; gap: 8px; flex-wrap: wrap; }
+.ebtn button { flex: 1; min-height: 44px; min-width: 70px; border-radius: 12px; background: var(--seg-bg); font-weight: 600; }
+.ebtn .pri { background: var(--accent); color: var(--accent-ink); }
+.ebtn .dng { color: var(--bad); }
+
+/* Transport */
+.tp { display: flex; align-items: center; gap: 14px; }
+.play { width: 60px; height: 60px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; flex: none; transition: transform 0.1s; }
+.play:active { transform: scale(0.95); }
+.play svg { width: 24px; height: 24px; fill: currentColor; }
+.tempo { flex: 1; display: flex; align-items: baseline; gap: 6px; }
+.bpm { font: 700 34px/1 var(--font-round); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.unit { color: var(--ink-2); font-size: 14px; font-weight: 600; }
+.steppers { display: flex; gap: 8px; }
+.stp { width: 44px; height: 44px; border-radius: 50%; background: var(--seg-bg); font: 500 22px/1 var(--font-round); }
+#tempo { margin: 6px 0 2px; }
+.log { width: 100%; min-height: 44px; border-radius: 12px; background: var(--accent-tint); color: var(--accent); font-weight: 600; }
+
+/* Library */
+.lhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+.cats { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
+.cat { font-size: 13px; font-weight: 600; padding: 6px 11px; border-radius: 999px; background: var(--seg-bg); color: var(--ink-2); white-space: nowrap; min-height: 32px; }
+.cat small { font-size: 12px; opacity: 0.7; margin-left: 4px; }
+.cat[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.prow { display: grid; grid-template-columns: minmax(0, 1fr) auto 58px; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px 10px; border-radius: 12px; text-align: left; }
+.prow[aria-current="true"] { background: var(--accent-tint); }
+.pt { display: grid; }
+.pt b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pt small { font-size: 13px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini { display: flex; gap: 4px; }
+.mg { display: flex; gap: 2px; }
+.mini i { width: 5px; height: 5px; border-radius: 50%; }
+.mini i.z { background: var(--hair); }
+.best { text-align: right; font: 600 14px var(--font-round); font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
+.empty { padding: 14px 10px; color: var(--ink-2); font-size: 14px; }
+.link { color: var(--accent); font-size: 14px; font-weight: 600; min-height: 44px; padding: 0 4px; }
+.foot { margin-top: 10px; font-size: 13px; color: var(--ink-2); }
+
+/* Grooves: views, idea machine, basics (18 Dec 2026) */
+.views { display: flex; flex-wrap: wrap; gap: 6px; }
+.views .cat[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+#app[data-view="all"] .tpOnly, #app[data-view="sg"] #rlView, #app:not([data-view="sg"]) #sgView { display: none; }
+.intro { color: var(--ink-2); font-size: 14px; margin: -4px 2px 14px; }
+.ideaWhy { color: var(--ink-2); font-size: 14px; margin: 8px 2px 12px; text-wrap: pretty; }
+.basics summary { font-size: 17px; font-weight: 700; cursor: pointer; min-height: 28px; }
+.basics .bx { display: grid; gap: 8px; margin-top: 8px; }
+.basics h4 { margin: 8px 0 0; font-size: 15px; }
+.basics p { font-size: 14px; color: var(--ink-2); }
+.basics .mc { margin-right: 4px; vertical-align: -6px; }
+.grp { font-size: 13px; font-weight: 700; color: var(--ink-2); margin: 12px 10px 2px; }
+
+/* Inside Guitar Lab on a wide screen (data-gl-embed is set by the site's bridge) */
+@media (min-width: 900px) {
+  /* player, Idea machine and settings on the left, the library down the right */
+  [data-gl-embed] #rlView .cols { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 24px; align-items: start; }
+  [data-gl-embed] #rlView .colA { grid-column: 1; grid-row: 1; }
+  [data-gl-embed] #rlView .colB { grid-column: 2; grid-row: 1 / span 2; }
+  [data-gl-embed] #rlView .colC { grid-column: 1; grid-row: 2; }
+  [data-gl-embed] #sgList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; align-items: start; }
+  [data-gl-embed] #sgList .sgSec { grid-column: 1 / -1; }
+  [data-gl-embed] #sgView .sgTp, [data-gl-embed] #sgView .sgLegend, [data-gl-embed] #sgView .sgTop { max-width: 760px; }
+}
+
+/* Bring in grooves */
+#bring textarea { width: 100%; box-sizing: border-box; font: 12px/1.4 ui-monospace, Menlo, monospace; color: var(--ink); background: var(--canvas); border: 1px solid var(--hair); border-radius: 10px; padding: 8px 10px; resize: vertical; margin: 4px 0 8px; }
+#bring .impMsg { margin: 8px 0 0; font-size: 13px; color: var(--ink-2); }
+#bring .impMsg:empty { display: none; }
+
+/* Settings and mix lists */
+.list { padding-block: 4px; }
+.lrow { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; min-height: 52px; padding: 8px 0; border-top: 0.5px solid var(--hair); }
+.lrow:first-child { border-top: 0; }
+.lrow select { width: auto; min-width: 190px; flex: 1; max-width: 260px; }
+.mix { flex-wrap: nowrap; }
+.mix input[type=range] { flex: 1; }
+.mute { min-width: 74px; min-height: 36px; padding: 0 10px; border-radius: 9px; background: var(--seg-bg); font-size: 13px; font-weight: 600; text-align: left; }
+.mute[aria-pressed="true"] { color: var(--ink-3); text-decoration: line-through; }
+.mv { width: 44px; text-align: right; font: 600 13px var(--font-round); font-variant-numeric: tabular-nums; color: var(--ink-2); flex: none; }
+
+@media (max-width: 420px) {
+  .card { padding: 14px 12px; }
+  .row { grid-template-columns: 38px minmax(0, 1fr); gap: 4px; }
+  .lab { font-size: 11px; letter-spacing: -0.02em; overflow: hidden; text-overflow: clip; }
+  .beats { gap: 5px; }
+  .beat { gap: 2px; }
+  .cell { height: 36px; border-radius: 6px; font-size: 13px; }
+  .count { font-size: 34px; }
+  .ef { grid-template-columns: minmax(0, 1fr); }
+  .prow { gap: 8px; padding: 6px; grid-template-columns: minmax(0, 1fr) auto 52px; }
+  .mini { gap: 3px; }
+  .mg { gap: 1.5px; }
+  .mini i { width: 4px; height: 4px; }
+  .lrow select { min-width: 0; max-width: none; }
+}
+
+/* ---------- Dmaj9 slap grooves (from Slap Grooves) ---------- */
+#sgView .sgTop h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.022em; }
+#sgView .sgTop { margin-bottom: 4px; }
+
+#sgView .sgTop h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; }
+#sgView .sgTop p { color: var(--ink-2); margin-top: 4px; }
+#sgView .sgLegend { display: grid; gap: 4px; margin: 12px 2px 16px; font-size: 13px; color: var(--ink-2); }
+#sgView .sgLegend b { color: var(--ink); font: 700 14px var(--font-round); display: inline-block; min-width: 18px; }
+
+
+#sgView .g { transition: box-shadow .2s; }
+#sgView .g.act { box-shadow: 0 0 0 2px var(--accent); }
+#sgView .gh { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+#sgView .gp { width: 44px; height: 44px; border-radius: 50%; background: var(--accent-tint); color: var(--accent); display: grid; place-items: center; }
+#sgView .g.act .gp { background: var(--accent); color: var(--accent-ink); }
+#sgView .gp svg,#sgView .sgPlayBtn svg { width: 18px; height: 18px; fill: currentColor; }
+#sgView .gh h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.015em; }
+#sgView .sgMeta { color: var(--ink-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+#sgView .sgMood { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--seg-bg); color: var(--ink-2); white-space: nowrap; }
+#sgView .sgDesc { margin-top: 10px; font-size: 14px; color: var(--ink-2); }
+#sgView .tab { display: block; width: 100%; height: auto; margin-top: 10px; overflow: visible; }
+#sgView .tab .ln { stroke: var(--line); stroke-width: 1; }
+#sgView .tab .bl,#sgView .tab .ah,#sgView .tab .dt { fill: var(--ink); }
+#sgView .tab .fr,#sgView .tab .tb,#sgView .tab .hl { text-anchor: middle; stroke: var(--surface); stroke-width: 5px; paint-order: stroke; stroke-linejoin: round; }
+#sgView .tab .fr { font: 600 14px var(--font-round); fill: var(--ink); }
+#sgView .tab .tb { font: 800 16px var(--font); fill: var(--ink); }
+#sgView .tab .hl { font: italic 600 10px var(--font); fill: var(--ink-2); stroke-width: 3px; }
+#sgView .tab .cn { font: 700 13px var(--font); fill: var(--ink); }
+#sgView .tab .ar,#sgView .tab .hm { stroke: var(--ink); stroke-width: 1.3; fill: none; }
+#sgView .tab .n { font: 600 9px var(--font-round); fill: var(--ink-3); text-anchor: middle; }
+#sgView .tab .n.b { font-size: 11px; font-weight: 700; fill: var(--ink-2); }
+#sgView .tab .n.on { fill: var(--accent); }
+#sgView .tab .mv { font: italic 600 11px var(--font); fill: var(--ink); text-anchor: middle; }
+#sgView .tab .mvl { font: italic 600 9px var(--font); fill: var(--ink-2); }
+#sgView .sgSec { margin: 22px 4px 10px; }
+#sgView .sgSec h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+#sgView .sgSec p { color: var(--ink-2); font-size: 14px; margin-top: 2px; }
+#sgView .tab .ph { fill: var(--accent); opacity: 0; pointer-events: none; }
+#sgView .tab .ph.on { opacity: .14; }
+@media (max-width: 400px) { #sgView .card { padding: 14px 12px; }  }
+
+
+#sgView .sgGrips summary { font-size: 17px; font-weight: 700; cursor: pointer; min-height: 28px; }
+#sgView .sgGr { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 2px 12px; padding: 10px 0; border-top: 0.5px solid var(--hair); }
+#sgView .sgGr:first-of-type { margin-top: 10px; }
+#sgView .sgGr b { font-size: 15px; }
+#sgView .sgGr code { font: 600 13px var(--font-round); color: var(--accent); }
+#sgView .sgGr p { grid-column: 2; grid-row: 1 / span 2; font-size: 14px; color: var(--ink-2); }
+#sgView .sgNote { font-size: 13px; color: var(--ink-2); margin-top: 8px; }
+
+
+#sgView .sgOpts { padding-block: 4px; }
+#sgView .sgRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-top: 0.5px solid var(--hair); }
+#sgView .sgRow:first-child { border-top: 0; }
+#sgView .sw { width: 51px; height: 31px; border-radius: 16px; background: var(--seg-bg); position: relative; transition: background-color .2s; flex: none; }
+#sgView .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,.15), 0 1px 1px rgba(0,0,0,.16); transition: transform .2s; }
+#sgView .sw[aria-checked="true"] { background: var(--switch-on); }
+#sgView .sw[aria-checked="true"]::after { transform: translateX(20px); }
+#sgView .sgFoot { font-size: 13px; color: var(--ink-2); margin: 0 4px 14px; }
+
+
+#sgView .sgTp { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 22px; background: var(--surface); box-shadow: 0 8px 28px rgba(0,0,0,.14), 0 0 0 0.5px var(--hair); }
+#sgView .sgPlayBtn { width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; flex: none; transition: transform .1s; }
+#sgView .sgPlayBtn:active { transform: scale(.95); }
+#sgView .sgTpi { flex: 1; display: grid; }
+#sgView .sgTpi b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#sgView .sgTpi span { font-size: 13px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+#sgView .sgTempo { display: flex; align-items: center; gap: 4px; flex: none; }
+#sgView .stp { width: 40px; height: 40px; border-radius: 50%; background: var(--seg-bg); font: 500 22px/1 var(--font-round); }
+#sgView .sgBpm { min-width: 52px; height: 44px; display: grid; place-items: center; line-height: 1; font: 700 22px var(--font-round); font-variant-numeric: tabular-nums; }
+#sgView .sgBpm small { display: block; font: 600 10px var(--font); color: var(--ink-2); margin-top: 2px; }
+@media (max-width: 380px) { #sgView .sgTp { gap: 8px; padding: 8px; } #sgView .stp { width: 36px; height: 36px; } #sgView .sgBpm { min-width: 44px; font-size: 20px; }  }
+
+</style>
+</head>
+<body>
+<main class="app" id="app" data-view="tp">
+  <header class="top"><h1 class="title">Grooves</h1>
+    <div class="views" id="views" role="tablist" aria-label="Part of Grooves">
+      <button class="cat" role="tab" id="tab-tp" data-view="tp">Thumb pick</button><button class="cat" role="tab" id="tab-all" data-view="all">All grooves</button><button class="cat" role="tab" id="tab-sg" data-view="sg">Dmaj9 slap grooves</button>
+    </div>
+  </header>
+  <div id="rlView">
+  <p class="intro tpOnly">Grooves for a thumb pick: slap the low E for the backbeat, play the bass on the A and D strings, and let the fingers add the top. Every chord here has its root on the A string, so the low E is free to slap.</p>
+  <div class="cols"><div class="colA">
+
+  <section class="card" aria-label="Step grid">
+    <div class="ghead">
+      <button class="nav" id="prev" aria-label="Previous rhythm"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div><h2 id="pname"></h2><p class="meta" id="pmeta"></p></div>
+      <button class="nav" id="next" aria-label="Next rhythm"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <p id="pdesc"></p>
+    <div class="tags" id="ptags"></div>
+    <div class="acts"><button class="pill" id="editBtn"></button></div>
+    <div class="now"><span class="count" id="count">1</span><span class="where" id="where"></span></div>
+    <div class="grid" id="grid"></div>
+    <div class="edit" id="edit" hidden>
+      <div class="seg wide" id="lanes" role="group" aria-label="Lane"></div>
+      <div class="chips" id="pal"></div>
+      <p class="hint">Tap or drag along a lane to paint the selected hit. Tap a hit that matches it to erase.</p>
+      <div class="ef">
+        <label class="fld"><span>Name</span><input type="text" id="ename" maxlength="40" autocomplete="off"></label>
+        <label class="fld"><span>Meter</span><select id="emeter"></select></label>
+        <label class="fld" id="swf"><span>Swing <b id="swv">50%</b> (50 straight, 66 triplet)</span><input type="range" id="eswing" min="50" max="75" step="1"></label>
+      </div>
+      <div class="ebtn"><button id="undo">Undo</button><button id="clear">Clear</button><button id="del" class="dng">Delete</button><button id="done" class="pri">Done</button></div>
+    </div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section class="card" aria-label="Transport">
+    <div class="tp">
+      <button class="play" id="play" aria-label="Play"></button>
+      <div class="tempo"><span class="bpm" id="bpm">80</span><span class="unit">BPM</span></div>
+      <div class="steppers">
+        <button class="stp" id="slower" aria-label="5 BPM slower">−</button>
+        <button class="stp" id="faster" aria-label="5 BPM faster">+</button>
+      </div>
+    </div>
+    <input type="range" id="tempo" min="40" max="200" step="1" value="80" aria-label="Tempo">
+    <button class="log" id="log"></button>
+  </section>
+
+  <section class="card tpOnly" aria-label="Idea machine" id="idea">
+    <div class="lhead"><h3>Idea machine</h3><span class="meta">A new thumb-pick groove every tap</span></div>
+    <div class="cats" id="ifeel" role="group" aria-label="Feel"></div>
+    <div class="cats" id="itop" role="group" aria-label="On top"></div>
+    <p class="ideaWhy" id="iwhy">Tap New idea for a groove built from real drum and bass patterns. It loads into the grid above, ready to play, edit or keep.</p>
+    <div class="ebtn"><button id="inew" class="pri">New idea</button><button id="ikeep">Keep it</button></div>
+  </section>
+  </div><div class="colB">
+
+  <section class="card" aria-label="Library">
+    <div class="lhead"><h3 id="libTitle">Library</h3><button class="pill" id="newBtn">+ New groove</button></div>
+    <input type="search" id="q" placeholder="Search grooves" aria-label="Search grooves" autocomplete="off">
+    <div class="cats" id="cats"></div>
+    <div class="cats" id="feels" style="margin-top:0"></div>
+    <div id="plist"></div>
+    <div class="lhead" style="margin:6px 0 0"><span class="foot" style="margin:0">Right column: fastest clean take you've logged.</span><button class="link" id="reset">Reset log</button></div>
+  </section>
+  </div><div class="colC">
+
+  <section class="card list" aria-label="Settings">
+    <div class="lrow"><span>Count-in</span><button class="sw" id="countin" role="switch" aria-checked="true" aria-label="Count-in"></button></div>
+    <div class="lrow"><span>Click</span><div class="seg" data-k="click"><button data-v="off">Off</button><button data-v="beats">Beats</button><button data-v="back">Backbeat</button></div></div>
+    <div class="lrow"><span>Chords</span><select id="prog" aria-label="Chords"></select></div>
+    <div class="lrow"><span>Auto-next</span><div class="seg" data-k="adv"><button data-v="0">Off</button><button data-v="4">4 bars</button><button data-v="1">1 bar</button></div></div>
+  </section>
+
+  <details class="card basics" id="bring">
+    <summary>Bring in your Rhythm Lab grooves</summary>
+    <div class="bx">
+      <p>Grooves you made in the separate Rhythm Lab page are saved there, not here. In Rhythm Lab, press <b>Copy my grooves</b> at the bottom, paste it below and press Bring them in. They join My grooves; nothing here is replaced.</p>
+      <textarea id="impTxt" rows="3" placeholder="Paste here" aria-label="Grooves to bring in" spellcheck="false"></textarea>
+      <div class="ebtn"><button id="impGo" class="pri">Bring them in</button></div>
+      <p class="impMsg" id="impMsg" role="status"></p>
+    </div>
+  </details>
+
+  <details class="card tpOnly basics" id="basics">
+    <summary>Thumb-pick basics</summary>
+    <div class="bx">
+      <h4>Reading the thumb lane</h4>
+      <p><i class="mc cX">X</i> slap the low E with the thumb pick. Keep the string muted so it clicks instead of ringing: it is your snare.</p>
+      <p><i class="mc cB">B</i> bass on the A string, the root of the chord. <i class="mc cB">H</i> bass on the D string. <i class="mc cB">A</i> the 5th, also on the D string.</p>
+      <p><i class="mc cb">b</i> <i class="mc cb">h</i> the same notes with the palm resting on the strings: a short thump. <i class="mc cg">g</i> a ghost: barely touch the string.</p>
+      <p>Fingers: <i class="mc cD">d</i> the index brushes down, often together with a slap. <i class="mc co">o</i> a pluck (i on G, m on B, a on high e).</p>
+      <h4>Three volumes</h4>
+      <p>Slap loudest, bass in the middle, ghosts a whisper. The gap between them is what makes it groove. Drill 5 trains exactly this.</p>
+      <h4>Timing</h4>
+      <p>Set Click to Backbeat so it clicks on 2 and 4. Your slap and the click should sound like one sound. Start slow, and add 4 BPM only once a take is clean; log it with the button under the tempo.</p>
+      <p>Every thumb stroke is a downstroke, so two thumb hits a 16th apart are the hardest thing here. Keep those for pickups into a slap or a beat.</p>
+      <h4>Making your own</h4>
+      <p>Take any groove and change one thing: move a bass note a 16th earlier (that is syncopation), swap the A string for the D string, or add one ghost before a slap. Keep it if it makes you nod. Copy &amp; edit saves it under My grooves.</p>
+    </div>
+  </details>
+
+  <section class="card list" aria-label="Mix" id="mix"></section>
+
+  <p class="foot">Tap any hit to hear it on its own, or drag along Scrub to step through. Space plays or pauses; ← → change groove. No sound on iPhone? Turn off silent mode.</p>
+  </div></div>
+  </div>
+  <div id="sgView">
+
+<header class="sgTop">
+  <h2>Dmaj9 slap grooves</h2>
+  <p>The grooves built on your Dmaj9 thumb-slap pattern, as tab. Same grip, same hands, a different feel each time. Tap ▶ on any groove to loop it.</p>
+</header>
+<div class="sgLegend" aria-label="How to read the tab">
+  <span><b>↑</b>before a chord: index brushes down (low strings to high), as in your photo. <b>↓</b> brushes up.</span>
+  <span><b>X</b>under an arrow: the thumb slap on the A string. On its own: a mute slap (a quiet ghost in groove 2). <b>–</b> is a rest: let go so the strings stop.</span>
+  <span><b>h</b>hammer-on. Plain numbers are plucked: thumb on E, A and D; i on G, m on B, a on high e.</span>
+</div>
+
+<div class="card sgTp" aria-label="Transport">
+  <button class="sgPlayBtn" id="sgPlay" aria-label="Play"></button>
+  <div class="sgTpi"><b id="sgName">1 · Foundation</b><span id="sgInfo">Dmaj9</span></div>
+  <div class="sgTempo">
+    <button class="stp" id="sgSlower" aria-label="4 BPM slower">−</button>
+    <button class="sgBpm" id="sgBpm" aria-label="Reset to suggested tempo"><span><span id="sgBpmv">104</span><small>BPM</small></span></button>
+    <button class="stp" id="sgFaster" aria-label="4 BPM faster">+</button>
+  </div>
+</div>
+
+<section id="sgList" aria-label="Grooves"></section>
+
+<details class="card sgGrips">
+  <summary>Grips and degrees</summary>
+  <div class="sgGr"><b>Dmaj9</b><code>x5465x</code><p>A5 = 1 (D) · D4 = 3 (F♯) · G6 = 7 (C♯) · B5 = 9 (E). Extras: open e = 9, G4 = 6 (flatten the index across D and G at fret 4, hammer the pinky to G6).</p></div>
+  <div class="sgGr"><b>Bm9</b><code>x2022x</code><p>The chord on the 6 of D. A2 = 1 (B) · D0 = ♭3 · G2 = ♭7 · B2 = 9 (open B = 1).</p></div>
+  <div class="sgGr"><b>Em9</b><code>x7577x</code><p>The chord on the 2 of D. A7 = 1 (E) · D5 = ♭3 · G7 = ♭7 · B7 = 9.</p></div>
+  <p class="sgNote">Fingers as you play them: thumb takes the E, A and D strings, i the G, m the B, a the high e. In a slap column, any frets are the index brushing down with the slap.</p>
+</details>
+
+<section class="card sgOpts" aria-label="Options">
+  <div class="sgRow"><span>Click on every beat</span><button class="sw" id="sgClick" role="switch" aria-checked="false" aria-label="Click"></button></div>
+  <div class="sgRow"><span>One-bar count-in</span><button class="sw" id="sgCin" role="switch" aria-checked="true" aria-label="Count-in"></button></div>
+</section>
+<p class="sgFoot">Starting a groove sets its suggested tempo; − and + change it, tap the number to reset. Space plays or stops. No sound on iPhone? Turn off silent mode.</p>
+
+</div>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- music data ---------- */
+const M = {
+  '4/4': { steps: 16, grp: 4, label: '4/4 · 16ths' }, '4/4e': { steps: 8, grp: 2, label: '4/4 · 8ths' },
+  '3/4': { steps: 12, grp: 4, label: '3/4 · 16ths' }, '3/4e': { steps: 6, grp: 2, label: '3/4 · 8ths' },
+  '6/8': { steps: 6, grp: 3, label: '6/8' }, '12/8': { steps: 12, grp: 3, label: '12/8' }
+};
+const LANES = [{ k: 's', n: 'Strum', b: 's' }, { k: 't', n: 'Thumb', b: 't' }, { k: 'i', n: 'i', b: 'f' }, { k: 'm', n: 'm', b: 'f' }, { k: 'a', n: 'a', b: 'f' }, { k: 'k', n: 'Body', b: 'k' }];
+const TOK = {
+  s: [['D', 'Down, accent', 'cD'], ['d', 'Down, light', 'cd'], ['U', 'Up, accent', 'cU'], ['u', 'Up, light', 'cu'], ['x', 'Muted scratch', 'cx'], ['c', 'Chop (choked short)', 'cc'], ['m', 'Palm-muted down', 'cm'], ['r', 'Slow rake down', 'cr']],
+  t: [['B', 'Root bass (the 1)', 'cB'], ['A', 'Alternate bass', 'cB'], ['H', 'Bass a string up', 'cB'], ['S', 'Thumb slap', 'cS'], ['X', 'Slap the low E (thumb pick)', 'cX'], ['b', 'Muted root', 'cb'], ['a', 'Muted alternate', 'cb'], ['h', 'Muted string up', 'cb'], ['g', 'Ghost: barely touch', 'cg']],
+  i: [['o', 'Pluck the G', 'co'], ['d', 'Index brush down, nail', 'cD'], ['u', 'Index brush up, pad', 'cu']],
+  m: [['o', 'Pluck the B', 'co']],
+  a: [['o', 'Pluck the high e', 'co']],
+  k: [['K', 'Body knock (kick)', 'cK'], ['t', 'Top tap (snare)', 'ct']]
+};
+const tokInfo = (l, c) => TOK[l].find(x => x[0] === c);
+const TUNE = [40, 45, 50, 55, 59, 64];
+const CHD = {
+  C: { f: [-1, 3, 2, 0, 1, 0], r: 5, a: [6, 3], h: 4 }, Cmaj7: { f: [-1, 3, 2, 0, 0, 0], r: 5, a: [6, 3], h: 4 },
+  Am: { f: [-1, 0, 2, 2, 1, 0], r: 5, a: [6, 0], h: 4 }, Am7: { f: [-1, 0, 2, 0, 1, 0], r: 5, a: [6, 0], h: 4 },
+  G: { f: [3, 2, 0, 0, 0, 3], r: 6, a: [5, 2], h: 4 }, D: { f: [-1, -1, 0, 2, 3, 2], r: 4, a: [5, 0], h: 3 },
+  F: { f: [-1, -1, 3, 2, 1, 1], r: 4, a: [5, 3], h: 3 }, E7: { f: [0, 2, 0, 1, 0, 0], r: 6, a: [5, 2], h: 4 },
+  A7: { f: [-1, 0, 2, 0, 2, 0], r: 5, a: [6, 0], h: 4 }, B7: { f: [-1, 2, 1, 2, 0, 2], r: 5, a: [6, 2], h: 4 },
+  Dm7: { f: [-1, -1, 0, 2, 1, 1], r: 4, a: [5, 0], h: 3 }, G7: { f: [3, 2, 0, 0, 0, 1], r: 6, a: [5, 2], h: 4 },
+  Em7: { f: [0, 2, 2, 0, 3, 0], r: 6, a: [5, 2], h: 4 }, E9: { f: [-1, 7, 6, 7, 7, -1], r: 5, a: [6, 7], h: 4 },
+  'Am/G': { f: [3, -1, 2, 2, 1, 0], r: 6, a: [5, 0], h: 4 }, Fmaj7: { f: [-1, -1, 3, 2, 1, 0], r: 4, a: [5, 3], h: 3 },
+  E: { f: [0, 2, 2, 1, 0, 0], r: 6, a: [5, 2], h: 4 }, Em9: { f: [0, 2, 0, 0, 0, 2], r: 6, a: [5, 2], h: 4 },
+  Dm: { f: [-1, -1, 0, 2, 3, 1], r: 4, a: [5, 0], h: 3 }, Cadd9: { f: [-1, 3, 2, 0, 3, 0], r: 5, a: [6, 3], h: 4 },
+  /* thumb pick (18 Dec 2026): roots on the A string, so the low E is free to slap */
+  Dmaj9: { f: [-1, 5, 4, 6, 5, -1], r: 5, a: [4, 7], h: 4 }, Bm9: { f: [-1, 2, 0, 2, 2, -1], r: 5, a: [4, 4], h: 4 },
+  D9: { f: [-1, 5, 4, 5, 5, -1], r: 5, a: [4, 7], h: 4 }, Bm7: { f: [-1, 2, 4, 2, 3, 2], r: 5, a: [4, 4], h: 4 },
+  Amaj7: { f: [-1, 0, 2, 1, 2, 0], r: 5, a: [4, 2], h: 4 }
+};
+const shape = n => CHD[n].f.map(x => x < 0 ? 'x' : x).join('');
+const PROG = {
+  cam: { n: 'Cmaj7 · Am7', b: [['Cmaj7', 2], ['Am7', 2]] }, pop: { n: 'C · G · Am · F', b: [['C', 1], ['G', 1], ['Am', 1], ['F', 1]] },
+  doo: { n: 'C · Am · F · G', b: [['C', 1], ['Am', 1], ['F', 1], ['G', 1]] }, folk: { n: 'G · C · G · D', b: [['G', 1], ['C', 1], ['G', 1], ['D', 1]] },
+  minor: { n: 'Am · F · C · G', b: [['Am', 1], ['F', 1], ['C', 1], ['G', 1]] },
+  blues: { n: '12-bar blues in E', b: [['E7', 4], ['A7', 2], ['E7', 2], ['B7', 1], ['A7', 1], ['E7', 1], ['B7', 1]] },
+  jazz: { n: 'Dm7 · G7 · Cmaj7', b: [['Dm7', 1], ['G7', 1], ['Cmaj7', 2]] }, soul: { n: 'Em7 · A7', b: [['Em7', 1], ['A7', 1]] },
+  funk: { n: 'E9 vamp', b: [['E9', 1]] }, hold: { n: 'C only', b: [['C', 1]] },
+  lament: { n: 'Am · Am/G · Fmaj7 · E', b: [['Am', 1], ['Am/G', 1], ['Fmaj7', 1], ['E', 1]] },
+  drift: { n: 'Fmaj7 · Em7 · Dm7 · Cmaj7', b: [['Fmaj7', 1], ['Em7', 1], ['Dm7', 1], ['Cmaj7', 1]] },
+  em9: { n: 'Em9 · Cmaj7', b: [['Em9', 1], ['Cmaj7', 1]] }, dmin: { n: 'Dm · Am · Fmaj7 · C', b: [['Dm', 1], ['Am', 1], ['Fmaj7', 1], ['C', 1]] },
+  dorian: { n: 'Am7 · D', b: [['Am7', 1], ['D', 1]] }, open: { n: 'G · Cadd9 · Em7 · D', b: [['G', 1], ['Cadd9', 1], ['Em7', 1], ['D', 1]] },
+  maj7: { n: 'Cmaj7 · Fmaj7', b: [['Cmaj7', 1], ['Fmaj7', 1]] },
+  /* thumb pick: every root on the A string; A is the 5th on the D string */
+  tpD: { n: 'Dmaj9 · Bm9 (thumb pick)', b: [['Dmaj9', 1], ['Bm9', 1]], tp: true }, tpDE: { n: 'Dmaj9 · E9 (thumb pick)', b: [['Dmaj9', 1], ['E9', 1]], tp: true },
+  tpA: { n: 'Am7 · D9 (thumb pick)', b: [['Am7', 1], ['D9', 1]], tp: true }, tpCB: { n: 'Cmaj7 · Bm7 (thumb pick)', b: [['Cmaj7', 1], ['Bm7', 1]], tp: true },
+  tp251: { n: 'Bm7 · E9 · Amaj7 (thumb pick)', b: [['Bm7', 1], ['E9', 1], ['Amaj7', 2]], tp: true },
+  tpBl: { n: 'A7 · D9 · A7 · E9 (thumb pick)', b: [['A7', 1], ['D9', 1], ['A7', 1], ['E9', 1]], tp: true }, tpE: { n: 'E9 vamp (thumb pick)', b: [['E9', 1]], tp: true }
+};
+const CATS = [['all', 'All'], ['tp', 'Thumb pick'], ['strum', 'Strumming'], ['finger', 'Fingerpicking'], ['slap', 'Thumb slap'], ['groove', 'Slap grooves'], ['rock', 'Pop & rock'], ['folk', 'Folk & country'], ['blues', 'Blues & shuffle'], ['funk', 'Funk & soul'], ['latin', 'Reggae & Latin'], ['ballad', 'Ballads & 6/8'], ['perc', 'Percussive'], ['mine', 'My grooves']];
+const TPCATS = [['tp-all', 'All'], ['tp-found', 'Foundations'], ['tp-sync', 'Syncopation'], ['tp-line', 'Bass lines'], ['tp-dyn', 'Ghosts & dynamics'], ['tp-genre', 'Genre feels'], ['tp-top', 'Fingers on top'], ['tp-drill', 'Timing drills'], ['tp-mine', 'My grooves']];
+const isTP = p => !!p && (String(p.cat).startsWith('tp-') || !!p.tp);
+const FEELS = [['any', 'Any feel'], ['seamless', 'Seamless'], ['melancholic', 'Melancholic'], ['groovy', 'Groovy & bassy'], ['driving', 'Driving'], ['gentle', 'Gentle'], ['syncopated', 'Syncopated']];
+const feelName = f => (FEELS.find(x => x[0] === f) || ['', f])[1];
+const catName = c => String(c).startsWith('tp-') ? 'Thumb pick · ' + (TPCATS.find(x => x[0] === c) || ['', 'Idea'])[1] : (CATS.find(x => x[0] === c) || ['', ''])[1];
+function fix(p) { const n = M[p.m].steps; p.L = p.L || {}; for (const ln of LANES) p.L[ln.k] = String(p.L[ln.k] || '').slice(0, n).padEnd(n, '.'); return p; }
+
+const LIB = [], cnt = {};
+function P(cat, n, m, bpm, prog, L, d, f, sw) { cnt[cat] = (cnt[cat] || 0) + 1; LIB.push(fix({ id: cat + '-' + cnt[cat], cat, n, m, bpm, prog, L, d, f: f || [], sw: sw || 50 })); }
+const SL = 'B...S...A...S...';
+P('slap', 'Chunk', '4/4', 80, 'cam', { t: SL, i: '....d.......d...' }, 'Brush stacked on both slaps. Heaviest backbeat.', ['groovy']);
+P('slap', 'Boom-chick', '4/4', 80, 'cam', { t: SL, i: '..d...d...d...d.' }, 'Brush answers on every &, filling the gaps.', ['groovy', 'seamless']);
+P('slap', 'Drag & push', '4/4', 80, 'cam', { t: SL, i: '.....d.....d....' }, 'Beat 2 lands late, beat 4 lands early. Lopsided on purpose.', ['syncopated']);
+P('slap', 'Gallop', '4/4', 80, 'cam', { t: SL, i: '.....du......du.' }, 'Down-up right after each slap.', ['groovy', 'driving']);
+P('slap', 'Tresillo', '4/4', 80, 'cam', { t: SL, i: 'd.....d.....d...' }, '3-3-2 brushes over a straight thumb.', ['syncopated']);
+P('slap', '3-3-3-3-4', '4/4', 80, 'cam', { t: SL, i: 'd..d..d..d..d...' }, 'Dotted-8th brushes against straight quarters.', ['syncopated']);
+P('slap', 'Pickup ups', '4/4', 80, 'cam', { t: SL, i: '...u...u...u...u' }, 'Soft pad upstrokes into every beat.', ['groovy']);
+P('slap', 'Swap', '4/4', 80, 'cam', { t: 'B...S...A...B...', i: '............d...' }, 'Slap on 2; on 4 the brush takes the slap’s place.', ['groovy']);
+P('slap', 'Half-time', '4/4', 76, 'cam', { t: 'B.....B.S.......', i: '..........d...u.' }, 'One slap, on 3. The bass pushes the & of 2.', ['groovy']);
+
+P('groove', 'Plucked hats', '4/4', 84, 'em9', { t: SL, a: '..o...o...o...o.' }, 'The basic slap backbeat with a high-e pluck on every & in place of a brush.', ['groovy', 'seamless']);
+P('groove', 'Boom-bap', '4/4', 86, 'em9', { t: 'B...S..B..A.S...', i: '..o...o...o...o.' }, 'Thumb kicks on 1, the a of 2 and the & of 3; slap on 2 and 4; G plucks on every & like a hi-hat.', ['groovy', 'syncopated'], 57);
+P('groove', 'Lazy pocket', '4/4', 72, 'em9', { t: 'B...S.b.A..bS..b', i: '..o.......o.....', a: '.......o.......o' }, 'Swung and lazy. Muted ghost bass between the slaps; G on the & of 1 and 3, high e on the a of 2 and 4.', ['groovy', 'melancholic'], 60);
+P('groove', 'Ghost-note funk', '4/4', 96, 'funk', { t: 'B..bS..bB..bS..b', i: '.u....u..u...u..' }, 'A muted thumb ghost on every a, so each beat gets a pickup. Pad upstrokes fill the gaps.', ['groovy', 'syncopated', 'seamless'], 54);
+P('groove', 'Walking slap', '4/4', 88, 'dorian', { t: 'B.A.S.H.B.A.S.H.', i: '.......o.......o', m: '....o.......o...', a: '....o.......o...' }, 'Thumb walks 8ths through root, alt bass and the string up. m and a pinch on each slap; G pops in on the a of 2 and 4.', ['groovy', 'driving']);
+P('groove', 'Down-up fill', '4/4', 92, 'pop', { t: 'B...S.B.A...S...', i: '..du..du..du..du' }, 'A brush down-up after every beat, with the bass pushing the & of 2. Fills the whole bar.', ['driving', 'seamless']);
+P('groove', 'Sixteenth brush funk', '4/4', 84, 'funk', { t: 'B..BS..A..B.S...', i: 'dudu.udududu.udu' }, 'The index brushes down-up on every 16th, dropping out only for the slaps. Thumb pushes the a of 1, the a of 2 and the & of 3.', ['groovy', 'seamless', 'driving'], 54);
+P('groove', 'Bouncing bass', '4/4', 100, 'soul', { t: 'B..BS..A...AS..H', a: '.......o.......o' }, 'The thumb hits the a right before each slap, so every backbeat gets a pickup. High e pinches on the a of 2 and 4.', ['groovy', 'driving'], 55);
+P('groove', 'Slap bounce', '4/4', 84, 'dorian', { t: 'B...SB..A...SB..', i: '..u.......u.....', a: '......o.......o.' }, 'A bass note straight after each slap, on the e: the thumb rebounds off the strings. High e on the & of 2 and 4.', ['groovy', 'syncopated']);
+P('groove', 'Swung pinches', '4/4', 88, 'soul', { t: 'B...S.B.B...S.b.', i: '......u.......u.', m: '..o.......o.....', a: '..o.......o.....' }, 'm and a pinch on the & of 1 and 3, the slap answers on 2 and 4, pad upstrokes on the & of 2 and 4.', ['groovy'], 58);
+P('groove', 'Drunk swing', '4/4', 82, 'em9', { t: 'B.b.S..b.BB.S.b.', i: '......u.......u.' }, 'Heavy 64% swing with ghost bass leaning into the slaps. Play it lazy, behind the click.', ['groovy', 'syncopated'], 64);
+P('groove', 'Double slap', '4/4', 88, 'dorian', { t: 'B...S...A...S.S.', i: '..u...u...u.....' }, 'A second slap on the & of 4 drives the bar into the next one.', ['groovy', 'driving']);
+P('groove', 'Anticipation', '4/4', 92, 'open', { t: '....S...B...S.B.', i: '..u...u...u.....', a: '..............o.' }, 'No bass on 1: it comes early on the & of 4 with a high-e pinch, and the 1 is left hanging.', ['syncopated', 'groovy']);
+P('groove', 'Stepping down', '4/4', 80, 'maj7', { t: 'B...S.....B.S...', i: '.........o......', m: '......o.........', a: '..o...........o.' }, 'A sparse backbeat with single notes stepping down the top strings: high e, B, G, then e again on the & of 4.', ['groovy', 'gentle']);
+P('groove', 'Running hats', '4/4', 84, 'em9', { t: 'B...S...B.B.S...', i: 'o.o.o.o.o.o.o.o.', m: '.o.o.o.o.o.o.o.o' }, 'i and m alternate on every 16th across the G and B like a closed hi-hat; kick and snare from the thumb underneath.', ['driving', 'seamless', 'groovy']);
+P('groove', 'Trap hats', '4/4', 70, 'em9', { t: 'B......BS.....B.', i: '.o...o...o...o..', m: '...o...o...o...o' }, 'Half-time: one slap on 3. i and m tick every e and a while the thumb kicks on 1, the a of 2 and the & of 4.', ['groovy', 'syncopated']);
+P('groove', 'One-drop slap', '4/4', 74, 'minor', { t: '........S.....b.', i: '....d.......d...' }, 'Reggae one-drop: nothing on 1, brush skanks on 2 and 4, the slap dropped on 3, a muted bass on the & of 4.', ['groovy', 'syncopated']);
+P('groove', 'Dembow', '4/4', 92, 'minor', { t: 'B..SB.S.B..SB.S.', i: '..u.......u.....' }, 'Bass on every beat, slaps on the a of 1, the & of 2, the a of 3 and the & of 4. The reggaeton and dancehall engine.', ['driving', 'syncopated', 'groovy']);
+P('groove', 'Afro 3-3-2', '4/4', 104, 'dorian', { t: 'B..b..S.B..b..S.', i: '....u.......u...' }, 'Bass and slap fall 3-3-2: thumb on 1 and the a of 1, slap on the & of 2, same again from 3. Pad upstrokes on 2 and 4.', ['groovy', 'syncopated'], 54);
+P('groove', 'Clave slap', '4/4', 96, 'dorian', { t: 'B..b..S...B.S...', i: '..u.....u.....u.' }, 'The whole thumb part is the 3-2 son clave, with slaps on the & of 2 and on 4.', ['syncopated', 'groovy']);
+P('groove', 'Shifting slaps', '4/4', 80, 'em9', { t: 'B..S..B..S..B...', i: '....u.......u...' }, 'The thumb hits every 3 sixteenths, swapping bass and slap, so the slap lands somewhere new each time. Upstrokes on 2 and 4 keep you anchored.', ['syncopated']);
+P('groove', 'Driving 8ths', '4/4e', 116, 'pop', { t: 'B.SAB.S.', i: '.d.d.d.d' }, 'Fast 8ths: nail brush on every &, slap on 2 and 4, the bass pushing the & of 2.', ['driving']);
+P('groove', 'Freight train', '4/4', 100, 'folk', { t: 'b.b.S.b.b.b.S.b.', i: '.u.u.u.u.u.u.u.u' }, 'Palm-muted thumb on every 8th, slap on 2 and 4, a pad upstroke on every 16th in between. It just keeps rolling.', ['driving', 'seamless']);
+P('groove', 'Slap ballad', '4/4', 66, 'drift', { t: 'B.......S.......', i: '..o.......o.....', m: '....o.......o...', a: '......o.......o.' }, 'Slow half-time: one slap on 3, and after the bass and the slap the fingers climb G, B, high e.', ['melancholic', 'gentle', 'seamless']);
+P('groove', 'Slap shuffle', '12/8', 84, 'blues', { t: 'B..S..A..S..', i: '..u..u..u..u' }, '12/8: slap on 2 and 4, a pad upstroke on the last triplet of every beat.', ['groovy']);
+P('groove', 'Half-time shuffle', '12/8', 72, 'soul', { t: 'B.b..bS.b..b', i: '...u.....u..' }, '12/8 half-time: one slap on 3, muted thumb ghosts on the last triplet of each beat, pad upstrokes on 2 and 4.', ['groovy', 'syncopated']);
+P('groove', '12/8 soul ripple', '12/8', 54, 'em9', { t: 'B..b..S..b..', m: '.o..o..o..o.', a: '..o..o..o..o' }, 'Slow 12/8: thumb on every beat with the slap on 3; m and a ripple through every triplet.', ['melancholic', 'seamless', 'groovy']);
+P('groove', '6/8 slap sway', '6/8', 60, 'lament', { t: 'B..S..', i: '.o..o.', a: '..o..o' }, '6/8 two-feel: bass on 1, slap on 4, i and the high e rolling in between.', ['melancholic', 'seamless']);
+
+P('strum', 'Quarter downs', '4/4e', 90, 'pop', { s: 'D.D.D.D.' }, 'One down per beat. Lock your hand to the click.', ['gentle']);
+P('strum', 'Straight 8ths', '4/4e', 90, 'pop', { s: 'DuDuDuDu' }, 'Down on the beat, up on the &. Accent the downs.', ['seamless', 'driving']);
+P('strum', 'D DU UDU', '4/4e', 90, 'pop', { s: 'D.Du.uDu' }, 'The go-to pop and folk strum. Keep the hand moving; beat 3 is a miss.', ['seamless']);
+P('strum', 'Backbeat accents', '4/4e', 92, 'pop', { s: 'duDuduDu' }, 'Light 8ths, heavy on 2 and 4.', ['driving']);
+P('strum', 'Chuck backbeat', '4/4e', 92, 'pop', { s: 'D.xu.uxu' }, 'D DU UDU with muted chucks on 2 and 4.', ['groovy']);
+P('strum', '16th down-up', '4/4', 70, 'pop', { s: 'DuduDuduDuduDudu' }, 'Constant 16ths, down on the beat and the &, accent the beat.', ['seamless']);
+P('strum', 'Accented 16ths 3-3-2', '4/4', 84, 'open', { s: 'DudUduDuDudUduDu' }, 'The hand never stops. Accents on 1, the a of 1 and the & of 2, then again from 3, give a 3-3-2 lilt.', ['seamless', 'syncopated']);
+P('strum', 'Ghosted backbeat', '4/4', 88, 'pop', { s: 'duduDudududuDudu' }, 'Light 16ths the whole way, one big down on 2 and 4.', ['seamless', 'driving']);
+P('strum', 'Offbeat accents', '4/4', 92, 'dorian', { s: 'duDududUduDududU' }, 'Constant 16ths; accents on the & of 1, a of 2, & of 3 and a of 4.', ['seamless', 'groovy', 'syncopated']);
+P('strum', 'Push the 4&', '4/4e', 100, 'open', { s: 'DudududU' }, 'Steady 8ths with a hard upstroke on the & of 4, pushing into the next bar.', ['seamless', 'syncopated']);
+P('strum', 'Percussive pop', '4/4', 90, 'minor', { s: 'DxxUxxDxDxxUxxDx' }, 'Muted scratches fill every 16th; chords ring on 1, the a of 1, the & of 2, and the same from 3.', ['seamless', 'groovy']);
+P('strum', 'Feathered 8ths', '4/4e', 80, 'maj7', { s: 'dudududu' }, 'Every stroke light. Keep the hand floating over the strings.', ['gentle', 'seamless']);
+P('strum', 'Swung D DU UDU', '4/4e', 100, 'pop', { s: 'D.Du.uDu' }, 'The classic strum with a lazy swing on the &s.', ['gentle', 'groovy'], 62);
+P('strum', 'Ringing halves', '4/4e', 72, 'lament', { s: 'r...d...' }, 'A slow rake on 1, a soft down on 3. Let everything ring.', ['melancholic', 'gentle']);
+P('strum', 'Rake & sigh', '4/4', 60, 'lament', { s: 'r.......r...u...' }, 'Rake on 1 and 3, a light up on 4 like a breath out.', ['melancholic']);
+P('strum', 'Minor 6/8 sway', '6/8', 54, 'lament', { s: 'D..d.u' }, 'Down on 1, a soft down on 4, up on 6.', ['melancholic', 'gentle']);
+P('strum', 'Slow D DU UDU', '4/4e', 70, 'lament', { s: 'D.Du.uDu' }, 'The everyday strum slowed down over a falling bass: A, G, F, E.', ['melancholic', 'seamless']);
+P('strum', 'Minor waltz', '3/4e', 80, 'dmin', { s: 'D.d.du' }, 'Down on 1, a soft down on 2, then down-up on 3.', ['melancholic', 'gentle']);
+P('strum', 'Half-time ballad', '4/4', 68, 'drift', { s: 'D.....d.D...d.u.' }, 'Big downs on 1 and 3; soft down on the & of 2 and on 4, up on the & of 4.', ['melancholic']);
+P('strum', 'Lazy ups', '4/4e', 76, 'drift', { s: 'D..u.u.u' }, 'One down on 1, then only upstrokes on the &s of 2, 3 and 4.', ['melancholic', 'gentle']);
+P('strum', '12/8 soul strum', '12/8', 60, 'em9', { s: 'D.ud.ud.ud.u' }, 'Slow 12/8: a down on every beat (accent the 1), up on the last triplet.', ['melancholic', 'groovy']);
+P('strum', 'Bass & strum groove', '4/4', 92, 'dorian', { t: 'B..B..A.B..H..A.', s: '....D..u....D..u' }, 'Thumb bass syncopates around big downs on 2 and 4.', ['groovy', 'syncopated']);
+P('strum', 'Bass on beats, ups on &s', '4/4e', 110, 'folk', { t: 'B.H.A.H.', s: '.u.u.u.u' }, 'Pick the bass on every beat, flick an upstroke on every &.', ['groovy', 'seamless'], 58);
+P('strum', 'Funky bass & stabs', '4/4', 96, 'funk', { t: 'B.....B...B..B..', s: '....Dx.x....D..x' }, 'Short bass on 1, the & of 2, the & of 3 and the e of 4; stabs on 2 and 4.', ['groovy', 'syncopated']);
+P('strum', 'Bass & chuck', '4/4e', 100, 'pop', { t: 'B...A...', s: '..xu..xu' }, 'Bass on 1 and 3, muted chuck on 2 and 4, an upstroke after each.', ['groovy']);
+P('strum', 'Pop-funk push', '4/4', 100, 'dorian', { t: 'B.......B.B.....', s: '....D..u....D.u.' }, 'Bass on 1, 3 and the & of 3; downs on 2 and 4, ups on the a of 2 and the & of 4.', ['groovy']);
+P('strum', 'Open gallop', '4/4', 110, 'minor', { s: 'D.duD.duD.duD.du' }, 'An 8th then two 16ths on every beat, chords left ringing.', ['driving']);
+P('strum', 'Folk-rock push', '4/4e', 120, 'open', { s: 'D.Du.uDU' }, 'D DU UDU with the last up hit hard into the next bar.', ['driving', 'syncopated']);
+P('strum', 'Charleston', '4/4e', 100, 'pop', { s: 'D..D....' }, 'Hits on 1 and the & of 2, then space.', ['syncopated']);
+P('strum', 'Thumb-brush quarters', '4/4e', 76, 'maj7', { s: 'd.d.d.d.' }, 'Soft light downs, one per beat, like brushing with the thumb.', ['gentle']);
+
+P('finger', 'Travis basic', '4/4e', 100, 'folk', { t: 'B.H.A.H.', i: '.o...o..', m: '...o...o' }, 'Thumb on every beat: root, string up, alt bass, string up. i and m on the &s.', ['seamless']);
+P('finger', 'Travis pinch', '4/4e', 100, 'folk', { t: 'B.H.A.H.', i: '.o...o..', m: 'o..o...o' }, 'Travis basic with a thumb-and-m pinch on 1.', ['seamless']);
+P('finger', 'Forward roll 3-3-2', '4/4e', 100, 'cam', { t: 'B..A..B.', i: '.o..o..o', m: '..o..o..' }, 'p-i-m, p-i-m, p-i. The 3-3-2 grouping makes it roll.', ['seamless', 'syncopated']);
+P('finger', 'p-i-m-a', '4/4e', 90, 'cam', { t: 'B...A...', i: '.o...o..', m: '..o...o.', a: '...o...o' }, 'Thumb, then each finger up the strings, twice a bar.', ['seamless', 'gentle']);
+P('finger', 'p-i-m-i 16ths', '4/4', 70, 'cam', { t: 'B...H...A...H...', i: '.o.o.o.o.o.o.o.o', m: '..o...o...o...o.' }, 'Thumb on the beat; i, m, i fill the 16ths.', ['seamless']);
+P('finger', 'Pinch & fill', '4/4e', 90, 'cam', { t: 'B...A...', a: 'o...o...', i: '..o...o.', m: '.o.o.o.o' }, 'p and a pinch on 1 and 3; m, i, m fill between.', ['seamless']);
+P('finger', 'p-i-m-a-m-i (3/4)', '3/4e', 90, 'cam', { t: 'B.....', i: '.o...o', m: '..o.o.', a: '...o..' }, 'Up the fingers and back down, one bass note per bar.', ['seamless', 'gentle']);
+P('finger', 'Two-finger folk', '4/4e', 90, 'open', { t: 'B.A.B.A.', i: '.o.o.o.o' }, 'Thumb alternates root and alt bass on the beat; i answers on every &.', ['seamless', 'gentle']);
+P('finger', 'Rolling p-i-m-i', '4/4e', 92, 'maj7', { t: 'B...A...', i: '.o.o.o.o', m: '..o...o.' }, 'p-i-m-i twice a bar. Never a gap.', ['seamless']);
+P('finger', 'Travis climb', '4/4e', 100, 'open', { t: 'B.H.A.H.', i: '.o......', m: '...o...o', a: '.....o..' }, 'Steady Travis thumb; the &s climb i, m, a, m.', ['seamless']);
+P('finger', '16th Travis', '4/4', 80, 'open', { t: 'B.H.A.H.B.H.A.H.', i: '.o.......o......', m: '...o...o...o...o', a: '.....o.......o..' }, 'Thumb on every 8th; fingers fill every 16th in between: i, m, a, m.', ['seamless']);
+P('finger', 'Backward roll', '4/4e', 100, 'open', { t: '..B..A..', m: 'o..o..o.', i: '.o..o..o' }, 'm-i-p, m-i-p, m-i. The bass lands off the beat.', ['seamless', 'syncopated']);
+P('finger', 'Forward-backward roll', '4/4e', 96, 'maj7', { t: 'B.....A.', i: '.o...o.o', m: '..o.o...', a: '...o....' }, 'p-i-m-a-m-i, then p-i to turn it around.', ['seamless']);
+P('finger', '16th cascade', '4/4', 66, 'drift', { t: 'B.......A.......', i: '.o...o.o.o...o.o', m: '..o.o.o...o.o.o.', a: '...o.......o....' }, 'p-i-m-a-m-i-m-i in 16ths, twice a bar. Rolls like water.', ['seamless', 'melancholic']);
+P('finger', 'Lament arpeggio', '4/4e', 70, 'lament', { t: 'B.......', i: '.o...o.o', m: '..o.o.o.', a: '...o....' }, 'p-i-m-a-m-i-m-i over a falling bass: A, G, F, E.', ['melancholic', 'seamless']);
+P('finger', 'Spacious pinch', '4/4', 60, 'em9', { t: 'B.......A.......', a: 'o...............', m: '....o.......o...', i: '......o.......o.' }, 'Pinch on 1, then single notes with room around them. Let it breathe.', ['melancholic', 'gentle']);
+P('finger', '6/8 rain', '6/8', 52, 'lament', { t: 'B.....', i: '.o..o.', m: '..o..o', a: '...o..' }, 'p-i-m-a-i-m: up the strings, then a smaller climb.', ['melancholic', 'seamless']);
+P('finger', '12/8 ripple', '12/8', 50, 'dmin', { t: 'B..H..A..H..', m: '.o..o..o..o.', a: '..o..o..o..o' }, 'Thumb on every beat, an m-a ripple on each triplet.', ['melancholic', 'seamless']);
+P('finger', 'Minor lullaby', '3/4e', 72, 'dmin', { t: 'B.....', i: '.o.o.o', m: '..o.o.' }, 'p-i-m-i-m-i. A rocking minor waltz.', ['melancholic', 'gentle', 'seamless']);
+P('finger', 'Pedal-tone drone', '4/4e', 80, 'em9', { t: 'bbbbbbbb', a: 'o.....o.', m: '...o....', i: '.....o..' }, 'Muted thumb pulses 8ths on the root; a few top notes float above.', ['melancholic', 'seamless']);
+P('finger', 'Thumb groove', '4/4', 88, 'dorian', { t: 'B..B..A.B...H.A.', m: '....o.......o...', a: '....o.......o...' }, 'Syncopated thumb bass; m and a pinch on 2 and 4 like a snare.', ['groovy', 'syncopated'], 56);
+P('finger', 'Muted funk thumb', '4/4', 96, 'funk', { t: 'b..b..b.b..b..b.', i: '....o.......o...', m: '....o.......o...' }, 'Palm-muted thumb in 3-3-2 twice a bar; pinches on 2 and 4.', ['groovy', 'syncopated']);
+P('finger', 'Bass-melody Travis', '4/4', 92, 'dorian', { t: 'B...H.B.A...H.A.', i: '..o.......o.....', m: '......o.......o.' }, 'The thumb plays a little bass line; i drops in on the & of 1 and 3, m pinches with the bass on the & of 2 and 4.', ['groovy']);
+P('finger', 'Neo-soul ghost', '4/4', 76, 'em9', { t: 'B.....b.A..b....', i: '..o.......o.....', m: '....o.......o...', a: '....o.......o..o' }, 'Lazy swing: pinch on 2 and 4, muted ghost bass between, a pickup on the a of 4.', ['groovy', 'melancholic'], 58);
+P('finger', 'Hip-hop pinch', '4/4', 84, 'em9', { t: 'B......B..B.....', i: '..o...o...o...o.', m: '....o.......o...', a: '....o.......o...' }, 'Thumb is the kick (1, a of 2, & of 3), the pinch is the snare, i is the hi-hat.', ['groovy', 'syncopated'], 57);
+P('finger', 'Galloping arpeggio', '4/4', 100, 'minor', { t: 'B...H...A...H...', i: '..o...o...o...o.', m: '...o...o...o...o' }, 'Thumb on the beat, then i and m on the & and a. A gallop on every beat.', ['driving']);
+P('finger', 'Driving pinch 8ths', '4/4e', 120, 'folk', { t: 'B.H.A.H.', a: 'o...o...', m: '.o.o.o.o' }, 'Quarter-note thumb, m on every &, a pinch on 1 and 3.', ['driving', 'seamless']);
+P('finger', 'Airy pinch', '4/4e', 70, 'maj7', { t: 'B...A...', a: 'o.......', i: '.o...o..', m: '..o...o.' }, 'Pinch on 1, then p-i-m with a breath at the end of each half.', ['gentle']);
+P('finger', 'Pinch waltz', '3/4e', 84, 'maj7', { t: 'B.....', i: '..o.o.', m: '..o.o.', a: '..o.o.' }, 'Bass on 1, a three-finger chord on 2 and 3. Fingerstyle oom-pah-pah.', ['gentle']);
+P('finger', 'Syncopated top line', '4/4', 84, 'open', { t: 'B...H...A...H...', a: '...o.......o....', m: '......o.........', i: '..............o.' }, 'Steady quarter thumb; top notes land on the a of 1, & of 2, a of 3 and & of 4.', ['syncopated']);
+P('finger', 'Motown thumb', '4/4', 104, 'soul', { t: 'B..B..A.B.....H.', i: '....o.......o...', m: '....o.......o...', a: '.......o.......o' }, 'Bouncy thumb on 1, the a of 1, the & of 2, 3 and the & of 4; pinch on 2 and 4, a high-e pickup on the a of 2 and 4.', ['groovy', 'syncopated'], 54);
+P('finger', 'Boogie thumb', '12/8', 100, 'blues', { t: 'B.bA.bB.bA.b', m: '...o.....o..', a: '...o.....o..' }, 'Shuffled thumb, long-short on every beat; pinch on 2 and 4.', ['groovy']);
+P('finger', 'Bass-driven 8ths', '4/4e', 104, 'dorian', { t: 'BBABHBAB', i: '..o...o.', m: '..o...o.' }, 'The thumb walks every 8th; i and m pinch the backbeat on 2 and 4.', ['groovy', 'driving']);
+P('finger', 'Clave bass', '4/4', 96, 'dorian', { t: 'B..A..B...A..B..', i: '..o...o...o...o.' }, 'Bass follows the bossa clave (1, a of 1, & of 2, & of 3, e of 4); i plucks every &.', ['groovy', 'syncopated']);
+P('finger', 'Reggae fingerstyle', '4/4e', 140, 'minor', { t: 'B...A...', i: '.o.o.o.o', m: '.o.o.o.o', a: '.o.o.o.o' }, 'Bass on 1 and 3, a three-finger chord on every &. Damp with the palm for more skank.', ['groovy', 'syncopated']);
+
+P('rock', 'Palm-muted 8ths', '4/4e', 140, 'minor', { s: 'mmmmmmmm' }, 'Chug every 8th with the palm resting on the bridge.', ['driving']);
+P('rock', 'All-down 8ths', '4/4e', 160, 'pop', { s: 'DdDdDdDd' }, 'Every 8th is a downstroke. Accent the beats.', ['driving']);
+P('rock', '3-3-2 push', '4/4e', 120, 'minor', { s: 'D..D..D.' }, 'Hits on 1, the & of 2, and 4.', ['driving', 'syncopated']);
+P('rock', 'Gallop', '4/4', 120, 'minor', { s: 'm.mmm.mmm.mmm.mm' }, 'An 8th then two 16ths, palm-muted.', ['driving']);
+P('rock', 'Chug + open backbeat', '4/4e', 100, 'pop', { s: 'mmDmmmDm' }, 'Palm-muted 8ths, with 2 and 4 left open to ring.', ['driving']);
+P('folk', 'Boom-chuck', '4/4e', 100, 'folk', { t: 'B...A...', s: '..D...D.' }, 'Bass on 1 and 3, strum on 2 and 4.', ['groovy']);
+P('folk', 'Boom-chicka', '4/4e', 110, 'folk', { t: 'B...A...', s: '..Du..Du' }, 'Bass, then a down-up on 2 and 4.', ['groovy']);
+P('folk', 'Train beat', '4/4e', 120, 'folk', { t: 'b...a...', s: '..xx..xx' }, 'Muted bass, scratchy chicka on 2 and 4.', ['driving', 'groovy']);
+P('folk', 'Palm-muted Travis', '4/4e', 110, 'folk', { t: 'b.h.a.h.', i: '.o...o..', m: 'o..o...o' }, 'Muted thumb on every beat; pinch on 1, then i and m on the &s.', ['seamless', 'groovy']);
+P('blues', 'Shuffle strum', '12/8', 100, 'blues', { s: 'D.uD.uD.uD.u' }, 'Long-short: down on the beat, up on the last triplet.', ['groovy']);
+P('blues', 'Shuffle boom-chick', '12/8', 100, 'blues', { t: 'B.....A.....', s: '...D.u...D.u' }, 'Bass on 1 and 3, shuffled strum on 2 and 4.', ['groovy']);
+P('blues', 'Slow blues triplets', '12/8', 55, 'blues', { s: 'DddDddDddDdd' }, 'Three downs per beat, accent the first.', ['melancholic']);
+P('blues', 'Swung 8ths', '4/4e', 110, 'blues', { s: 'DuDuDuDu' }, 'Straight 8ths swung to a triplet lilt.', ['groovy'], 66);
+P('blues', 'Delta thumb', '12/8', 90, 'blues', { t: 'b..b..b..b..', m: '..o..o..o..o' }, 'Steady muted thumb; finger on the last triplet of every beat.', ['groovy']);
+P('funk', 'Chicken scratch', '4/4', 100, 'funk', { s: 'DxxUxxDxxUxxDxxu' }, 'The hand never stops; a stab every 3 sixteenths pops out of the scratch.', ['groovy', 'syncopated', 'seamless'], 54);
+P('funk', 'Backbeat stabs', '4/4', 100, 'funk', { s: 'xxxxDxxxxxxxDxxx' }, 'Constant 16th scratch, open chord on 2 and 4.', ['groovy', 'seamless'], 54);
+P('funk', 'Offbeat upstabs', '4/4', 96, 'funk', { s: 'xUxxxxxUxUxxxxxU' }, 'Stabs on the e of 1, a of 2, e of 3 and a of 4. All upstrokes.', ['groovy', 'syncopated'], 54);
+P('funk', 'Soul pinch groove', '4/4', 80, 'soul', { t: 'B.....b.A.......', m: '....o.......o...', a: '....o.......o...' }, 'Fingers play 2 and 4 like a snare; muted thumb pushes the & of 2.', ['groovy'], 56);
+P('latin', 'Reggae skank', '4/4e', 140, 'minor', { s: '.c.c.c.c' }, 'Short, choked chops on every &. Release the fretting hand right after each hit.', ['groovy', 'syncopated']);
+P('latin', 'One-drop', '4/4', 72, 'minor', { s: '....c.......c...', k: '........K.......' }, 'Chops on 2 and 4, a body knock dropped on 3.', ['groovy']);
+P('latin', 'Bossa nova', '4/4', 70, 'jazz', { t: 'B...A...B...A...', i: 'o..o..o...o..o..', m: 'o..o..o...o..o..', a: 'o..o..o...o..o..' }, 'Felt in 2. Thumb alternates 1 and 5; the finger pinch follows the bossa clave.', ['gentle', 'syncopated']);
+P('latin', 'Son clave', '4/4', 90, 'pop', { s: 'D..D..D...D.D...' }, 'The 3-2 son clave as chord hits.', ['syncopated']);
+P('ballad', '6/8 arpeggio', '6/8', 60, 'cam', { t: 'B.....', i: '.o...o', m: '..o.o.', a: '...o..' }, 'p-i-m-a-m-i over two pulses per bar.', ['melancholic', 'seamless']);
+P('ballad', '6/8 strum', '6/8', 60, 'minor', { s: 'D.uDdu' }, 'Down on 1, up on 3, then down-down-up. A rocking two-feel.', ['melancholic']);
+P('ballad', 'Waltz boom-chick-chick', '3/4e', 100, 'folk', { t: 'B.....', s: '..D.D.' }, 'Bass on 1, strums on 2 and 3.', ['gentle']);
+P('ballad', 'Waltz with ups', '3/4e', 100, 'folk', { s: 'D.DuDu' }, 'Down on 1, then down-up on 2 and 3.', ['gentle']);
+P('ballad', '12/8 doo-wop arpeggio', '12/8', 55, 'doo', { t: 'B.....A.....', i: '...o.....o..', m: '.o..o..o..o.', a: '..o..o..o..o' }, 'Triplet arpeggio: bass on 1 and 3, fingers climb every beat.', ['melancholic', 'seamless']);
+P('perc', 'Kit on a guitar', '4/4', 90, 'cam', { k: 'K.......K.......', t: '....S.......S...', i: '..u...u...u...u.' }, 'Knock is the kick, slap is the snare, index ups are the hi-hat.', ['groovy']);
+P('perc', 'Four on the floor', '4/4', 110, 'cam', { k: 'K...K...K...K...', i: '..d...d...d...d.' }, 'Body knock on every beat, nail brushes on the &s.', ['groovy', 'driving']);
+P('perc', 'Boom-bap knock', '4/4', 88, 'cam', { k: 'K......K..K.....', t: '....S.......S...', i: '..u...u...u...u.' }, 'Knock on 1, the a of 2 and the & of 3; slap on 2 and 4.', ['groovy', 'syncopated'], 56);
+P('perc', 'Tap backbeat', '4/4', 84, 'cam', { t: 'B.....B...A.....', k: '....t.......t...', i: '..d.......d.....' }, 'Fingertip tap on the top for the backbeat instead of a slap.', ['groovy']);
+/* ---------- Thumb pick (18 Dec 2026): slap the low E, bass on the A and D strings ---------- */
+P("tp-found", "Slap on 2 and 4", "4/4", 76, "tpD", {"t": "B...X...H...X..."}, "The skeleton: bass on the A string on 1, slap the low E on 2, bass on the D string on 3, slap on 4. Lock this to the click before anything else.", ["groovy"]);
+P("tp-found", "Into the slap", "4/4", 80, "tpD", {"t": "B...X...B.H.X..."}, "Root on 1 and 3, then the & of 3 hops to the D string and walks straight into the slap on 4.", ["groovy"]);
+P("tp-found", "Slap with a brush", "4/4", 84, "tpD", {"t": "B...X...H...X...", "i": "....d.......d..."}, "The index brushes down in the same moment as each slap, so 2 and 4 land with the chord on top. The pick does the low end, the nail does the shimmer.", ["groovy"]);
+P("tp-found", "Eighth-note thumb", "4/4", 80, "tpA", {"t": "B.H.X.H.B.H.X.H."}, "The thumb never stops: every 8th is a bass note or a slap. The bass bounces between the A and D strings around the slaps.", ["groovy", "driving", "seamless"]);
+P("tp-found", "Half-time thump", "4/4", 70, "tpD", {"t": "B.....H.X.......", "i": "........d......."}, "One slap, on 3. The bass hits 1 and pushes the & of 2 on the D string. Lots of room; it sounds huge at slow tempos.", ["groovy", "melancholic"]);
+P("tp-found", "Answer every slap", "4/4", 84, "tpCB", {"t": "B...X.B.H...X.H."}, "A bass note after each slap on the &, so the bar never goes quiet: root, slap, root, D string, slap, D string.", ["groovy", "seamless"]);
+P("tp-sync", "Push the & of 2", "4/4", 88, "tpD", {"t": "B...X.H.B...X...", "i": "....d.......d..."}, "A bass note on the & of 2, straight after the slap: the push that makes the whole bar lean forward.", ["groovy", "syncopated"]);
+P("tp-sync", "Anticipate the 1", "4/4", 88, "tpDE", {"t": "....X...B...X.H.", "a": "..............o."}, "Nothing on the 1. The bass comes early on the & of 4 with a high-e pluck and hangs over the bar line. Feel the 1, do not play it.", ["syncopated", "groovy"]);
+P("tp-sync", "3-3-2 strut", "4/4", 92, "tpA", {"t": "B..H..X.B..H..X."}, "The thumb falls 3-3-2 twice a bar, with the slap as the last hit of each group. The backbeat moves to the &s, so it struts.", ["syncopated", "groovy"]);
+P("tp-sync", "Boom-bap kick", "4/4", 86, "tpD", {"t": "B...X..B..H.X...", "i": "..o...o...o...o."}, "The bass is a kick drum (1, the a of 2, the & of 3), the slap is the snare and the G-string plucks are the hi-hat. Hip-hop on one guitar.", ["groovy", "syncopated"], 57);
+P("tp-sync", "Sixteenth pickups", "4/4", 74, "tpCB", {"t": "B..HX..HB..HX..H"}, "Every beat gets a pickup on the a before it: the D string into each slap and into each root. Keep the pickups lighter than the beats.", ["groovy", "syncopated"]);
+P("tp-sync", "Clave thumb", "4/4", 96, "tpA", {"t": "B..H..X...H.X..."}, "The whole thumb part is the 3-2 son clave, with the slaps on its third and fifth hits. Latin bones under a thumb pick.", ["syncopated"]);
+P("tp-sync", "Shifting slap", "4/4", 76, "tpD", {"t": "B..X..H..X..B..X", "i": "....d.......d..."}, "The thumb hits every three 16ths, swapping bass and slap, so the slap lands somewhere new each beat. Brushes on 2 and 4 keep you anchored. Count it out loud the first time.", ["syncopated"]);
+P("tp-line", "Root and fifth walk", "4/4", 96, "tpBl", {"t": "B...X.A.B...X.H."}, "Root on 1 and 3, the 5th on the & of 2, the D-string chord note on the & of 4 leading into the next chord. A walking feel through a blues in A.", ["groovy", "driving"]);
+P("tp-line", "Two-five-one thump", "4/4", 88, "tp251", {"t": "B..BX..AB...X.H."}, "Root, a quick repeat on the a of 1, slap, then the 5th on the a of 2 into the root on 3. Over Bm7, E9 and Amaj7 the line moves with every chord.", ["groovy"]);
+P("tp-line", "Lazy line", "4/4", 76, "tpA", {"t": "B.....A.H...X.H.", "m": "............o..."}, "A slow line on the A and D strings: root, the 5th on the & of 2, the chord note on 3, one slap on 4 with a pluck. Swing it a little and sit behind the click.", ["groovy", "melancholic"], 58);
+P("tp-line", "Root-fifth bounce", "4/4", 92, "tpDE", {"t": "B.A.X.H.B.A.X.H."}, "Root, 5th, slap, chord note, every 8th. The line bounces up and back each half bar; over E9 the same shape turns bluesy.", ["driving", "groovy"]);
+P("tp-dyn", "Ghosted sixteenths", "4/4", 84, "tpD", {"t": "B.g.X..gB.gHX..."}, "Ghosts (barely touch the string) on the &s and as pickups, so the groove breathes in 16ths without getting loud. Slap loud, bass medium, ghosts a whisper.", ["groovy", "seamless"], 54);
+P("tp-dyn", "Muted thump", "4/4", 100, "tpCB", {"t": "b.h.X.h.b.h.X.h."}, "Palm resting on the bass strings: every bass note comes out as a short thump, and the slap cuts through the mute. The thumb pick at its most percussive.", ["driving", "groovy"]);
+P("tp-dyn", "Whisper, then hit", "4/4", 84, "tpA", {"t": "B..gX..gB..gX..g"}, "A ghost right before every beat and every slap. The whisper sets up the hit, so the hit sounds even bigger.", ["groovy", "syncopated"]);
+P("tp-dyn", "Accent the push", "4/4", 88, "tpD", {"t": "b..BX.b.b..BX.b."}, "Muted thumps everywhere except two open roots on the a of 1 and the a of 3, which pop out right before each slap.", ["groovy", "syncopated"]);
+P("tp-genre", "Funk thumb", "4/4", 96, "tpE", {"t": "B..gX.gB..B.X.g.", "i": "....d.......d..."}, "A ghost on the a of 1, a bass pickup on the a of 2 and the root again on the & of 3. Short, dry and in the pocket over E9.", ["groovy", "syncopated"], 54);
+P("tp-genre", "Neo-soul lean", "4/4", 72, "tpD", {"t": "B.....H.X..H..g.", "m": "........o.......", "a": ".......o.......o"}, "Half-time and lazy: one slap on 3, the D string on the & of 2 and the a of 3, a ghost on the & of 4. High-e pluck pickups on the a of 2 and 4.", ["groovy", "melancholic"], 60);
+P("tp-genre", "Reggae one-drop", "4/4", 74, "tpA", {"t": "........X.....b.", "i": "....d.......d..."}, "Nothing on the 1: brush skanks on 2 and 4, the slap dropped on 3, a muted bass on the & of 4.", ["groovy", "syncopated"]);
+P("tp-genre", "Afro 3-3-2", "4/4", 104, "tpDE", {"t": "B..g..X.B..g..X.", "i": "....o.......o..."}, "Bass and slap fall 3-3-2: thumb on 1, a ghost on the a of 1, slap on the & of 2, then again from 3. G-string plucks on 2 and 4.", ["groovy", "syncopated"], 54);
+P("tp-genre", "Bossa thumb", "4/4", 72, "tpA", {"t": "B.....A.B.....A.", "i": "o..o..o...o..o..", "m": "o..o..o...o..o..", "a": "o..o..o...o..o.."}, "No slap here: the thumb plays root on 1 and 3 with the 5th pushed onto the & of 2 and 4, and the fingers pinch the bossa clave on top. Soft pick, light touch.", ["gentle", "syncopated"]);
+P("tp-genre", "Country boom-chick", "4/4", 108, "tpBl", {"t": "B...X...A...X...", "i": "....d.......d..."}, "Root on 1, the 5th on 3, and on 2 and 4 the slap with a brush down. The boom-chick of a country thumb-picker with a snare in it.", ["driving", "groovy"]);
+P("tp-genre", "Blues shuffle", "12/8", 84, "tpBl", {"t": "B.hX.hB.hX.h", "i": "...d.....d.."}, "12/8: bass on 1 and 3, slaps with a brush on 2 and 4, and a muted thump on the last triplet of every beat. Long-short, long-short.", ["groovy"]);
+P("tp-genre", "Gospel 12/8", "12/8", 56, "tpD", {"t": "B..X..H..X..", "m": ".o..o..o..o.", "a": "..o..o..o..o"}, "Slow 12/8: bass on 1 and 3, slaps on 2 and 4, and m and a ripple through every triplet like an organ.", ["melancholic", "seamless", "groovy"]);
+P("tp-genre", "Trap half-time", "4/4", 70, "tpD", {"t": "B......BX.....H.", "i": ".o...o...o...o..", "m": "...o...o...o...o"}, "Half-time: one slap on 3, the bass on 1, the a of 2 and the & of 4, while i and m tick every e and a like trap hi-hats.", ["groovy", "syncopated"]);
+P("tp-genre", "Drum and bass", "4/4", 84, "tpE", {"t": "B...X.....B.X...", "i": "o.o.o.o.o.o.o.o."}, "The two-step: bass on 1 and the & of 3, slaps on 2 and 4, G-string plucks on every 8th. At 84 it feels like 168.", ["driving", "groovy"]);
+P("tp-genre", "Motown bounce", "4/4", 100, "tpCB", {"t": "B..BX.H.B..BX...", "a": ".......o.......o"}, "A bouncy thumb on 1 and the a of 1, the D string on the & of 2, slaps on 2 and 4 and a high-e pickup on the a of 2 and 4.", ["groovy", "driving"], 54);
+P("tp-top", "Brush on the &", "4/4", 84, "tpD", {"t": "B...X...H...X...", "i": "..d...d...d...d."}, "The index brushes down on every & between the thumb hits, so the bar fills with a steady 8th pulse: bass, brush, slap, brush.", ["seamless", "groovy"]);
+P("tp-top", "Pinch the backbeat", "4/4", 84, "tpA", {"t": "B...X...H...X...", "m": "....o.......o...", "a": "....o.......o..."}, "Middle and ring pluck the B and high e together with every slap: a bright snare on top of the thump.", ["groovy"]);
+P("tp-top", "Pickup plucks", "4/4", 80, "tpDE", {"t": "B...X...B.H.X...", "m": "...o.......o....", "a": ".......o.......o"}, "Little melody pickups between the thumb hits: m on the a of 1 and 3, a on the a of 2 and 4. Each one leads into the next hit.", ["groovy", "syncopated"]);
+P("tp-top", "Brush and pluck", "4/4", 84, "tpD", {"t": "B..HX...B..HX...", "i": "....d...o...d...", "a": "......o.......o."}, "Brush with each slap, a G-string pluck on 3 and the high e on the & of 2 and 4. Four sounds, one hand.", ["groovy", "seamless"]);
+P("tp-drill", "Drill 1 · Slap only", "4/4", 70, "tpD", {"t": "....X.......X..."}, "Only the backbeat: slap on 2 and 4 with Click set to Backbeat. Stay loose; the pick should land exactly with the click, not before it.", ["groovy"]);
+P("tp-drill", "Drill 2 · Bass on the beat", "4/4", 70, "tpD", {"t": "B...H...B...H..."}, "Bass alone on every beat, A string then D string. Make all four exactly the same volume.", ["seamless"]);
+P("tp-drill", "Drill 3 · Together", "4/4", 66, "tpD", {"t": "B...X...H...X..."}, "Bass on 1 and 3, slap on 2 and 4. Once it is clean, add 4 BPM and log the take.", ["groovy"]);
+P("tp-drill", "Drill 4 · Eighths", "4/4", 70, "tpA", {"t": "B.H.X.H.B.H.X.H."}, "Every 8th, all downstrokes. Relax the wrist; the thumb pick does the work.", ["seamless", "driving"]);
+P("tp-drill", "Drill 5 · Ghost, then loud", "4/4", 72, "tpA", {"t": "g..gX..gg..gX..g"}, "Whisper, whisper, loud. Only the slaps should be heard across a room; the ghosts are for you.", ["groovy"]);
+P("tp-drill", "Drill 6 · Offbeat slaps", "4/4", 72, "tpD", {"t": "B.X.B.X.H.X.H.X."}, "Bass on every beat, slap on every &. It keeps the thumb honest on the offbeats.", ["syncopated", "driving"]);
+P("tp-drill", "Drill 7 · The a", "4/4", 66, "tpCB", {"t": "B...X..HB...X..H"}, "A pickup on the a, the hardest 16th to place. Say 1 e & a out loud and land the D string on a.", ["syncopated"]);
+
+/* ---------- state ---------- */
+/* Everything Grooves keeps is one saved key in Guitar Lab: settings, My grooves and the best-tempo log. */
+const STORE = 'guitarlab-grooves-v1';
+let S = { view: 'tp', id: 'tp-found-1', cat: 'all', tcat: 'tp-all', feel: 'any', bpm: 76, prog: 'tpD', countIn: true, click: 'beats', adv: 0, mix: {}, mute: {}, tool: {}, lane: 't', ifeel: 'any', itop: 'any', idea: null, sg: { click: false, cin: true } };
+let mine = [], best = {};
+const keepMine = p => fix({ id: String(p.id), cat: 'mine', tp: !!p.tp, n: String(p.n || 'Untitled'), m: p.m, bpm: +p.bpm || 90, prog: PROG[p.prog] ? p.prog : 'cam', sw: Math.min(75, Math.max(50, +p.sw || 50)), L: p.L, d: String(p.d || ''), f: Array.isArray(p.f) ? p.f.filter(x => FEELS.some(f => f[0] === x)) : [] });
+try {
+  const o = JSON.parse(localStorage.getItem(STORE) || 'null') || {};
+  if (o.s && typeof o.s === 'object') S = Object.assign(S, o.s);
+  if (Array.isArray(o.mine)) mine = o.mine.filter(p => p && M[p.m] && p.id).map(keepMine);
+  if (o.best && typeof o.best === 'object') best = o.best;
+} catch (e) {}
+if (!best || typeof best !== 'object') best = {};
+if (!['tp', 'all', 'sg'].includes(S.view)) S.view = 'tp';
+if (!S.sg || typeof S.sg !== 'object') S.sg = { click: false, cin: true };
+S.mix = Object.assign({ s: 1, t: 1, f: 1, k: 1, c: 0.7 }, S.mix);
+S.mute = Object.assign({ s: false, t: false, f: false, k: false, c: false }, S.mute);
+S.tool = Object.assign({}, S.tool);
+if (!LANES.some(l => l.k === S.lane)) S.lane = 's';
+if (!PROG[S.prog]) S.prog = 'cam';
+if (!CATS.some(c => c[0] === S.cat)) S.cat = 'all';
+if (!TPCATS.some(c => c[0] === S.tcat)) S.tcat = 'tp-all';
+if (!FEELS.some(f => f[0] === S.feel)) S.feel = 'any';
+S.bpm = Math.min(200, Math.max(40, S.bpm | 0 || 80));
+let query = '';
+/* the Idea machine's current groove (Thumb pick), kept in the settings so it survives a reload */
+let IDEA = null;
+if (S.idea && S.idea.L && M[S.idea.m]) IDEA = fix(Object.assign({ id: 'idea', cat: 'tp-idea', tp: true, f: [] }, S.idea, { id: 'idea', cat: 'tp-idea' })); else S.idea = null;
+const all = () => LIB.concat(mine);
+const byId = id => id === 'idea' ? IDEA : all().find(p => p.id === id);
+if (!byId(S.id)) S.id = 'tp-found-1';
+const cur = () => byId(S.id) || LIB[0];
+function save() { try { localStorage.setItem(STORE, JSON.stringify({ s: S, mine, best })); } catch (e) {} }
+window.__groovesS = () => S; window.__groovesSave = save;
+
+/* ---------- sound engine ---------- */
+let ctx = null, inBus = null, post = null, run = null, last = {}, cache = {}, one = {}, DRY = false;
+let seed = 11;
+const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const pick = a => a[(R() * a.length) | 0];
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+const TIM = {
+  pick: { bright: 0.9, pos: 0.1, t60: 2.4, ramp: 0.0005, dur: 2.6 },
+  soft: { bright: 0.62, pos: 0.16, t60: 2.0, ramp: 0.0015, dur: 2.2 },
+  nail: { bright: 0.82, pos: 0.13, t60: 2.1, ramp: 0.0008, dur: 2.3 },
+  pad: { bright: 0.52, pos: 0.2, t60: 1.8, ramp: 0.0025, dur: 2.0 },
+  pluck: { bright: 0.72, pos: 0.15, t60: 2.2, ramp: 0.001, dur: 2.4 },
+  thumb: { bright: 0.46, pos: 0.22, t60: 2.6, ramp: 0.001, dur: 2.8, thump: 0.28 },
+  tpick: { bright: 0.74, pos: 0.13, t60: 2.4, ramp: 0.0006, dur: 2.6, thump: 0.2 },
+  pmt: { bright: 0.36, pos: 0.2, t60: 0.28, ramp: 0.001, dur: 0.5, thump: 0.38 },
+  pm: { bright: 0.42, pos: 0.15, t60: 0.22, ramp: 0.0008, dur: 0.45, thump: 0.2 },
+  mute: { bright: 0.95, pos: 0.1, t60: 0.035, ramp: 0.0003, dur: 0.12, noise: 0.7 }
+};
+function ks(f, dur, o) {
+  const sr = ctx.sampleRate, n = Math.floor(dur * sr), y = new Float32Array(n);
+  const P0 = sr / f, N = Math.floor(P0 - 0.6), fr = P0 - 0.5 - N, C = (1 - fr) / (1 + fr), a = 1 - o.bright;
+  let lp = 0, mean = 0;
+  for (let i = 0; i < N; i++) { lp = (1 - a) * (R() * 2 - 1) + a * lp; y[i] = lp; }
+  const k = Math.max(1, Math.round(o.pos * N));
+  for (let i = N - 1; i >= k; i--) y[i] -= y[i - k];
+  for (let i = 0; i < N; i++) mean += y[i];
+  mean /= N;
+  const rn = Math.max(1, Math.floor(o.ramp * sr));
+  for (let i = 0; i < N; i++) { y[i] -= mean; if (i < rn) y[i] *= i / rn; }
+  const d = Math.pow(0.001, 1 / (f * o.t60));
+  let x1 = 0, y1 = 0;
+  for (let i = N; i < n; i++) {
+    const v = 0.5 * (y[i - N] + (i - N - 1 >= 0 ? y[i - N - 1] : 0)), ap = C * v + x1 - C * y1;
+    x1 = v; y1 = ap; y[i] = d * ap;
+  }
+  const fe = Math.min(Math.floor(0.08 * sr), Math.floor(n / 3));
+  for (let j = 0; j < fe; j++) y[n - fe + j] *= 1 - j / fe;
+  return y;
+}
+function norm(y) { let pk = 0; for (let i = 0; i < y.length; i++) pk = Math.max(pk, Math.abs(y[i])); if (pk) for (let i = 0; i < y.length; i++) y[i] /= pk; return y; }
+function thump(y, f0, f1, tau, g) {
+  const sr = ctx.sampleRate, m = Math.min(y.length, Math.floor(tau * 6 * sr));
+  let ph = 0;
+  for (let i = 0; i < m; i++) { const t = i / sr; ph += 2 * Math.PI * (f1 + (f0 - f1) * Math.exp(-t / 0.018)) / sr; y[i] += g * Math.sin(ph) * Math.exp(-t / tau); }
+}
+function noise(y, tau, g, smooth) {
+  const sr = ctx.sampleRate, m = Math.min(y.length, Math.floor(tau * 8 * sr));
+  let l = 0, prev = 0;
+  for (let i = 0; i < m; i++) { const w = R() * 2 - 1; l += smooth * (w - l); y[i] += (smooth < 1 ? l : w - prev) * Math.exp(-i / sr / tau) * g; prev = w; }
+}
+function gen(tim, midi) {
+  const o = TIM[tim], y = norm(ks(hz(midi), o.dur, o));
+  if (o.thump) thump(y, 130, 65, 0.03, o.thump);
+  if (o.noise) noise(y, 0.006, o.noise, 1);
+  return y;
+}
+function slapArr(f) {
+  const sr = ctx.sampleRate, y = norm(ks(f, 1.6, { bright: 0.8, pos: 0.18, t60: 0.9, ramp: 0.0005 }));
+  for (let i = 0; i < y.length; i++) y[i] *= 0.55;
+  thump(y, 155, 58, 0.05, 1);
+  let l1 = 0, l2 = 0, prev = 0;
+  const m = Math.floor(0.15 * sr);
+  for (let i = 0; i < m; i++) {
+    const t = i / sr, w = R() * 2 - 1;
+    l1 += 0.35 * (w - l1); l2 += 0.08 * (w - l2);
+    y[i] += (w - prev) * Math.exp(-t / 0.0035) * 0.45 + (l1 - l2) * Math.exp(-t / 0.022) * 1.1;
+    prev = w;
+  }
+  return y;
+}
+/* the thumb pick slapping the muted low E: a pick click, a low thud and a dead string (18 Dec 2026) */
+function slapXArr() {
+  const sr = ctx.sampleRate, y = norm(ks(hz(40), 0.5, { bright: 0.85, pos: 0.12, t60: 0.08, ramp: 0.0003 }));
+  for (let i = 0; i < y.length; i++) y[i] *= 0.4;
+  thump(y, 170, 62, 0.045, 1);
+  let l1 = 0, l2 = 0, prev = 0; const m = Math.floor(0.12 * sr);
+  for (let i = 0; i < m; i++) { const t = i / sr, w = R() * 2 - 1; l1 += 0.4 * (w - l1); l2 += 0.1 * (w - l2); y[i] += (w - prev) * Math.exp(-t / 0.0025) * 0.7 + (l1 - l2) * Math.exp(-t / 0.018) * 1.25; prev = w; }
+  return y;
+}
+function knockArr() {
+  const sr = ctx.sampleRate, n = Math.floor(0.5 * sr), y = new Float32Array(n);
+  let ph = 0, ph2 = 0;
+  for (let i = 0; i < n; i++) { const t = i / sr; ph += 2 * Math.PI * (52 + 70 * Math.exp(-t / 0.02)) / sr; ph2 += 2 * Math.PI * 196 / sr; y[i] = Math.sin(ph) * Math.exp(-t / 0.11) + 0.35 * Math.sin(ph2) * Math.exp(-t / 0.05); }
+  noise(y, 0.008, 0.35, 0.25);
+  return y;
+}
+function tapArr() {
+  const sr = ctx.sampleRate, n = Math.floor(0.25 * sr), y = new Float32Array(n);
+  let ph = 0, l1 = 0, l2 = 0;
+  for (let i = 0; i < n; i++) { const t = i / sr, w = R() * 2 - 1; ph += 2 * Math.PI * 420 / sr; l1 += 0.5 * (w - l1); l2 += 0.12 * (w - l2); y[i] = 0.6 * Math.sin(ph) * Math.exp(-t / 0.03) + (l1 - l2) * Math.exp(-t / 0.022) * 1.4; }
+  return y;
+}
+function clickArr(fq) {
+  const sr = ctx.sampleRate, n = Math.floor(0.06 * sr), y = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const t = i / sr; y[i] = Math.sin(2 * Math.PI * fq * t) * Math.exp(-t / 0.012) + 0.35 * Math.sin(2 * Math.PI * fq * 2.76 * t) * Math.exp(-t / 0.006); }
+  return y;
+}
+function mk(y) { norm(y); const b = ctx.createBuffer(1, y.length, ctx.sampleRate); b.getChannelData(0).set(y); return b; }
+function buf(tim, midi) { const k = tim + midi; if (!cache[k]) cache[k] = [mk(gen(tim, midi)), mk(gen(tim, midi))]; return pick(cache[k]); }
+function slapBuf(midi) { const k = 'slap' + midi; if (!cache[k]) cache[k] = [mk(slapArr(hz(midi))), mk(slapArr(hz(midi)))]; return pick(cache[k]); }
+function slapXBuf() { if (!cache.slapX) cache.slapX = [mk(slapXArr()), mk(slapXArr())]; return pick(cache.slapX); }
+function irBuf() {
+  const sr = ctx.sampleRate, n = Math.floor(1.1 * sr), b = ctx.createBuffer(2, n, sr);
+  for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (R() * 2 - 1) * Math.exp(-i / sr / 0.2) * Math.min(1, i / (sr * 0.008)); }
+  return b;
+}
+function build() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  ctx = new AC();
+  one = { click: mk(clickArr(1750)), accent: mk(clickArr(2350)), knock: [mk(knockArr()), mk(knockArr())], tap: [mk(tapArr()), mk(tapArr())] };
+  const bq = (type, fq, q, g) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = fq; b.Q.value = q; b.gain.value = g; return b; };
+  inBus = ctx.createGain();
+  const p1 = bq('peaking', 105, 1.4, 3), p2 = bq('peaking', 230, 1.1, 1.5), p3 = bq('peaking', 2800, 0.9, 2), hs = bq('highshelf', 7500, 0.7, -4);
+  post = ctx.createDynamicsCompressor();
+  post.threshold.value = -14; post.knee.value = 8; post.ratio.value = 3; post.attack.value = 0.003; post.release.value = 0.12;
+  const out = ctx.createGain(); out.gain.value = 0.95;
+  inBus.connect(p1); p1.connect(p2); p2.connect(p3); p3.connect(hs); hs.connect(post); post.connect(out); out.connect(ctx.destination);
+  const cv = ctx.createConvolver(); cv.buffer = irBuf();
+  const send = ctx.createGain(); send.gain.value = 0.1;
+  hs.connect(send); send.connect(cv); cv.connect(post);
+}
+function newRun() {
+  const g = ctx.createGain(), b = {};
+  for (const k of ['s', 't', 'f', 'k']) { b[k] = ctx.createGain(); b[k].connect(g); }
+  b.c = ctx.createGain(); g.connect(inBus); b.c.connect(post);
+  run = { g, b }; last = {}; applyMix();
+}
+function killRun() {
+  if (!run) return;
+  const r = run, now = ctx.currentTime;
+  r.g.gain.setTargetAtTime(0, now, 0.025); r.b.c.gain.setTargetAtTime(0, now, 0.01);
+  setTimeout(() => { try { r.g.disconnect(); r.b.c.disconnect(); } catch (e) {} }, 500);
+  run = null;
+}
+function ensureRun() { if (!ctx) build(); if (ctx.state !== 'running') ctx.resume(); if (!run) newRun(); }
+function applyMix() { if (run) for (const k of ['s', 't', 'f', 'k', 'c']) run.b[k].gain.value = S.mute[k] ? 0 : S.mix[k]; }
+function cut(str, t) { const p = last[str]; if (!p) return; p.v.gain.setTargetAtTime(0, t, 0.012); try { p.s.stop(t + 0.25); } catch (e) {} last[str] = null; }
+const cutAll = (t, strs) => strs.forEach(s => cut('s' + s, t));
+function voice(b, t, g, bus, str) {
+  if (DRY) return;
+  const s = ctx.createBufferSource(), v = ctx.createGain();
+  s.buffer = b; v.gain.value = g; s.connect(v); v.connect(bus); s.start(Math.max(t, ctx.currentTime));
+  if (str) { cut(str, t); last[str] = { s, v }; }
+}
+function played(ch) { const c = CHD[ch], o = []; for (let st = 6; st >= 1; st--) { const fr = c.f[6 - st]; if (fr >= 0) o.push([st, TUNE[6 - st] + fr]); } return o; }
+function bassNote(ch, tok) {
+  const c = CHD[ch];
+  /* thumb-pick chords: A is the 5th on the D string, never the low E (that is for the slap) */
+  if (tok === 'A' && PROG[S.prog] && PROG[S.prog].tp && c.r === 5) return { st: 4, mi: TUNE[1] + Math.max(0, c.f[1]) + 7 };
+  if (tok === 'A') return { st: c.a[0], mi: TUNE[6 - c.a[0]] + c.a[1] };
+  const st = tok === 'H' ? c.h : c.r;
+  return { st, mi: TUNE[6 - st] + Math.max(0, c.f[6 - st]) };
+}
+function fingerNote(ch, st) {
+  const c = CHD[ch];
+  for (const s of [st, st + 1, st + 2, st - 1]) if (s >= 1 && s <= 6 && c.f[6 - s] >= 0) return { st: s, mi: TUNE[6 - s] + c.f[6 - s] };
+  return { st, mi: TUNE[6 - st] };
+}
+const hum = () => (R() - 0.5) * 0.003, vel = () => 0.92 + R() * 0.16;
+function strumSet(set, up, tim, g, gap, t, bus) {
+  (up ? set.slice().reverse() : set).forEach(([st, mi], k) => voice(buf(tim, mi), t + k * gap + hum(), g * vel(), bus, 's' + st));
+}
+function playTok(l, c, t, ch, step) {
+  const B = run.b;
+  if (l === 's') {
+    const pl = played(ch), alt = step % 2 === 1;
+    if (c === 'D') strumSet(pl, false, 'pick', 0.42, 0.013, t, B.s);
+    else if (c === 'd') strumSet(pl.slice(-4), false, 'soft', 0.27, 0.01, t, B.s);
+    else if (c === 'U') strumSet(pl.slice(-5), true, 'pick', 0.4, 0.011, t, B.s);
+    else if (c === 'u') strumSet(pl.slice(-3), true, 'soft', 0.32, 0.009, t, B.s);
+    else if (c === 'x') { const m6 = [6, 5, 4, 3, 2, 1].map(st => [st, TUNE[6 - st] + Math.max(0, CHD[ch].f[6 - st])]); if (!DRY) cutAll(t, [1, 2, 3, 4, 5, 6]); strumSet(alt ? m6.slice(-4) : m6, alt, 'mute', 0.42, 0.006, t, B.s); }
+    else if (c === 'c') { if (!DRY) cutAll(t, [1, 2, 3, 4, 5, 6]); strumSet(pl.slice(-4), alt, 'pick', 0.3, 0.007, t, B.s); if (!DRY) cutAll(t + 0.1, [1, 2, 3, 4, 5, 6]); }
+    else if (c === 'm') strumSet(pl.slice(0, 3), false, 'pm', 0.44, 0.009, t, B.s);
+    else if (c === 'r') strumSet(pl, false, 'soft', 0.4, 0.034, t, B.s);
+  } else if (l === 't') {
+    if (c === 'S') { if (!DRY) cutAll(t, [6, 5, 4]); const r = bassNote(ch, 'B'); voice(slapBuf(r.mi), t, 0.72, B.t, 's' + r.st); }
+    else if (c === 'X') { if (!DRY) cutAll(t, [6, 5, 4]); voice(slapXBuf(), t, 0.78, B.t, 's6'); }
+    else if (c === 'g') { const r = bassNote(ch, 'B'); voice(buf('pmt', r.mi), t + hum(), 0.24 * vel(), B.t, 's' + r.st); }
+    else { const up = c.toUpperCase(), r = bassNote(ch, up), mu = c !== up, pk = isTP(cur()); voice(buf(mu ? 'pmt' : pk ? 'tpick' : 'thumb', r.mi), t + hum(), (mu ? 0.74 : pk ? 0.58 : 0.64) * vel(), B.t, 's' + r.st); }
+  } else if (l === 'k') {
+    voice(pick(c === 'K' ? one.knock : one.tap), t, c === 'K' ? 0.6 : 0.75, B.k, null);
+  } else if (l === 'i' && (c === 'd' || c === 'u')) {
+    const pl = played(ch);
+    if (c === 'd') strumSet(pl.slice(-4), false, 'nail', 0.33, 0.011, t, B.f);
+    else strumSet(pl.slice(-3), true, 'pad', 0.38, 0.009, t, B.f);
+  } else {
+    const r = fingerNote(ch, { i: 3, m: 2, a: 1 }[l]);
+    voice(buf('pluck', r.mi), t + hum(), 0.6 * vel(), B.f, 's' + r.st);
+  }
+}
+function click(t, acc, loud) { voice(acc ? one.accent : one.click, t, loud ? 0.55 : (acc ? 0.42 : 0.32), run.b.c, null); }
+function warm() {
+  const p = cur(), chords = [...new Set(PROG[S.prog].b.map(x => x[0]))];
+  DRY = true;
+  for (const ch of chords) for (const ln of LANES) for (const c of new Set(p.L[ln.k].replace(/\./g, ''))) { playTok(ln.k, c, 0, ch, 0); if ('xc'.includes(c)) playTok(ln.k, c, 0, ch, 1); }
+  DRY = false;
+}
+
+/* ---------- scheduler ---------- */
+let timer = 0, playing = false, nextT = 0, step = 0, bar = 0, patBars = 0, countLeft = 0, queue = [];
+function chordAt(b) { const pr = PROG[S.prog].b, tot = pr.reduce((s, x) => s + x[1], 0); let r = b % tot; for (const [c, n] of pr) { if (r < n) return c; r -= n; } return pr[0][0]; }
+function stepDur(p, s) { const g = M[p.m].grp, base = 60 / S.bpm / g; if (g % 2 === 0 && p.sw > 50) { const k = p.sw / 50 - 1; return base * (s % 2 === 0 ? 1 + k : 1 - k); } return base; }
+function sched(t) {
+  const p = cur(), mt = M[p.m];
+  if (step >= mt.steps) step = 0;
+  const ch = chordAt(bar);
+  if (step % mt.grp === 0 && S.click !== 'off') {
+    const b = step / mt.grp, nb = mt.steps / mt.grp;
+    if (S.click === 'beats' || (nb === 4 ? b % 2 === 1 : b !== 0)) click(t, S.click === 'beats' && b === 0, false);
+  }
+  for (const ln of LANES) { const c = p.L[ln.k][step]; if (c !== '.') playTok(ln.k, c, t, ch, step); }
+  queue.push({ t, step, bar, id: p.id, ch });
+  const d = stepDur(p, step);
+  step++;
+  if (step >= mt.steps) {
+    step = 0; bar++; patBars++;
+    if (S.adv && patBars >= S.adv) { const L = list(); if (L.length) { const ix = L.findIndex(x => x.id === p.id); S.id = L[(ix + 1) % L.length].id; } patBars = 0; }
+  }
+  return d;
+}
+function tick() {
+  while (nextT < ctx.currentTime + 0.12) {
+    if (countLeft > 0) { const mt = M[cur().m], nb = mt.steps / mt.grp, k = nb - countLeft; click(nextT, k === 0, true); queue.push({ t: nextT, count: k + 1 }); countLeft--; nextT += 60 / S.bpm; }
+    else nextT += sched(nextT);
+  }
+}
+function start() {
+  ensureRun(); killRun(); newRun(); warm();
+  const mt = M[cur().m];
+  step = 0; bar = 0; patBars = 0; countLeft = S.countIn ? mt.steps / mt.grp : 0; queue = [];
+  nextT = ctx.currentTime + 0.08; playing = true;
+  tick(); timer = setInterval(tick, 25);
+  setPlayUI(); requestAnimationFrame(frame);
+}
+function stop() {
+  playing = false; clearInterval(timer); queue = [];
+  killRun(); setPlayUI(); clearNow(); idleReadout(); save();
+}
+function frame() {
+  if (!playing) return;
+  const now = ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0);
+  let ev = null;
+  while (queue.length && queue[0].t <= now) ev = queue.shift();
+  if (ev) show(ev);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- view ---------- */
+const grid = $('grid');
+let cols = [], nowCol = -1, shownId = '', labs = [], editing = false, scrubS = -1, undoStack = [];
+const isMine = p => p.cat === 'mine';
+function countLabels(m) { const mt = M[m], sub = mt.grp === 4 ? ['', 'e', '&', 'a'] : mt.grp === 3 ? ['', '&', 'a'] : ['', '&']; return [...Array(mt.steps)].map((_, s) => s % mt.grp ? sub[s % mt.grp] : String(s / mt.grp + 1)); }
+function idleReadout() { $('count').textContent = '1'; $('where').textContent = 'Ready · ' + PROG[S.prog].n; }
+function clearNow() { if (nowCol >= 0 && cols[nowCol]) cols[nowCol].forEach(c => c.classList.remove('on')); nowCol = -1; }
+function lightCol(s, pop) {
+  clearNow(); if (!cols[s]) return;
+  nowCol = s;
+  cols[s].forEach(c => { c.classList.add('on'); if (pop && !reduce && c.dataset.v && c.animate) c.animate([{ transform: 'scale(1.16)' }, { transform: 'scale(1)' }], { duration: 170, easing: 'ease-out' }); });
+}
+function show(ev) {
+  if (ev.count) { clearNow(); $('count').textContent = ev.count; $('where').textContent = 'Count-in'; return; }
+  if (ev.id !== shownId) renderPat();
+  lightCol(ev.step, true);
+  $('count').textContent = labs[ev.step] || '';
+  $('where').textContent = 'Bar ' + (ev.bar + 1) + ' · ' + ev.ch + ' ' + shape(ev.ch);
+}
+const cellH = (l, c, s) => {
+  if (c === '.') return '<span class="cell e" data-l="' + l + '" data-s="' + s + '"></span>';
+  const t = tokInfo(l, c);
+  return '<span class="cell ' + (t ? t[2] : '') + '" data-l="' + l + '" data-s="' + s + '" data-v="' + esc(c) + '" title="' + esc(t ? t[1] : '') + '">' + esc(c) + '</span>';
+};
+function renderGrid() {
+  const p = cur(), mt = M[p.m], nb = mt.steps / mt.grp;
+  labs = countLabels(p.m);
+  let lanes = editing ? LANES : LANES.filter(ln => /[^.]/.test(p.L[ln.k]));
+  if (!lanes.length) lanes = LANES.slice(0, 2);
+  const beats = fn => '<div class="beats" style="grid-template-columns:repeat(' + nb + ',minmax(0,1fr))">' +
+    [...Array(nb)].map((_, b) => '<div class="beat" style="grid-template-columns:repeat(' + mt.grp + ',minmax(0,1fr))">' + [...Array(mt.grp)].map((_, k) => fn(b * mt.grp + k)).join('') + '</div>').join('') + '</div>';
+  let h = '<div class="row"><span class="lab"></span>' + beats(s => '<span class="hc' + (s % mt.grp ? '' : ' b') + '" data-s="' + s + '">' + labs[s] + '</span>') + '</div>';
+  for (const ln of lanes) h += '<div class="row"><span class="lab">' + ln.n + '</span>' + beats(s => cellH(ln.k, p.L[ln.k][s], s)) + '</div>';
+  h += '<div class="row scrub" tabindex="0" role="slider" aria-label="Scrub: hear each step" aria-valuemin="1" aria-valuemax="' + mt.steps + '" aria-valuenow="' + Math.max(1, scrubS + 1) + '"><span class="lab">Scrub</span>' + beats(s => '<span class="sc" data-s="' + s + '"></span>') + '</div>';
+  grid.innerHTML = h;
+  grid.classList.toggle('editing', editing);
+  cols = [...Array(mt.steps)].map((_, s) => [...grid.querySelectorAll('[data-s="' + s + '"]')]);
+  nowCol = -1;
+}
+function renderLegend() {
+  const p = cur(), used = [];
+  for (const ln of LANES) for (const c of new Set(p.L[ln.k].replace(/\./g, ''))) { const t = tokInfo(ln.k, c); if (t && !used.some(u => u[2] === t[2] && u[1] === t[1])) used.push([c, t[1], t[2]]); }
+  $('legend').innerHTML = used.length ? used.map(u => '<span><i class="mc ' + u[2] + '">' + esc(u[0]) + '</i>' + esc(u[1]) + '</span>').join('') : '<span>Empty grid. Tap Edit to add hits.</span>';
+}
+function renderHead() {
+  const p = cur();
+  $('pname').textContent = p.n;
+  $('pmeta').textContent = (p.id === 'idea' ? 'Idea machine' : nameOf(p)) + ' · ' + M[p.m].label + ' · ' + p.bpm + ' BPM' + (p.sw > 50 ? ' · swing ' + p.sw + '%' : '');
+  $('pdesc').textContent = p.d || (isMine(p) ? 'Your groove. Edits save as you go.' : '');
+  $('ptags').innerHTML = (p.f || []).map(f => '<span class="tag">' + esc(feelName(f)) + '</span>').join('');
+  $('editBtn').textContent = isMine(p) ? 'Edit' : 'Copy & edit';
+  $('editBtn').hidden = editing;
+  setLogText();
+}
+function renderPat() { shownId = cur().id; renderHead(); renderGrid(); renderLegend(); renderEdit(); markList(); }
+function markList() { document.querySelectorAll('.prow').forEach(r => r.setAttribute('aria-current', r.dataset.id === S.id ? 'true' : 'false')); }
+const hasFeel = p => S.feel === 'any' || (p.f || []).includes(S.feel);
+/* Thumb pick shows the thumb-pick grooves (and the ones you kept from them); All grooves shows everything */
+const inView = p => S.view !== 'tp' || isTP(p);
+const nameOf = p => p.cat === 'mine' ? 'My grooves' : catName(p.cat);
+function inCat(p) {
+  if (S.view === 'tp') return S.tcat === 'tp-all' ? p.cat !== 'mine' : S.tcat === 'tp-mine' ? p.cat === 'mine' : p.cat === S.tcat;
+  return S.cat === 'all' ? true : S.cat === 'tp' ? String(p.cat).startsWith('tp-') : p.cat === S.cat;
+}
+function list() {
+  const q = query.trim().toLowerCase(), A = all().filter(inView).filter(hasFeel);
+  if (q) return A.filter(p => (p.n + ' ' + (p.d || '') + ' ' + nameOf(p) + ' ' + M[p.m].label + ' ' + (p.f || []).map(feelName).join(' ')).toLowerCase().includes(q));
+  return A.filter(inCat);
+}
+function mini(p) {
+  const mt = M[p.m], o = [];
+  for (let b = 0; b < mt.steps / mt.grp; b++) {
+    let g = '';
+    for (let k = 0; k < mt.grp; k++) {
+      const s = b * mt.grp + k; let cls = 'z';
+      for (const ln of ['s', 't', 'i', 'm', 'a', 'k']) { const c = p.L[ln][s]; if (c !== '.') { const t = tokInfo(ln, c); cls = t ? t[2] : ''; break; } }
+      g += '<i class="' + cls + '"></i>';
+    }
+    o.push('<span class="mg">' + g + '</span>');
+  }
+  return o.join('');
+}
+function renderFeels() {
+  const A = all().filter(inView).filter(inCat);
+  $('feels').innerHTML = '<span class="flab">Feel</span>' + FEELS.map(([k, n]) => '<button class="cat" data-f="' + k + '" aria-pressed="' + (S.feel === k) + '">' + n + '<small>' + (k === 'any' ? A.length : A.filter(p => (p.f || []).includes(k)).length) + '</small></button>').join('');
+}
+function renderCats() {
+  renderFeels();
+  const A = all().filter(inView).filter(hasFeel);
+  if (S.view === 'tp') {
+    const n = k => k === 'tp-all' ? A.filter(p => p.cat !== 'mine').length : k === 'tp-mine' ? A.filter(p => p.cat === 'mine').length : A.filter(p => p.cat === k).length;
+    $('cats').innerHTML = TPCATS.map(([k, nm]) => '<button class="cat" data-t="' + k + '" aria-pressed="' + (!query && S.tcat === k) + '">' + nm + '<small>' + n(k) + '</small></button>').join('');
+    return;
+  }
+  const n = k => k === 'all' ? A.length : k === 'tp' ? A.filter(p => String(p.cat).startsWith('tp-')).length : A.filter(p => p.cat === k).length;
+  $('cats').innerHTML = CATS.map(([k, nm]) => '<button class="cat" data-c="' + k + '" aria-pressed="' + (!query && S.cat === k) + '">' + nm + '<small>' + n(k) + '</small></button>').join('');
+}
+function renderList() {
+  const L = list(), q = query.trim();
+  $('plist').innerHTML = L.length ? L.map(p => '<button class="prow" data-id="' + esc(p.id) + '" aria-current="' + (p.id === S.id) + '"><span class="pt"><b>' + esc(p.n) + '</b><small>' +
+    ((q || (S.view === 'tp' ? S.tcat === 'tp-all' : S.cat === 'all' || S.cat === 'tp')) ? esc(nameOf(p).replace('Thumb pick · ', S.view === 'tp' ? '' : 'Thumb pick · ')) + ' · ' : '') + M[p.m].label + ' · ' + p.bpm + ((p.f || []).length ? ' · ' + p.f.map(feelName).join(', ') : '') + '</small></span><span class="mini" aria-hidden="true">' + mini(p) + '</span><span class="best">' + (best[p.id] ? best[p.id] + ' bpm' : '—') + '</span></button>').join('')
+    : '<p class="empty">' + (q ? 'No grooves match that search.' : S.feel !== 'any' ? 'No ' + feelName(S.feel).toLowerCase() + ' grooves here yet. Try another category or Any feel.' : 'Nothing here yet. Tap + New groove, or Copy & edit any groove in the library' + (S.view === 'tp' ? ', or keep an idea from the Idea machine.' : '.')) + '</p>';
+  renderCats();
+}
+function selectPat(id, user) {
+  const p = byId(id); if (!p) return;
+  if (editing && id !== S.id) { editing = false; }
+  S.id = id; patBars = 0;
+  queue.forEach(e => { if (e.id) e.id = id; });
+  if (user) { S.prog = p.prog; $('prog').value = S.prog; setBpm(p.bpm); }
+  renderPat(); if (!playing) idleReadout(); save();
+}
+function navPat(dir) { const L = list().length ? list() : all(); const ix = L.findIndex(p => p.id === S.id); selectPat(L[ix < 0 ? 0 : (ix + dir + L.length) % L.length].id, true); }
+function setPlayUI() {
+  $('play').innerHTML = playing ? '<svg viewBox="0 0 24 24"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>';
+  $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+}
+const fill = r => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
+function setLogText() { $('log').textContent = 'Log a clean take at ' + S.bpm + ' BPM'; }
+function setBpm(v) {
+  S.bpm = Math.max(40, Math.min(200, Math.round(v)));
+  $('bpm').textContent = S.bpm; $('tempo').value = S.bpm; fill($('tempo'));
+  const p = cur(); if (isMine(p)) { p.bpm = S.bpm; $('pmeta').textContent = nameOf(p) + ' · ' + M[p.m].label + ' · ' + p.bpm + ' BPM'; }
+  setLogText(); save();
+}
+function syncUI() {
+  document.querySelectorAll('.seg[data-k]').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(S[g.dataset.k]) === b.dataset.v ? 'true' : 'false')));
+  $('countin').setAttribute('aria-checked', S.countIn ? 'true' : 'false');
+  document.querySelectorAll('.mute').forEach(b => b.setAttribute('aria-pressed', S.mute[b.dataset.k] ? 'true' : 'false'));
+}
+
+/* ---------- editor ---------- */
+function renderEdit() {
+  $('edit').hidden = !editing;
+  if (!editing) return;
+  const p = cur();
+  $('lanes').innerHTML = LANES.map(l => '<button data-l="' + l.k + '" aria-pressed="' + (S.lane === l.k) + '">' + l.n + '</button>').join('');
+  renderPalette();
+  if (document.activeElement !== $('ename')) $('ename').value = p.n;
+  $('emeter').value = p.m;
+  $('swf').hidden = M[p.m].grp % 2 === 1;
+  $('eswing').value = p.sw; fill($('eswing')); $('swv').textContent = p.sw + '%';
+}
+function renderPalette() {
+  const l = S.lane, tool = S.tool[l] || TOK[l][0][0];
+  $('pal').innerHTML = TOK[l].concat([['.', 'Erase', 'ce']]).map(t => '<button class="chip" data-t="' + t[0] + '" aria-pressed="' + (tool === t[0]) + '"><span class="mc ' + t[2] + '">' + (t[0] === '.' ? '×' : t[0]) + '</span>' + t[1] + '</button>').join('');
+  $('lanes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l ? 'true' : 'false'));
+}
+function snap(p) { return JSON.stringify({ m: p.m, sw: p.sw, L: p.L }); }
+function pushUndo() { undoStack.push(snap(cur())); if (undoStack.length > 60) undoStack.shift(); }
+function setCell(p, l, s, v) { const a = p.L[l].split(''); a[s] = v; p.L[l] = a.join(''); }
+function commit() { save(); renderList(); renderLegend(); }
+function enterEdit() {
+  let p = cur();
+  if (!isMine(p)) {
+    const c = fix({ id: 'my-' + Date.now().toString(36), cat: 'mine', tp: isTP(p), n: p.n + (p.id === 'idea' ? '' : ' copy'), m: p.m, bpm: S.bpm, prog: S.prog, sw: p.sw, L: JSON.parse(JSON.stringify(p.L)), d: p.d, f: (p.f || []).slice() });
+    mine.push(c); S.id = c.id; S.cat = 'mine'; S.tcat = 'tp-mine'; query = ''; $('q').value = ''; p = c;
+  }
+  editing = true; undoStack = [];
+  const used = LANES.find(l => /[^.]/.test(p.L[l.k])); if (used) S.lane = used.k;
+  renderList(); renderPat(); save();
+}
+let paint = null;
+function startPaint(l, s) {
+  const p = cur();
+  pushUndo();
+  if (S.lane !== l) { S.lane = l; renderPalette(); }
+  const tool = S.tool[l] || TOK[l][0][0];
+  paint = { l, v: (tool === '.' || p.L[l][s] === tool) ? '.' : tool, done: new Set() };
+  paintAt(s);
+}
+function paintAt(s) {
+  if (!paint || paint.done.has(s)) return;
+  paint.done.add(s);
+  const p = cur(); if (p.L[paint.l][s] === paint.v) return;
+  setCell(p, paint.l, s, paint.v);
+  if (paint.v !== '.') { ensureRun(); playTok(paint.l, paint.v, ctx.currentTime + 0.01, chordAt(playing ? bar : 0), s); }
+  renderGrid();
+}
+
+/* ---------- interaction ---------- */
+let mode = null, rects = [], hoverEl = null;
+const colAt = x => { let bi = 0, bd = 1e9; rects.forEach((r, s) => { const d = Math.abs(x - (r.left + r.right) / 2); if (d < bd) { bd = d; bi = s; } }); return bi; };
+function audStep(s) {
+  const p = cur(); ensureRun();
+  const t = ctx.currentTime + 0.01, ch = chordAt(0);
+  for (const ln of LANES) { const c = p.L[ln.k][s]; if (c !== '.') playTok(ln.k, c, t, ch, s); }
+}
+function scrubTo(s) {
+  scrubS = s; audStep(s); lightCol(s, true);
+  $('count').textContent = labs[s] || ''; $('where').textContent = 'Scrub · ' + chordAt(0) + ' ' + shape(chordAt(0));
+  const sc = grid.querySelector('.scrub'); if (sc) sc.setAttribute('aria-valuenow', s + 1);
+}
+function audCell(el) {
+  const l = el.dataset.l, s = +el.dataset.s, c = cur().L[l][s];
+  if (c === '.') return;
+  ensureRun(); playTok(l, c, ctx.currentTime + 0.01, chordAt(playing ? bar : 0), s);
+  if (!reduce && el.animate) el.animate([{ transform: 'scale(1.16)' }, { transform: 'scale(1)' }], { duration: 170, easing: 'ease-out' });
+}
+grid.addEventListener('pointerdown', e => {
+  const sc = e.target.closest('.scrub');
+  if (sc) {
+    e.preventDefault(); if (playing) stop();
+    rects = cols.map(c => c[0].getBoundingClientRect());
+    try { grid.setPointerCapture(e.pointerId); } catch (_) {}
+    mode = 'scrub'; scrubTo(colAt(e.clientX)); sc.focus({ preventScroll: true }); return;
+  }
+  const cell = e.target.closest('.cell'); if (!cell) return;
+  if (editing) { e.preventDefault(); try { grid.setPointerCapture(e.pointerId); } catch (_) {} mode = 'paint'; startPaint(cell.dataset.l, +cell.dataset.s); }
+  else { audCell(cell); if (e.pointerType === 'mouse') { mode = 'hover'; hoverEl = cell; } }
+});
+grid.addEventListener('pointermove', e => {
+  if (mode === 'scrub') { const s = colAt(e.clientX); if (s !== scrubS) scrubTo(s); return; }
+  if (mode === 'hover' && !e.buttons) { mode = null; hoverEl = null; return; }
+  if (mode !== 'paint' && mode !== 'hover') return;
+  const el = document.elementFromPoint ? document.elementFromPoint(e.clientX, e.clientY) : null;
+  const cell = el && el.closest ? el.closest('.cell') : null;
+  if (!cell) return;
+  if (mode === 'paint') { if (paint && cell.dataset.l === paint.l) paintAt(+cell.dataset.s); }
+  else if (cell !== hoverEl) { hoverEl = cell; audCell(cell); }
+});
+const endPtr = () => { if (mode === 'paint' && paint) { paint = null; commit(); } mode = null; hoverEl = null; };
+grid.addEventListener('pointerup', endPtr);
+grid.addEventListener('pointercancel', endPtr);
+grid.addEventListener('keydown', e => {
+  if (!e.target.classList.contains('scrub')) return;
+  const n = M[cur().m].steps;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); if (playing) stop(); scrubTo(((scrubS < 0 ? -1 : scrubS) + (e.key === 'ArrowRight' ? 1 : -1) + n) % n); }
+});
+
+$('play').onclick = () => playing ? stop() : start();
+$('prev').onclick = () => navPat(-1);
+$('next').onclick = () => navPat(1);
+$('tempo').oninput = e => setBpm(+e.target.value);
+$('slower').onclick = () => setBpm(S.bpm - 5);
+$('faster').onclick = () => setBpm(S.bpm + 5);
+$('countin').onclick = () => { S.countIn = !S.countIn; syncUI(); save(); };
+$('editBtn').onclick = enterEdit;
+$('newBtn').onclick = () => {
+  const tpNew = S.view === 'tp';
+  if (tpNew && !(PROG[S.prog] && PROG[S.prog].tp)) S.prog = 'tpD';
+  const p = fix({ id: 'my-' + Date.now().toString(36), cat: 'mine', tp: tpNew, n: 'My groove ' + (mine.length + 1), m: '4/4', bpm: S.bpm, prog: S.prog, sw: 50, L: {}, d: '' });
+  mine.push(p); S.id = p.id; S.cat = 'mine'; S.tcat = 'tp-mine'; query = ''; $('q').value = ''; S.lane = tpNew ? 't' : 's';
+  editing = true; undoStack = []; renderList(); renderPat(); save();
+  $('grid').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+};
+$('lanes').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.lane = b.dataset.l; renderPalette(); save(); });
+$('pal').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  S.tool[S.lane] = b.dataset.t; renderPalette(); save();
+  if (b.dataset.t !== '.') { ensureRun(); playTok(S.lane, b.dataset.t, ctx.currentTime + 0.01, chordAt(0), 0); }
+});
+$('ename').addEventListener('input', e => { const p = cur(); p.n = e.target.value.trim() || 'Untitled'; $('pname').textContent = p.n; save(); renderList(); });
+$('emeter').innerHTML = Object.keys(M).map(k => '<option value="' + k + '">' + M[k].label + '</option>').join('');
+$('emeter').onchange = e => { const p = cur(); pushUndo(); p.m = e.target.value; fix(p); step = 0; renderPat(); commit(); };
+$('eswing').oninput = e => { const p = cur(); p.sw = +e.target.value; fill(e.target); $('swv').textContent = p.sw + '%'; renderHead(); save(); };
+$('undo').onclick = () => { const s = undoStack.pop(); if (!s) return; const p = cur(), o = JSON.parse(s); p.m = o.m; p.sw = o.sw; p.L = o.L; fix(p); renderPat(); commit(); };
+$('clear').onclick = () => { const p = cur(); pushUndo(); p.L = {}; fix(p); renderPat(); commit(); };
+let delArmed = false, delT = 0;
+$('del').onclick = () => {
+  if (!delArmed) { delArmed = true; $('del').textContent = 'Tap to confirm'; delT = setTimeout(() => { delArmed = false; $('del').textContent = 'Delete'; }, 3000); return; }
+  clearTimeout(delT); delArmed = false; $('del').textContent = 'Delete';
+  const id = S.id; mine = mine.filter(p => p.id !== id); delete best[id]; editing = false;
+  const L = list(); S.id = L.length ? L[0].id : (S.view === 'tp' ? 'tp-found-1' : 'slap-1'); if (!L.length) { S.cat = 'all'; S.tcat = 'tp-all'; }
+  renderList(); renderPat(); save();
+};
+$('done').onclick = () => { editing = false; renderPat(); commit(); };
+$('q').addEventListener('input', e => { query = e.target.value; renderList(); });
+$('cats').addEventListener('click', e => { const b = e.target.closest('.cat'); if (!b) return; if (b.dataset.t) S.tcat = b.dataset.t; else S.cat = b.dataset.c; query = ''; $('q').value = ''; renderList(); save(); });
+$('feels').addEventListener('click', e => { const b = e.target.closest('.cat'); if (!b) return; S.feel = b.dataset.f; renderList(); save(); });
+$('plist').addEventListener('click', e => { const b = e.target.closest('.prow'); if (b) selectPat(b.dataset.id, true); });
+$('prog').innerHTML = Object.keys(PROG).map(k => '<option value="' + k + '">' + PROG[k].n + '</option>').join('');
+$('prog').onchange = e => { S.prog = e.target.value; const p = cur(); if (isMine(p)) p.prog = S.prog; if (!playing) idleReadout(); save(); };
+document.querySelectorAll('.seg[data-k]').forEach(g => g.querySelectorAll('button').forEach(b => {
+  b.onclick = () => { const k = g.dataset.k; S[k] = k === 'adv' ? +b.dataset.v : b.dataset.v; if (k === 'adv') patBars = 0; syncUI(); save(); };
+}));
+let logT = 0;
+$('log').onclick = () => {
+  const p = cur(); best[p.id] = Math.max(best[p.id] || 0, S.bpm); save(); renderList();
+  $('log').textContent = 'Logged ' + S.bpm + ' BPM for ' + p.n;
+  clearTimeout(logT); logT = setTimeout(setLogText, 1600);
+};
+let rstArmed = false, rstT = 0;
+$('reset').onclick = () => {
+  if (rstArmed) { best = {}; save(); renderList(); rstArmed = false; clearTimeout(rstT); $('reset').textContent = 'Reset log'; }
+  else { rstArmed = true; $('reset').textContent = 'Tap again to clear'; rstT = setTimeout(() => { rstArmed = false; $('reset').textContent = 'Reset log'; }, 3000); }
+};
+const MIX = [['s', 'Strum'], ['t', 'Thumb'], ['f', 'Fingers'], ['k', 'Body'], ['c', 'Click']];
+$('mix').innerHTML = '<div class="lrow"><h3>Mix</h3><span class="meta">Tap a name to mute it</span></div>' + MIX.map(([k, n]) =>
+  '<div class="lrow mix"><button class="mute" data-k="' + k + '" aria-pressed="false">' + n + '</button><input type="range" min="0" max="150" step="5" data-k="' + k + '" value="' + Math.round(S.mix[k] * 100) + '" aria-label="' + n + ' volume"><span class="mv" id="mv-' + k + '">' + Math.round(S.mix[k] * 100) + '%</span></div>').join('');
+$('mix').querySelectorAll('input[type=range]').forEach(r => { fill(r); r.oninput = () => { S.mix[r.dataset.k] = r.value / 100; fill(r); $('mv-' + r.dataset.k).textContent = r.value + '%'; applyMix(); save(); }; });
+$('mix').querySelectorAll('.mute').forEach(b => { b.onclick = () => { S.mute[b.dataset.k] = !S.mute[b.dataset.k]; applyMix(); syncUI(); save(); }; });
+document.addEventListener('keydown', e => {
+  if (S.view === 'sg') return;
+  const tg = e.target, onCtl = tg.closest && tg.closest('button, input, select, textarea, .scrub');
+  if (e.code === 'Space' && !onCtl) { e.preventDefault(); playing ? stop() : start(); }
+  else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !onCtl) { e.preventDefault(); navPat(e.key === 'ArrowRight' ? 1 : -1); }
+});
+
+/* ---------- views (18 Dec 2026): Thumb pick, All grooves, Dmaj9 slap grooves ---------- */
+function setView(v) {
+  if (!['tp', 'all', 'sg'].includes(v)) v = 'tp';
+  if (v !== S.view || v === 'sg') { if (playing) stop(); if (v !== 'sg' && window.__sgHalt) window.__sgHalt(); }
+  if (v === 'sg') editing = false;
+  S.view = v;
+  $('app').dataset.view = v;
+  document.querySelectorAll('#views [data-view]').forEach(b => b.setAttribute('aria-selected', b.dataset.view === v ? 'true' : 'false'));
+  $('libTitle').textContent = v === 'tp' ? 'Thumb-pick grooves' : 'Library';
+  if (v !== 'sg') {
+    if (!inView(cur())) { const L = list(); if (L.length) { S.id = L[0].id; editing = false; const p = cur(); S.prog = p.prog; $('prog').value = S.prog; setBpm(p.bpm); } }
+    renderList(); renderPat(); if (!playing) idleReadout();
+  }
+  save();
+}
+$('views').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
+window.__rlStop = () => { if (playing) stop(); };
+window.__glAppStop = () => { if (playing) stop(); if (window.__sgHalt) window.__sgHalt(); };
+
+/* ---------- Idea machine (Thumb pick): a new groove from real drum patterns, always playable ---------- */
+const IFEEL = [['any', 'Any feel'], ['funky', 'Funky'], ['lazy', 'Lazy'], ['drive', 'Driving'], ['half', 'Half-time'], ['sparse', 'Sparse']];
+const ITOP = [['any', 'Anything on top'], ['none', 'Thumb only'], ['brush', 'Brushes'], ['pluck', 'Plucks']];
+const POS = ['1', 'the e of 1', 'the & of 1', 'the a of 1', '2', 'the e of 2', 'the & of 2', 'the a of 2', '3', 'the e of 3', 'the & of 3', 'the a of 3', '4', 'the e of 4', 'the & of 4', 'the a of 4'];
+const BACKS = {
+  two4: { s: [4, 12], n: 'backbeat', w: 'Slaps on 2 and 4' },
+  push4: { s: [4, 12, 14], n: 'double slap', w: 'Slaps on 2 and 4, plus one on the & of 4 that pulls into the next bar' },
+  offs: { s: [6, 14], n: 'strut', w: 'Slaps on the & of 2 and the & of 4, so the backbeat struts' },
+  half: { s: [8], n: 'half-time', w: 'One slap, on 3' },
+  late: { s: [4, 13], n: 'stumble', w: 'Slaps on 2 and on the e of 4, the second one a 16th late' }
+};
+const KICKS = [
+  { p: [0, 8], n: 'Steady', w: '' }, { p: [0, 6, 8], n: 'Push', w: 'the & of 2 pushes the bar forward' },
+  { p: [0, 7, 10], n: 'Boom-bap', w: 'a hip-hop kick drum' }, { p: [0, 3, 6, 8, 11, 14], n: 'Tresillo', w: '3-3-2 twice a bar' },
+  { p: [0, 3, 6, 10], n: 'Clave', w: 'the son clave' }, { p: [10, 14], n: 'No-one', w: 'nothing on the 1, so it floats' },
+  { p: [0, 2, 8, 10], n: 'Eighths', w: '' }, { p: [0, 3, 8, 11], n: 'Pickup', w: 'a pickup on the a after 1 and after 3' },
+  { p: [0, 10], n: 'Two-step', w: 'the two-step of drum and bass' }, { p: [0, 6, 9, 14], n: 'Ragged', w: '' }
+];
+const FEELW = {
+  funky: { k: ['Push', 'Boom-bap', 'Pickup', 'Ragged', 'Clave'], b: ['two4', 'two4', 'push4', 'late'], g: [2, 3], sw: [52, 56], bpm: [90, 102], pr: ['tpE', 'tpA', 'tpDE'], tip: 'Keep every note short and dry.', f: ['groovy', 'syncopated'] },
+  lazy: { k: ['Boom-bap', 'Two-step', 'Push', 'Steady'], b: ['two4', 'half', 'two4'], g: [1, 2], sw: [58, 62], bpm: [68, 80], pr: ['tpD', 'tpCB', 'tp251'], tip: 'Swing it and sit a hair behind the click.', f: ['groovy', 'melancholic'] },
+  drive: { k: ['Eighths', 'Tresillo', 'Steady', 'Push'], b: ['two4', 'offs', 'push4'], g: [0, 1], sw: [50, 50], bpm: [100, 112], pr: ['tpBl', 'tpA', 'tpDE'], tip: 'Even downstrokes, no swing, lean on the tempo.', f: ['driving', 'groovy'] },
+  half: { k: ['Steady', 'Two-step', 'Boom-bap', 'Push'], b: ['half'], g: [1, 2], sw: [50, 58], bpm: [66, 76], pr: ['tpD', 'tpDE', 'tpCB'], tip: 'Leave the space alone; the one slap carries the bar.', f: ['groovy'] },
+  sparse: { k: ['Steady', 'Two-step', 'No-one'], b: ['two4', 'half'], g: [0, 0], sw: [50, 56], bpm: [70, 84], pr: ['tpD', 'tp251', 'tpCB'], tip: 'Few notes, so make each one count.', f: ['gentle'] }
+};
+const rp = a => a[Math.floor(Math.random() * a.length)], rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+function makeIdea() {
+  const fk = S.ifeel === 'any' ? rp(Object.keys(FEELW)) : S.ifeel, F = FEELW[fk];
+  for (let tries = 0; tries < 60; tries++) {
+    const bk = rp(F.b), back = BACKS[bk], kn = rp(F.k), kick = KICKS.find(k => k.n === kn), bpm = rnd(F.bpm[0], F.bpm[1]), sw = rnd(F.sw[0], F.sw[1]);
+    const t = Array(16).fill('.');
+    back.s.forEach(i => { t[i] = 'X'; });
+    const bass = kick.p.filter(i => t[i] === '.');
+    if (bass.length < 2) continue;
+    /* the 1 is the root on the A string; a note just before a slap usually hops to the D string; otherwise the strings alternate */
+    let last = 'H';
+    for (const i of bass) {
+      let c;
+      if (i === 0) c = 'B';
+      else if (t[i + 1] === 'X' || t[i + 2] === 'X') c = Math.random() < 0.7 ? 'H' : 'B';
+      else c = last === 'B' ? (fk === 'drive' && Math.random() < 0.4 ? 'A' : 'H') : 'B';
+      if ((fk === 'funky' || fk === 'drive') && i !== 0 && Math.random() < 0.25) c = c.toLowerCase();
+      t[i] = c; last = c.toUpperCase();
+    }
+    /* ghosts: a whisper on an e or an a, right before a slap or a bass note */
+    const gN = rnd(F.g[0], F.g[1]), spots = [];
+    for (let i = 1; i < 16; i += 2) if (t[i] === '.' && t[(i + 1) % 16] !== '.') spots.push(i);
+    const ghosts = [];
+    for (let k = 0; k < gN && spots.length; k++) { const i = spots.splice(Math.floor(Math.random() * spots.length), 1)[0]; t[i] = 'g'; ghosts.push(i); }
+    /* playable with a thumb pick: never three strokes in a row; two in a row only into a slap or out of a ghost (and above 100 BPM only into a slap) */
+    let bad = false;
+    for (let i = 0; i < 15; i++) if (t[i] !== '.' && t[i + 1] !== '.') {
+      if (!(t[i + 1] === 'X' || t[i] === 'g') || (bpm > 100 && t[i + 1] !== 'X')) bad = true;
+      if (i < 14 && t[i + 2] !== '.') bad = true;
+    }
+    if (bad) continue;
+    const top = S.itop === 'any' ? rp(fk === 'sparse' ? ['none', 'pluck'] : ['none', 'brush', 'brush', 'pluck']) : S.itop;
+    const L = { t: t.join('') }, words = [], blank = () => Array(16).fill('.');
+    if (top === 'brush') {
+      const i = blank();
+      if (Math.random() < 0.6) { back.s.forEach(x => { i[x] = 'd'; }); words.push('the index brushes down with every slap'); }
+      else { [2, 6, 10, 14].forEach(x => { if (t[x] === '.') i[x] = 'd'; }); words.push('the index brushes down on the &s between the thumb hits'); }
+      if (!i.some(c => c !== '.')) { back.s.forEach(x => { i[x] = 'd'; }); words[0] = 'the index brushes down with every slap'; }
+      L.i = i.join('');
+    } else if (top === 'pluck') {
+      const r = Math.random();
+      if (r < 0.4) { const i = blank(); [2, 6, 10, 14].forEach(x => { i[x] = 'o'; }); L.i = i.join(''); words.push('G-string plucks on every & like a hi-hat'); }
+      else if (r < 0.7) { const m = blank(), a = blank(); back.s.forEach(x => { m[x] = 'o'; a[x] = 'o'; }); L.m = m.join(''); L.a = a.join(''); words.push('m and a pinch the B and high e with every slap'); }
+      else { const a = blank(); [7, 15].forEach(x => { a[x] = 'o'; }); L.a = a.join(''); words.push('high-e plucks on the a of 2 and 4 lead into the next hit'); }
+    }
+    /* in plain words, from what is actually in the grid */
+    const bassAt = bass.filter(i => t[i] !== '.'), onD = bassAt.filter(i => t[i].toUpperCase() === 'H').length, fifth = bassAt.some(i => t[i].toUpperCase() === 'A'), muted = bassAt.some(i => t[i] !== t[i].toUpperCase());
+    const kept = kick.p.every(i => bassAt.includes(i));
+    let d = back.w + '. The bass hits ' + andList(bassAt.map(i => POS[i])) + (kept && kick.w ? ' (' + kick.w + ')' : '') + ', on the A string' + (onD ? ', hopping to the D string' + (bassAt.some(i => t[i].toUpperCase() === 'H' && (t[i + 1] === 'X' || t[i + 2] === 'X')) ? ' just before a slap' : '') : '') + (fifth ? ', with the 5th on the D string' : '') + '.';
+    if (muted) d += ' Some bass notes are palm-muted thumps.';
+    if (ghosts.length) d += ' Ghost' + (ghosts.length > 1 ? 's' : '') + ' on ' + andList(ghosts.sort((a, b) => a - b).map(i => POS[i])) + '.';
+    if (words.length) d += ' On top, ' + words[0] + '.';
+    d += ' ' + F.tip;
+    const f = F.f.slice(); if ((!bassAt.includes(0) || bk === 'offs' || bk === 'late' || ghosts.length > 1) && !f.includes('syncopated')) f.push('syncopated');
+    const n = kick.n + ' ' + back.n;
+    S.idea = { n, m: '4/4', bpm, prog: rp(F.pr), L, d, f, sw };
+    return true;
+  }
+  return false;
+}
+function useIdea() {
+  IDEA = fix(Object.assign({ id: 'idea', cat: 'tp-idea', tp: true }, JSON.parse(JSON.stringify(S.idea))));
+  editing = false; S.id = 'idea'; S.prog = IDEA.prog; $('prog').value = S.prog; setBpm(IDEA.bpm);
+  $('iwhy').textContent = IDEA.n + ': ' + IDEA.d;
+  renderPat(); if (!playing) idleReadout(); save();
+}
+function renderIdeaChips() {
+  $('ifeel').innerHTML = '<span class="flab">Feel</span>' + IFEEL.map(([k, n]) => '<button class="cat" data-v="' + k + '" aria-pressed="' + (S.ifeel === k) + '">' + n + '</button>').join('');
+  $('itop').innerHTML = '<span class="flab">On top</span>' + ITOP.map(([k, n]) => '<button class="cat" data-v="' + k + '" aria-pressed="' + (S.itop === k) + '">' + n + '</button>').join('');
+}
+$('ifeel').addEventListener('click', e => { const b = e.target.closest('.cat'); if (!b) return; S.ifeel = b.dataset.v; renderIdeaChips(); save(); });
+$('itop').addEventListener('click', e => { const b = e.target.closest('.cat'); if (!b) return; S.itop = b.dataset.v; renderIdeaChips(); save(); });
+$('inew').onclick = () => { if (makeIdea()) useIdea(); };
+$('ikeep').onclick = () => {
+  if (S.id !== 'idea' || !IDEA) { $('iwhy').textContent = 'Tap New idea first; Keep it saves the idea that is playing to My grooves.'; return; }
+  const c = keepMine(Object.assign({}, JSON.parse(JSON.stringify(IDEA)), { id: 'my-' + Date.now().toString(36), tp: true }));
+  mine.push(c); S.id = c.id; S.tcat = 'tp-mine'; query = ''; $('q').value = '';
+  $('iwhy').textContent = 'Kept in My grooves as ' + c.n + '. Tap New idea for another.';
+  renderList(); renderPat(); save();
+};
+
+/* Bring in grooves made in the separate Rhythm Lab page (its Copy my grooves button) or copied from another browser.
+   They are added to My grooves; a groove already here (same name and same hits) is skipped, nothing is replaced. */
+$('impGo').onclick = () => {
+  const msg = $('impMsg'), raw = $('impTxt').value.trim();
+  if (!raw) { msg.textContent = 'Paste the text from Copy my grooves first.'; return; }
+  let o;
+  try { o = JSON.parse(raw.slice(raw.search(/[\[{]/))); } catch (e) { msg.textContent = 'That does not look like copied grooves. Copy them again and paste the whole thing.'; return; }
+  const list = Array.isArray(o) ? o : Array.isArray(o && o.mine) ? o.mine : [];
+  const sig = p => p.n + '|' + p.m + '|' + JSON.stringify(LANES.map(l => p.L[l.k]));
+  const have = new Set(mine.map(sig));
+  let added = 0, skipped = 0, firstId = null, anyTp = false;
+  list.forEach((p, i) => {
+    if (!p || !M[p.m] || !p.L || typeof p.L !== 'object') { skipped++; return; }
+    let c;
+    try { c = keepMine(Object.assign({}, p, { id: 'my-' + Date.now().toString(36) + i })); } catch (e) { skipped++; return; }
+    if (have.has(sig(c))) { skipped++; return; }
+    have.add(sig(c)); mine.push(c); added++; if (!firstId) firstId = c.id; if (c.tp) anyTp = true;
+    const b = o && o.best && +o.best[p.id];
+    if (b) best[c.id] = Math.max(best[c.id] || 0, Math.min(300, b));
+  });
+  /* the tempo log for the built-in grooves comes along too (the fastest take wins) */
+  let logs = 0;
+  if (o && o.best && typeof o.best === 'object') for (const [id, v] of Object.entries(o.best)) if (LIB.some(p => p.id === id) && +v > (best[id] || 0)) { best[id] = Math.min(300, +v); logs++; }
+  if (!added) { if (logs) { save(); renderList(); } msg.textContent = list.length ? 'Those grooves are already here.' + (logs ? ' Your tempo log came across.' : '') : logs ? 'Your tempo log came across (no grooves of your own in it).' : 'No grooves found in that text.'; return; }
+  $('impTxt').value = '';
+  msg.textContent = 'Brought in ' + added + (added === 1 ? ' groove' : ' grooves') + (skipped ? ' (' + skipped + ' already here or unreadable)' : '') + '. They are under My grooves.';
+  S.id = firstId; query = ''; $('q').value = '';
+  if (anyTp && S.view === 'tp') S.tcat = 'tp-mine'; else { S.cat = 'mine'; if (S.view !== 'all') setView('all'); }
+  save(); renderList(); renderPat(); syncUI();
+};
+
+$('prog').value = S.prog;
+renderIdeaChips();
+if (S.id === 'idea' && IDEA) $('iwhy').textContent = IDEA.n + ': ' + IDEA.d;
+renderList();
+renderPat();
+setBpm(S.bpm);
+syncUI();
+setPlayUI();
+idleReadout();
+setView(S.view);
+}
+</script>
+<script>
+/* Dmaj9 slap grooves: the Slap Grooves page, kept as it was (its own tab player) */
+{
+const $ = id => document.getElementById(id);
+const PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>';
+const STOP = '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+const BASE = [64, 59, 55, 50, 45, 40]; // e B G D A E
+const SN = 'eBGDAE';
+
+/* Strings run top to bottom: e, B, G, D, A, E. Stroke row: P pluck/pinch, g ghost, S slap, D/U brush, h hammer. */
+const FT = 'P-P-P-P-S-U-P-P-';
+const FS = ['----------------', '--5-----5-5-----', '--6-----6-6-----', '--4---4-4-4---4-', '5---5---x---5---', '----------------'];
+const G = [
+  { n: 'Foundation', mood: 'Steady', bpm: 104, d: 'Your pattern. Thumb plays the root (A5) on 1, 2 and 4 and the 3 (D4) on the & of 2 and 4; pinch on the & of 1, slap with a brush down on 3, brush up on its &.',
+    bars: [{ c: [[0, 'Dmaj9']], t: FT, s: FS }] },
+  { n: 'Ghost Notes', mood: 'Funky', bpm: 96, d: 'Muted thumb ghosts lead into the 2, the slap and the 1, and beat 4’s root jumps early to the a of 3. Keep the ghosts barely there.',
+    bars: [{ c: [[0, 'Dmaj9']], t: 'P-PgP-PgS-UP-gPg', s: ['----------------', '--5-----5-5-----', '--6-----6-6-----', '--4---4-4-4---4-', '5--x5--xx--5-x-x', '----------------'] }] },
+  { n: 'Backbeat Drive', mood: 'Driving', bpm: 108, d: 'Slaps move to 2 and 4, so the backbeat doubles at the same tempo. Same parts, more push. Use it to lift a chorus out of the foundation.',
+    bars: [{ c: [[0, 'Dmaj9']], t: 'P-P-S-U-P-P-S-Ug', s: ['----------------', '--5-5-5-----5-5-', '--6-6-6-----6-6-', '--4-4-----4-4-4-', '5---x---5---x--x', '----------------'] }] },
+  { n: 'Half-time Lean', mood: 'Laid-back', bpm: 84, sw: 60, d: 'One slap, on 3. The pinch lands late on the a of 1, the root pushes the & of 2, and a G4 to G6 hammer (6 to 7) rolls into the next bar. Sit behind the beat.',
+    bars: [{ c: [[0, 'Dmaj9']], t: 'P--P--P-S--U--Ph', s: ['----------------', '---5----5--5----', '---6----6--6--46', '--------4-----4-', '5-----5-x-------', '----------------'] }] },
+  { n: 'Push the One', mood: 'Bouncy', bpm: 100, pick: true, d: 'Nothing on the 1. The root and open e hit on the & of 4 and ring over the bar line; the pinch answers on the a of 1. Feel the 1, don’t play it.',
+    bars: [{ c: [[0, 'Dmaj9']], t: '---P--P-S-UP--P-', s: ['--------------0-', '---5----5-5-----', '---6----6-6-----', '---4----4--4----', '------5-x-----5-', '----------------'] }] },
+  { n: 'Sparkle', mood: 'Dreamy', bpm: 92, d: 'The fingers fill the off-16ths around the thumb: a on open e (the 9), i on G6 (the 7), m on B5, the same E as the open string, so the top shimmers.',
+    bars: [{ c: [[0, 'Dmaj9']], t: 'P-P-PPPPS-U-PPPP', s: ['0----0--0-0--0--', '--5-----5-5----5', '--6----66-6-----', '--4---4-4-----4-', '5---5---x---5---', '----------------'] }] },
+  { n: 'Hammer Soul', mood: 'Smooth', bpm: 92, sw: 56, d: 'Index flat across fret 4 (D and G), pinky hammers G6: the 6 turning into the 7. It hits on the e of 1, straight after the slap, and into the next bar.',
+    bars: [{ c: [[0, 'Dmaj9']], t: 'PhP-P-P-ShU-P-Ph', s: ['----------------', '--5-----5-5-----', '46------466---46', '--4---4-4-4---4-', '5---5---x---5---', '----------------'] }] },
+  { n: 'Up-flick Roll', mood: 'Rolling', bpm: 96, d: 'The index brushes down on the & of 1 and 3 and flicks up on every a, around the thumb’s beats. The hand never stops, so the bar runs continuous.',
+    bars: [{ c: [[0, 'Dmaj9']], t: 'P-DUP-PUS-DUP-PU', s: ['----------------', '--55---55-55---5', '--66---66-66---6', '--4---4-4-4---4-', '5---5---x---5---', '----------------'] }] },
+  { n: 'Minor Turn', mood: 'Melancholic', bpm: 96, d: 'The foundation, then the same pattern on Bm9. Open B hammers to C♯ (1 to 9), and the bass climbs B, C♯, D back to the top.',
+    bars: [{ c: [[0, 'Dmaj9']], t: FT, s: FS },
+      { c: [[0, 'Bm9']], t: 'P-PhP-P-S-U-P-P-', s: ['----------------', '--02----2-2-----', '--2-----2-2-----', '--0---0-0-0-----', '2---2---x---2-4-', '----------------'] }] },
+  { n: 'Rising Step', mood: 'Hopeful', bpm: 100, d: 'Up a step to Em9, and the change comes early, on the & of 4. The bass slides back down E, D♯, D into the next Dmaj9.',
+    bars: [{ c: [[0, 'Dmaj9'], [14, 'Em9']], t: FT, s: ['----------------', '--5-----5-5---7-', '--6-----6-6---7-', '--4---4-4-4---5-', '5---5---x---5-7-', '----------------'] },
+      { c: [], t: '--P-P-P-S-U-P-P-', s: ['----------------', '--7-----7-7-----', '--7-----7-7-----', '--5---5-5-5-----', '----7---x---7-6-', '----------------'] }] },
+  /* From the pattern sheet, page 2: one move per 8th note, played on the Dmaj9 grip. X = mute slap, r = rest. */
+  { n: 'Ghost Runner', mood: 'Flowing', bpm: 100, mv: 'B X U B S U X D', d: 'Light and flowing. Mute slaps on the & of 1 and on 4, an up-brush right on beat 2, and the second bass note moves to the 3 (D4) on the & of 2.',
+    bars: [{ c: [[0, 'Dmaj9']], t: 'P-X-U-P-S-U-X-D-', s: ['----------------', '----5---5-5---5-', '----6---6-6---6-', '----4-4-4-4---4-', '5-x-----x---x---', '----------------'] }] },
+  { n: 'Choppy Pulse', mood: 'Punchy', bpm: 104, mv: 'B D S rest B U S D', d: 'Tight and choppy. Slaps on 2 and 4, and on the rest (the & of 2) you release the grip so everything stops dead.',
+    bars: [{ c: [[0, 'Dmaj9']], t: 'P-D-S-r-P-U-S-D-', s: ['----------------', '--5-5-----5-5-5-', '--6-6-----6-6-6-', '--4-4-----4-4-4-', '5---x---5---x---', '----------------'] }] },
+  { n: 'Forward Lean', mood: 'Urgent', bpm: 108, mv: 'B U B D S U B S', d: 'Bass on every beat with brushes on the &s, slap on 3, and a second slap on the & of 4 that pulls into the next bar.',
+    bars: [{ c: [[0, 'Dmaj9']], t: 'P-U-P-D-S-U-P-S-', s: ['----------------', '--5---5-5-5---5-', '--6---6-6-6---6-', '--4---4-4-4---4-', '5---5---x---5-x-', '----------------'] }] },
+  { n: 'Offbeat Snap', mood: 'Snappy', bpm: 100, mv: 'B rest S U B X D U', d: 'The root gets cut short by the rest, the slap lands on 2, and a mute slap on the & of 3 snaps before the last down-up.',
+    bars: [{ c: [[0, 'Dmaj9']], t: 'P-r-S-U-P-X-D-U-', s: ['----------------', '----5-5-----5-5-', '----6-6-----6-6-', '----4-4-----4-4-', '5---x---5-x-----', '----------------'] }] },
+  { n: 'Full Engine', mood: 'High-energy', bpm: 112, mv: 'B D U S B D U S', d: 'Everything at once. Bass on 1 and 3, down-brush on their &s, up-brush on 2 and 4, and slaps on the & of 2 and 4, so the backbeat lands off the beat.',
+    bars: [{ c: [[0, 'Dmaj9']], t: 'P-D-U-S-P-D-U-S-', s: ['----------------', '--5-5-5---5-5-5-', '--6-6-6---6-6-6-', '--4-4-4---4-4-4-', '5-----x-5-----x-', '----------------'] }] }
+];
+for (const g of G) {
+  g.sw = g.sw || 50; g.len = g.bars.length * 16; g.ev = new Array(g.len).fill(null);
+  g.chords = [...new Set(g.bars.flatMap(b => b.c.map(x => x[1])))].join(' → ');
+  g.bars.forEach((b, bi) => {
+    for (let i = 0; i < 16; i++) {
+      const notes = [];
+      for (let k = 0; k < 6; k++) { const ch = b.s[k][i]; if (ch !== '-') notes.push({ k, dead: ch === 'x', f: ch, m: BASE[k] + (ch === 'x' ? 0 : +ch) }); }
+      if (b.t[i] !== '-') g.ev[bi * 16 + i] = { tc: b.t[i], notes };
+    }
+  });
+}
+
+/* ---------- rendering ---------- */
+/* Tab drawn like a printed TAB staff: clef, repeat bars, numbers on the lines, strum arrows before the chord */
+const CNT = ['', 'e', '&', 'a'], X0 = 40, CW = 20, VW = 382, LY = [30, 44, 58, 72, 86, 100], xs = i => X0 + i * CW + CW / 2;
+function arrow(x, yLow, yHigh, pointUp) {
+  const [a, b] = pointUp ? [yLow, yHigh] : [yHigh, yLow], d = pointUp ? 1 : -1;
+  return `<line class="ar" x1="${x}" y1="${a}" x2="${x}" y2="${b + d * 5}"/><path class="ah" d="M${x - 3.5} ${b + d * 7}L${x + 3.5} ${b + d * 7}L${x} ${b}Z"/>`;
+}
+function bar(g, bi) {
+  const b = g.bars[bi], o = bi * 16, first = bi === 0, last = bi === g.bars.length - 1;
+  let h = `<svg class="tab" viewBox="0 0 ${VW} ${g.mv ? 142 : 126}" role="img" aria-label="${g.n}, bar ${bi + 1} of ${g.bars.length}">`;
+  for (const [i, n] of b.c) h += `<text class="cn" x="${xs(i) - 5}" y="13">${n}</text>`;
+  for (const y of LY) h += `<line class="ln" x1="2" x2="${VW - 2}" y1="${y}" y2="${y}"/>`;
+  h += '<text class="tb" x="12" y="48">T</text><text class="tb" x="12" y="70">A</text><text class="tb" x="12" y="92">B</text>';
+  h += first ? '<rect class="bl" x="23" y="30" width="3" height="70"/><rect class="bl" x="29" y="30" width="1" height="70"/><circle class="dt" cx="34.5" cy="51" r="1.8"/><circle class="dt" cx="34.5" cy="79" r="1.8"/>'
+             : '<rect class="bl" x="29" y="30" width="1" height="70"/>';
+  h += last ? `<circle class="dt" cx="${VW - 17}" cy="51" r="1.8"/><circle class="dt" cx="${VW - 17}" cy="79" r="1.8"/><rect class="bl" x="${VW - 12}" y="30" width="1" height="70"/><rect class="bl" x="${VW - 8}" y="30" width="3" height="70"/>`
+            : `<rect class="bl" x="${VW - 8}" y="30" width="1" height="70"/>`;
+  for (let i = 0; i < 16; i++) {
+    const e = g.ev[o + i], x = xs(i);
+    if (e && (e.tc === 'D' || e.tc === 'U' || (e.tc === 'S' && e.notes.some(n => !n.dead)))) {
+      const ks = e.notes.map(n => n.k);
+      h += arrow(x - 10, LY[Math.max(...ks)] + 6, LY[Math.min(...ks)] - 6, e.tc !== 'U');
+    }
+    if (e && e.tc === 'h') for (const n of e.notes) {
+      let j = i - 1; while (j >= 0 && b.s[n.k][j] === '-') j--;
+      if (j >= 0) { const y = LY[n.k]; h += `<path class="hm" d="M${xs(j) + 1} ${y - 7}Q${(xs(j) + x) / 2} ${y - 12} ${x - 1} ${y - 7}"/><text class="hl" x="${(xs(j) + x) / 2}" y="${y + 3.5}">h</text>`; }
+    }
+    if (e && e.tc === 'r') h += `<rect class="bl" x="${x - 5}" y="${LY[2] + 5}" width="10" height="3"/>`;
+    for (let k = 0; k < 6; k++) { const ch = b.s[k][i]; if (ch !== '-') h += `<text class="fr" x="${x}" y="${LY[k] + 5}">${ch === 'x' ? 'X' : ch}</text>`; }
+    h += `<text class="n${i % 4 ? '' : ' b'}" data-s="${o + i}" x="${x}" y="120">${i % 4 ? CNT[i % 4] : i / 4 + 1}</text>`;
+  }
+  if (g.mv) { const mv = g.mv.split(' '); let j = 0; h += '<text class="mvl" x="2" y="138">Moves</text>'; for (let i = 0; i < 16; i++) if (g.ev[o + i]) h += `<text class="mv" x="${xs(i)}" y="138">${mv[j++]}</text>`; }
+  for (let i = 0; i < 16; i++) h += `<rect class="ph" data-s="${o + i}" x="${X0 + i * CW}" y="20" width="${CW}" height="90" rx="3"/>`;
+  return h + '</svg>';
+}
+$('sgList').innerHTML = G.map((g, gi) => `${gi === 10 ? '<div class="sgSec"><h2>From your pattern sheet</h2><p>Page 2’s five patterns, one move per 8th note, on the same Dmaj9 grip. The Moves row under each tab matches the sheet.</p></div>' : ''}<article class="card g" id="g${gi}">
+  <div class="gh"><button class="gp" data-g="${gi}" aria-label="Play ${g.n}">${PLAY}</button>
+  <div><h2>${gi + 1} · ${g.n}</h2><p class="sgMeta">${g.chords} · ${g.bpm} BPM${g.sw > 50 ? ` · swing ${g.sw}%` : ''}</p></div>
+  <span class="sgMood">${g.mood}</span></div>
+  <p class="sgDesc">${g.d}</p>${g.bars.map((_, bi) => bar(g, bi)).join('')}</article>`).join('');
+const COLS = G.map((g, gi) => { const a = Array.from({ length: g.len }, () => []); document.querySelectorAll(`#g${gi} [data-s]`).forEach(el => a[+el.dataset.s].push(el)); return a; });
+
+/* ---------- audio ---------- */
+let ac = null, out = null, nz = null; const pan = [], live = [null, null, null, null, null, null], srcs = new Set(), KS = new Map();
+function audio() {
+  if (ac) return ac;
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  const comp = ac.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.15;
+  const body = ac.createBiquadFilter(); body.type = 'peaking'; body.frequency.value = 130; body.Q.value = 1; body.gain.value = 3;
+  const air = ac.createBiquadFilter(); air.type = 'highshelf'; air.frequency.value = 5000; air.gain.value = -4;
+  out = ac.createGain(); out.gain.value = 0.55; out.connect(body); body.connect(air); air.connect(comp); comp.connect(ac.destination);
+  const sr = ac.sampleRate, n = Math.floor(sr * 1.4), ir = ac.createBuffer(2, n, sr);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2); }
+  const rv = ac.createConvolver(); rv.buffer = ir; const wet = ac.createGain(); wet.gain.value = 0.14; air.connect(rv); rv.connect(wet); wet.connect(comp);
+  nz = ac.createBuffer(1, Math.floor(sr * 0.5), sr); const nd = nz.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  for (let k = 0; k < 6; k++) { const p = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain(); if (p.pan) p.pan.value = (2.5 - k) * 0.08; p.connect(out); pan[k] = p; }
+  return ac;
+}
+function ksb(m) { // Karplus-Strong string, tuned with an allpass
+  if (KS.has(m)) return KS.get(m);
+  const sr = ac.sampleRate, f = 440 * 2 ** ((m - 69) / 12), n = Math.floor(sr * 2.6), b = ac.createBuffer(1, n, sr), d = b.getChannelData(0);
+  const tot = sr / f; let L = Math.floor(tot - 0.5), D = tot - 0.5 - L; if (D < 0.2) { L--; D += 1; }
+  const C = (1 - D) / (1 + D), line = new Float32Array(L);
+  let p = 0, mean = 0; for (let i = 0; i < L; i++) { p += 0.55 * ((Math.random() * 2 - 1) - p); line[i] = p; mean += p; }
+  mean /= L; for (let i = 0; i < L; i++) line[i] -= mean;
+  const rho = Math.pow(0.001, 1 / (f * Math.min(4.5, 2.2 * Math.sqrt(196 / f) + 0.8)));
+  let idx = 0, last = 0, ax = 0, ay = 0, pk = 0;
+  for (let i = 0; i < n; i++) { const o = line[idx]; d[i] = o; const lp = 0.5 * (o + last); last = o; const a = C * lp + ax - C * ay; ax = lp; ay = a; line[idx] = a * rho; if (++idx === L) idx = 0; if (Math.abs(o) > pk) pk = Math.abs(o); }
+  const sc = 0.5 / (pk || 1); for (let i = 0; i < n; i++) d[i] *= sc;
+  KS.set(m, b); return b;
+}
+function cut(k, t, tau) { const r = live[k]; if (r && r.end > t) { r.g.gain.setTargetAtTime(0, t, tau); try { r.s.stop(t + tau * 8 + 0.02); } catch (_) {} r.end = t; } live[k] = null; }
+function note(k, m, t, v, cf, off) {
+  cut(k, t, 0.012);
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = ksb(m); f.type = 'lowpass'; f.frequency.value = cf; f.Q.value = 0.5; g.gain.setValueAtTime(v, t);
+  s.connect(f); f.connect(g); g.connect(pan[k]); s.start(t, off || 0); s.stop(t + 2.6);
+  const r = { s, g, end: t + 2.6 }; live[k] = r; srcs.add(r); s.onended = () => srcs.delete(r);
+}
+function noise(t, v, type, fr, tau, q) {
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = nz; f.type = type; f.frequency.value = fr; f.Q.value = q || 0.7; g.gain.setValueAtTime(v, t); g.gain.setTargetAtTime(0, t + 0.002, tau);
+  s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * 0.2); s.stop(t + 0.25);
+}
+function boom(t, v, f0, tau) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.frequency.setValueAtTime(f0 * 1.8, t); o.frequency.exponentialRampToValueAtTime(f0, t + 0.06);
+  g.gain.setValueAtTime(v, t); g.gain.setTargetAtTime(0, t + 0.003, tau); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.4);
+}
+function thud(k, t, v) {
+  cut(k, t, 0.006);
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = ksb(BASE[k] + 5); f.type = 'lowpass'; f.frequency.value = 800; g.gain.setValueAtTime(v, t); g.gain.setTargetAtTime(0, t + 0.004, 0.018);
+  s.connect(f); f.connect(g); g.connect(out); s.start(t); s.stop(t + 0.25); boom(t, v * 0.6, 85, 0.03);
+}
+function slap(t) { boom(t, 0.95, 68, 0.05); noise(t, 0.55, 'bandpass', 1700, 0.03, 0.8); noise(t, 0.2, 'highpass', 5000, 0.012); thud(4, t, 0.35); }
+function brush(ns, t, down, v) {
+  [...ns].sort((a, b) => down ? b.k - a.k : a.k - b.k).forEach((n, j) => note(n.k, n.m, t + j * 0.011, v, down ? 4800 : 2700));
+  noise(t, 0.05 * v, 'highpass', 3200, 0.015);
+}
+function clickAt(t, acc) {
+  const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = acc ? 1760 : 1320;
+  g.gain.setValueAtTime(acc ? 0.32 : 0.2, t); g.gain.setTargetAtTime(0, t + 0.002, 0.012); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.1);
+}
+function play(e, t) {
+  const fr = e.notes.filter(n => !n.dead), dd = e.notes.filter(n => n.dead);
+  switch (e.tc) {
+    case 'S': slap(t); for (const k of [3, 5]) if (!fr.some(n => n.k === k)) cut(k, t, 0.006); brush(fr, t + 0.004, true, 0.78); break;
+    case 'g': dd.forEach(n => thud(n.k, t, 0.3)); break;
+    case 'X': slap(t); for (let k = 0; k < 6; k++) if (k !== 4) cut(k, t, 0.008); break;
+    case 'r': for (let k = 0; k < 6; k++) cut(k, t, 0.012); break;
+    case 'D': brush(fr, t, true, 0.72); break;
+    case 'U': brush(fr, t, false, 0.5); break;
+    case 'h': fr.forEach(n => note(n.k, n.m, t, 0.5, 2400, 0.012)); break;
+    default: fr.forEach(n => n.k >= 3 ? note(n.k, n.m, t, 0.82, 3200) : note(n.k, n.m, t + 0.004, 0.62, 5200)); dd.forEach(n => thud(n.k, t, 0.4));
+  }
+}
+
+/* ---------- transport ---------- */
+const st = { on: false, gi: 0, bpm: G[0].bpm, click: false, cin: true, i: 0, t: 0 }; const q = []; let timer = 0, lit = null;
+/* settings live with the rest of Grooves (guitarlab-grooves-v1) */
+try { const s = (window.__groovesS && window.__groovesS().sg) || {}; if (typeof s.click === 'boolean') st.click = s.click; if (typeof s.cin === 'boolean') st.cin = s.cin; } catch (_) {}
+const save = () => { try { const S = window.__groovesS(); S.sg = { click: st.click, cin: st.cin }; window.__groovesSave(); } catch (_) {} };
+function tick() {
+  const g = G[st.gi], ahead = ac.currentTime + 0.12;
+  while (st.t < ahead) {
+    const i = st.i, sd = 60 / st.bpm / 4, t = st.t + (i & 1 ? (2 * g.sw / 100 - 1) * sd : 0);
+    if (i < 0) {
+      if ((i + 16) % 4 === 0) clickAt(t, i === -16);
+      if (g.pick && i >= -4 && g.ev[g.len + i]) play(g.ev[g.len + i], t);
+      q.push({ t, s: -1, c: ((i + 16) >> 2) + 1 });
+    } else {
+      const s = i % g.len;
+      if (st.click && s % 4 === 0) clickAt(t, s % 16 === 0);
+      if (g.ev[s]) play(g.ev[s], t);
+      q.push({ t, s });
+    }
+    st.t += sd; st.i++;
+  }
+}
+function hl(s) {
+  if (lit) lit.forEach(el => el.classList.remove('on'));
+  lit = s == null || s < 0 ? null : COLS[st.gi][s]; if (lit) lit.forEach(el => el.classList.add('on'));
+}
+function frame() {
+  if (!st.on) return;
+  const now = ac.currentTime; let cur = null; while (q.length && q[0].t <= now) cur = q.shift();
+  if (cur) { hl(cur.s); $('sgInfo').textContent = cur.s < 0 ? `Count-in · ${cur.c}` : info(cur.s); }
+  requestAnimationFrame(frame);
+}
+const info = s => { const g = G[st.gi]; return s == null ? g.chords + (g.sw > 50 ? ` · swing ${g.sw}%` : '') : `${g.chords} · bar ${(s >> 4) + 1}, beat ${((s & 15) >> 2) + 1}`; };
+function start(gi) {
+  try { window.__rlStop && window.__rlStop(); } catch (_) {}
+  audio(); if (ac.state !== 'running') ac.resume().catch(() => {});
+  if (st.on) halt();
+  if (gi !== st.gi) { st.gi = gi; st.bpm = G[gi].bpm; }
+  st.on = true; st.i = st.cin ? -16 : 0; st.t = ac.currentTime + 0.1; q.length = 0;
+  tick(); timer = setInterval(tick, 25); requestAnimationFrame(frame); ui();
+}
+function halt() {
+  st.on = false; clearInterval(timer); q.length = 0;
+  if (ac) { const n = ac.currentTime; for (const r of srcs) { try { r.g.gain.cancelScheduledValues(n); r.g.gain.setTargetAtTime(0, n, 0.03); r.s.stop(n + 0.3); } catch (_) {} } }
+  live.fill(null); hl(null);
+}
+function ui() {
+  const g = G[st.gi];
+  document.querySelectorAll('.g').forEach((el, i) => { const on = st.on && i === st.gi; el.classList.toggle('act', on); const b = el.querySelector('.gp'); b.innerHTML = on ? STOP : PLAY; b.setAttribute('aria-label', `${on ? 'Stop' : 'Play'} ${G[i].n}`); });
+  $('sgPlay').innerHTML = st.on ? STOP : PLAY; $('sgPlay').setAttribute('aria-label', st.on ? 'Stop' : 'Play');
+  $('sgName').textContent = `${st.gi + 1} · ${g.n}`; if (!st.on) $('sgInfo').textContent = info(null);
+  $('sgBpmv').textContent = st.bpm;
+  $('sgClick').setAttribute('aria-checked', st.click); $('sgCin').setAttribute('aria-checked', st.cin);
+}
+const toggle = gi => { if (st.on && gi === st.gi) { halt(); ui(); } else start(gi); };
+$('sgList').addEventListener('click', e => { const b = e.target.closest('.gp'); if (b) toggle(+b.dataset.g); });
+$('sgPlay').addEventListener('click', () => toggle(st.gi));
+const setBpm = v => { st.bpm = Math.max(40, Math.min(180, v)); $('sgBpmv').textContent = st.bpm; };
+$('sgSlower').addEventListener('click', () => setBpm(st.bpm - 4));
+$('sgFaster').addEventListener('click', () => setBpm(st.bpm + 4));
+$('sgBpm').addEventListener('click', () => setBpm(G[st.gi].bpm));
+$('sgClick').addEventListener('click', () => { st.click = !st.click; save(); ui(); });
+$('sgCin').addEventListener('click', () => { st.cin = !st.cin; save(); ui(); });
+document.addEventListener('keydown', e => { if (document.getElementById('app').dataset.view !== 'sg') return; if (e.code === 'Space' && !e.target.closest('button, input, summary')) { e.preventDefault(); toggle(st.gi); } });
+window.__sgHalt = () => { if (st.on) { halt(); ui(); } };
+ui();
+}
+</script>
+</body>
+</html>

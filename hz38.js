@@ -27,7 +27,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  const after=await page.evaluate(()=>Object.fromEntries(Object.entries(localStorage)));
  for(const [k,v]of Object.entries(before))if(k!=='guitarlab-hz-versions')assert.equal(after[k],v,'A/B changed '+k);
  assert.deepEqual(JSON.parse(after['guitarlab-hz-versions']).slice(0,start),JSON.parse(before['guitarlab-hz-versions']||'[]'));
- await page.reload();await page.waitForFunction(()=>window.GuitarLabHzExamples);await page.evaluate(()=>{document.querySelector('[data-tab=harmonizer]').click();document.getElementById('hzIdeas').open=true;const hz=GuitarLabHzDebug().hz;hz.view.ringAll=false;hz.view.tone='clean';hz.view.strum='pluck';document.getElementById('hzBpm').value='80'});await page.click('#hzIdTabs [data-k="ver"]');
+ await page.reload();await page.waitForFunction(()=>window.GuitarLabHzExamples);
+ assert.equal(await page.evaluate(()=>localStorage.getItem('guitarlab-hz-versions')),after['guitarlab-hz-versions'],'versions changed across reload');
+ await page.evaluate(()=>{document.querySelector('[data-tab=harmonizer]').click();document.getElementById('hzIdeas').open=true;const hz=GuitarLabHzDebug().hz;hz.view.ringAll=false;hz.view.tone='clean';hz.view.strum='pluck';document.getElementById('hzBpm').value='80'});
+ // Mouse entry is tested above. Keyboard entry avoids targeting a moving page during scroll restoration.
+ const versions=page.locator('#hzIdTabs [data-k="ver"]');
+ await versions.waitFor({state:'visible'});
+ await versions.press('Enter');
+ assert.equal(await page.locator('#hzIdPane .hzVerChip').count(),start+2,'all saved versions are visible after reload');
  await page.locator('#hzIdPane .hzVerChip').nth(start).click();assert.deepEqual(await page.evaluate(()=>GuitarLabSongflow.creation('full')),A.play);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'page overflow at '+width);
  assert.deepEqual(errors,[]);await context.close();console.log('PASS native saved harmony A/B, playback handoff, seed preservation and layout at '+width);

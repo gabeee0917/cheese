@@ -142,11 +142,19 @@ starting 8 December 2026. The previous riff-development task stays paused.
 One run should produce a focused, reviewable improvement or a precise recorded
 blocker. Resume unfinished work before beginning another release.
 
-Use `harmonizer/development` while it is unmerged. Fetch/rebase current shared
-work before edits and before publishing; preserve other contributors' changes.
-Claude tests and merges review branches. The writing migration is already in
-current main; retain its PR 1 history and do not repeat it. A pushed feature
-branch is not a live website release.
+From 18 December 2026, Codex handles routine review and merging of its own
+Melody harmonizer work. This replaces the earlier handoffs in the progress
+log. Check for open work first. Reuse the relevant PR or start a focused
+branch from current `main`. Fetch before editing and before publishing,
+preserving concurrent changes. PRs 1 and 2 are already merged.
+
+Review the combined diff and any outstanding feedback, fix regressions and
+test the integrated build. Once checks pass, merge the tested PR head through
+GitHub without waiting for a routine manual sign-off. Respect required reviews
+and protections. If blocked, keep the work on the branch and retry in the
+next round. Verify the build and public page separately after merging.
+Continue using fresh melodies and listening comparisons to find weaknesses
+as roadmap items are completed.
 
 For software changes, build with the shared build script, run relevant harmony
 checks and required `ds1.js` data safety, and check 390/1440 widths when the UI
@@ -553,3 +561,22 @@ comparisons and H4 completion open until their evidence exists.
   last D, then try a phrase-aware alternative where the evidence supports it.
   Continue the listening assessment, gospel target and broader source bank.
   [Research and reproduction](research/2026-12-18-anticipations.md).
+
+### 18 December 2026 · Integrated release checks for PR 3
+
+- Integrated shared main at `42375ee` with `ba8dcf9`, keeping both sets of
+  release notes and tests. The public build passed 179 focused and bridge tests,
+  113 writing tests and parsing of 55 inline scripts. All 37 seeded items
+  survived the 12 data checks. ZIP, recording and older JSON restores passed.
+- The first reload checks intermittently timed out opening Versions. Both saved
+  takes and the original version remained in storage during inspection.
+  The test now checks the exact stored bytes before reopening by keyboard.
+  Two runs passed on phone and desktop, including playback after reloading.
+- The test setup can now generate the missing backing and six-note hum WAVs
+  without overwriting existing files. The backing, file import and simulated
+  live microphone test passed. Only the generator belongs in Git.
+- Rechecked the earlier 118 settings and 2,734 grips. Playback events and
+  phrase joins matched. Targeted Chromium checks covered the examples, A/B,
+  anticipations, sequences, Jazz openings, Fills, Grooves and Lick library.
+  The wider suite was not repeated in full. Listening assessment and the
+  Amazing Grace bass timing comparison remain open.

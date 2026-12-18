@@ -66,20 +66,21 @@ Publish source and reusable test fixtures only. Keep all personal data and
 delivery records outside this public repository. Follow the compatibility and
 data-protection rules in `AGENTS.md`.
 
-## Shared source status · 14 December 2026
+## Shared source and release process · 18 December 2026
 
 The writing-studio migration is already merged into current `main`; source
 review history is in https://github.com/gabeee0917/cheese/pull/1. Do not repeat
 that migration or recreate its branch. Preserve the retained source history.
 
-Claude merged harmonizer PR 2 on 13 December. Its `harmonizer/development`
-history remains intact. Continue the reported sequence/jazz-opening regression
-fixes on `harmonizer/phrase-alternatives`, based on current shared `main`.
-This source review is [draft PR 3](https://github.com/gabeee0917/cheese/pull/3),
-also carrying the verified modal/chromatic example-bank continuation.
-Fetch current shared branches before changes and publication. Claude runs native
-checks and merges. A feature-branch commit is not a live-site release. Use
-disposable inputs for public regression evidence.
+Claude merged harmonizer PR 2 on 13 December. [PR 3](https://github.com/gabeee0917/cheese/pull/3)
+includes the sequence and Jazz opening fixes, modal examples, saved harmony
+comparisons and anticipation explanations.
+
+Codex reviews, tests and merges its own Melody harmonizer changes through
+GitHub. The release steps in `harm/MELODY_HARMONIZER_PLAN.md` supersede the
+earlier review handoffs below. Keep the existing GitHub checks and branch
+protections. Use disposable inputs for public regression evidence and verify
+the generated page separately after a merge.
 
 The older chat update task remains paused. The existing Codex Melody harmonizer
 update task is active; keep its established priority and the harmonizer plan.

@@ -1,0 +1,1247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Lick Library</title>
+<style>
+/* VOICE everyday practice tool, calm and exact
+   IDEA a pocket phrasebook for the fretboard, sibling of Rhythm Lab and Gooby Goober (iOS system look)
+   PICTURE the lick card: chord row, degree chips (blue = chord tone), rhythm-spaced tab, live playhead
+   COLOUR Gooby canvas + white cards; blue accent; teal hammer, orange pull, indigo slide, pink bend
+   TYPE system SF stack, SF Rounded for degrees and tempo, SF Mono for tab numbers
+   LAYOUT one 560px column: lick card, transport, library, settings; same order on phone */
+:root {
+  --canvas: #F2F2F7; --surface: #FFFFFF; --ink: #1D1D1F; --ink-2: #6E6E73; --ink-3: #AEAEB2;
+  --hair: rgba(60, 60, 67, 0.16); --line: rgba(60, 60, 67, 0.3); --accent: #0071E3; --accent-ink: #FFFFFF; --accent-tint: rgba(0, 113, 227, 0.12);
+  --seg-bg: rgba(118, 118, 128, 0.12); --seg-thumb: #FFFFFF; --seg-shadow: 0 2px 6px rgba(0, 0, 0, 0.1), 0 0 0 0.5px rgba(0, 0, 0, 0.05);
+  --switch-off: rgba(120, 120, 128, 0.16); --switch-on: #34C759; --ok: #248A3D;
+  --th: #0E7C8C; --tp: #C25E00; --ts: #5856D6; --tb: #D7245E;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, system-ui, sans-serif;
+  --font-round: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas: #000000; --surface: #1C1C1E; --ink: #F5F5F7; --ink-2: #A1A1A6; --ink-3: #636366;
+    --hair: rgba(84, 84, 88, 0.6); --line: rgba(235, 235, 245, 0.24); --accent: #0A84FF; --accent-tint: rgba(10, 132, 255, 0.22);
+    --seg-bg: rgba(118, 118, 128, 0.24); --seg-thumb: #636366; --seg-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    --switch-off: rgba(120, 120, 128, 0.32); --switch-on: #30D158; --ok: #30D158;
+    --th: #40C8E0; --tp: #FF9F0A; --ts: #7D7AFF; --tb: #FF375F;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --canvas: #000000; --surface: #1C1C1E; --ink: #F5F5F7; --ink-2: #A1A1A6; --ink-3: #636366;
+  --hair: rgba(84, 84, 88, 0.6); --line: rgba(235, 235, 245, 0.24); --accent: #0A84FF; --accent-tint: rgba(10, 132, 255, 0.22);
+  --seg-bg: rgba(118, 118, 128, 0.24); --seg-thumb: #636366; --seg-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  --switch-off: rgba(120, 120, 128, 0.32); --switch-on: #30D158; --ok: #30D158;
+  --th: #40C8E0; --tp: #FF9F0A; --ts: #7D7AFF; --tb: #FF375F;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font: 400 15px/1.45 var(--font); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overflow-x: clip; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+p { margin: 0; }
+.app { max-width: 560px; margin: 0 auto; padding: 14px 16px 40px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.title { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.022em; }
+.keys { display: flex; align-items: center; gap: 8px; }
+.keys select { width: 92px; }
+.card { background: var(--surface); border-radius: 20px; padding: 16px; margin-bottom: 14px; }
+.card h3 { margin: 0; font-size: 17px; font-weight: 700; }
+
+/* Controls, as in Gooby Goober and Rhythm Lab */
+.sw { width: 51px; height: 31px; border-radius: 16px; background: var(--switch-off); position: relative; transition: background-color 0.2s; flex: none; }
+.sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(0, 0, 0, 0.16); transition: transform 0.2s; }
+.sw[aria-checked="true"] { background: var(--switch-on); }
+.sw[aria-checked="true"]::after { transform: translateX(20px); }
+select, input[type=search] { font: 16px var(--font); color: var(--ink); background: var(--seg-bg); border: 0; border-radius: 10px; height: 40px; padding: 0 12px; width: 100%; }
+select { -webkit-appearance: none; appearance: none; padding-right: 30px; background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 50%), linear-gradient(135deg, var(--ink-2) 50%, transparent 50%); background-position: calc(100% - 17px) 18px, calc(100% - 12px) 18px; background-size: 5px 5px; background-repeat: no-repeat; font-weight: 600; }
+input[type=range] { width: 100%; height: 44px; margin: 0; -webkit-appearance: none; appearance: none; background: none; --p: 50%; }
+input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(var(--accent), var(--accent)) 0 / var(--p) 100% no-repeat, var(--hair); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25), 0 0 0 0.5px rgba(0, 0, 0, 0.06); }
+input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--hair); }
+input[type=range]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
+input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+.pill { min-height: 36px; padding: 0 14px; border-radius: 18px; background: var(--accent-tint); color: var(--accent); font-weight: 600; font-size: 14px; white-space: nowrap; }
+.pill[aria-pressed="true"] { background: var(--ok); color: #fff; }
+
+/* Lick card */
+.ghead { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; text-align: center; }
+.ghead h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.meta { color: var(--ink-2); font-size: 13px; }
+#ldesc { color: var(--ink-2); font-size: 14px; margin-top: 8px; text-align: center; text-wrap: pretty; }
+#lsrc { color: var(--ink); font-size: 13px; font-weight: 600; margin-top: 6px; text-align: center; }
+.nav { width: 44px; height: 44px; border-radius: 50%; background: var(--seg-bg); display: grid; place-items: center; }
+.nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
+.tag { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--seg-bg); color: var(--ink-2); }
+.tag.new { background: var(--accent); color: var(--accent-ink); }
+.acts { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+
+/* Score: one bar per row, columns sized by note length */
+.score { margin-top: 16px; display: grid; gap: 14px; overflow-x: auto; padding-bottom: 4px; }
+.bar { display: flex; width: 100%; }
+.ev, .strs { display: grid; grid-template-rows: 32px var(--dh, 26px) auto 16px; }
+.ev { flex-basis: 0; flex-shrink: 1; min-width: 30px; cursor: pointer; border-radius: 8px; }
+.ev.rest { cursor: default; }
+.strs { flex: none; width: 16px; }
+.strs .tab span { height: 17px; display: grid; place-items: center; font: 600 10px var(--mono); color: var(--ink-3); }
+.chd { display: grid; font-size: 11px; line-height: 14px; color: var(--ink-2); white-space: nowrap; overflow: visible; padding-left: 3px; align-self: end; position: relative; z-index: 1; }
+.chd b { color: var(--ink); font: 700 13px/16px var(--font-round); }
+.deg { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; padding: 2px 1px 4px; }
+.dc { display: inline-block; min-width: 26px; height: 20px; padding: 0 4px; border-radius: 6px; font: 700 13px/20px var(--font-round); text-align: center; background: var(--seg-bg); color: var(--ink); white-space: nowrap; font-style: normal; }
+.dc.ct { background: var(--accent-tint); color: var(--accent); }
+.tab { display: grid; }
+.tc { height: 17px; display: grid; place-items: center; background: linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat; }
+.tc b { font: 600 12px/15px var(--mono); background: var(--surface); padding: 0 2px; border-radius: 3px; color: var(--ink); white-space: nowrap; }
+.tc b.th { color: var(--th); } .tc b.tpu { color: var(--tp); } .tc b.tsl { color: var(--ts); } .tc b.tbe { color: var(--tb); }
+.ev.b0 .tab { box-shadow: inset 1.5px 0 0 var(--ink-3); }
+.ev.bz .tab { box-shadow: inset -1.5px 0 0 var(--ink-3); }
+.ev.b0.bz .tab { box-shadow: inset 1.5px 0 0 var(--ink-3), inset -1.5px 0 0 var(--ink-3); }
+.cnt { font: 600 11px/16px var(--font-round); color: var(--ink-3); text-align: center; }
+.ev.on .dc { box-shadow: 0 0 0 2px var(--accent); }
+.ev.on .tc b { color: var(--accent); }
+.ev.on .cnt { color: var(--accent); }
+.notab .tab, .notab .strs { display: none; }
+.notab .ev { grid-template-rows: 32px var(--dh, 26px) 16px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 13px; color: var(--ink-2); justify-content: center; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend b { font: 700 13px var(--mono); }
+.th { color: var(--th); } .tpu { color: var(--tp); } .tsl { color: var(--ts); } .tbe { color: var(--tb); }
+
+/* Transport */
+.tp { display: flex; align-items: center; gap: 14px; }
+.play { width: 60px; height: 60px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; flex: none; transition: transform 0.1s; }
+.play:active { transform: scale(0.95); }
+.play svg { width: 24px; height: 24px; fill: currentColor; }
+.tempo { flex: 1; display: grid; }
+.tempo div { display: flex; align-items: baseline; gap: 6px; }
+.bpm { font: 700 34px/1 var(--font-round); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.unit { color: var(--ink-2); font-size: 14px; font-weight: 600; }
+.where { color: var(--ink-2); font-size: 13px; margin-top: 4px; }
+.steppers { display: flex; gap: 8px; }
+.stp { width: 44px; height: 44px; border-radius: 50%; background: var(--seg-bg); font: 500 22px/1 var(--font-round); }
+#tempo { margin: 6px 0 0; }
+
+/* Library */
+.lhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+.cats { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+.cat { font-size: 13px; font-weight: 600; padding: 6px 11px; border-radius: 999px; background: var(--seg-bg); color: var(--ink-2); white-space: nowrap; min-height: 32px; }
+.cat small { font-size: 12px; opacity: 0.7; margin-left: 4px; }
+.cat[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.grp { font-size: 13px; font-weight: 700; color: var(--ink-2); margin: 14px 10px 4px; }
+.prow { display: grid; grid-template-columns: minmax(0, 1fr) 28px; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px 10px; border-radius: 12px; text-align: left; }
+.prow[aria-current="true"] { background: var(--accent-tint); }
+.pt { display: grid; }
+.pt b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pt small { font: 600 13px var(--font-round); color: var(--ink-2); white-space: pre; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.02em; }
+.nw { font-style: normal; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); margin-left: 6px; vertical-align: 2px; }
+.chk { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.chk.on { background: var(--ok); color: #fff; }
+.empty { padding: 14px 10px; color: var(--ink-2); font-size: 14px; }
+
+/* Settings */
+.list { padding-block: 4px; }
+.lrow { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; min-height: 52px; padding: 8px 0; border-top: 0.5px solid var(--hair); }
+.lrow:first-child { border-top: 0; }
+.lrow small { display: block; color: var(--ink-2); font-size: 13px; }
+.foot { margin-top: 10px; font-size: 13px; color: var(--ink-2); }
+
+@media (max-width: 420px) {
+  .card { padding: 14px 12px; }
+  .ev { min-width: 18px; }
+  .strs { width: 13px; }
+  .dc { min-width: 17px; padding: 0 2px; font-size: 12px; }
+  .tc b { font-size: 10.5px; padding: 0 1px; }
+  .bpm { font-size: 30px; }
+  .keys select { width: 84px; }
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <h1 class="title">Lick Library</h1>
+    <div class="keys">
+      <select id="key" aria-label="Key"></select>
+      <button class="pill" id="rkey">Random key</button>
+    </div>
+  </header>
+
+  <section class="card" id="lick" aria-label="Lick">
+    <div class="ghead">
+      <button class="nav" id="prev" aria-label="Previous lick"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div><h2 id="lname"></h2><p class="meta" id="lmeta"></p></div>
+      <button class="nav" id="next" aria-label="Next lick"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <p id="ldesc"></p>
+    <p id="lsrc" hidden></p>
+    <div class="tags" id="ltags"></div>
+    <div class="score" id="score"></div>
+    <div class="legend">
+      <span><i class="dc ct">3</i> chord tone of the chord underneath</span>
+      <span><i class="dc">4</i> passing note</span>
+      <span><b class="th">h</b> hammer <b class="tpu">p</b> pull <b class="tsl">/ \</b> slide <b class="tbe">b</b> bend <b>~</b> vibrato</span>
+    </div>
+    <div class="acts"><button class="pill" id="got" aria-pressed="false"></button></div>
+  </section>
+
+  <section class="card" aria-label="Transport">
+    <div class="tp">
+      <button class="play" id="play" aria-label="Play"></button>
+      <div class="tempo">
+        <div><span class="bpm" id="bpm">80</span><span class="unit">BPM</span></div>
+        <p class="where" id="where"></p>
+      </div>
+      <div class="steppers">
+        <button class="stp" id="slower" aria-label="5 BPM slower">−</button>
+        <button class="stp" id="faster" aria-label="5 BPM faster">+</button>
+      </div>
+    </div>
+    <input type="range" id="tempo" min="40" max="200" step="1" value="80" aria-label="Tempo">
+  </section>
+
+  <section class="card" aria-label="Library">
+    <div class="lhead"><h3>Library</h3><span class="meta" id="lcount"></span></div>
+    <input type="search" id="q" placeholder="Search names or degrees, e.g. ♭3 3" aria-label="Search licks" autocomplete="off">
+    <div class="cats" id="lvls"></div>
+    <div class="cats" id="tagf"></div>
+    <div id="list"></div>
+  </section>
+
+  <section class="card list" aria-label="Settings">
+    <div class="lrow"><span>Loop</span><button class="sw" data-k="loop" role="switch" aria-label="Loop"></button></div>
+    <div class="lrow"><span>Count-in</span><button class="sw" data-k="countIn" role="switch" aria-label="Count-in"></button></div>
+    <div class="lrow"><span>Backing chords<small>Strums the chord under each part of the lick</small></span><button class="sw" data-k="backing" role="switch" aria-label="Backing chords"></button></div>
+    <div class="lrow"><span>Click</span><button class="sw" data-k="click" role="switch" aria-label="Click"></button></div>
+    <div class="lrow"><span>Tab</span><button class="sw" data-k="tab" role="switch" aria-label="Show tab"></button></div>
+  </section>
+
+  <p class="foot">Tap any column to hear just that note or double stop. Every lick moves to the key you pick and sits in the lowest playable spot, so the shape stays the same. Space plays or stops; ← → change lick. No sound on iPhone? Turn off silent mode.</p>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EPS = 1e-6;
+
+/* ---------- theory ---------- */
+const OPEN = [64, 59, 55, 50, 45, 40];
+const KEYS = [['C', 0, 0], ['D♭', 1, 1], ['D', 2, 1], ['E♭', 3, 2], ['E', 4, 2], ['F', 5, 3], ['F♯', 6, 3], ['G', 7, 4], ['A♭', 8, 5], ['A', 9, 5], ['B♭', 10, 6], ['B', 11, 6]];
+const LET = 'CDEFGAB', NAT = [0, 2, 4, 5, 7, 9, 11];
+const ACC = ['', '♯', '𝄪', '', '', '', '', '', '', '', '𝄫', '♭'];
+const DEG = ['1', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'];
+const STEP = [0, 0, 2, 4, 5, 7, 9, 11];
+const DIA = ['', '', 'm', 'm', '', '', 'm', 'dim'];
+const QI = { '': [0, 4, 7], m: [0, 3, 7], '7': [0, 4, 7, 10], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], '6': [0, 4, 7, 9], m6: [0, 3, 7, 9], aug: [0, 4, 8], mM7: [0, 3, 7, 11], dim: [0, 3, 6] };
+const QN = { '': '', m: 'm', '7': '7', maj7: 'maj7', m7: 'm7', '6': '6', m6: 'm6', aug: '+', mM7: 'm(maj7)', dim: '°' };
+const LV = { f: 'Foundations', p: 'Phrases', i: 'Intermediate', a: 'Advanced' };
+const TAGS = [['doublestops', 'Double stops'], ['legato', 'Hammer & pull'], ['slides', 'Slides'], ['bends', 'Bends'], ['connectors', 'Chord changes'], ['bass', 'Bass lines'], ['hendrix', 'Hendrix style'], ['soul', 'Soul & gospel'], ['neosoul', 'Neo-soul & jazz'], ['folk', 'Folk & singer-songwriter'], ['blues', 'Blues & country'], ['fingerstyle', 'Fingerstyle']];
+const LVO = 'fpia';
+const tagName = t => (TAGS.find(x => x[0] === t) || ['', t])[1];
+const keyOf = n => KEYS.find(k => k[0] === n) || KEYS[0];
+const pretty = s => s.replace(/b/g, '♭').replace(/#/g, '♯');
+function degTok(t) {
+  const m = /^([b#]?)([1-7])$/.exec(t);
+  if (!m) throw new Error('Bad chord degree: ' + t);
+  const acc = m[1] === 'b' ? -1 : m[1] === '#' ? 1 : 0, n = +m[2];
+  return { n, acc, semi: (STEP[n] + acc + 12) % 12, lab: pretty(t) };
+}
+function spell(key, n, semi) {
+  const k = keyOf(key), li = (k[2] + n - 1) % 7, off = ((k[1] + semi) % 12 - NAT[li] + 12) % 12;
+  return LET[li] + ACC[off];
+}
+function chordAt(ch, at) { let c = null; for (const x of ch) if (x.at <= at + EPS) c = x; return c; }
+function parseCh(str) {
+  return str.trim().split(/\s+/).map(tok => {
+    const [a, at] = tok.split('@'), [d, q] = a.split(':'), p = degTok(d);
+    const qq = q !== undefined ? q : p.acc ? '' : DIA[p.n];
+    if (!QI[qq]) throw new Error('Bad chord quality: ' + tok);
+    return { at: +at, n: p.n, semi: p.semi, lab: p.lab, q: qq, rel: QI[qq].map(i => (p.semi + i) % 12) };
+  });
+}
+/* Tab tokens: string:fret, joined with + for double stops, *length in 16ths (default 2 = an 8th, t = 8th-note triplet).
+   Prefix h hammer, p pull, s slide from the last note on that string. Suffix b2 bend 2 semitones, r release, ~ vibrato,
+   =#5 relabels the degree. _ is a rest. */
+const NOTE = /^([hps]?)([1-6]):(\d+)(?:b(\d))?(r?)(~?)(?:=([b#]?[1-7]))?$/;
+function parseTab(str, kpc) {
+  const ev = []; let at = 0;
+  for (const tok of str.trim().split(/\s+/)) {
+    const [body, d] = tok.split('*'), dur = d === undefined ? 2 : d === 't' ? 4 / 3 : +d;
+    if (!(dur > 0)) throw new Error('Bad length: ' + tok);
+    const notes = body === '_' ? [] : body.split('+').map(x => {
+      const m = NOTE.exec(x);
+      if (!m) throw new Error('Bad note: ' + x);
+      const s = +m[2], f = +m[3], semi = (OPEN[s - 1] + f - kpc + 120) % 12;
+      return { t: m[1], s, f, b: m[4] ? +m[4] : 0, r: !!m[5], v: !!m[6], semi, lab: m[7] ? pretty(m[7]) : DEG[semi] };
+    });
+    ev.push({ at, dur, notes }); at += dur;
+  }
+  ev.forEach((e, i) => e.notes.forEach(n => {
+    if (n.t !== 's') return;
+    n.from = null;
+    for (let j = i - 1; j >= 0; j--) { const p = ev[j].notes.find(x => x.s === n.s); if (p) { n.from = p.f; return; } }
+  }));
+  return { ev, len: at };
+}
+
+/* ---------- the library ---------- */
+const LIB = [];
+let ADDED = '';
+const slug = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+function L(lvl, name, key, bpm, chords, tab, desc, tags, src) {
+  const kpc = keyOf(key)[1], ch = parseCh(chords), t = parseTab(tab, kpc), tg = new Set(tags);
+  t.ev.forEach(e => e.notes.forEach(n => {
+    const c = chordAt(ch, e.at);
+    n.ct = !!c && c.rel.includes((n.semi + n.b) % 12);
+    if (n.t === 'h' || n.t === 'p') tg.add('legato');
+    if (n.t === 's') tg.add('slides');
+    if (n.b) tg.add('bends');
+  }));
+  if (new Set(ch.map(c => c.semi + c.q)).size > 1) tg.add('connectors');
+  const path = ch.map(c => c.lab).filter((x, i, a) => i === 0 || x !== a[i - 1]);
+  let id = slug(name) || 'lick'; while (LIB.some(x => x.id === id)) id += '-2';
+  LIB.push({ id, lvl, name, key, kpc, bpm, ch, ev: t.ev, len: t.len, bars: Math.max(1, Math.ceil(t.len / 16 - EPS)), desc, src: src || '', tags: TAGS.map(x => x[0]).filter(x => tg.has(x)), added: ADDED, path, stack: Math.max(1, ...t.ev.map(e => e.notes.length)) });
+}
+
+/* Batch 1: the core set */
+ADDED = '2026-12-01';
+L('f', 'Sus2 flicker', 'C', 80, '1@0', '2:3*1 h2:5*3 1:3*2 2:5*2 3:5*4 _*4',
+  'Hammer the 2 into the 3 on the B string, then let the chord ring. The add9 sparkle hiding in every open C, G and D.', []);
+L('f', 'Sus4 flicker', 'C', 80, '1@0', '3:5*2 2:5*2 h2:6*1 p2:5*1 1:3*2 2:5*4 _*4',
+  'Flick the 4 onto the 3 and straight back off. The sus4 wiggle from open D, A and E, movable to any chord.', []);
+L('f', '6 → 5 pull-off', 'C', 80, '1@0', '2:5*2 1:5*1 p1:3*1 2:5*2 3:5*2 1:5*1 p1:3*3 _*4',
+  'Pull from the 6 to the 5 on the top string: the 1 chord flickers to a 6 chord and back. Answers the sus flickers well.', []);
+L('f', '♭3 → 3 hammer', 'C', 84, '1@0', '3:8*1 h3:9*3 2:8*2 1:8*2 2:8*2 3:9*2 4:10*4',
+  'Hammer the ♭3 into the 3, then spell the chord. The most-used move in blues, country and soul: the ♭3 is a doorway, never where you stop.', ['blues']);
+L('f', 'Slide in from below', 'C', 80, '1@0', '3:4*1 s3:5*3 2:5*2 1:3*2 2:5*2 3:5*2 _*4',
+  'Slide into a chord tone from one fret below, like a singer scooping into a note. Works on any chord tone of any chord.', []);
+L('f', 'Pentatonic pull-off cascade', 'C', 84, '1@0', '1:8*2 p1:5*2 2:8*2 p2:5*2 3:7*2 p3:5*6',
+  'Major pentatonic falling down the top three strings, two notes each: pick one, pull one. Lands on the 1.', []);
+L('f', 'Hammer climb', 'C', 84, '1@0', '3:5*2 h3:7*2 2:5*2 h2:8*2 1:5*2 h1:8*6',
+  'The same notes climbing: pick one, hammer one, next string. Follow the cascade with it for an instant call and answer.', []);
+L('f', '5 – 6 – 1 pickup', 'C', 84, '5@0 1@16', '3:7*4 2:6*4 _*4 4:5*2 h4:7*2 3:5*8 _*8',
+  'Climb 5 → 6 into the 1 right on the downbeat. The most common way into a new chord or a new section.', []);
+L('f', 'Bass walk-up 1 → 4', 'G', 90, '1@0 4@16', '6:3*8 5:0*4 5:2*4 5:3*8 _*8',
+  'The thumb walks 1 → 2 → 3 straight into the 4 chord’s root. Keep strumming or pinching on top while it moves.', ['bass']);
+L('f', 'Bass walk-down 1 → 6', 'G', 80, '1@0 6@16', '6:3*8 6:2*8 6:0*8 _*8',
+  'Drop the bass a half step to the 7 (the 1 chord over its 7), then land on the 6 chord. The same idea works 4 → 3 → 2.', ['bass']);
+L('f', 'Diatonic 3rds', 'C', 84, '1@0', '3:5+2:5*2 3:7+2:6*2 3:9+2:8*2 3:10+2:10*2 3:9+2:8*2 3:7+2:6*2 3:5+2:5*4',
+  'Two notes a 3rd apart walking the scale on the G and B strings. Every pair is a tiny chord: the backbone of soul and Hendrix rhythm parts.', ['doublestops']);
+L('f', 'Plagal double stop', 'C', 80, '4@0 1@4', '3:10+2:10*4 3:9+2:8*2 3:10+2:10*2 3:9+2:8*8',
+  '4 and 6 falling to 3 and 5: the gospel “amen” in two fingers. Lean on it over a held 1 chord, or use it to go 4 → 1.', ['doublestops', 'hendrix', 'soul'], 'gospel rhythm guitar');
+
+L('p', 'Line cliché', 'C', 72, '1@0 1:maj7@4 1:7@8 1:6@12 4@16', '3:5+2:5*4 3:4+2:5*4 3:3+2:5*4 3:2+2:5*4 3:2+2:6*8 _*8',
+  'One voice falls a half step per beat under a held 3, turning the 1 chord major → maj7 → 7 → 6. It lands on 6 and 4, the 3 and root of the 4 chord.', ['doublestops']);
+L('p', '♭7 into the 4', 'C', 80, '1@0 1:7@8 4@16', '3:9*2 2:8*2 1:8*4 2:11*8 s2:10*4 3:10*4 3:10+2:10*8',
+  'Add the ♭7 to turn the 1 into a 7 chord, then slide it down a fret to the 6, which is the 3 of the 4 chord. The strongest pull into the 4 there is.', []);
+L('p', 'Stepwise home', 'C', 80, '5@0 1@16', '2:8*4 2:6*2 2:5*2 3:7*4 3:4*4 h3:5~*8 _*8',
+  'Walk down the scale over the 5 chord, dip to the 7, and hammer up into the 1. The 7 is the 3 of the 5 chord, so it wants to resolve.', []);
+L('p', 'Open pentatonic call', 'G', 88, '1@0', '3:0*1 h3:2*1 2:0*2 2:3*2 1:0*2 1:3*4 p1:0*2 2:3*2 2:0*2 3:2*1 p3:0*1 4:2*2 3:0*10',
+  'Two bars over the 1 chord in open position. In other keys the nut becomes a one-finger barre and the shape stays the same.', []);
+L('p', '3rds down to the 5', 'C', 80, '1@0 5@8', '3:9+2:8*2 3:7+2:6*2 3:5+2:5*4 3:4+2:3*8',
+  'Diatonic 3rds walking down from the 1 chord and stopping on 7 and 2, the 3 and 5 of the 5 chord.', ['doublestops']);
+L('p', 'Bluegrass run home', 'G', 100, '1@0', '6:3*2 5:0*2 5:1*1 h5:2*1 4:0*2 4:2*2 3:0*6',
+  'The flatpicker’s way to end a line: up from the bass with a ♭3 → 3 hammer, landing on the 1 an octave up.', ['bass', 'blues'], 'Lester Flatt’s G run');
+L('p', 'Augmented climb 1 → 6', 'C', 76, '1@0 1:aug@4 6@8', '2:8+1:8*4 s2:9=#5*4 s2:10*4 3:9*4',
+  'Hold the 1 on top while the 5 underneath creeps up a fret at a time: 1 → 1+ (augmented) → 6. The ♯5 pulls straight into the 6.', ['doublestops']);
+L('p', 'Minor line cliché', 'C', 72, '6@0 6:mM7@4 6:m7@8 6:m6@12 4@16', '4:7+3:5*4 4:6=#5+3:5*4 4:5+3:5*4 4:4=#4+3:5*4 4:3+3:2*8 _*8',
+  'The minor version: under a held 1, the lower voice falls 6 → ♯5 → 5 → ♯4, turning the 6 chord m → m(maj7) → m7 → m6, then on to the 4.', ['doublestops']);
+
+L('i', 'Soul sixths', 'C', 76, '5:7@0 1@8', '3:12+1:12*2 s3:10+s1:10*6 3:9+1:8*8 3:9+1:8*4 3:10+1:10*2 3:12+1:12*2 s3:10+s1:10*2 3:9+1:8*6',
+  'Sixths on the G and high e, skipping the B. Slide the shape down two frets over the 5 chord and resolve to 1 and 3, then walk it up and slide back home. Pinch with thumb and ring finger.', ['doublestops', 'hendrix', 'soul'], 'Steve Cropper');
+L('i', 'Tritone resolve', 'C', 76, '5:7@0 1@8', '2:8*2 2:6*2 4:9+3:10*4 4:10+3:9*8',
+  'The 7 and 4 of the key are the 3 and ♭7 of the 5 chord. Squeeze them inward a fret each and they land on 1 and 3. Two fingers, the whole sound of resolution.', ['doublestops']);
+L('i', 'Top-two barre melody', 'C', 80, '1@0', '2:8+1:8*2 h2:10*1 p2:8*1 3:9*2 2:8+1:8*2 h1:10*1 p1:8*1 2:10*2 p2:8*2 3:9*2',
+  'Barre the B and high e with one finger and hammer two frets up on either string: 5 → 6, 1 → 2. Melody on top of the chord, the way Hendrix filled around his chord shapes.', ['doublestops', 'hendrix'], 'Jimi Hendrix');
+L('i', 'Hammer inside the chord', 'C', 80, '1@0 4@16', '4:10*2 3:7+2:8+1:8*1 h3:9*3 2:10*1 p2:8*1 3:9*2 4:10*2 3:7*1 h3:9*3 2:10+1:8*2 h1:10*2 p1:8*2 2:10*2 3:10+2:10*8',
+  'Grab the chord with the 2 on the G string, then hammer it to the 3 so the chord blooms. Bar 2 does the same tricks on top of the 4 chord.', ['hendrix'], 'Jimi Hendrix');
+L('i', 'Blue double stop', 'C', 88, '1:7@0', '3:8+2:8*1 h3:9*3 1:8*2 3:8+2:8*1 h3:9*1 2:8*2 1:8*2 2:11*2 p2:8*2',
+  'Hold the 5 on the B string while the G string hammers ♭3 → 3 underneath. Add the ♭7 and it’s Chuck Berry by way of Hendrix, on an acoustic.', ['doublestops', 'blues', 'hendrix'], 'Chuck Berry · Jimi Hendrix');
+L('i', 'Minor 4 sigh', 'C', 72, '4@0 4:m@8 1@16', '2:10+1:8*6 3:10*2 2:9+1:8*6 3:10*2 2:8+1:8*8 3:9*8',
+  'Borrow the minor 4: the 6 drops to ♭6 as the 4 chord turns minor, then to 5 as the 1 arrives. The saddest half step in pop.', ['doublestops']);
+L('i', 'Slide-in 3rds', 'C', 84, '1@0 4@8 1@12', '3:4+2:4=#2*1 s3:5+s2:5*3 3:7+2:6*2 3:9+2:8*2 3:9+2:9=#5*1 s3:10+s2:10*3 3:9+2:8*2 3:7+2:6*2',
+  'Slide each 3rd into place from one fret below, Curtis Mayfield style. The grace shapes don’t need to be in the key; the landing does.', ['doublestops', 'hendrix', 'soul'], 'Curtis Mayfield');
+L('i', 'Forward roll (3 over 4)', 'C', 72, '1@0', '3:9*1 2:8*1 1:8*1 3:9*1 2:8*1 1:8*1 3:7*1 2:8*1 1:8*1 3:7*1 2:8*1 1:8*1 3:5*1 2:8*1 1:8*1 3:5*1',
+  'i, m, a across G, B and e in straight 16ths (or pick, m, a if hybrid picking). Groups of three against a 4/4 pulse make the accents tumble. Only the G string note moves.', ['fingerstyle', 'folk'], 'bluegrass banjo rolls');
+L('i', 'Sliding 4ths', 'C', 80, '4@0 1@8', '2:13+1:13*2 s2:10+s1:10*2 2:13+1:13*2 s2:10+s1:10*2 s2:8+s1:8*4 3:9*4',
+  'Two notes a 4th apart on the B and e, one finger barring both, slid between pentatonic spots over 4 → 1. Hendrix’s favorite way to decorate a change.', ['doublestops', 'hendrix'], 'Jimi Hendrix');
+L('i', 'Minor chord ornaments', 'C', 76, '6@0', '3:5+2:5+1:5*2 h1:7*1 p1:5*1 2:8*2 p2:5*2 3:7*1 p3:5*1 4:7~*4 _*2',
+  'Grab the top of the 6 chord and decorate it from inside: hammer the top note up and back, pull 5 → 3 and 2 → 1. Every pull lands on a chord tone.', ['hendrix'], 'Jimi Hendrix');
+
+L('a', 'Pedal-steel bend', 'C', 72, '1@0', '3:7b2+2:8*4 1:8*2 3:7b2r*4 3:5*2 3:7b2+2:8*4',
+  'Bend the G string a whole step, 2 up to 3, while the B string holds the 5 above it. Ring finger bends with the middle behind it; pinky holds. Light strings help on acoustic.', ['doublestops', 'blues'], 'country pedal-steel licks');
+L('a', 'Chord-melody run', 'C', 72, '1@0 4@16', '3:9+2:8+1:8*2 h2:10*1 p2:8*1 3:7*1 h3:9*1 3:12+1:12*2 s3:10+s1:10*2 3:9+1:8*2 4:10*1 4:8*1 s4:7*2 3:10+2:10+1:8*2 h1:10*1 p1:8*1 2:10*1 3:10*1 h3:12*2 p3:10*2 3:10+2:10*6',
+  'Two bars that never leave the chord: a hammered 6 and 3 inside the 1, a sixths slide, a 1 → ♭7 → 6 step into the 4, then the same tricks on top of the 4.', ['doublestops', 'hendrix']);
+L('a', 'Pull-off triplets', 'C', 76, '1@0', '1:8*t p1:5*t 2:8*t 1:8*t p1:5*t 2:8*t 2:8*t p2:5*t 3:7*t 2:8*t p2:5*t 3:7*t 3:7*t p3:5*t 4:7*t 3:7*t p3:5*t 4:7*t 3:5~*8',
+  'Pick, pull, pick in triplets, twice per string pair, stepping down the pentatonic. The repetition is what makes it sound fast.', []);
+L('a', 'Travis fill', 'G', 88, '1@0', '6:3+2:0*2 h2:3*2 4:0+1:0*2 2:3*2 6:3+2:0*2 3:2*2 4:0+p3:0*2 5:2*2',
+  'The thumb never stops (1, 5, 1, 5, 3) while the melody hammers and pulls on top in the gaps. Thumb on E, A and D; index G, middle B, ring e.', ['fingerstyle', 'bass'], 'Merle Travis · Chet Atkins');
+L('a', 'Enclosures', 'C', 80, '5:7@0 1@8', '1:7*2 1:5*2 2:8*2 2:6*2 2:4=#2*1 h2:5*3 3:5*4 2:5*2 2:8*2 3:7*2 3:4*1 h3:5~*9',
+  'Surround the target before landing: a step above, a half step below, then the note. Bar 1 lands on the 3 of the 1 chord; bar 2 lands on the 1 (2 above, 7 below).', ['neosoul'], 'bebop players');
+L('a', 'Contrary-motion walk-up', 'C', 72, '1@0 5@4 1:7@8 4@12', '5:3+2:1*4 5:5+2:0*4 4:2+3:3*4 4:3+3:2*4 4:3+3:2+2:1+1:1*8 _*8',
+  'The bass climbs 1 → 2 → 3 → 4 while the top voice falls 1 → 7 → ♭7 → 6. The third step is a 7 chord on the 1 with its 3 in the bass, which is why it pulls so hard into the 4.', ['bass', 'soul'], 'gospel piano voice-leading');
+L('a', 'Pedal-tone pulls', 'C', 66, '1@0', '2:10*1 p2:8*1 1:8*1 2:10*1 p2:8*1 1:8*1 2:8*1 p2:6*1 1:8*1 2:8*1 p2:6*1 1:8*1 2:6*1 p2:5*1 1:8*1 2:5*1',
+  'The B string pulls off down the scale while the high e keeps hitting the 1. Three-note groups against straight 16ths make the line spin.', [], 'Jimi Hendrix · John Mayer');
+/* Batch 2: singing lines, chord connectors, double-stop sequences */
+ADDED = '2026-12-01.2';
+L('f', 'Vocal turn', 'C', 80, '1@0', '2:6*1 p2:5*1 2:3*1 h2:5*1 3:5*4 1:3*2 2:6*1 p2:5*1 2:3*2 3:5*2',
+  'The turn singers use to decorate a note: step above, the note, step below, the note, then resolve. Hammer and pull so it comes out as one breath.', ['soul'], 'soul and R&B vocal runs');
+L('f', 'Scale-down into the 5', 'C', 80, '1@0 5@8', '1:8*3 1:7*1 1:5*2 2:8*2 2:6*1 p2:5*1 3:7*6',
+  'Walk straight down the scale from the 1 and land on the 2, the 5th of the 5 chord, just after it arrives. Plain, but it’s how half of all melodies get from 1 to 5.', []);
+L('f', 'Chromatic walk-up 3 → 5', 'C', 84, '1@0 5@6', '3:9*2 2:6*2 2:7=#4*2 2:8*2 1:7*4 2:8*4',
+  'Fill the gap between 3 and 5 with every fret. The ♯4 leans so hard on the 5 that the 5 chord lands like a door clicking shut.', []);
+L('f', 'Chord-tone line 2 → 5 → 1', 'C', 80, '2@0 5:7@8 1@16', '1:5*2 2:6*2 3:7*2 2:6*2 1:7*2 2:8*2 2:6*2 3:7*2 3:5*2 2:5~*10 _*4',
+  'Spell each chord as you pass through it: down the 2 chord, through the 5 chord’s 7, 5, 4 and 2, then land on the 3 of the 1 and let it ring.', []);
+L('f', 'Gospel walk-up 4 → ♯4° → 1', 'C', 72, '4@0 #4:dim@4 1@8', '4:3+2:1*4 4:4=#4+2:1*4 4:5+2:1*8',
+  'The bass climbs 4 → ♯4 → 5 under a held 1 on top: 4 chord, ♯4 diminished, then the 1 chord over its 5. The church-organ way home.', ['bass', 'soul'], 'gospel and Motown');
+
+L('p', 'Melody over 1 → 6 → 4 → 5', 'C', 84, '1@0 6@8 4@16 5@24', '2:5*2 1:3*2 1:5*2 1:3*2 2:5*4 2:6*1 p2:5*1 3:7*2 3:5*4 3:7*2 3:5*2 2:3*4 3:4*4',
+  'A sung-style line over the most common progression there is. Every chord change lands on a note of the new chord: 3 over the 1, 3 over the 6, 1 over the 4, 2 and 7 over the 5.', []);
+L('p', 'Call and answer', 'C', 80, '1@0 4@16 1@24', '3:7*1 s3:9*3 2:8*2 1:8*2 1:5*2 2:8~*6 1:5*2 2:8*2 2:6*2 2:5*2 3:7*2 3:5~*6',
+  'A question that hangs on the 5 over the 1 chord, and an answer that steps all the way down to the 1. The vibrato on the long notes is what makes it sing.', []);
+L('p', 'One-string melody', 'C', 76, '1@0 4@16', '2:5*2 s2:8*2 2:10*2 s2:8*2 2:5*4 2:6*1 p2:5*3 2:10*4 2:8*2 2:10*2 s2:8*2 2:6*2 2:5*4',
+  'Play the tune up and down the B string only and let the slides do the singing. Shifting along one string is how guitarists phrase like a voice instead of a scale.', [], 'vocal phrasing');
+L('p', 'Suspension landing (4 → 5 → 1)', 'C', 76, '4@0 5@8 1@16', '2:10*2 1:8*2 2:10*2 2:8*2 2:8+1:8*4 1:7*4 3:9+1:8*8 _*8',
+  'Over the 5 chord, hold the 1 against it (a sus4) and let it fall to the 7 before the 1 chord arrives. The hymn-book way to end a phrase.', ['doublestops'], 'hymns and gospel');
+L('p', 'Soul run home', 'C', 84, '1@0', '1:8*1 p1:5*1 2:8*1 2:6*1 2:5*1 3:8*1 h3:9*1 3:7*1 3:5~*8',
+  'A singer’s run down to the 1 with the blue ♭3 bending the line on the way. Play it as one breath, then hold the last note.', ['soul', 'blues'], 'gospel and soul singers');
+L('p', 'Leading tone into the 6', 'C', 80, '3:7@0 6@6', '3:7*2 1:7*2 1:4=#5*2 1:5*2 1:8*4 2:10*2 2:9=#5*1 h2:10*1',
+  'Play the 3 chord as a 7 chord and it becomes the 5 of the 6 chord. Its 3 is the ♯5 of the key: step it up a fret into the 6 and you’ve landed in the relative minor.', []);
+L('p', 'Climb to the 6 (fake-out)', 'C', 80, '4@0 5@8 6@16', '3:2+2:1*2 1:1*2 3:2+2:1*2 1:3*2 3:4+2:3*2 1:3*2 3:4+2:3*2 1:5*2 3:5+2:5*2 1:5*2 3:5+2:5*2 1:3*2 1:5~*8',
+  'Everyone expects 4 → 5 → 1; go 4 → 5 → 6 instead. 3rds on the G and B follow each chord while the top note climbs 4 → 5 → 6.', ['doublestops']);
+L('p', 'Walking 10ths down', 'C', 72, '1@0 5@4 6@8 5@12 4@16', '5:3+2:5*4 5:2+2:3*4 5:0+2:1*4 6:3+3:4*4 6:1+3:2*8 _*8',
+  'Bass and melody a 10th apart, walking down together: 1 → 7 → 6 → 5 → 4 in the bass. Thumb on the A string then the low E, a finger a 10th above on the B then the G. Keep the strings in between quiet.', ['bass', 'folk', 'fingerstyle'], 'Paul Simon · Paul McCartney');
+L('p', '10ths walk-up 1 → 4', 'C', 76, '1@0 2@4 1@8 4@12', '6:8+3:9*4 6:10+3:10*4 6:12+3:12*4 6:13+3:14*4 6:13+3:14+2:13+1:13*8 _*8',
+  'The same idea climbing: thumb on the low E walks 1 → 2 → 3 → 4 while the G string rides a 10th above, then the 4 chord blooms on top.', ['bass', 'folk', 'fingerstyle'], 'folk fingerstyle');
+
+L('i', 'Cropper sixths (1 → 4 → 1)', 'C', 84, '1@0 4@8 1@24', '3:9+1:8*4 3:7+1:7*2 3:5+1:5*2 3:3+1:3*1 s3:5+s1:5*7 3:5+1:5*4 3:7+1:7*2 s3:5+s1:5*2 3:7+1:7*2 3:9+1:8*6',
+  'Sixths on the G and high e, slid in from a whole step below. Walk down from the 1 chord, slide into the 4 chord’s sixth, then step back home.', ['doublestops', 'soul'], 'Steve Cropper');
+L('i', 'Mayfield hammered 3rds', 'C', 80, '1@0', '3:7+2:6*1 h3:9+h2:8*3 3:9+2:8*2 3:10+2:10*2 3:9+2:8*2 3:7+2:6*1 h3:9+h2:8*1 3:5+2:5*4',
+  '3rds on the G and B strings hammered from the pair below with two fingers at once, so the chord blooms out of nowhere. Keep the thumb on a bass note underneath.', ['doublestops', 'soul'], 'Curtis Mayfield');
+L('i', 'Gospel sixths on D & B', 'C', 76, '1@0 1:7@4 4@8 1@24', '4:5+2:5*4 4:8+2:8*4 4:7+2:6*4 4:10+2:10*4 4:10+2:10*2 4:7+2:6*2 4:10+2:10*2 4:7+2:6*2 4:5+2:5*8',
+  'Sixths on the D and B strings with the G string muted. Lean the 1 into a 7 chord, rock between the 4 chord’s two sixths, then sink home.', ['doublestops', 'soul', 'fingerstyle'], 'Pops Staples · Curtis Mayfield');
+L('i', 'Sixths staircase', 'C', 76, '5:7@0 1@4 5@8 6@12 5@16 1@20 5:7@24 1@28', '3:10+1:10*4 3:9+1:8*4 3:7+1:7*4 3:5+1:5*4 3:7+1:7*4 3:9+1:8*4 3:10+1:10*4 3:9+1:8*4',
+  'Sixths walking down the scale and back up, one per beat, while the chords move underneath. Every pair is two notes of the chord it lands on.', ['doublestops', 'soul'], 'soul rhythm guitar');
+L('i', 'Sequenced 3rds', 'C', 72, '1@0', '3:5+2:5*t 3:7+2:6*t 3:9+2:8*t 3:7+2:6*t 3:9+2:8*t 3:10+2:10*t 3:10+2:10*t 3:9+2:8*t 3:7+2:6*t 3:9+2:8*t 3:7+2:6*t 3:5+2:5*t 3:5+2:5*4 3:7+2:6*2 3:5+2:5*10',
+  'Diatonic 3rds in groups of three: up three, start one higher, up three; then the same coming down. Sequences like this turn a scale shape into a phrase.', ['doublestops']);
+L('i', 'Minor 4ths with hammer', 'C', 80, '6@0', '2:5+1:5*2 h2:8*2 2:8+1:8*2 s2:5+s1:5*2 2:3+1:3*2 s2:5+s1:5*6',
+  'One finger barres the B and e (a 4th apart) and slides between pentatonic spots over the 6 chord, with a hammer from 3 to 5 on the B string.', ['doublestops', 'hendrix'], 'Jimi Hendrix');
+L('i', 'Wes octaves', 'C', 72, '1@0 6@8 5@12 1@20', '5:7+3:9*4 5:5+3:7*2 5:3+3:5*2 6:5+4:7*4 6:3+4:5*4 6:3+4:5*2 6:5+4:7*2 5:3+3:5*4 5:5+3:7*2 5:7+3:9*6',
+  'The same note two strings apart, thumb brushing through with the middle string muted. A fat, singing melody: 3 2 1 6 5, then back up to the 3.', ['doublestops', 'neosoul'], 'Wes Montgomery');
+L('i', 'Blues turnaround', 'C', 80, '1:7@0 5:7@8', '3:3+2:1*2 3:2+2:1*2 3:1+2:1*2 3:0+2:1*2 6:3+4:3*8',
+  'The 1 rings on top while the voice under it slides down ♭7 → 6 → ♭6 → 5, then the 5 chord sends the twelve bars around again.', ['blues', 'doublestops'], 'Robert Johnson');
+L('i', 'Guide tones 2 → 5 → 1', 'C', 80, '2:m7@0 5:7@8 1:maj7@16', '4:3+3:5*3 4:3+3:5*5 4:3+3:4*3 4:3+3:4*5 4:2+3:4*3 4:2+3:4*13',
+  'Just the 3 and 7 of each chord on the D and G strings. Each change moves one finger one fret: the 1 drops to the 7, then the 4 drops to the 3.', ['doublestops', 'neosoul'], 'jazz comping');
+L('i', 'Folk hammer fill (1 → 4)', 'C', 84, '1@0 4@16', '5:3*2 4:0*1 h4:2*1 3:0*2 2:1*2 2:3*1 p2:1*1 3:0*2 4:2*4 4:3*2 3:0*1 h3:2*1 2:1*2 1:0*2 1:1*2 p1:0*2 2:1*4',
+  'Thumb on the bass, quick hammer-ons inside the chord, a pull-off to an open string on top. Bar 2 does the same around the 4 chord and brushes its maj7 on the way.', ['folk', 'fingerstyle'], 'James Taylor');
+
+L('a', 'B.B. box phrase', 'C', 76, '1:7@0', '1:10b2*4 1:10*2 2:13*2 2:10*2 2:11*1 2:10*1 2:13~*4',
+  'Bend the 2 up to the 3 like a voice reaching for a note, settle on the 1, then finish with wide vibrato. One good bend says more than ten fast notes.', ['blues'], 'B.B. King');
+L('a', 'Open-string drone roll (6 → 4)', 'G', 80, '6@0 4:maj7@16', '6:0*2 3:0*1 h3:2*1 2:0*2 1:0*2 4:2*2 3:2*1 p3:0*1 2:0*2 3:0*2 5:3*2 3:0*1 h3:2*1 2:0*2 1:0*2 4:2*2 3:2*1 p3:0*1 2:0*2 3:0*2',
+  'Open strings ring over the bass while a hammer and pull wiggle the inner voice. Only the bass note changes for the 4 chord. A standard-tuning take on Nick Drake’s rolling, droning picking.', ['folk', 'fingerstyle'], 'Nick Drake');
+L('a', 'Maj7 shimmer (1 → 4)', 'C', 76, '1:maj7@0 4:maj7@16', '2:12+1:12*2 p2:10*1 h2:12*1 1:12*2 2:12*2 3:12*2 2:12*2 1:12*4 2:10+1:12*4 2:10*2 3:10*2 2:10*2 1:12*2 1:13~*4',
+  'The 3 and 7 of the 1 chord on the top two strings with a flutter between 7 and 6. Over the 4 chord the same top note becomes its maj7: one note, two colors.', ['neosoul'], 'neo-soul guitar');
+L('a', 'Sliding 4ths 2 → 5 → 1', 'C', 80, '2:m7@0 5:7@8 1:maj7@16', '4:10+3:10*2 s4:7+s3:7*2 s4:10+s3:10*4 s4:12+s3:12*4 s4:9+s3:9*4 4:9+3:9*8 4:7+3:7*2 s4:9+s3:9*6',
+  'A 4th on the D and G strings under one finger, sliding through a 2 → 5 → 1. The pair you land on over the 5 chord is also the 3 and 7 of the 1, so you just hold it.', ['doublestops', 'neosoul'], 'neo-soul and jazz comping');
+/* Batch 2026-12-01.3 */
+ADDED = '2026-12-01.3';
+L('f', 'Top-string 3rds (1 → 4)', 'C', 84, '1@0 4@16 1@28', '2:5+1:3*6 2:3+1:1*2 2:1+1:0*4 2:3+1:1*2 2:5+1:3*2 2:6+1:5*6 2:5+1:3*2 2:6+1:5*4 2:5+1:3*4',
+  '3rds on the B and high e, the sweet spot for soul fills. Rock down to 1 and 3, climb back to 3 and 5, then step up to 4 and 6, the root and 3 of the 4 chord. The two fingers sit one or two frets apart depending on the pair, so watch the shape change as it walks.', ['doublestops', 'soul'], 'Motown session guitar');
+L('f', 'Voice-led triads (1 → 4 → 5 → 1)', 'C', 76, '1@0 4@8 5:7@16 1@24', '3:5+2:5+1:3*4 2:5*2 1:3*2 3:5+2:6+1:5*4 2:6*2 1:5*2 3:4+2:6+1:3*4 3:4*2 2:6*2 3:5+2:5+1:3*8',
+  'Three-note shapes on the top strings, each picked so no voice moves more than a step: the 1 holds into the 4 chord, the 4 holds into the 5 chord, then 7 → 1 and 4 → 3 take you home. Pick the single notes between the grips so you hear each voice walk to its next spot.', ['soul'], 'Steve Cropper');
+L('f', 'Leap up, step down (1 → 6)', 'C', 76, '1@0 6@16', '2:8*2 s1:12~*6 1:10*2 1:8*4 2:12*2 2:10~*8 2:8*2 3:9*6',
+  'Leap up a 6th from the 5 to the 3 like a singer reaching for a high note, then walk back down by step until you land on the root of the 6 chord. A big leap answered by steps in the other direction is the shape of most great vocal lines. Slide into the high note and lean on it with vibrato.', ['soul'], 'soul ballad singers');
+
+L('p', 'Ragtime leading tones', 'C', 88, '1@0 6:7@8 2:7@16 5:7@24 1@32', '1:3*2 2:5*2 2:3*2 3:5*2 s3:6=#1*4 2:5*2 3:6=#1*2 2:3*2 1:2=#4*2 1:5*2 1:2=#4*2 h1:3*2 2:6*2 2:3*2 3:4*2 h3:5*4 2:5*2 1:3*2 2:5~*8',
+  'The 6, 2 and 5 chords are all 7 chords here, so each one’s 3 sits a half step below the next root: ♯1 into 2, ♯4 into 5, 7 into 1. Lean on those notes and the changes connect themselves; hammer the ones that sit on the same string.', ['blues', 'folk'], 'Doc Watson · Piedmont ragtime');
+L('p', 'Motif through 1 → 6 → 2 → 5', 'C', 80, '1@0 6@8 2@16 5@24', '2:5*2 h2:6*1 p2:5*1 3:5~*4 3:5*2 h3:7*1 p3:5*1 4:7~*4 2:6*2 h2:8*1 p2:6*1 3:7~*4 3:4*2 h3:5*1 p3:4*1 4:5~*4',
+  'One little turn (start on the chord’s 3, flick up a step and back, drop to its root) moved onto each new chord: 3 to 1, 1 to 6, 4 to 2, 7 to 5. Repeating one shape while the harmony moves is what makes a fill sound like a single idea. Hammer and pull the turn so it comes out as one sung syllable.', ['soul'], 'doo-wop vocal lines');
+
+L('i', 'Backdoor home (♭7 → 1)', 'C', 72, '4:m@0 b7:7@8 1@16', '3:10+2:9*4 1:8*2 2:9*2 s3:7+s2:6*4 3:10+2:9*4 s3:9+s2:8*6 1:8*2 2:10*2 2:8*2 3:9~*4',
+  'The minor 4 and the ♭7 chord share 4 and ♭6, so one 3rds shape covers both, with a slide down to 2 and 4 (the ♭7 chord’s 3 and 5) in between. Then slide both fingers down one fret, ♭6 → 5 and 4 → 3, and you’re home through the back door. Keep the slides light so they sigh instead of smear.', ['doublestops', 'soul'], 'Bobby Womack');
+L('i', 'Passing diminished (1 → ♯1° → 2)', 'C', 76, '1@0 #1:dim@4 2@8 5:7@12 1@16', '6:8+3:9+2:8*4 6:9=#1+3:9+2:8*4 6:10+3:10+2:10*4 5:10+3:10+2:12*4 6:8+3:9+2:8+1:8*4 1:10*2 1:8*2 2:10*2 2:8~*6',
+  'The bass climbs 1 → ♯1 → 2 while 3 and 5 hold on top, so the 1 chord slides through a ♯1 diminished chord into the 2 chord. On the 5 chord the top voice reaches the 7, which steps up to the 1 as the 4 falls to the 3. Thumb the bass and pinch the top notes with your fingers.', ['bass', 'soul'], 'doo-wop and Motown');
+L('i', 'Sweet 1, blue 4', 'C', 76, '1@0 4:7@16', '2:8*1 h2:10*1 1:8*2 2:10*2 2:8*2 3:9~*8 1:8*2 1:10b1*4 1:8*2 2:11*2 2:10~*6',
+  'Over the 1 chord stay sweet: 5, 6, 1 and a long 3. Over the 4 chord bend the 2 up a half step to ♭3, which is the 4 chord’s ♭7, then fall ♭7 → 6 onto its 3. Swapping 3 and 6 for ♭3 and ♭7 as the chord moves is how blues players follow the band; keep that half-step bend small and exact.', ['blues'], 'B.B. King · T-Bone Walker');
+
+L('a', 'Thumb bass under 3rds', 'G', 80, '1@0 4@16 1@24', '6:3+3:4+2:3*2 3:2+2:1*2 4:0+3:0+2:0*2 3:2+2:1*2 6:3+3:4+2:3*4 4:0*2 3:4+2:3*2 5:3+3:5+2:5*2 3:4+2:3*2 4:2+3:2+2:1*4 6:3+3:0+2:0*4 4:0*2 3:2+2:1*2',
+  'The thumb never stops: root and 5 under the 1 chord, root and 3 under the 4 chord. On top, index and middle play a tune in 3rds on the G and B strings whose top voice sings 5 4 3 4 5, then 6 5 4 3 back home. Get the thumb on autopilot first, then add the pairs between its beats.', ['doublestops', 'bass', 'folk', 'fingerstyle'], 'Chet Atkins');
+L('a', 'Triads from the 3rd (4 → 3 → 2 → 1)', 'G', 72, '4:maj7@0 3:m7@8 2:m7@16 1:maj7@24', '3:11+2:12+1:12*2 h3:12*2 2:12*2 1:12*2 3:9+2:10+1:10*2 h3:11*2 2:10*2 1:10*2 3:7+2:8+1:8*2 h3:9*2 2:8*2 1:8*2 3:7+2:7+1:7*4 2:7*2 1:7~*2',
+  'Over each 7 chord, play the triad that starts on its 3: those notes are the chord’s 3, 5 and 7, and the top notes walk down 6 5 4 3. Grab each shape with the bottom note a step low and hammer it into place for the neo-soul shimmer.', ['neosoul'], 'neo-soul and R&B');
+/* Batch 2026-12-01.4 */
+ADDED = '2026-12-01.4';
+L('f', 'Minor turnaround (6 → 2 → 3 → 6)', 'C', 80, '6@0 2:m7@8 3:7@16 6@24', '1:8*2 1:7*2 1:5*2 2:5*2 2:6*4 1:5*2 1:8*2 1:7*2 2:6*2 p2:5*2 1:4=#5*2 h1:5~*8',
+  'A minor-key loop where every chord change is a half step: 3 → 4 into the 2 chord, 1 → 7 into the 3 chord, then ♯5 → 6 home. Playing the 3 chord as a 7 chord is what gives you that ♯5 leading tone. Hammer the last half step and let the 6 ring.', ['soul'], 'minor-key soul');
+L('f', 'Pinch melody (1 → 4 → 1 → 5)', 'C', 76, '1@0 4@8 1@16 5@24', '5:3+1:0*4 4:2+2:3*4 4:3+2:1*4 5:3+3:2*4 5:3+3:0*4 4:2+1:0*4 6:3+2:3*4 4:0+2:0*4',
+  'Thumb on the bass for every beat, a finger plucking the tune at the same moment: that’s a pinch. The tune falls 3 2 1 6, then 5 3 2 7, and every new chord arrives under its own 3 or 5. Keep the thumb a little softer than the melody so the tune sings on top.', ['bass', 'folk', 'fingerstyle'], 'Merle Travis · Chet Atkins');
+
+L('p', 'Pedal-bass hammers (1 → 4 → 5)', 'E', 84, '1@0 4@8 5@16 1@24', '6:0+3:0*1 h3:1*1 2:0*2 6:0+1:0*2 2:0*2 6:0+2:0*1 h2:2*1 3:2*2 6:0+1:0*2 2:2*2 6:0+1:0*1 h1:2*1 2:4*2 6:0+3:4*2 2:4*2 6:0+3:0*1 h3:1*1 2:0*2 6:0+1:0*4',
+  'The thumb pumps the low 1 under every chord while the fingers hammer into each one: ♭3 → 3 on the 1 chord, 5 → 6 (its 3) on the 4 chord, and 1 → 2 on the 5 chord before its 3, the 7, rings out. Keep the hammers soft so the bass stays in front.', ['bass', 'folk', 'fingerstyle'], 'John Mayer');
+L('p', 'Aeolian cry (6 → 4 → 5 → 6)', 'C', 76, '6@0 4@8 5@16 6@24', '1:8*2 1:10*2 s1:12*4 s1:13*4 1:12*2 1:10*2 2:12*4 2:10*2 2:8*2 2:10~*8',
+  'Climb 1, 2, 3 over the minor 6 chord and slide up a half step onto the 4 chord’s root, the high point of the phrase, like a singer’s cry. Then let it fall by step to the 7 (the 5 chord’s 3) and home to the 6. The slides along one string keep it one breath.', ['soul'], '');
+
+L('i', 'Minor sixths (6 → 2 → 3 → 6)', 'C', 76, '6@0 2@8 3:7@16 6@24', '3:5+1:5*6 3:4+1:3*2 3:2+1:1*8 3:4+1:4=#5*4 3:1=#5+1:0*2 3:4+1:4=#5*2 s3:5+s1:5*8',
+  'Sixths on the G and high e, with the B string muted, through a minor-key loop. Both voices walk down into the 2 chord, then over the 3 chord the 7 and ♯5 slide up a fret together into 1 and 6, the leading-tone resolution in two fingers. Pinch each pair and let the muted B keep it clean.', ['doublestops', 'soul'], 'Bobby Womack');
+L('i', 'Tritone shuffle (1 → 4 → 1)', 'C', 84, '1:7@0 4:7@8 1:7@16', '2:4+1:6*1 h2:5*3 1:8*2 2:5+1:6*2 s2:4+s1:5*4 1:8*2 2:4+1:5*2 s2:5+s1:6*4 1:8*2 1:6*2 2:8*2 2:5~*6',
+  'The 3 and ♭7 of the 1 chord slide down one fret and become the ♭7 and 3 of the 4 chord, then slide back up. Two fingers on the B and high e cover the whole blues change while the 1 answers on top. Start with the ♭3 → 3 hammer and keep the slides short.', ['doublestops', 'blues', 'soul'], 'Cornell Dupree');
+L('i', 'Crosspicked drone (1 → 4)', 'G', 100, '1@0 4@16', '2:3 3:0 1:0 2:1 3:0 1:0 2:0 3:0 2:1 3:0 1:0 2:3 3:0 1:0 2:5 3:0',
+  'Crosspicking: the pick rolls B, G and high e in groups of 3 + 3 + 2 while the melody rides the B string on each accent, 5 4 3 over the 1 chord and 4 5 6 over the 4 chord. The G and high e ring the whole time, so a simple tune sounds like a wash of notes. Keep the pick moving evenly and let the grouping make the accents.', ['folk', 'blues'], 'Tony Rice · Doc Watson');
+
+L('a', 'Harmonic-minor run (2 → 3 → 6)', 'C', 72, '2@0 3:7@8 6@16', '1:5*1 2:8*1 p2:6*1 p2:5*1 3:7*1 2:6*1 1:5*1 1:8*1 1:7*1 p1:5*1 p1:4=#5*2 2:6*2 p2:5*1 3:7*1 3:5*2 2:5*2 1:4=#5*1 h1:5~*11',
+  'Sixteenths down the 2 chord, then over the 3 chord walk 7, 6, ♯5, 4, 3, 2: the ♯5 is its 3 and the 4 is its ♭9, the harmonic-minor sound. The 2 drops to the 1 (the 6 chord’s ♭3), and a last ♯5 → 6 hammer ends it. Let the pull-offs carry the fast notes.', ['neosoul'], 'jazz minor-key lines');
+/* Batch 2026-12-01.5 */
+ADDED = '2026-12-01.5';
+L('f', 'Sus2 hammers (1 → 5 → 6 → 4)', 'C', 80, '1@0 5@8 6@16 4@24', '2:3*1 h2:5*1 1:3*2 2:5*4 3:2*1 h3:4*1 2:3*2 3:4*4 3:4*1 h3:5*1 2:5*2 3:5*4 4:5*1 h4:7*1 3:5*2 4:7*4',
+  'On every chord, hammer from its 2 into its 3rd, touch its 5th and come back: 2 → 3 over the 1 chord, 6 → 7 over the 5 chord, 7 → 1 over the 6 chord, 5 → 6 over the 4 chord. One motif moved onto each chord, and the 3rds it lands on sit close together (3, 7, 1, 6), so the fill sounds like one line instead of four grips. Keep the hammers quick and let each 3rd ring.', ['folk'], 'James Taylor · John Mayer');
+L('f', 'Low 3rds on D & G (1 → 4 → 5 → 1)', 'C', 80, '1@0 4@8 5@16 1@24', '4:10+3:9*4 4:9+3:7*2 4:10+3:9*2 4:7+3:5*4 4:9+3:7*2 4:10+3:9*2 4:9+3:7*4 4:7+3:5*2 4:9+3:7*2 4:10+3:9*8',
+  '3rds on the D and G strings, a lower, warmer spot than the usual G and B pair. Each change lands on the pair that holds the new chord’s 3rd: 1 and 3 on the 1 chord, 6 and 1 on the 4 chord, 7 and 2 on the 5 chord, and everything in between moves by step. On this string pair a major 3rd is one fret apart and a minor 3rd two frets apart.', ['doublestops', 'soul'], 'Steve Cropper');
+
+L('p', 'One-note swaps (1 → 4 → 5 → 1)', 'C', 84, '1@0 4@8 5@16 1@24', '2:5*2 2:8*2 1:5*2 2:8*2 2:6*2 2:8*2 1:5*2 2:8*2 2:8*2 1:5*2 2:8*2 1:7*2 s1:8~*8',
+  'Stay in one position, keep one little motif and swap only the note that would clash. The motif starts on 3 over the 1 chord, 4 over the 4 chord and 5 over the 5 chord, always a chord tone, while the 5 → 6 hook in the middle stays put; then the 7 slides up to the 1 as the 1 chord returns. Each chord gets its own pentatonic sound and it still reads as one melody.', ['soul'], 'Motown vocal hooks');
+L('p', 'Call in notes, answer in 3rds (1 → 4)', 'C', 80, '1@0 4@16', '2:8*2 1:5*2 2:8*2 2:5*2 2:6*1 p2:5*1 3:7*6 3:10+2:10*4 3:9+2:8*2 3:7+2:6*2 3:5+2:5*2 3:7+2:6*6',
+  'A single-note question over the 1 chord that hangs on the 2, then the answer comes back in 3rds on the G and B strings as the 4 chord lands. The answer’s top voice sings 6 5 4 3 4, starting on the 4 chord’s 3rd and ending on its root. Switching from single notes to double stops mid-phrase makes a fill sound like two voices talking.', ['doublestops', 'hendrix'], 'Jimi Hendrix · John Mayer');
+L('p', 'Sighs (1 → 6 → 2 → 5)', 'C', 76, '1@0 6@8 2@16 5@24', '2:6*4 p2:5*2 3:5*2 3:7*4 p3:5*2 2:6*2 2:8*4 p2:6*2 1:5*1 1:7*1 1:8*4 p1:7*4',
+  'On each new chord, lean on the note a step above its 3rd and let it fall: 4 → 3 over the 1 chord, 2 → 1 over the 6 chord, 5 → 4 over the 2 chord, 1 → 7 over the 5 chord. That lean-and-release is the sigh singers put on every big word, and the pickups step up into the next lean so it all reads as one line. Pull off for each fall so it sounds like one breath.', ['soul'], 'gospel and soul vocal phrasing');
+
+L('i', 'Sixths from a fret above (1 → 4 → 1)', 'C', 80, '1@0 4@8 1@16', '3:10+1:9*1 s3:9+s1:8*3 3:7+1:7*2 3:9+1:8*2 3:6+1:6*1 s3:5+s1:5*3 3:7+1:7*2 3:5+1:5*2 3:10+1:9*1 s3:9+s1:8*3 3:7+1:7*2 3:5+1:5*2 3:7+1:7*2 3:10+1:9*1 s3:9+s1:8~*5',
+  'Sixths on the G and high e, each landing slid into from one fret above so it falls like a sigh. Over the 1 chord you land on 3 and 1, over the 4 chord on 1 and 6 (its 5th and 3rd), and in between the pairs walk by step. Pinch with index and ring, let the index lean on the B string to mute it, and keep the grace shape a quick 16th.', ['doublestops', 'soul'], 'Motown and Memphis soul');
+L('i', 'Half-step hammer-ins (1 → 6 → 2 → 5)', 'C', 80, '1@0 6@8 2@16 5@24', '2:7=#4*1 h2:8*3 1:5*2 2:8*2 2:4=#2*1 h2:5*3 3:5*2 2:5*2 3:6=#1*1 h3:7*3 2:6*2 1:5*2 1:6=#6*1 h1:7~*7',
+  'Hit the fret just below a chord tone and hammer straight into it, a quick vocal flip into each new chord: ♯4 → 5 over the 1 chord, ♯2 → 3 over the 6 chord, ♯1 → 2 over the 2 chord, ♯6 → 7 over the 5 chord. The targets walk down 5, 3, 2, then jump up to the 7, the 5 chord’s 3rd. Keep the grace a fast 16th and hammer hard enough that the target rings as loud as a picked note.', ['soul'], 'John Mayer');
+L('i', 'Borrowed lift (♭6 → ♭7 → 1)', 'C', 76, '1@0 b6@8 b7@16 1@24', '3:9+2:8*2 3:7+2:6*2 3:5+2:5*4 3:5+2:4*2 1:4*2 2:4*2 3:5*2 3:5+2:4*1 s3:7+s2:6*3 1:6*2 3:7+2:6*2 s3:9+s2:8~*8',
+  'Borrow the ♭6 and ♭7 chords from the minor key and ride them home in 3rds on the G and B strings. Over the ♭6 chord only the top note drops, 3 to ♭3; from there one minor-3rd shape slides up a whole step twice (1 and ♭3, 2 and 4, 3 and 5), and each pair is the 3rd and 5th of the chord under it. Slide both fingers together so the lift sounds like one voice rising.', ['doublestops', 'soul'], 'soul and rock endings');
+
+L('a', 'Travis sixths (1 → 4 → 1)', 'G', 80, '1@0 4@16 1@24', '6:3+3:4+1:3*2 3:5+1:5*2 4:0+3:4+1:3*2 3:2+1:2*2 6:3+3:0+1:0*2 3:2+1:2*2 4:0+3:5+1:5*2 3:4+1:3*2 5:3+3:5+1:5*2 3:4+1:3*2 4:2+3:0+1:0*2 3:2+1:2*2 6:3+3:4+1:3*4 4:0*4',
+  'The thumb keeps steady quarter notes, root and 5 under the 1 chord and root and 3 under the 4 chord, while index and ring pinch sixths on the G and high e. On top the melody circles the 1 (1 2 1 7 6 7 2 1); over the 4 chord the lower voice walks 4 3 1 2 and lands on the 3 as the 1 chord comes back. Let the index lean on the B string to keep it quiet.', ['doublestops', 'bass', 'folk', 'fingerstyle'], 'Chet Atkins · Doc Watson');
+L('a', 'Tritone sub (2 → ♭2 → 1)', 'C', 72, '2:m7@0 b2:7@8 1:maj7@16', '5:5+4:3+3:5*2 1:5*2 1:3*2 1:1*2 5:4+4:3+3:4*2 1:4*2 1:2*2 1:1*2 5:3+4:2+3:4*2 1:3*2 1:1*2 5:3+4:2+3:4+1:0*10',
+  'Swap the 5 chord for a 7 chord on the ♭2: it holds the same 4 and 7 the 5 chord would, so the inner voices barely move while the bass slides 2 → ♭2 → 1. On top, every chord gets the same three-note fall from its 5th to its 3rd, so the melody slides down a fret along with the bass. Strike each shell with the thumb on the bass, then free your fingers for the melody.', ['neosoul'], 'jazz ballad comping');
+/* Batch 2026-12-02 */
+ADDED = '2026-12-02';
+L('f', 'Carter scratch (1 → 4 → 5 → 1)', 'G', 96, '1@0 4@8 5@16 1@24', '6:3*2 3:0+2:0+1:3*2 5:0*1 h5:2*1 3:0+2:0+1:3*2 5:3*2 3:0+2:1+1:0*2 4:2*2 3:0+2:1+1:0*2 4:0*2 3:2+2:3+1:2*2 6:2*2 3:2+2:3+1:2*2 6:3*2 3:0+2:0+1:3*2 6:3+4:0+3:0+2:0+1:3*4',
+  'The thumb plays the tune on the bass strings and the index brushes down the top three strings between the notes: that’s the Carter scratch. The tune climbs 1, 2 → 3, then 4 and 6 (the 4 chord’s root and 3rd), then 5 and 7 (the 5 chord’s root and 3rd), and that low 7 steps up a half step into the 1. Keep the brushes light and short so the bass melody sings over them.', ['folk', 'bass', 'fingerstyle'], 'Maybelle Carter · Doc Watson');
+L('f', 'Walking bass turnaround (1 → 6 → 2 → 5)', 'C', 92, '1@0 6@8 2@16 5:7@24', '5:3 4:2 4:5 4:6=#5 4:7 4:2 5:3 5:4=#1 5:5 4:3 4:7 4:6 4:5 4:3 5:5 5:2',
+  'An eighth-note bass line through the most common turnaround. Each chord gets its root on the downbeat and a couple of its chord tones, and the note before every change sits a half step from the next root: ♯5 → 6, ♯1 → 2, ♭6 → 5, and 7 → 1 when it loops. Thumb it with the side of your palm resting on the strings so it thumps like an upright bass.', ['bass', 'soul'], 'Motown bass lines');
+L('f', 'Common tones (1 → 6 → 4 → 5)', 'C', 76, '1@0 6@8 4@16 5@24', '2:8*2 2:6*1 p2:5~*5 2:5*4 3:7*2 3:5*2 3:5~*4 4:7~*4 3:4~*6 3:7*2',
+  'When two chords share a note, sing it straight through the change. The 3rd of the 1 chord is also the 5th of the 6 chord, and the 3rd of the 6 chord is also the 5th of the 4 chord, so re-pick the same note as the chord moves and hear it change color. The 4 and 5 chords share nothing, so step up from the 4 chord’s 3rd to the 5 chord’s 3rd.', [], 'singer-songwriter melodies');
+
+L('p', 'Andalusian walk-down (6 → 5 → 4 → 3)', 'C', 80, '6@0 5@8 4@16 3:7@24', '3:5~*3 h3:7*1 2:5*2 3:7*1 p3:5*1 3:4~*3 h3:5*1 3:7*2 3:5*1 p3:4*1 4:7~*3 3:4*1 h3:5*2 p3:4*1 4:7*1 4:6~=#5*3 h4:7*1 3:4*2 3:7*2',
+  'The minor-key walk-down heard everywhere from flamenco to soul: each chord’s 3rd sits a step below the last (1, 7, 6, ♯5), so one five-note motif (land on the 3rd, climb two steps, come back) moved down a step per chord spells out the progression. The 3 chord is a 7 chord, so its 3rd is the ♯5, the leading tone back to the 6, and the line ends on that chord’s ♭7, which falls to the 1 when it loops. Hammer the first climb so each chord gets one sung syllable.', ['soul'], 'flamenco and soul');
+L('p', 'Creeping 3rds (1 → 3 → 4 → minor 4)', 'C', 76, '1@0 3:7@8 4@16 4:m@24', '3:9+2:8*4 1:8*2 1:7*2 3:9+2:9=#5*4 1:7*2 2:9=#5*2 3:10+2:10*4 1:10*1 p1:8*3 3:10+2:9*4 2:9*1 p2:8*3',
+  '3rds on the G and B strings where the top voice creeps up a half step per chord, 5 → ♯5 → 6, then sinks to ♭6, while the lower voice moves only once, 3 → 4. The 3 chord is a 7 chord, so the ♯5 is its 3rd, and the minor 4 chord’s ♭6 falls to the 5 when it loops home; the single notes after each shape lead into the next one. No shape moves more than a fret, so keep your hand still and let the fingers inch.', ['doublestops'], 'Beatles-era pop ballads');
+
+L('i', 'Dupree sixths (1 → 4 → 1)', 'C', 84, '1:7@0 4:7@8 1:7@16', '3:8+1:8*1 h3:9*3 3:7+1:6*4 3:5+1:5*4 3:8+1:8*2 3:7+1:6*2 3:8+1:8*1 h3:9*3 3:5+1:5*2 3:3+1:3*2 3:5+1:5*2 3:8+1:8*1 h3:9~*5',
+  'Sixths on the G and high e with the blue ♭3 hammered up to the 3 under a held 1. Walk the pair down the scale and it lands on the 4 chord’s 5th and 3rd right on the change; the blue-note pair itself (♭3 and 1) is the 4 chord’s ♭7 and 5th, so it fits there untouched. Mute the B string with the underside of the finger on the G string.', ['doublestops', 'soul', 'blues'], 'Cornell Dupree');
+L('i', 'Guide-tone line (1 → 4 → 3 → 6)', 'C', 72, '1:maj7@0 4:maj7@8 3:m7@16 6:m7@24', '1:7~*4 2:5*2 2:8*2 1:5~*4 1:8*2 1:7*1 p1:5*1 2:8~*4 1:7*2 1:5*2 2:8~*4 2:5*2 3:5*2',
+  'Hang the line on one guide tone per chord, the note that tells you what the chord is: the 7th of the 1 chord, the 3rd of the 4 chord, the 3rd of the 3 chord, then the same note held over as the 7th of the 6 chord. Those targets fall 7, 6, 5, 5 by step, so the line connects itself, and the notes in between are just chord tones walking to the next target. Lean on each target with vibrato and play the fills lighter.', ['neosoul'], 'neo-soul and R&B');
+L('i', 'Octave sequence (1 → 4 → 1 → 5)', 'C', 76, '1@0 4@8 1@16 5@24', '4:5+2:8*4 4:3+2:6*2 4:2+2:5*2 4:3+2:6*4 4:2+2:5*2 5:5+3:7*2 4:2+2:5*4 5:5+3:7*2 5:3+3:5*2 5:5+3:7*4 5:3+3:5*2 5:2+3:4*2',
+  'One long-short-short step-down, repeated a step lower on each chord and played in octaves: first on the D and B strings, then the A and G strings. Every long note is a chord tone (5 over the 1 chord, the 4 chord’s root, 3 over the 1 chord, the 5 chord’s 5th), and the last note is the 7, the 5 chord’s 3rd, which wants to resolve up to the 1. Fret the low note with your index and the octave with your pinky (ring finger on the A and G pair), and let the index mute the string in between.', ['doublestops', 'neosoul'], 'Wes Montgomery');
+
+L('a', 'Chord-shape fills (1 → 5 → 6 → 4)', 'C', 76, '1@0 5@8 6@16 4@24', '3:5+2:5+1:3*2 2:3*1 h2:5*1 1:5*1 p1:3*1 2:5*2 3:4+2:3+1:3*2 3:2*1 h3:4*1 2:3*2 1:3*1 h1:5*1 3:5+2:5+1:5*2 1:8*1 p1:5*1 2:8*1 p2:5*1 3:7*1 p3:5*1 3:5+2:6+1:5*2 2:8*1 p2:6*1 3:5*1 h3:7*1 2:6+1:5*2',
+  'Hold a small three-string shape for each chord and decorate it from inside: hammer into a chord tone from a step below, pull the top note down to the next chord tone, and hammer into the next shape’s top note just before it arrives. Over the 6 chord a pull-off cascade walks down inside the shape (♭3 → 1, ♭7 → 5, 4 → ♭3); over the 4 chord the 9 falls to the root. Keep each shape ringing under its fills so it sounds like one part instead of chord, then lick.', ['hendrix'], 'Jimi Hendrix · John Mayer');
+L('a', 'Diminished into the 1 (2 → 5 → 1)', 'C', 72, '2:m7@0 5:7@8 1@16', '2:6 3:7 4:7 3:5 3:4*1 2:3*1 2:6*1 1:4*1 1:7*2 1:4*2 1:3~*4 2:6*1 p2:5*3 2:3*2 3:5~*6',
+  'Over the 5 chord, play a diminished arpeggio starting on its 3rd: 7, 2, 4, ♭6 in the key. Those are the 5 chord’s 3rd, 5th, ♭7 and ♭9, and each one sits a step or half step from a note of the 1 chord, so the line falls straight in: ♭6 → 5 on the downbeat, then 4 → 3 and 2 → 1. Play the sixteenths one finger per fret and land hard on the 5.', ['neosoul'], 'jazz and gospel');
+/* Batch 2026-12-03 */
+ADDED = '2026-12-03';
+L('f', 'Diatonic 4ths (1 → 4)', 'C', 80, '1@0 4@16', '4:5+3:5*4 4:7+3:7*2 4:9+3:9*2 4:7+3:7*2 4:5+3:5*2 4:7+3:7*2 4:9+3:9*2 4:10+3:10*6 4:7+3:7*2 4:10+3:10*8',
+  '4ths on the D and G strings walking the scale. Both notes of every pair sit on the same fret, so one finger barres them and the hand moves as if it’s playing a single note. Over the 1 chord the top voice sings 1 2 3 2 1 2 3, then both voices step up a half step, 7 → 1 underneath and 3 → 4 on top, and land on the 4 chord’s 5th and root.', ['doublestops', 'hendrix'], 'Jimi Hendrix');
+L('f', 'Triplet pickups (1 → 4 → 5 → 1)', 'C', 76, '1@0 4@8 5@16 1@24', '4:5*4 3:5*t 3:4*t 4:6=#5*t 4:7*4 3:7*t 3:5*t 3:3=#6*t 3:4*4 2:5*t 3:7*t 3:4*t 3:5~*8',
+  'Hold a chord tone, then use one beat of triplets to circle the next one: start a 3rd above it, step to the note just above it, dip a half step below and land. The landings climb 5, 6, 7, 1, which are the 1 chord’s 5th, the 4 chord’s 3rd, the 5 chord’s 3rd and home, so the line rises one step per chord like a singer building to the end of a phrase. Count “1-trip-let” out loud until the pickups float instead of rushing.', ['soul'], 'gospel and R&B singers');
+
+L('p', 'Mixolydian sixths (1 → ♭7 → 4 → 1)', 'C', 84, '1@0 b7@8 4@16 1@24', '3:9+1:8*4 3:10+1:10*2 3:9+1:8*2 3:10+1:10*4 3:7+1:6*4 3:5+1:5*6 3:7+1:6*2 3:9+1:8*8',
+  'Sixths on the G and high e through the Mixolydian loop: the 1 chord, the ♭7 chord, the 4 chord and home. The 4 and 2 that rock against the 1 chord in bar 1 are the ♭7 chord’s 5th and 3rd, so that change arrives before you move; then 2 and ♭7, 1 and 6 (the 4 chord’s 5th and 3rd), and both voices climb by step back to 3 and 1. Pick the G string with your index and the high e with your ring finger, and let the index lean on the B string to keep it quiet.', ['doublestops', 'soul'], 'Bobby Womack');
+L('p', 'Canon suspension chain', 'C', 80, '1@0 5@8 6@16 3@24 4@32 1@40 4@48 5@56', '3:5+2:5*8 3:4+2:5*4 3:4+2:3*4 3:2+2:3*4 3:2+2:1*4 3:0+2:1*4 3:0+2:0*4 4:3+3:4*4 4:3+3:2*4 4:2+3:2*4 4:2+3:0*4 4:3+3:2*4 4:3+3:5*4 4:5+3:5*4 4:5+3:4*4',
+  'The canon progression in 3rds on the middle strings, with the top voice always arriving late. On every change the lower voice moves to the new chord while the top note hangs over from the last one (a 4th above it), then the top falls a step into a 3rd, so the tune walks down 3 2 1 7 6 5 before turning back up at the end. Fret each pair with two fingers and move only the finger whose note changes.', ['doublestops', 'folk'], 'Pachelbel’s canon');
+L('p', 'Minor-start pop loop (6 → 4 → 1 → 5)', 'C', 84, '6@0 4@8 1@16 5@24', '4:7*2 3:5*2 2:5~*4 s1:5~*4 1:3*2 2:6*2 2:5*4 2:3*2 3:5*2 3:7~*6 3:4*2',
+  'A sung line over the minor-start loop that runs through modern pop. Climb the 6 chord’s own notes (6, 1, 3), slide up to the 4 chord’s 3rd for the high point, then let two matching three-note falls, 6 5 4 and 3 2 1, land on the root of the 4 chord and then the root of the 1 chord. Over the 5 chord hold its 5th and drop to the 7, its 3rd, which steps down to the 6 when the loop comes back around.', ['folk'], 'singer-songwriter pop');
+
+L('i', 'Chromatic sixths (1 → 2 → 5 → 1)', 'C', 84, '1@0 2:7@8 5:7@16 1@24', '3:12+1:12*3 3:12+1:12*3 2:13*2 3:11=#4+1:10*3 3:11=#4+1:10*3 2:13*2 3:10+1:10*3 3:10+1:10*3 2:12*2 3:9+1:8*3 3:9+1:8*5',
+  'Sixths on the G and high e where the bottom voice creeps down a half step per chord, 5 → ♯4 → 4 → 3, while the top falls 3 → 2 → 1. The ♯4 is the 3rd of the 2 chord played as a 7 chord, and the 4 is the 5 chord’s ♭7, so every step down lands on the note that defines the chord. Play the pairs on a 3 + 3 + 2 soul rhythm and drop the single B-string notes in as quick answers.', ['doublestops', 'soul'], 'Motown and Beatles-era pop');
+L('i', 'Blues ending (5 → 4 → 1)', 'C', 76, '5:7@0 4:7@16 1:7@32', '2:13b2*4 1:10*2 2:13*2 2:12~*8 1:11~*6 1:10*2 2:13*2 2:10*2 2:13*2 1:11*2 h1:12*4 2:13*2 2:10*2 2:13~*8',
+  'Bars 9 to 11 of a twelve-bar blues, a full bar on each chord. Bend the 1 up to the 5 chord’s 5th and settle on its 3rd (the 7); over the 4 chord lean on the ♭3, which is that chord’s ♭7, then hammer it up a half step to the 3 the moment the 1 chord arrives. The note that sounded blue over the 4 chord becomes the sweetest note of the 1 chord, and that half step is what ties the ending together.', ['blues'], 'T-Bone Walker · B.B. King');
+L('i', 'Hammered 10ths (1 → 4 → 5 → 1)', 'C', 80, '1@0 4@8 5@16 1@24', '6:8+3:7*1 h3:9*3 2:8*2 3:9*2 5:8+2:8*1 h2:10*3 1:8*2 2:10*2 5:10+2:10*1 h2:12*3 1:10*2 2:12*2 6:8+3:7*1 h3:9*3 2:8+1:8*4',
+  'Thumb the root of each chord while a finger plays the chord’s 2 high above it, then hammer up to its 3rd, a 10th above the bass: the sus2 → 3 flick, stretched across the neck. Each chord answers itself with its 5th and drops back to its 3rd, so one little motif carries the tune from chord to chord (3 5 3, then 6 1 6, then 7 2 7). Thumb on the bass strings, index on the G string, middle on the B and ring on the high e.', ['doublestops', 'bass', 'folk', 'fingerstyle'], 'Paul Simon · James Taylor');
+
+L('a', 'Gospel melisma (4 → 1)', 'C', 72, '4@0 1@16', '1:10*1 1:8*1 2:10*1 1:8*1 2:10*1 2:8*1 2:6*1 2:8*1 2:6*1 3:7*1 3:5*1 3:7*1 3:5*1 3:7*1 2:6*2 p2:5~*6 2:8*1 1:5*1 2:8*2 2:5*2 3:7*1 p3:5~*3',
+  'A singer’s run over the plagal “amen” change, built from one four-note cell (two steps down the pentatonic scale and one back up), with each new cell starting on the note where the last one bottomed out. After three cells the run turns around, climbs to the 4 chord’s root and pulls off a half step onto the 3 of the 1 chord, the same 4 → 3 sigh as the word “amen”. Learn each cell on its own, then chain them and accent the first note of each group.', ['soul'], 'gospel singers');
+L('a', 'Neo-soul descent (4 → 3 → 6 → 5 → 1)', 'C', 76, '4:maj7@0 3:7@8 6:m7@16 5:m7@24 1:7@28', '2:8*1 h2:10~*3 1:8*1 2:10*1 p2:8*1 h2:10*1 p2:9~=#5*4 1:7*1 1:10*1 1:7*1 2:9=#5*1 p2:8~*4 1:5*1 1:8*1 1:5*1 2:8*1 p2:6*2 1:6*1 2:6*1 p2:5~*4',
+  'A neo-soul loop where the line rides one guide tone per chord down the B string: 6, ♯5, 5, 4, 3, which are the 3rd of the 4 chord, the 3rd of the 3 chord (a 7 chord here), the ♭7 of the 6 chord, the ♭7 of the 5 chord and the 3rd of the 1 chord. The quick fills in between just spell the chord you’re on, and after the first one each target arrives by a pull-off from the note above it, so the whole line slides downhill a step at a time. Keep the hammers and pulls light and let each target ring with a little vibrato.', ['neosoul'], 'neo-soul and quiet-storm R&B');
+/* Batch 2026-12-04 */
+ADDED = '2026-12-04';
+L('f', 'Arpeggio up, scale down (1 → 4)', 'C', 80, '1@0 4@16 1@28', '4:10*2 3:9*2 2:8*2 1:8*4 h1:10*2 p1:8*2 2:12*2 s2:10*4 3:10*2 2:10*2 2:13*2 1:13*2 1:12~*4',
+  'Run up the 1 chord (1 3 5 1), flick up to the 2 and walk back down the scale (1, 7), sliding onto the 6, the 4 chord’s 3rd, right as it arrives. Bar 2 runs up the 4 chord the same way (4 6 1 4) and steps from its root down to the 3 as the 1 chord returns. Up by leaps and down by steps is the shape of most good melodies, so let the leaps ring and the steps flow.', [], 'jazz and pop melody writing');
+L('f', 'Skip-string octaves (1 → 6 → 4 → 5)', 'C', 76, '1@0 6@8 4@16 5@24', '3:9+1:12*6 3:7+1:10*2 4:10+2:13*4 4:7+2:10*2 4:9+2:12*2 4:10+2:13*4 4:7+2:10*4 4:9+2:12*4 3:7+1:10*4',
+  'Octaves two strings apart: the same shape on the D and B strings and on the G and high e, low note with your index and the high note three frets up with your pinky. Every chord arrives under one of its own notes (the 3rd of the 1 chord, the 3rd of the 6 chord, the 5th of the 4 chord, the 3rd of the 5 chord), and the last 2 steps up to the 3 when it loops. Pluck the D and B pair with thumb and middle and the G and e pair with index and ring, so the string in between never sounds.', ['doublestops', 'soul'], 'Wes Montgomery · doo-wop');
+
+L('p', 'Bass call, treble answer (1 → 4)', 'G', 84, '1@0 4@16', '6:3*2 5:0*1 h5:2*1 4:0*2 5:2*2 2:3*2 h2:5*1 p2:3*1 2:0*4 5:3*2 4:0*1 h4:2*1 4:5*2 4:2*2 1:3*2 h1:5*1 p1:3*1 1:0*4',
+  'The thumb asks and the fingers answer: a bass run up the 1 chord (1, 2 → 3, 5, 3), then a turn on top (5 6 5) that settles on the chord’s 3rd. Bar 2 plays both ideas again from the 4 chord’s root, so the bass steps up a half step from 3 to 4 and the answer (1 2 1) lands on the 6, the 4 chord’s 3rd. Keep the bass runs short and the answers ringing, like a bass player and a singer trading lines.', ['bass', 'folk', 'fingerstyle'], 'Paul Simon · James Taylor');
+L('p', 'Through the 3 chord (1 → 3 → 6 → 4)', 'C', 72, '1@0 3:7@8 6@16 4@24', '2:5*2 2:8*2 1:8*4 1:7*4 1:4=#5*4 s1:5~*6 1:3*2 2:6*2 2:8*2 1:5~*4',
+  'A ballad line that plays the 3 chord as a 7 chord to steer into the minor 6 chord. Climb the 1 chord to the high 1, ease down a half step to the 7 (the 3 chord’s 5th), drop to the ♯5 (its 3rd) and slide up a fret into the 6 as the 6 chord lands; over the 4 chord walk 4 5 6 up to its 3rd. That ♯5 → 6 slide is the emotional turn of the whole phrase, so take it slowly and lean on it with vibrato.', ['soul'], 'soul and pop ballads');
+L('p', 'Triad climb (1 → 2 → 3 → 4)', 'C', 80, '1@0 2@6 3@8 4@12 1@24', '4:5+3:5+2:5*6 4:7+3:7+2:6*2 4:9+3:9+2:8*4 4:10+3:10+2:10*4 2:8*1 h2:10*3 2:8*2 3:10*2 4:10+3:9+2:8*8',
+  'Three-note shapes on the D, G and B strings climbing the scale, one per chord, so every voice moves up by step and the top note sings 3 4 5 6 from the 1 chord to the 4 chord. The 2 and 3 chords are just passing shapes on the way up; once you reach the 4 chord, hammer 5 → 6 on top and let the line fall 5, 4 into the 3 of the 1 chord. Barre the 1 and 4 shapes with one finger and keep the climb tight so it sounds like one move.', ['soul'], 'Curtis Mayfield');
+
+L('i', 'Backward roll melody (1 → 4 → 5 → 1)', 'G', 76, '1@0 4@8 5@16 1@24', '1:3*1 2:0*1 3:0*1 1:5*1 2:0*1 3:0*1 1:3*1 2:0*1 3:0*1 1:0*1 2:1*1 3:0*1 1:3*1 2:1*1 3:0*1 1:0*1 2:3*1 3:2*1 1:2*1 2:3*1 3:2*1 1:5*1 2:3*1 3:2*1 1:3*1 2:0*1 3:0*1 1:2*1 2:0*1 3:0*1 1:3+2:0+3:0*2',
+  'A banjo backward roll (ring, middle, index across the high e, B and G strings) in straight 16ths, with the tune on the high e. The B and G strings just hold each chord while the top note sings 1 2 1 over the 1 chord, 6 1 6 over the 4 chord (its 3rd and 5th), 7 2 over the 5 chord (its 3rd and 5th) and 1 7 1 to finish. The roll groups in threes against the 4/4 beat, so the melody notes land in shifting spots: accent the high e and keep the other strings soft.', ['fingerstyle', 'folk'], 'Chet Atkins · banjo rolls');
+L('i', 'Doo-wop sixths on D & B (1 → 6 → 2 → 5)', 'C', 80, '1@0 6@8 2@16 5:7@24', '4:5+2:5*4 4:3+2:3*2 4:5+2:5*2 4:2+2:1*4 4:0+2:0*2 4:2+2:1*2 4:3+2:3*4 4:5+2:5*2 4:3+2:3*2 4:0+2:0*4 4:3+2:3*4',
+  'Sixths on the D and B strings through the doo-wop turnaround, plucked with thumb and middle so the G string never sounds. Each chord gets a pair holding two of its own notes, so the top voice sings 3, 1, 2, 7 as the chords change, with a quick neighbor pair in between to turn the shapes into a tune. The last pair is the 5 chord’s ♭7 and 5th, and both voices step up into 5 and 3 when it loops back to the 1 chord.', ['doublestops', 'soul', 'fingerstyle'], 'doo-wop and early soul');
+L('i', 'Unison bends (5 → 1)', 'C', 72, '5:7@0 1@16', '2:10b2+1:7*4 2:10b2r*4 2:8*4 3:10*4 3:9~*6 3:7*2 3:10b2+2:8*4 1:8~*4',
+  'Bend the lower string up a whole step until it matches the note fretted on the string above, so the two sing the same pitch with a slight shimmer. Over the 5 chord the unison is its 3rd, the 7; the line then sighs down 6, 5, 4, and that 4 (the 5 chord’s ♭7) falls a half step to the 3 as the 1 chord lands, before a second unison bend on the 5 lifts it to the 1. Fret the higher string with your index, bend with your ring finger backed up by your middle, and stop the bend the moment the two notes match.', ['doublestops', 'blues', 'hendrix'], 'Jimi Hendrix · John Mayer');
+
+L('a', 'Bebop run (1 → 2 → 5)', 'C', 72, '1:6@0 2:m7@16 5:7@24', '1:8 1:7 2:10 2:9=#5 2:8 3:10 3:9 3:8 3:7*t 3:10*t 2:10*t 1:8*t 2:10*t 3:10*t 3:12*1 3:11=#4*1 3:10*1 3:9*1 3:7*2 4:9*2',
+  'Add a ♯5 between the 5 and 6 and the major scale has eight notes, so an 8th-note run down from the 1 puts a chord tone (1, 6, 5, 3) on every beat, and a ♭3 slips chromatically into the 2 chord’s root. Over the 2 chord, triplets climb and fall through its arpeggio; over the 5 chord a 16th-note run adds a ♯4 between 5 and 4 so the 5, 4 and 2 land on strong spots before the 7, its 3rd. Play it slowly with the backing chords on so you hear each chord tone arrive on time.', ['neosoul'], 'Wes Montgomery · bebop');
+L('a', 'Broken 3rds (5 → 1)', 'C', 72, '5:7@0 1@16', '1:13*1 1:10*1 1:12*1 2:13*1 1:10*1 2:12*1 2:13*1 2:10*1 2:12*1 3:12*1 2:10*1 3:10*1 3:12*1 3:9*1 3:10*1 4:12*1 h4:14~*4 3:12*2 2:12*2 h2:13~*8',
+  'The scale in 3rds played one note at a time, top note first, falling from the ♭7 of the 5 chord: 4-2, 3-1, 2-7 and on down. Every other pair starts on a beat, so the beats land on 4, 2, 7 and 5, the 5 chord’s ♭7, 5th, 3rd and root; then the 2 at the bottom hammers up to the 3 just as the 1 chord arrives, and 5 and 7 climb to the 1. Stay in one position, one finger per fret, and alternate-pick slowly until the pairs blur into one falling line.', [], 'Doc Watson · Wes Montgomery');
+/* Batch 2026-12-05 */
+ADDED = '2026-12-05';
+L('f', 'Inverted pedal (1 → 6 → 4 → 5)', 'C', 80, '1@0 6@8 4@16 5@24', '2:5+1:3*4 2:3*2 1:3*2 2:1+1:3*4 2:0*2 1:3*2 3:2+1:3*4 1:1*2 1:3*2 3:4+1:3*4 2:3*2 1:3*2',
+  'Keep the 5 ringing on top like a pedal while the voice underneath walks down 3, 2, 1, 7 to the 6, then up to the 7 and 2 under the 5 chord. That one top note is the 5th of the 1 chord, the ♭7 of the 6 chord, the 9 of the 4 chord and the root of the 5 chord, so every change recolors it without your finger moving. Pluck the pedal with your ring finger every time and give the moving voice to your middle and index on the B and G strings.', ['doublestops', 'folk', 'fingerstyle'], 'James Taylor · singer-songwriter fingerstyle');
+L('f', 'Lydian float (1 → 4 → 1)', 'C', 76, '1@0 4@8 1@24', '2:5*2 2:8*2 1:5*2 2:8*2 1:5*2 s1:7~*6 1:5*2 2:8*2 1:5*2 1:7*2 h1:8~*8',
+  'Over the 4 chord, lean on the 7: it’s the 4 chord’s ♯4, the floating Lydian color all over neo-soul and dreamy singer-songwriter ballads. Sing 3 5 6 5 over the 1 chord, slide from the 6 (the 4 chord’s 3rd) up to the 7 and let it hang, then hammer it up a half step into the 1 as the 1 chord comes back. The long 7 sounds unresolved on purpose, so give it vibrato and don’t rush the hammer.', ['neosoul'], 'neo-soul and singer-songwriter ballads');
+
+L('p', 'Low sixths on A & G (1 → 4 → 5 → 1)', 'C', 80, '1@0 4@8 5@16 1@24', '5:7+3:4*1 h3:5*3 5:5+3:4*2 5:7+3:5*2 5:3+3:2*8 5:5+3:4*4 5:8+3:7*4 5:7+3:4*1 h3:5~*7',
+  'Sixths on the A and G strings, a fatter, lower spot than the usual G and high e pair. Over the 1 chord hammer the top voice 7 → 1 and rock the pair down a step and back, drop to 1 and 6 (the 4 chord’s 5th and 3rd), then over the 5 chord go from its 5th and 3rd to its ♭7 and 5th, which both step down into 3 and 1 as the 1 chord returns. Thumb the A string, pluck the G string with a finger, and let the finger fretting the A string lean over to deaden the D string.', ['doublestops', 'soul', 'fingerstyle'], 'Steve Cropper · Memphis soul');
+L('p', 'Gospel sus ending (5 → 1)', 'C', 72, '5:7@0 1@16', '6:3+4:3+3:2+2:1*4 2:1*1 h2:3*1 p2:1*2 6:3+4:3+3:2+2:0*4 5:0*2 5:2*2 5:3+4:2+3:0+2:1*4 2:1*1 h2:3*1 1:0*2 1:3*2 1:0*2 2:1~*4',
+  'The gospel “sus” ending: hold the 4 chord’s shape over the 5 in the bass, let its 1 fall to the 7 so it becomes a 5 chord, then every upper voice moves one step into the 1 chord (4 → 3, 6 → 5, 7 → 1) while the bass climbs 5, 6, 7, 1. It’s the organ player’s “amen” at the end of a hymn. Wiggle 1 → 2 → 1 on the B string while the shape rings, and let the 1 chord sustain under the last fill.', ['soul', 'bass'], 'gospel piano and organ');
+L('p', 'Through the minor 3 (6 → 3 → 4 → 1)', 'C', 76, '6@0 3@8 4@16 1@24', '1:8~*4 2:12*2 s2:10*2 2:12*4 2:10*2 2:8*2 s2:10~*4 1:8*2 1:10*2 s1:12~*8',
+  'A sung line through the minor 3 chord, a chord that turns up in a lot of pop loops. Hold the 1 (the 6 chord’s ♭3) and sigh down 7 → 6 onto its root, step down 7, 6, 5 over the 3 chord so you land on its 5th and then its ♭3, then scoop up into the 4 chord’s 3rd and climb 1, 2 into the 3 of the 1 chord. Keep the pressure on through each slide so it glides like a voice instead of two separate notes.', ['folk'], 'singer-songwriter pop');
+
+L('i', 'Dorian vamp (6 → 2)', 'C', 84, '6:m7@0 2:7@8 6:m7@16 2:7@24', '3:5+2:5*2 3:7+2:7=#4*2 3:9+2:8*4 3:7+2:7=#4*4 3:5+2:5*2 3:7+2:7=#4*2 3:9+2:8*4 3:7+2:7=#4*2 3:5+2:5*2 3:7+2:7=#4*4 1:5*2 2:7=#4*1 p2:5*1',
+  'Play the 2 chord as a 7 chord against the minor 6 chord and you get the Dorian sound behind a lot of soul-jazz, Latin soul and neo-soul vamps. 3rds on the G and B strings rock by step: 1 and 3 (the 6 chord’s ♭3 and 5th), 2 and ♯4 (the 2 chord’s root and 3rd), 3 and 5 (the 6 chord’s 5th and ♭7), and that ♯4 is the 6 chord’s major 6th, the one note that makes it Dorian. Keep the pairs short and even, like an organ comping the groove, and finish with a quick 6, ♯4, 3 on top that drops back into the first shape.', ['doublestops', 'soul'], 'Curtis Mayfield · soul-jazz organ');
+L('i', 'Major 2 detour (1 → 2 → 4 → 1)', 'C', 80, '1@0 2:7@8 4@16 1@24', '3:9+2:8*4 1:8*2 3:9+2:8*2 s3:11=#4+s2:10*4 1:10*2 1:8*2 s3:10+2:10*4 1:8*2 1:10*1 p1:8*1 3:9+2:8*4 2:10*1 p2:8*1 3:9~*2',
+  'Play the 2 chord as a 7 chord between the 1 and the 4, and 3rds on the G and B strings pick up a little chromatic wiggle: the lower voice goes 3 → ♯4 → 4 → 3 while the top goes 5 → 6 → 6 → 5. Slide the 1 chord’s pair up two frets as one shape onto the 2 chord’s 3rd and 5th, then let only the lower finger slip back a fret for the 4 chord, and answer each shape with a chord tone on the high e. That ♯4 falling to 4 is the sound to listen for.', ['doublestops', 'soul'], 'Beatles-era pop · Motown');
+L('i', 'Displaced motif (1 → 6 → 4 → 5)', 'C', 84, '1@0 6@8 4@16 5@24', '1:12 1:10 1:8 1:10 p1:8 2:10 1:10 p1:8 2:10 1:10 p1:8 2:10 1:10 p1:8 2:10 h2:12',
+  'The same three notes, 2 1 6 (pick, pull-off, pick), repeat again and again, but a three-note figure in 8th notes doesn’t line up with the beat, so it starts on a different part of the beat each time and the accent rolls across the bar. The chords underneath give those notes new jobs: 4, ♭3 and root of the 6 chord, 6, 5 and 3 of the 4 chord, 5, 4 and 9 of the 5 chord, until a hammer from 6 to 7 lands on the 5 chord’s 3rd. Accent the first note of every group and let the repetition do the work.', [], 'John Mayer · Jimi Hendrix');
+
+L('a', 'Gospel 10ths turnaround', 'C', 72, '1@0 4@8 #4:dim@12 1@16 6:7@20 2@24 5:7@28', '5:3+2:5 4:5 6:0+3:0 2:1 6:1+3:2 2:1 6:2=#4+3:2 2:4 6:3+3:5 2:5 5:0+2:2=#1 3:0 5:5+2:6 3:2 6:3+3:4 2:6',
+  'The gospel and doo-wop turnaround, with the thumb walking 1, 3, 4, ♯4, 5, 6, 2, 5 and a finger mostly a 10th above it, so the harmony climbs in parallel like a choir’s bass and alto. The single notes between the pinches sing their own line (5, 1, 1, ♭3, 3, 5, 6, 4), and every chromatic note leans a half step into the next chord: ♯4 up to 5 in the bass, ♭3 up to 3 and ♯1 up to the 2 chord’s root. Keep each pinch short and even so the walk stays steady, thumb on the low strings and fingers on the G and B strings.', ['doublestops', 'bass', 'soul', 'fingerstyle'], 'gospel piano · doo-wop');
+/* Batch 2026-12-06 */
+ADDED = '2026-12-06';
+L('f', 'Gospel shake (1 → 4 → 1)', 'C', 72, '1@0 4@16 1@24', '2:5*1 h2:6*1 p2:5*1 h2:6*1 p2:5*1 h2:6*1 p2:5~*2 2:3*2 2:5*2 2:6*2 2:8*2 1:5*1 h1:6*1 p1:5*1 h1:6*1 p1:5~*4 1:3*2 2:6*2 2:5~*4',
+  'A shake is a fast trill between a note and the one above it, the way gospel singers make a held word shimmer. Shake the 3 against the 4 over the 1 chord, climb 2 3 4 5 into the 6 (the 4 chord’s 3rd) and shake it against the ♭7, then walk 5 4 3 home. Keep your index planted on the main note and flick the hammers and pulls with your middle finger so the trill stays even.', ['soul'], 'gospel and church singers');
+L('f', '♭3 chord detour (1 → ♭3 → 4 → 1)', 'C', 80, '1@0 b3@8 4@16 1@24', '3:9+2:8*3 1:8*3 3:9*2 s3:8+2:8*3 1:6*3 3:8*2 s3:10+2:10*3 1:8*3 3:10*2 s3:9+2:8*8',
+  'Borrow the major chord built on the ♭3 to climb from the 1 chord to the 4 chord, a move all over soul and rock. 3rds on the G and B strings keep the 5 on top while the lower voice slides 3 → ♭3 → 4 → 3, and every pair lands on two notes of the chord under it. Answer each pair with a chord tone on the high e, then re-pick the G string and slide only that finger into the next shape.', ['doublestops', 'soul'], 'classic soul and rock');
+L('f', 'Neighbor sixths (1 → 4 → 5 → 1)', 'C', 80, '1@0 4@8 5@16 1@24', '3:9+1:8*4 3:10+1:10*2 3:9+1:8*2 3:5+1:5*4 3:7+1:7*2 3:5+1:5*2 3:7+1:7*4 3:9+1:8*2 3:7+1:7*2 3:9+1:8*8',
+  'Sixths on the G and high e: each chord gets the pair holding two of its own notes, a quick step up to the neighbor pair and back, so the top voice sings 1 2 1, then 6 7 6, then 7 1 7, and settles on the 1. On these two strings a major 6th sits on one fret and a minor 6th has the high e one fret lower, so watch the shape change. Pick the G string and pluck the high e with your middle finger, and let the finger on the G string lean on the B string to keep it quiet.', ['doublestops', 'soul'], 'Memphis and Motown session guitar');
+
+L('p', 'Royal road sequence (4 → 5 → 3 → 6)', 'C', 80, '4:maj7@0 5:7@8 3:m7@16 6:m7@24', '1:5*3 2:8*1 1:5*2 1:8*2 s1:7*3 1:5*1 1:7*2 1:10*2 2:8*3 2:5*1 2:8*2 1:7*2 s1:8*3 1:7*1 p1:5~*4',
+  'The 4 → 5 → 3 → 6 loop behind a huge share of Japanese pop and plenty of neo-soul. One motif (the chord’s 3rd, a step below, the 3rd again, then its 5th) is played on the 4 chord and moved up a step for the 5 chord; the 3 chord gets the same rhythm from its ♭3, and the line sighs down to the 6 chord’s root. Slide down into the 5 chord’s 3rd and up into the 6 chord’s ♭3 so each change glides like a voice.', ['neosoul'], 'Japanese pop and neo-soul');
+L('p', 'Fills in the gaps (1 → 4 → 5 → 1)', 'C', 84, '1@0 4@16 5:7@32 1@48', '2:5~*4 _*4 3:5*2 2:5*2 2:8*2 2:9=#5*2 1:5~*4 _*4 1:8*2 1:10*1 p1:8*1 1:5*2 1:8*2 1:7~*4 _*4 1:10*2 2:8*2 2:6*1 h2:8*1 p2:6*2 2:5~*4 _*4 2:8*2 2:6*2 2:5*2 3:7*2',
+  'Fills belong in the space after the singer’s line. Land on each chord’s 3rd on the downbeat, hold it a beat, rest a beat, then use beats 3 and 4 to walk toward the next chord’s 3rd: ♯5 into the 6, 1 into the 7, 4 into the 3, and 2 back up to the 3 when it loops. Hum a vocal line in the gaps until you can feel exactly where each fill has to start.', ['soul'], 'Cornell Dupree');
+L('p', 'Augmented pull (5 → 5+ → 1)', 'C', 76, '1@0 5@8 5:aug@12 1@16', '3:9+2:8+1:8*4 1:10*2 1:8*2 3:7+2:8+1:7*4 s3:8=#2+2:8+1:7*4 s3:9+2:8+1:8*4 1:10*1 p1:8*1 2:10*2 2:8*2 3:9~*6',
+  'Raise the 5th of the 5 chord a half step and it turns augmented: the 2 becomes a ♯2 that leans straight into the 3 of the 1 chord, while the 7 on top steps up to the 1. Hold the three-string shape and slide only the G-string finger up one fret, then one more, and answer with a falling 2 1 6 5 3. It’s the doo-wop and early-Beatles way to make the last change of a phrase lift.', ['soul'], 'doo-wop and early Beatles');
+
+L('i', 'Ninth to 13th (1 → 4 → 1)', 'C', 88, '1:7@0 4:7@8 1:7@16', '4:3+3:4+2:4*1 s4:2+s3:3+s2:3*3 1:3*2 4:2+3:3+2:3*2 4:1+3:2+2:3*4 1:1*2 1:3*2 4:2+3:3+2:3*4 1:3*1 h1:5*1 p1:3*2 4:1+3:2+2:3*2 4:2+3:3+2:3*6',
+  'Three-string 9th and 13th shapes on the D, G and B strings, the soul and blues way to play a 1 → 4 change. Over the 1 chord the shape holds its 3, ♭7 and 9; drop the lower two fingers one fret and you have the 4 chord’s ♭7, 3 and 13, with the top note never moving. Slide into the first shape from a fret above, keep the stabs short, and answer them with single notes on the high e.', ['soul', 'blues'], 'T-Bone Walker · Memphis soul');
+L('i', 'Steel bends (1 → 4 → 5 → 1)', 'C', 76, '1@0 4@8 5:7@16 1@24', '2:3b2+1:3*4 1:5*1 p1:3*1 2:5*2 2:5b1+1:5*4 1:5*1 p1:3*1 2:6*1 2:5*1 2:3+1:3*4 1:5*1 p1:3*1 1:1*2 2:3b2+1:3*8',
+  'Bend the B string under a note held on the high e, the way a pedal steel raises one string while another rings. Over the 1 chord bend 2 up to 3 under the 5, over the 4 chord bend 3 a half step up to its root under its 3rd, hold the 5 chord’s 5th and root unbent, then bend that 2 into the 3 as the 1 chord lands, so the bend itself is the resolution. Bend with your ring finger backed by your middle, hold the high e with your pinky, and keep the little 6 → 5 pull-off answers light.', ['doublestops', 'blues'], 'Nashville pedal-steel licks');
+
+L('a', 'Tritone chain (3 → 6 → 2 → 5 → 1)', 'C', 84, '3:7@0 6:7@8 2:7@16 5:7@24 1@32', '4:6=#5+3:7+2:5*3 1:7*3 1:4=#5*2 4:5+3:6=#1+2:5*3 1:5*3 1:3*2 4:4=#4+3:5+2:3*3 1:2=#4*3 1:5*2 4:3+3:4+2:3*3 1:3*3 1:1*2 4:2+3:5+2:5*4 1:3*1 h1:5*1 p1:3*2 4:2+3:5+2:5+1:3*8',
+  'Each 7 chord here is the 5 chord of the next (the ragtime cycle), played as three-string shells: the 3rd and ♭7 on the D and G strings slide down one fret per chord and swap jobs each time, with a root or 5th on the B string. Between stabs the high e sings its own line, and each last note steps into the next chord: ♯5 → 6, 5 → ♯4, 6 → 5 and 4 → 3. Pinch the shells with thumb, index and middle, take the melody with your ring finger, and keep the shells short so the tune rings over them.', ['fingerstyle', 'blues'], 'ragtime and swing rhythm guitar');
+/* Batch 2026-12-10 */
+ADDED = '2026-12-10';
+L('f', 'Stepping arpeggios (1 → 6 → 2 → 5)', 'C', 80, '1@0 6@8 2@16 5@24', '3:5 2:5 2:8*4 1:5 2:5 3:5*4 3:7 2:6 1:5*4 2:8 3:7 3:4*4',
+  'Spell each chord with three of its notes, but choose the direction so every new chord starts a step from where the last one stopped: 5 up to 6 into the 6 chord, 1 up to 2 into the 2 chord, 6 down to 5 into the 5 chord, and 7 up to 1 when it loops. Up, down, up, down: that zig-zag is what turns four arpeggios into one melody instead of four grips. Let the long note of each chord ring right up to the next pick.', [], 'jazz voice-leading');
+L('f', 'Walk up to each 3rd (1 → 4 → 5 → 1)', 'C', 80, '1@0 4@8 5@16 1@24', '3:5 3:7 2:5~*4 2:6 2:8 1:5~*4 2:8 1:5 1:7~*4 1:8~*8',
+  'Start each chord on its root and walk up two scale steps to its 3rd, then hold it. In this progression every 3rd sits one step from the next chord’s root (3 up to 4, 6 down to 5, 7 up to 1), so one tiny three-note idea carries the whole change and the line never jumps. Lean on each held 3rd with a little vibrato, since that’s the note that tells the ear which chord you’re on.', [], 'folk and hymn melodies');
+
+L('p', 'Same start, new ending (1 → 4 → 5 → 1)', 'C', 84, '1@0 4@16 5@24 1@32 4@48 5@52 1@56', '2:5*3 3:7*1 2:5*2 2:8*2 1:5*4 2:8*4 1:5*2 1:8*2 1:5*2 2:8*2 3:7~*8 2:5*3 3:7*1 2:5*2 2:8*2 1:5*4 2:8*4 1:5*2 2:6*2 3:7*2 3:4*2 3:5~*8',
+  'Four bars built the way songs are: a question that ends hanging on the 2 over the 5 chord, then the same opening again with a new ending that walks 6, 4, 2, 7 home to the 1. Repeating the start is what makes the listener hear one melody instead of two separate fills, and the changed ending is what makes it sound finished. Play bars 1 and 3 exactly alike, phrasing included, so the new ending stands out.', ['folk'], 'singer-songwriter melodies');
+L('p', 'Pushed changes (1 → 4 → 1 → 5)', 'C', 84, '1@0 4@6 1@16 5:7@22', '2:5 2:6 2:8 1:5~*6 2:8 2:6 2:5~*4 3:7 3:4~*6 3:7 2:6',
+  'Singers rarely land a new chord right on the beat: they push it, arriving an 8th note early, and the band pushes with them. Here the 4 chord and the 5 chord both arrive on the “and” of beat 2, and the line lands on each one’s 3rd right then (6 over the 4 chord, 7 over the 5 chord), while the 1 chord in the middle lands square on the downbeat for contrast; the ♭7 at the end falls to the 3 when it loops. Count it out loud and make sure the long notes start early, not late.', ['soul'], 'Motown and pop vocal phrasing');
+
+L('i', 'Enclosed sixths (1 → 4 → 5 → 1)', 'C', 76, '1@0 4@8 5@16 1@24', '3:9+1:8*4 3:7+1:7 3:4+1:4=#5 3:5+1:5*4 3:9+1:8 3:6=#1+1:6=#6 3:7+1:7*4 3:10+1:10 3:8=#2+1:7 3:9+1:8*8',
+  'Bebop players surround a target note before landing on it; here the whole 6th gets surrounded. Before each change play the pair a scale step above the target, then the pair a half step below it, then land: on 5 and 3 of the 4 chord, 5 and 3 of the 5 chord, and 3 and 1 of the 1 chord. Pinch with the pick or thumb on the G string and your ring finger on the high e, and let the fretting fingers lean on the B string to keep it quiet.', ['doublestops', 'soul', 'neosoul'], 'Cornell Dupree · bebop enclosures');
+L('i', 'Tritone into sixths (2 → 5 → 1)', 'C', 76, '2:m7@0 5:7@8 1:maj7@16', '3:5+1:5 3:7+1:7 3:9+1:8 3:10+1:10 3:10+1:7*8 3:9+1:8*8 1:7 1:5 3:9+1:7*4',
+  'Climb diatonic 6ths up the 2 chord, then over the 5 chord keep the lower finger on the 4 and drop the top note to the 7: those are the 5 chord’s ♭7 and 3rd, a tritone. A tritone wants to move, so open it outward, 4 down to 3 and 7 up to 1, and it becomes a 6th on the 1 chord; then the top voice steps down 7, 6 and back to the 7 for the maj7 color. Pinch with the pick or thumb on the G string and a finger on the high e, muting the B string with the underside of the finger on the G string.', ['doublestops', 'soul', 'neosoul'], 'soul-jazz voice-leading');
+L('i', 'Thirds or sixths below (1 → 4 → 5 → 1)', 'C', 76, '1@0 4@8 5:7@16 1@24', '3:5+2:5 3:9+2:8 4:10+2:10 3:9+2:8 3:10+2:10*4 4:7+2:6*4 4:9+2:8*4 3:7+2:6*4 4:5+2:5~*8',
+  'Sing the melody on the B string and add a second voice under it: a 3rd below on the G string, or a 6th below on the D string. Both harmony notes sit on the same fret, so the harmony finger just hops one string over, and the tune (3 5 6 5, then 6 4, 5 4 and home to 3) gets a close, sweet 3rd or a wide, open 6th wherever you choose. Pluck the D string with your thumb and the G and B strings with your fingers, and mute whichever string you skip.', ['doublestops', 'soul', 'fingerstyle'], 'Curtis Mayfield · Motown session guitar');
+
+L('a', 'Bending into the 3rds (1 → 4 → 5 → 1)', 'C', 76, '1@0 4@8 5@16 1@24', '1:10b2*4 1:8*2 2:10*2 2:8b2*4 1:8*2 2:10*1 p2:8*1 2:10b2*4 1:10*2 2:12*2 2:12b1*2 1:12~*6',
+  'Every chord arrives on a bend that rises into its 3rd: 2 up to 3 over the 1 chord, 5 up to 6 over the 4 chord, 6 up to 7 over the 5 chord, then a half-step bend from 7 to 1 and a held 3 to finish. Bending into the note the chord is waiting for is the most vocal sound a guitar makes, like a singer scooping up into a word. Pick on the beat and bend in time so the pitch arrives with the chord, ring finger backed by your middle; light strings help on an acoustic.', ['blues'], 'B.B. King · John Mayer');
+L('a', 'Augmented sixth into the 5 (4 → ♭6 → 5 → 1)', 'C', 72, '4@0 b6:7@8 5@16 5:7@20 1@24', '4:7+2:6*4 1:8*2 1:5*2 4:6+2:7=#4*6 1:8*2 4:5+2:8*4 4:9+2:6*4 3:5+2:5~*8',
+  'Over the 4 chord its 3rd and root sit a 6th apart on the D and B strings; when the ♭6 chord (a 7 chord) arrives, both voices move a half step apart, ♭6 underneath and ♯4 on top, into an augmented 6th. That interval wants to open, so each voice moves out another half step and they meet on the 5 in octaves as the 5 chord lands, then its 3rd and ♭7 squeeze inward to 1 and 3. Thumb the D string and pluck the B string with your middle finger, keeping the G string quiet until the last chord.', ['doublestops', 'soul'], 'gospel and classical voice-leading');
+/* Batch 2026-12-11 */
+ADDED = '2026-12-11';
+L('f', 'Mirror answer (1 → 5)', 'C', 80, '1@0 5@16', '3:5 3:7 2:5 s2:8~*10 3:7 3:5 3:4 4:5~*10',
+  'Answer a phrase with its own shape turned upside down. The call climbs 1 2 3 and slides up to the 5 over the 1 chord; the answer falls 2 1 7 and drops to the 5 an octave lower over the 5 chord, in exactly the same rhythm, so its notes outline that chord’s 5th, 3rd and root. Same rhythm, opposite direction is the simplest way to make two fills sound like one question and its reply, so let both long notes ring with vibrato.', ['folk'], 'hymn and folk melodies');
+L('f', '4ths and the tritone (5 → 1)', 'C', 80, '5:7@0 1@16', '2:3+1:3*4 2:5+1:5*2 2:3+1:3*2 2:6+1:7~*8 2:5+1:8*6 2:5+1:5*2 2:3+1:3*2 2:5+1:5*2 2:5+1:8*4',
+  'On the B and high e strings one finger across both strings at the same fret always gives a 4th, except for one pair: the 4 and 7, where the top note sits a fret higher. That odd pair is a tritone, the 5 chord’s ♭7 and 3rd, so walk 4ths with the top voice singing 5 6 5 and land on it, then let it pull apart as the 1 chord arrives: 4 falls to 3 and 7 climbs to 1. Barre the 4ths with your index and use two fingers only for the tritone and the 6th it opens into.', ['doublestops', 'hendrix'], 'Jimi Hendrix');
+
+L('p', 'Fiddle-tune phrase (1 → 4 → 5 → 1)', 'G', 96, '1@0 4@8 5:7@16 1@24', '3:0*2 3:3*1 h3:4*1 2:3*2 2:0*2 1:0*2 2:3*2 2:1*2 3:2*2 4:4*2 3:2*2 2:3*2 2:1*2 2:0*2 3:2*2 3:0*2 4:4*1 h4:5*1',
+  'A flatpicked 8th-note line in the bluegrass style: every beat lands on a note of the chord and the notes in between walk to the next one. Over the 1 chord a ♭3 → 3 hammer climbs to the 5, the 4 chord gets its 3rd and root, and the 5 chord gets its 3rd, 5th, root and ♭7, which falls a half step to the 3rd as the 1 chord returns; it ends with the fiddler’s 3 2 1 7 1 tag, hammering the 7 into the 1. Pick down on the beats and up in between, and keep it even before you push the tempo.', ['folk', 'blues'], 'Doc Watson · Tony Rice');
+L('p', 'Drone sixths (1 → 4 → 5 → 1)', 'G', 80, '1@0 4@8 5:7@16 1@24', '4:5+2:5*2 3:0*2 4:4+2:3*2 3:0*2 4:2+2:1*2 3:0*2 4:5+2:5*2 3:0*2 4:4+2:3*2 3:2*2 4:2+2:1*2 3:2*2 4:0+2:0*4 3:0*4',
+  'Sixths on the D and B strings with the G string picked between them as a drone (it moves up two frets for the 5 chord), a standard-tuning take on the droning folk sound. The top voice sings 6 5 4 6 into the 4 chord and 5 4 3 home: over the 4 chord the pairs are its 3rd and root, then its 5th and 3rd; over the 5 chord its 3rd and root, then its ♭7, which falls to the 1 chord’s 3rd. Thumb on the D string, middle finger on the B and index on the G string, and let every note ring into the next.', ['doublestops', 'folk', 'fingerstyle'], 'Nick Drake · Paul Simon');
+L('p', 'Hanging 9ths (1 → 6 → 4 → 5)', 'C', 76, '1@0 6@8 4@16 5@24', '2:5*2 s2:3~*4 3:5*2 3:5*2 s3:4~*4 4:7*2 4:7*2 s4:5~*4 4:3*2 3:4*2 s3:2~*4 4:5*2',
+  'On each chord start on its 3rd, slide down a step onto its 9 and let it hang before dropping to the root: 3 2 1 over the 1 chord, 1 7 6 over the 6 chord, 6 5 4 over the 4 chord and 7 6 5 over the 5 chord. It’s a sigh turned inside out: the chord tone comes first and the long, unresolved note is the 9, the open sound behind a lot of modern singer-songwriter and neo-soul melodies. Keep the slides soft and give each 9 a slow vibrato; the four figures join into one line that walks down the scale and turns up for the 5 chord.', ['neosoul'], 'John Mayer · neo-soul singers');
+
+L('i', 'Falling 4th stacks (2 → 5 → 1)', 'C', 72, '2:m7@0 5:7@8 1:6@16', '4:5+3:5+2:6*4 1:5*2 1:1*2 4:3+3:4+2:5*4 1:3*2 1:1*2 4:2+3:2+2:3*6 1:0*2 1:3*2 1:5~*6',
+  'Three notes stacked in 4ths on the D, G and B strings, the open comping sound of modal jazz and neo-soul. Over the 2 chord the stack is its 4, ♭7 and ♭3; move every voice down one scale step and it becomes the 5 chord’s ♭7, 3rd and 13, then one more step gives the 1 chord’s 3rd, 6th and 9th, so the three voices fall together like a small choir. Answer each stab on the high e with notes of the chord you’re on, and over the last shape let the line climb 3 5 6.', ['neosoul'], 'modal jazz and neo-soul comping');
+L('i', 'Andalusian 10ths (6 → 5 → 4 → 3)', 'C', 72, '6@0 5@8 4@16 3:7@24', '6:5+3:5*4 2:5*2 1:5*2 6:3+3:4*4 2:3*2 1:3*2 6:1+3:2*4 2:1*2 1:1*1 p1:0*1 6:0+3:1=#5*4 2:3*2 2:1*1 2:0*1',
+  'The minor-key walk-down 6, 5, 4, 3 played in 10ths: the thumb walks each root down the low E string while a finger on the G string plays that chord’s 3rd above it, so the top of the 10ths sings 1, 7, 6, ♯5, and the ♯5 is the leading tone that pulls back to the 6. Between the pinches pluck the chord’s 5th and root on the B and high e strings, and over the last chord walk the B string 2, 1, 7 back toward the start. Keep the same two fingers for every 10th and shift the whole hand down one or two frets at a time.', ['doublestops', 'bass', 'folk', 'fingerstyle'], 'flamenco and folk fingerstyle');
+
+L('a', 'Travis line cliché (1 → 4 → 1)', 'G', 84, '1@0 1:maj7@8 1:7@16 4@24 4:m@32 1@40', '4:5+2:8*2 3:7*2 5:5*2 2:8*2 4:5+2:7*2 3:7*2 5:5*2 2:7*2 4:5+2:6*2 3:7*2 5:5*2 2:6*2 5:3+2:5*2 3:5*2 4:5*2 2:5*2 5:3+2:4*2 3:5*2 4:5*2 2:4*2 4:5+2:3*2 3:4*2 5:5*2 3:4+2:3*2',
+  'Travis picking with the melody in the middle: the thumb keeps alternating root and 5th while the B string falls a half step per chord, 1 → 7 → ♭7 → 6 → ♭6 → 5. That one moving note turns the 1 chord into a maj7 and then a 7, lands on the 4 chord’s 3rd, drops to its ♭3 as the 4 chord turns minor, and settles on the 5th of the 1 chord. Pinch the moving note with the thumb on beat 1, pick the G string with your index, and pluck the moving note again with your middle finger on the “and” of beat 2 so it sings over the bass.', ['bass', 'folk', 'fingerstyle'], 'James Taylor · Chet Atkins');
+L('a', 'Diminished tritones (5 → 1)', 'C', 72, '5:7@0 1@16', '3:7+2:9*3 s3:4+s2:6*3 1:7*2 3:7+2:9*3 s3:4+s2:6*5 3:5+2:5*4 2:8*2 1:7*1 h1:8*1 2:8*2 2:5*2 3:5~*4',
+  'Over the 5 chord its 3rd and ♭7 form a tritone, the most restless interval there is. Three frets higher the same shape is still a tritone, now the chord’s 5th and ♭9, the darker diminished color gospel and jazz players lean on, so you can slide between the two shapes and keep the tension moving without leaving the chord. Finish on the 3rd and ♭7, then squeeze both fingers a fret inward, 7 up to 1 and 4 down to 3, and the 1 chord lands; slide both fingers together with even pressure so neither note drops out.', ['doublestops', 'soul', 'neosoul'], 'gospel and jazz guitar');
+/* Batch 2026-12-12 */
+ADDED = '2026-12-12';
+L('f', 'Triplet ballad fill (1 → 6 → 4 → 5)', 'C', 66, '1@0 6@8 4@16 5@24', '2:5~*4 2:8*t 2:5*t 3:7*t 3:5~*4 2:5*t 3:5*t 3:4*t 4:7~*4 4:5*t 4:7*t 3:5*t 3:4~*4 3:7*t 3:5*t 3:7*t',
+  'Slow soul and doo-wop ballads split every beat into three. Each chord gets its 3rd held for a beat, then a three-note pickup that steps into the next chord’s 3rd: 3 over the 1 chord, 1 over the 6 chord, 6 over the 4 chord and 7 over the 5 chord, and the last pickup turns 2 1 2 back up to the 3. Count “1-trip-let, 2-trip-let” and give each held note a slow vibrato.', ['soul'], 'doo-wop and 60s soul ballads');
+L('f', 'Aeolian 3rds (6 → 5 → 4 → 5)', 'C', 76, '6@0 5@8 4@16 5@24', '3:5+2:5*3 3:4+2:3*1 3:5+2:5*2 3:2+2:1*2 3:4+2:3*6 3:5+2:5*1 3:4+2:3*1 3:2+2:1*6 3:4+2:3*1 3:2+2:1*1 3:4+2:3*4 3:2+2:1*2 3:4+2:3*2',
+  '3rds on the G and B strings through the minor-key rock-ballad loop: the 6 chord, down through the 5 and 4 chords and back up to the 5. Each chord lands on the pair holding its own 3rd and 5th (1 and 3, then 7 and 2, 6 and 1, 7 and 2), so the hand never moves more than one shape, and between landings a quick flick to the next pair and back works like a singer’s turn. Use two fingers per pair and keep them close to the strings so the flicks stay light.', ['doublestops', 'soul'], 'soul and rock ballads');
+L('f', 'Pre-chorus climb (1 → 3 → 4 → 5)', 'C', 84, '1@0 3@8 4@16 5@24', '2:5*3 2:5*1 2:6*2 2:5*2 s2:8*3 2:8*1 2:10*2 2:8*2 s1:5*3 1:5*1 1:7*2 1:5*2 s1:7*2 1:8*2 1:10~*4',
+  'One rhythm cell (the chord’s 3rd twice, a step up, back down) repeated higher on each chord, so the landing notes climb 3, 5, 6, 7 and the tension builds like a singer heading into a chorus. The 3 chord is minor here, so its 3rd is the 5 of the key. The last bar breaks the pattern and climbs 7 1 2, which wants to land on the 3 when the 1 chord comes back; slide into each new cell so the whole climb sounds like one rising voice.', ['folk'], 'pop and singer-songwriter choruses');
+
+L('p', 'Open-position 3rds (1 → 4 → 6 → 5)', 'G', 80, '1@0 4@8 6@16 5@24', '3:0+2:0*2 h3:2+h2:1*2 3:4+2:3*4 2:1+1:0*4 3:4+2:3*2 3:2+2:1*2 2:5+1:3*4 2:3+1:2*2 2:5+1:3*2 2:3+1:2*4 2:1+1:0*2 3:2+2:1*2',
+  '3rds in open position that hop from the G and B strings up to the B and high e as the tune climbs. Over the 1 chord the pairs walk up from 1 and 3 to 3 and 5; each of the other chords arrives on its root and 3rd (4 and 6, 6 and 1, 5 and 7), and the last pair, 2 and 4, is the 5 chord’s 5th and ♭7, which step down to 1 and 3 when it loops. Hammer the first move off the open strings; in other keys the open strings become a one-finger barre.', ['doublestops', 'folk', 'fingerstyle'], 'James Taylor · singer-songwriter fingerstyle');
+L('p', 'Tresillo hook (1 → 5 → 6 → 4)', 'C', 88, '1@0 5@16 6@32 4@48', '2:8*6 2:5*6 s2:8*4 1:7*6 2:8*6 1:7*4 1:8*6 1:5*6 s1:8*4 1:5*6 2:6*6 h2:8*4',
+  'The 3 + 3 + 2 rhythm (two dotted quarters and a quarter) sits under a huge share of pop, R&B and Latin melodies. The first three bars each drop from a chord tone to the next chord tone down and come back, so the high notes sing their own tune, 5, 7, 1, 6, over the 1, 5, 6 and 4 chords; the last bar drops from the 4 chord’s 3rd to its root and steps up to the 5, which becomes the 1 chord’s 5th when it loops. Count each bar as 1-2-3, 1-2-3, 1-2, and slide or hammer the last note so it sounds like a pickup into the next chord.', ['soul'], 'pop and R&B hooks');
+L('p', 'Mixolydian 4ths (1 → ♭7 → 4 → 1)', 'C', 84, '1@0 b7@8 4@16 1@24', '2:8+1:8*4 h2:10+h1:10*2 p2:8+p1:8*2 2:6+1:6*4 h2:8+h1:8*2 p2:6+p1:6*2 3:5+2:6*4 h3:7+h2:8*2 2:6+1:6*2 s2:8+s1:8~*8',
+  '4ths through the Mixolydian loop behind a lot of classic rock and soul: the 1 chord, the ♭7 chord, the 4 chord and home. Each chord gets the same move: land on its 5th and root and hammer both notes up a step (5 and 1 over the 1 chord, 4 and ♭7 over the ♭7 chord, 1 and 4 on the G and B strings over the 4 chord). The last 4 and ♭7 slide up a whole step into 5 and 1, the ♭7 → 1 move that makes the scale sound like rock instead of plain major; barre each 4th with your index and hammer with your ring finger flattened across both strings.', ['doublestops', 'hendrix'], 'Jimi Hendrix · classic soul and rock');
+
+L('i', 'Sliding octaves (6 → 4 → 1 → 5)', 'C', 72, '6@0 4@8 1@16 5@24', '3:2+1:5*2 s3:4+s1:7*2 s3:5+s1:8*4 3:2+1:5*4 4:5+2:8*2 s4:3+s2:6*2 4:2+2:5*4 s4:3+s2:6*2 s4:5+s2:8*2 3:2+1:5*2 s3:4+s1:7~*6',
+  'Octaves on the G and high e, then the D and B: the same shape on both pairs, index on the low note and pinky three frets up, with the string in between muted by the underside of your index. Slide the shape between neighboring notes so the melody glides like a voice: 6 7 1 rising to the 6 chord’s ♭3, a drop to the 4 chord’s 3rd that walks down to its root, 3 4 5 over the 1 chord, then 6 7 sliding up to the 5 chord’s 3rd, which steps down to the 6 when it loops. Keep the pressure even through each slide so both notes arrive together.', ['doublestops', 'neosoul'], 'Wes Montgomery · soul-jazz');
+L('i', 'Chromatic bass walk-down', 'C', 76, '1@0 5@4 1:7@8 4@12 4:m@16 1@20 5@24', '5:3+1:0*2 2:1*2 5:2+2:3*2 3:0*2 5:1+1:0*2 2:1*2 5:0+1:1*2 2:1*2 6:4+1:1*2 3:1*2 6:3+1:0*2 2:1*2 6:3+2:3*2 3:0*2 5:0*2 5:2*2',
+  'The bass falls a half step on every beat, 1 → 7 → ♭7 → 6 → ♭6 → 5, while the chords above it barely move: the 1 chord, the 5 chord over its 3rd, a 7 chord on the 1 with its ♭7 in the bass, the 4 chord over its 3rd, the minor 4 over its ♭3, then the 1 chord over its 5th. On top the melody only leans 3 2 3 4 4 3 2, and a quick 5 6 7 in the bass walks it back to the start. Pinch the bass and the top note together with thumb and ring finger, then pluck the middle note with your index or middle.', ['bass', 'folk', 'fingerstyle'], 'Beatles-era ballads · Paul Simon');
+L('i', 'Steel bends in 6ths (1 → 4 → 1)', 'C', 72, '1@0 4@16 1@24', '3:7b2+1:8*4 1:7*2 1:5*2 3:5+1:5*4 1:3*2 1:5*2 3:3b2+1:5*4 1:8*2 1:5*2 3:7b2+1:8~*8',
+  'Bend the G string under a note held on the high e a 6th above, the way a pedal steel raises one string while another rings. Over the 1 chord bend 2 up to 3 under the 1 and answer with the top voice; over the 4 chord bend the ♭7 up to the 1 under the 6, landing on that chord’s 5th and 3rd, then bend into 3 and 1 again as the 1 chord returns. Bend with your ring finger backed by your middle, hold the high e with your pinky, and keep the B string muted under your fingers.', ['doublestops', 'blues'], 'Nashville and Memphis session guitar');
+
+L('a', 'Double-stop shake (1 → 4 → 1)', 'C', 72, '1@0 4@16 1@24', '3:5+2:5*1 h3:7+h2:6*1 p3:5+p2:5*1 h3:7+h2:6*1 p3:5+p2:5~*4 3:7+2:6*2 3:9+2:8*2 3:10+2:10*2 3:9+2:8*2 3:10+2:10*1 p3:9+p2:8*1 h3:10+h2:10*1 p3:9+p2:8*1 h3:10+h2:10~*4 3:9+2:8*2 3:7+2:6*2 3:5+2:5*4',
+  'A shake is the fast trill gospel singers put on a held word; here a whole 3rds pair does it. Over the 1 chord hammer 1 and 3 up to 2 and 4 and pull back in 16ths, walk the 3rds up to the 4 chord’s root and 3rd (4 and 6), then shake that pair down to 3 and 5 and back. That lower pair is the 1 chord’s 3rd and 5th, so when the 1 chord returns the shake just lets go and steps home. Keep the lower pair fretted under the upper one so each hammer and pull moves only two fingers, and keep both notes equally loud.', ['doublestops', 'soul'], 'gospel singers · Curtis Mayfield');
+/* Batch 2026-12-13 */
+ADDED = '2026-12-13';
+L('f', 'Pentatonic pairs (1 → 4)', 'C', 84, '1@0 4@16', '3:7+2:8*1 s3:9+s2:10~*5 3:7+2:8*2 3:5+2:5*6 3:7+2:8*2 3:5+2:6*2 s3:7+s2:8*2 3:5+2:6*4 3:7+2:8*2 3:10+2:10~*6',
+  'Major pentatonic double stops on the G and B strings: pair each note of the scale with the one two notes above it and you get a mix of 3rds and 4ths, the sound Hendrix and Curtis Mayfield decorated their chords with. Over the 1 chord the pairs are 1 and 3, 2 and 5, 3 and 6; when the 4 chord arrives, swap every 3 for a 4 and the same shapes play the 4 chord’s own pentatonic, ending on 4 and 6, its root and 3rd. Slide the grace pairs with both fingers moving together and let each pair ring.', ['doublestops', 'hendrix', 'soul'], 'Jimi Hendrix · Curtis Mayfield');
+L('f', 'Rising line cliché (1 → 4)', 'C', 72, '1@0 1:aug@4 1:6@8 1:7@12 4@16', '4:5+3:5+2:5*4 4:6=#5+3:5+2:5*4 4:7+3:5+2:5*4 4:8+3:5+2:5*4 4:7+3:5+2:6*4 2:8*2 1:5~*6 2:8*2 2:6*2',
+  'The mirror of the falling line cliché: barre the 1 chord’s 5th, root and 3rd on the D, G and B strings, then let the bottom voice climb a half step per beat, 5 → ♯5 → 6 → ♭7, turning the 1 chord into augmented, 6 and 7 chords. The ♭7 pulls into the 4 chord, where it falls to the 6 (the 4 chord’s 3rd) while the 3 on top rises to the 4; then the melody climbs 4 5 6 and turns back to the 4, which falls to the 3 when it loops. Keep the index barre down and add the middle, ring and pinky one at a time.', [], 'pop ballads and jazz standards');
+L('f', '♭6 detour (1 → ♭6 → 4 → 1)', 'C', 76, '1@0 b6@8 4@16 1@24', '3:5+2:5+1:3*4 1:5*1 p1:3*3 3:5+2:4+1:4*4 1:6*1 p1:4*3 3:5+2:6+1:5*4 1:6*1 p1:5*3 3:5+2:5+1:3*4 1:5*1 p1:3*3',
+  'Borrow the major chord on the ♭6 on the way from the 1 chord to the 4 chord. The 1 sits at the bottom of every grip (it’s in all three chords), so only two fingers move: 3 and 5 slip to ♭3 and ♭6, rise to 4 and 6, then settle back on 3 and 5, and the top voice sings 5, ♭6, 6, 5. Flick up to the note above each top note and pull off, like a singer’s quick grace note.', ['soul'], 'Beatles-era pop · Curtis Mayfield');
+
+L('p', 'Falling diminished (3 → ♭3° → 2 → 5)', 'C', 72, '1:maj7@0 3:m7@8 b3:dim@16 2:m7@24 5:7@32 1@40', '2:5*2 2:8*2 1:7~*4 2:8~*4 3:7*2 3:9*2 2:7~*4 3:5*2 3:8*2 2:6~*4 3:7*2 3:9*2 2:6*2 1:7*2 2:8*2 2:6*2 2:5~*8',
+  'A diminished chord on the ♭3 links the 3 chord to the 2 chord, the jazz-ballad and soul way of walking down. Climb the 1 chord to its 7th, then put the note that defines each chord on its downbeat (5, ♭5, 4, then 4 again as the 5 chord’s ♭7), so the targets fall a half step at a time down the B string before landing on the 3, while the little rising fills in between (2 3, 1 ♭3, 2 3) push back up toward each next target. Hold every target with vibrato and keep the fills light.', ['neosoul', 'soul'], 'jazz ballads · soul');
+L('p', 'Opening wedge (1 → 5 → 6 → 4)', 'C', 80, '1@0 5:7@8 6:m7@16 4@24', '5:3+1:0*2 3:0*2 2:1*2 3:0*2 5:2+1:1*2 3:0*2 2:3*2 3:0*2 5:0+1:3*2 3:2*2 2:1*2 3:2*2 6:1+1:5*2 3:2*2 2:1*2 3:2*2',
+  'Bass and melody move in opposite directions: the thumb walks down 1, 7, 6, 4 while the top note climbs 3, 4, 5, 6, so the gap between them opens like a wedge. That turns the plain loop into the 1 chord, the 5 chord over its 3rd (with the 4 on top as its ♭7), the minor 6 chord with its ♭7 on top and the 4 chord with its 3rd on top. Pinch the bass and melody together with thumb and ring finger, then fill in with index and middle on the G and B strings.', ['bass', 'folk', 'fingerstyle'], 'Paul Simon · James Taylor');
+
+L('i', 'Broken sixths (1 → 6 → 2 → 5)', 'C', 80, '1@0 6@8 2@16 5:7@24', '3:9 1:8 3:7 1:7 3:5 1:5 3:9 1:8 1:10 3:10 1:8 3:9 1:7 3:7 1:10 3:10',
+  'Break each 6th apart: pick the G-string note and pluck the high e with your middle finger, letting both ring so you still hear the pair. Each chord lands on a pair of its own notes (3 and 1, 1 and 6, 4 and 2, 2 and 7) and the next pair steps toward the next chord; in bar 2 the order flips to top note first. Listen for the G-string voice singing 3 2 1 3, then 4 3 2 4, which falls to the 3 when it loops.', ['doublestops', 'soul', 'fingerstyle'], 'Steve Cropper · Chet Atkins');
+L('i', 'Minor blues ending (4 → 3 → 6)', 'C', 72, '4:7@0 3:7@16 6@32', '2:8b2r*6 3:8*2 3:5~*8 3:7b2*4 2:9=#5*2 2:6*2 2:5*2 3:7*2 2:9=#5*4 1:5~*6 2:8*1 2:5*1 3:7*2 3:5*2 4:7~*4',
+  'The last three bars of a minor blues, one bar each on the 4 chord (as a 7 chord), the 3 chord (as a 7 chord) and the minor 6 chord. Over the 4 chord bend the 5 up to the 6 (its 3rd), release, then lean on the ♭3, which is its ♭7; over the 3 chord bend the 2 up to the 3 (its root) and keep coming back to the ♯5, its 3rd, the leading tone that pulls up into the 6 as the minor chord lands. Bend with your ring finger backed by your middle and give the long notes a slow, wide vibrato like a singer holding a word.', ['blues'], 'B.B. King');
+
+L('a', 'Slip-in triads (2 → 5 → 1)', 'C', 72, '2:m7@0 5:7@8 1:maj7@16', '3:6+2:7+1:6*1 s3:5+s2:6+s1:5*3 1:8*1 p1:5*1 2:6*2 3:8+2:7+1:6*1 s3:7+s2:6+s1:5*3 2:6*1 h2:8*1 1:7*2 3:10+2:9+1:8*1 s3:9+s2:8+s1:7~*7 1:8*2 1:7*2 2:8*2 3:9*2',
+  'Slide every grip in from a half step above, the neo-soul slip. Over the 2 chord play the triad on its ♭3 (its ♭3, 5th and ♭7), over the 5 chord the triad on its 5th (its 5th, ♭7 and 9), and over the 1 chord the triad on its 3rd (its 3rd, 5th and 7th), so each chord gets its upper colors while the bottom voice climbs 1, 2, 3 and the top holds the 6 before rising to the 7. Keep the grace grip short and light, slide all three fingers together, and answer each grip with a few of the chord’s own notes.', ['neosoul'], 'neo-soul guitar');
+/* Batch 2026-12-14 */
+ADDED = '2026-12-14';
+L('f', '6 → 5 on every chord (1 → 4 → 5 → 1)', 'C', 80, '1@0 4@8 5@16 1@24', '2:10*2 p2:8*2 3:9*4 3:7*2 p3:5*2 4:7*4 3:9*2 p3:7*2 4:9*4 4:7*2 p4:5*2 3:5~*4',
+  'The 6th of a chord falling to its 5th is the sweetest two-note sigh in country, folk and pop. Put it on every chord and then drop to that chord’s 3rd: 6 5 3 over the 1 chord, 2 1 6 over the 4 chord and 3 2 7 over the 5 chord (the same 6th, 5th and 3rd, measured from each chord’s own root), then 6 5 1 to land home. Pull off every fall so each figure comes out as one sung syllable.', ['folk'], 'country and folk melodies');
+L('f', 'Baritone fill (1 → 6 → 4 → 5)', 'C', 80, '1@0 6@8 4@16 5@24', '5:5*1 s5:7*3 4:5*2 5:7*2 5:3*4 5:7*2 5:3*2 6:7*1 s6:5*3 5:3*2 6:5*2 6:7*4 5:5*2 4:3*2',
+  'Fills don’t have to live on the top strings: sing this one on the low E, A and D strings, the range of a baritone voice, and it fills the space under the singer instead of crowding them. Each chord gets its 3rd on the downbeat (3 over the 1 chord, 1 over the 6 chord as its ♭3, 6 over the 4 chord, 7 over the 5 chord), the first two slid into like a low voice leaning into a word, and the 4 at the end falls to the 3 when it loops. Rest the side of your picking hand lightly on the strings so the low notes stay round instead of boomy.', ['folk', 'soul'], 'Bill Withers');
+
+L('p', 'Held over, lifted up (1 → 4 → 5 → 1)', 'C', 76, '1@0 4@8 5@16 1@24', '3:5*2 3:7*2 2:5~*4 2:5*2 h2:6*2 2:8*2 1:5*2 1:5*2 h1:7*2 1:10*2 1:7*2 1:7*2 h1:8~*6',
+  'Carry the last note of each chord across the change, then lift it up a step into the new chord. The 3 becomes the 4 chord’s 7th and rises to its root, the 6 (the 4 chord’s 3rd) becomes the 5 chord’s 9 and rises to its 3rd, and the 7 becomes the 1 chord’s 7th and rises to the 1. Singers do this all the time, holding a word into the next chord before stepping up; re-pick the held note right on the change and hammer the step so the tension sounds before it resolves.', ['soul'], 'gospel and soul singers');
+L('p', 'Roots falling in 3rds (1 → 6 → 4 → 2)', 'C', 80, '1@0 6@8 4@16 2@24', '2:8*2 h2:10*1 p2:8*1 3:9*4 2:5*2 h2:6*1 p2:5*1 3:5*4 3:5*2 h3:7*1 p3:5*1 4:7*4 4:7*2 h4:9*1 p4:7*1 5:8*4',
+  'When each chord’s root falls a 3rd (1, 6, 4, 2), the 3rd of one chord is the 5th of the next, so one little motif can hand itself down the line. Start each figure on the chord’s 5th, flick up to the note above and back, then drop to its 3rd: 5 6 5 3, 3 4 3 1, 1 2 1 6, 6 7 6 4. Every figure starts on the note the last one ended on, which is what makes four chords sound like one melody; hammer and pull each flick in one motion.', ['soul'], 'Motown songwriting');
+L('p', 'Add9 rubs (1 → 4 → 5 → 1)', 'C', 80, '1@0 4@8 5:7@16 1@24', '3:5+2:3*2 h2:5*2 1:3*2 2:5*2 2:6+1:3*2 h1:5*2 1:3*2 2:6*2 2:8+1:5*2 h1:7*2 2:8*2 2:6*2 3:5+2:3*2 h2:5~*6',
+  'A 2nd is the crunchiest double stop there is: a chord’s root with its 9 right beside it, the add9 rub all over neo-soul and modern singer-songwriter guitar. Grab the root and 9 of each chord, then hammer the 9 up to the 3rd so the rub opens into a sweet major 3rd: 2 → 3 over the 1 chord, 5 → 6 over the 4 chord, 6 → 7 over the 5 chord. The single notes in between walk to the next chord’s root, and the 5 chord’s ♭7 (the 4) resolves to the 3 through the last rub; on the 4 and 5 chords, fret the rub with index and pinky and hammer with your ring finger.', ['doublestops', 'neosoul'], 'Tom Misch · John Mayer');
+
+L('i', 'Minor 2 → 5 shells (7 → 3 → 6)', 'C', 72, '7:dim@0 3:7@8 6:m7@16', '4:7+3:7*4 1:5*2 2:6*2 4:6=#5+3:7*4 2:9=#5*2 1:7*2 4:5+3:5*4 1:8*2 1:7*2 1:5*2 2:8*2 2:10~*4',
+  'The minor-key 2 → 5 → 1 that lands in the relative minor: the 7 chord (half-diminished, its diminished triad plus the 6 on top), the 3 chord as a 7 chord, then the minor 6 chord. Shells on the D and G strings hold each chord’s 7th and 3rd: the lower voice moves down a fret per chord (6, ♯5, 5) while the upper one holds the 2 and then drops to the 1, and the high strings answer each stab with that chord’s own notes before sighing 1 7 6 5 6 into the minor root. Keep the shells short like a piano comping and let the answers ring.', ['doublestops', 'neosoul'], 'Joe Pass · jazz ballads');
+L('i', 'Borrowed walk-down in 6ths (1 → ♭7 → ♭6 → 5)', 'C', 76, '1@0 b7@8 b6@16 5:7@24', '3:12+1:12*6 1:10*1 h1:12*1 s3:10+s1:10*6 1:8*1 h1:10*1 s3:8+s1:8*6 2:11*1 1:8*1 s3:7+s1:7*4 2:8*2 3:10*2',
+  'Borrow the ♭7 and ♭6 chords from the minor key and the chords walk down 1, ♭7, ♭6, 5. Sixths on the G and high e follow with one shape slid down the neck, always the chord’s 5th and 3rd: 5 and 3, then 4 and 2, ♭3 and 1, 2 and 7, so both voices fall by step. Before each slide, flick the top voice down a step and back like a little vocal turn, and finish with the 5 chord’s root and ♭7, which falls to the 3 when it loops; keep the B string quiet under the sixths.', ['doublestops', 'soul'], 'classic soul and rock');
+
+L('a', 'Sixth-diminished climb', 'C', 72, '1:6@0 7:dim@2 1:6@4 7:dim@8 1:6@10 7:dim@12 1:6@14', '4:5+3:5+2:5+1:5*2 4:6+3:7+2:6+1:7*2 4:7+3:9+2:8+1:8*4 4:9+3:10+2:9+1:10*2 4:7+3:9+2:8+1:8*2 4:6+3:7+2:6+1:7*2 4:5+3:5+2:5+1:5*2 2:8*1 h2:10*1 1:8*2 1:10*2 1:8*2 2:10*2 2:8*2 3:9~*4',
+  'Barry Harris’s way of making one chord move: alternate the 1 chord as a 6 chord with the diminished chord a half step below it, so a scale on top gets a new chord on every note. The melody climbs 6 7 1 2 and falls back, with 6-chord grips under the 6 and 1 and diminished grips under the 7 and 2; those diminished notes (7, 2, 4, ♭6) are the 5 chord’s 3rd, 5th, ♭7 and ♭9, so each one leans straight back into the next 6 chord. Then a single-note answer sings the line back down to the 3; the diminished grip is one shape moved up three frets, so learn it and the two 6-chord grips before playing the climb.', ['neosoul', 'soul'], 'Barry Harris · jazz piano');
+/* Batch 2026-12-15 */
+ADDED = '2026-12-15';
+L('f', 'Octave echo (1 → 4)', 'C', 84, '1@0 4@16', '2:8*1 h2:10*1 1:8*2 h1:10*1 p1:8*1 2:10~*4 2:8*2 h2:10*4 4:5*1 h4:7*1 3:5*2 h3:7*1 p3:5*1 4:7~*4 4:5*2 h4:7*4',
+  'Sing a phrase, then answer with the same phrase an octave lower. It hangs on the 6 over the 1 chord, where that note sounds unfinished; when the echo repeats it over the 4 chord the 6 is that chord’s 3rd, so the question gets its answer without one note changing. The fingering is identical on both string pairs, three frets lower for the echo, so play the answer a little softer, like backing singers repeating the lead.', ['soul'], 'soul lead and backing singers');
+L('f', 'Breathe first (1 → 5 → 6 → 4)', 'C', 84, '1@0 5@16 6@32 4@48', '_*2 2:5*2 2:8*2 1:5*2 2:8~*8 _*2 2:6*2 2:5*2 3:5*2 3:7~*8 _*2 3:5*2 3:7*2 2:8*2 2:5~*8 _*2 2:5*2 2:6*2 2:8*2 1:5~*8',
+  'The band lands the chord, the singer breathes, then the line starts. Every bar leaves the downbeat empty, plays three 8th notes and lands on beat 3 on a note of the chord: 5 over the 1 chord, 2 (its 5th) over the 5 chord, 3 (its 5th) over the 6 chord and 6 (its 3rd) over the 4 chord. Strum each chord yourself on beat 1, then play the line into the space it leaves.', ['folk'], 'singer-songwriter phrasing');
+L('f', 'Boogie with walk-ups (1 → 4)', 'E', 100, '1:7@0 4:7@16', '6:0+5:2 6:0+5:2 6:0+5:4 6:0+5:4 6:0+5:2 6:0+5:2 6:3 h6:4 5:0+4:2 5:0+4:2 5:0+4:4 5:0+4:4 5:0+4:2 5:0+4:2 5:4 5:2',
+  'The two-finger boogie under a huge share of blues and rock and roll: hold the chord’s root and rock the note above it between its 5th and its 6th, then move the same shape over one string for the 4 chord. The last beat of each bar is the connector: ♭3 hammers up to 3, a half step below the 4 chord’s root, and 6, 5 drops back to the 1 when it loops. Mute lightly with the side of your palm, and play it straight like Chuck Berry or swing it like Jimmy Reed.', ['doublestops', 'bass', 'blues'], 'Jimmy Reed · Chuck Berry');
+
+L('p', 'Sighing 3rds (1 → 6 → 4 → 5)', 'C', 72, '1@0 6@8 4@16 5@24', '3:7+2:6*4 p3:5+p2:5*2 1:3*2 3:4+2:3*4 p3:2+p2:1*2 2:5*2 4:5+3:4*4 p4:3+p3:2*2 2:1*2 4:7+3:5*4 p4:5+p3:4*2 2:3*2',
+  'Each chord arrives as a 3rd played one scale step too high, then both notes fall together into its root and 3rd: 2 and 4 into 1 and 3, 7 and 2 into 6 and 1, 5 and 7 into 4 and 6, 6 and 1 into 5 and 7. It’s the sigh two gospel singers make together on a held word, and one single note, the chord’s 5th, finishes every figure. Lean on the first pair and pull both fingers off at once; if that comes out weak, re-pick the second pair softly.', ['doublestops', 'soul'], 'gospel duets · Curtis Mayfield');
+L('p', 'Slash-chord walk-down (4 → 1 → 2 → 1)', 'G', 76, '4@0 1@8 2:m7@16 1@24', '5:3+1:3*4 1:2*2 1:0*2 5:2+2:3*4 3:0*2 2:0*2 5:0+2:1*2 2:3*2 1:0*2 3:0*2 6:3+2:3*2 2:1*2 2:0*4',
+  'The bass walks down the scale 4, 3, 2, 1 by putting the 1 chord over its 3rd along the way, the piano-ballad route from the 4 chord home. The melody goes its own way on top: 1 7 6 down to the 5, then 4 5 6 back up over the 2 chord and 5 4 3 to finish, with a note of the chord landing on every bass note. Thumb on the bass, ring finger on the high e, middle on the B, and let the index fill the gaps on the G string.', ['bass', 'folk', 'fingerstyle'], 'Carole King · James Taylor');
+L('p', 'Half-step 3rds (1 → 4 → 5 → 1)', 'C', 88, '1:7@0 4@8 5:7@16 1@24', '3:5+2:5 4:5+3:3 4:5+3:3 4:6=#5+3:4 4:7+3:5*4 3:5 4:7 4:5+3:4 3:7+2:6 3:7+2:6 3:8=#2+2:7=#4 3:9+2:8~*8',
+  'One small shape climbing in half steps pulls you into the next chord. Over the 1 chord play its root and 3rd, then its 5th and ♭7, and walk that second pair up two frets: it lands on 6 and 1, the 4 chord’s 3rd and 5th. Do exactly the same from the 5 chord and 2 and 4 climb to 3 and 5, home on the 1 chord. The shape stays the same while it climbs, so keep both fingers down and shift one fret at a time.', ['doublestops', 'soul', 'blues'], 'Memphis soul and country guitar');
+L('p', 'Detour into the 4 (1 → 5 → 1 → 4 → 5)', 'C', 76, '1:maj7@0 5:m7@8 1:7@12 4:maj7@16 5:7@24', '2:5 2:8 1:7~*4 1:6*3 2:8*1 1:8 1:6 1:5~*4 2:5 2:8 1:7~*4 1:5 2:6',
+  'Turn the 5 chord minor, follow it with the 1 chord as a 7 chord, and you have a 2 → 5 that belongs to the 4 chord, a detour all over Motown and 70s soul. One falling line tells the story: 7 over the 1 chord, ♭7 as the 5 chord turns minor, then 6, the 4 chord’s 3rd. The second bar lifts back to the 7 over the 5 chord and heads down toward the 3 for the repeat; lean on the ♭7, since that’s the note that tips the ear toward the 4 chord.', ['soul', 'neosoul'], 'Motown and 70s soul');
+
+L('i', 'Highlife 3rds (1 → 4 → 5 → 1)', 'C', 84, '1@0 4@8 5@16 1@24', '2:5*2 3:5*1 2:6*2 3:7*1 3:9+2:8*2 2:10*2 3:10*1 2:8*2 3:9*1 3:7+2:6*2 3:7*2 4:9*1 3:5*2 4:7*1 4:9+3:7*2 2:5*2 3:5*1 2:8*2 3:9*1 3:5+2:5*2',
+  'West African highlife and palm-wine players break their 3rds apart: the top note leads, the bottom note bounces off it, and the 3 + 3 + 2 rhythm makes the line dance. The top voice sings 3 4 5 over the 1 chord, 6 5 4 over the 4 chord, 2 1 2 over the 5 chord and 3 5 3 to finish, and each chord arrives on two of its own notes. Pluck with index and middle on the G and B strings, then drop to thumb and index on the D and G strings for the 5 chord, and keep the touch light.', ['doublestops', 'folk', 'fingerstyle'], 'highlife and palm-wine guitar');
+L('i', 'Turnaround in 6ths (1 → ♭6 → 5)', 'C', 69, '1:7@0 b6:7@20 5:7@24', '1:8*4 3:12+1:12*t 3:12*t 1:12*t 3:11=#4+1:11*t 3:11=#4*t 1:11*t 3:10+1:10*t 3:10*t 1:10*t 3:9+1:8*4 4:10+3:11=#4*4 4:9+3:10*4 2:8 2:6',
+  'The slow-blues ending: a 6th on the G and high e walks down one fret per beat, 5 and 3, ♯4 and ♭3, 4 and 2, then settles on 3 and 1. The ♭6 chord, played as a 7 chord, leans a half step down into the 5 chord, and that chord’s 3rd and ♭7 (7 and 4) point back to the top; the last 4 falls to the 3 if you answer with the 1 chord. Pinch each pair, then roll low string, high string to fill the triplet, and keep the B string quiet until the end.', ['doublestops', 'blues', 'fingerstyle'], 'Robert Johnson · Lightnin’ Hopkins');
+L('i', 'Flip the 6th (1 → 4 → 5 → 1)', 'C', 80, '1@0 4@8 5:7@16 1@24', '4:5+2:5*4 3:9+2:8*2 2:5*2 4:7+2:6*4 3:10+2:10*2 2:6*2 4:9+2:8*4 4:9+2:6*2 3:7*2 3:5+2:5*4 4:5+2:5*4',
+  'Move the bottom note of a 6th up an octave and it turns into a 3rd: same two notes, new shape. Over the 1 chord 5 and 3 flip to 3 and 5, over the 4 chord 6 and 4 flip to 4 and 6, and the note they share stays at the same pitch and just hops from the B string to the G string. Over the 5 chord the top note drops to make 7 and 4, the restless pair, which squeezes inward to 1 and 3. Thumb on the D string, index on the G, middle on the B, and mute whichever string you skip.', ['doublestops', 'soul', 'fingerstyle'], 'Curtis Mayfield · Steve Cropper');
+
+L('a', 'Harp-style cascade (2 → 5 → 1)', 'G', 69, '2:m7@0 5:7@8 1@16', '1:0*1 2:3*1 3:5*1 2:0*1 3:2*1 p3:0*1 h3:2*1 2:0*1 3:5*1 2:3*1 1:0*1 2:3*1 1:2*1 p1:0*1 2:3*1 3:5*1 2:0*1 3:2*1 p3:0*1 4:4*1 3:0*4 2:0*2 2:3*2 1:3*4',
+  'Put almost every note of a scale on a different string from the one before and the notes ring into each other like a harp. The line falls 6 5 4 3 2 over the 2 chord, climbs to the 7 over the 5 chord and tumbles 6 5 4 into the 3 of the 1 chord, with a note of the chord on every beat. Keep each fretted finger down as long as you can so the notes overlap; in other keys the open strings become a barre, so learn it first in the key where they’re open.', ['folk', 'fingerstyle'], 'Chet Atkins · Lenny Breau');
+L('a', 'Altered 5 sigh (2 → 5 → 1)', 'C', 72, '2:m7@0 5:7@8 1:maj7@16', '3:7*1 2:6*1 1:5*2 1:8~*4 1:7*2 1:6*1 p1:4*1 2:8*2 2:4*2 h2:5~*6 2:8*2 1:5*1 h1:7~*7',
+  'Darken the 5 chord before it resolves: the ♭7, ♭6 and ♭3 of the key are its ♯9, ♭9 and ♭13, the altered sound of gospel and neo-soul. The line climbs the 2 chord’s own notes (2 4 6 1), sinks 7, ♭7, ♭6, 5, dips to the ♭3 and hammers up a half step into the 3 the moment the 1 chord lands. Keep the dark notes short and give the long 3 a slow vibrato, then let 6 → 7 float on top for the maj7 color.', ['neosoul', 'soul'], 'gospel and neo-soul guitar');
+/* Batch 2026-12-16 */
+ADDED = '2026-12-16';
+L('f', 'Root falls to the next 3rd (1 → 4 → 5 → 1)', 'C', 80, '1@0 4@8 5:7@16 1@24', '1:8*4 1:7*2 1:6*2 1:5~*4 1:8*2 1:5*2 2:8*4 2:7=#4*2 2:6*2 2:5~*8',
+  'Start on a chord’s root, let it fall three half steps and you land on the 3rd of the next chord: 1 7 ♭7 6 into the 4 chord, then 5 ♯4 4 3 into the 1 chord. It works because each chord passes through its own 7th and ♭7 on the way, and that ♭7 is what pulls into the next chord. Both falls use the same four frets, first on the high e and then on the B string, one finger per fret.', ['soul'], 'soul and jazz ballads');
+L('f', 'Leapfrog 3rds (1 → 6 → 2 → 5 → 1)', 'C', 76, '1@0 6:7@4 2@8 2:7@12 5@16 5:aug@20 1@24', '3:5+2:5*4 3:6=#1+2:5*4 3:7+2:6*4 3:7+2:7=#4*4 3:7+2:8*2 1:7*2 3:8=#2+2:8*2 1:7*2 3:9+2:8*2 1:8*2 3:9+2:8~*4',
+  'Two voices on the G and B strings climb from 1 and 3 up to 3 and 5 in half steps, mostly one finger at a time: the lower voice goes 1 ♯1 2 ♯2 3 and the upper goes 3 4 ♯4 5. Every chromatic note is a leading tone with its own chord: ♯1 is the 3rd of the 6 chord (a 7 chord here) and steps into the 2, ♯4 is the 3rd of the 2 chord as a 7 chord and steps into the 5, and ♯2 raises the 5 chord’s 5th so it steps into the 3. Keep the finger that isn’t moving planted so the two voices sound like two singers.', ['doublestops', 'soul'], 'gospel and ragtime harmony');
+L('f', 'Quarter-note triplets', 'C', 84, '1@0 4@8 5:7@16 1@24 6@32 2@40 5@48 1@56', '2:5*2.6666666667 2:8*2.6666666667 1:5*2.6666666667 s1:8~*8 1:7*2.6666666667 2:8*2.6666666667 2:6*2.6666666667 p2:5~*8 1:8*2.6666666667 1:7*2.6666666667 1:5*2.6666666667 2:6~*8 2:8*2.6666666667 1:5*2.6666666667 1:7*2.6666666667 h1:8~*8',
+  'Three even notes stretched across two beats, so the line floats over the groove the way a singer drags a phrase. Each group of three walks into a long note that lands on beat 3 with the new chord: 1 over the 4 chord (its 5th), 3 over the 1 chord, 4 over the 2 chord (its ♭3) and home on the 1. Tap quarter notes with your foot and spread the three notes evenly between beats 1 and 3; only the first one lines up with a tap.', ['soul'], 'soul and R&B vocal phrasing');
+
+L('p', 'Harmony on the landings (1 → 5 → 6 → 4)', 'C', 84, '1@0 5@8 6@16 4@24', '3:9+2:8*4 2:10*2 1:8*2 2:8+1:7~*4 2:10*2 2:8*2 2:10+1:8*4 1:10*1 p1:8*1 1:7*2 2:6+1:5~*4 1:8*2 1:5*2',
+  'Sing the line alone and add a second voice only when a chord lands, like a backing singer who joins in on the last word. Every landing is a 3rd made of two chord tones (3 and 5, then 5 and 7, 6 and 1, 4 and 6), and the single notes in between keep the top voice moving: 5 6 1, 7 6 5, 1 2 1 7, 6 1 6. Play the single notes a little softer so each landing blooms.', ['doublestops', 'folk'], 'James Taylor · close-harmony singers');
+L('p', 'Turns on three chords (1 → 4 → 5 → 1)', 'D', 80, '1@0 4@8 5@16 1@24', '4:0+1:2*2 h1:3*1 p1:2*1 2:3*2 3:2*2 6:3+2:0*2 3:0*1 h3:2*1 p3:0*2 2:0*2 5:0+2:2*2 h2:3*1 p2:2*1 3:2*2 1:0*2 4:0+1:2*2 h1:3*1 p1:2*1 2:3*4',
+  'Every chord gets a quick turn from inside its own open shape: 3 4 3 over the 1 chord, 4 5 4 in the middle of the 4 chord, 7 1 7 over the 5 chord. The last note before each change sits one scale step below the note that starts the next chord (5 up to 6, 6 up to 7, 2 up to 3), so three grips turn into one line. Thumb takes the bass notes, ring the high e, middle the B and index the G string; other keys turn the open strings into a barre, so learn it first in the key where they’re open.', ['folk', 'fingerstyle'], 'James Taylor');
+L('p', 'Voice exchange (1 → 5 → 1 → 4)', 'C', 76, '1@0 5@4 1@8 4@12 1@16 5@20 1@24', '5:3+2:5*2 3:0*2 5:5+2:3*2 3:0*2 4:2+2:1*2 3:0*2 4:3+2:1*2 3:2*2 4:2+2:1*2 3:0*2 5:5+2:3*2 3:0*2 5:3+2:5*2 3:0*2 2:3*1 h2:5*3',
+  'The bass climbs 1 2 3 while the melody falls 3 2 1, so the two voices meet on the 2 in octaves and swap notes. That puts the 3 in the bass, a half step below the 4, which is why the 4 chord arrives so smoothly; then the whole thing runs backward to get home. Pinch the outer voices with thumb and middle, and let your index keep the G string ringing between them.', ['doublestops', 'bass', 'folk', 'fingerstyle'], 'Paul Simon · classical guitar');
+
+L('i', 'Chord on a chord (5 → 4 → 1)', 'C', 84, '5@0 4@8 1@16', '4:12+3:12+2:12*2 h4:14+h2:13*1 p4:12+p2:12*1 4:12+3:12+2:12*4 4:10+3:10+2:10*2 h4:12+h2:11*1 p4:10+p2:10*1 4:10+3:10+2:10*4 4:10+3:9+2:8*4 1:8*2 2:10*1 p2:8*1 3:10*1 p3:9*1 4:12*2 4:10~*4',
+  'Barre a chord on the D, G and B strings, then hammer two more notes on top and you’re playing the 4 chord of whatever chord you’re on: the 1 chord flashes over the 5 chord, the ♭7 chord over the 4 chord. Pull straight off and it settles back, a one-second “amen” inside every chord. Keep the index barre down, hammer the B string with your middle and the D string with your ring finger together, then let the single notes walk 1 6 5 4 3 2 1 home.', ['soul', 'blues'], 'Keith Richards');
+L('i', 'Passing diminished (5 → ♯5° → 6)', 'C', 76, '1@0 5@8 #5:dim@12 6@16 4@24', '5:3+3:5+2:5*4 1:3*2 2:5*2 6:3+3:4+2:3*2 1:3*2 6:4=#5+3:4+2:3*2 1:4=#5*2 6:5+3:5+2:5*2 1:5*4 1:3*2 4:3+3:5+2:6*4 1:5*2 2:6*2',
+  'Fill the gap between the 5 and 6 chords with a diminished chord on the ♯5. The 7 and 2 in the middle hold still while the bass and the high e both climb 5 ♯5 6, then 7 and 2 step up to 1 and 3 as the 6 chord lands, so every voice resolves by a step. Pluck the bass with your thumb and the G and B strings with index and middle, then answer on the high e with your ring finger.', ['bass', 'soul', 'fingerstyle'], 'gospel and Motown');
+L('i', 'Closing wedge (1 → 4 → ♭6 → 5 → 1)', 'C', 76, '1:7@0 4@4 b6:7@8 5:7@12 1@16', '2:5+1:6*2 3:5*2 2:6+1:5*2 3:5*2 2:7=#4+1:4*2 3:5*2 1:3*2 2:6*2 2:4*1 h2:5*3 1:3*2 2:5*2 3:5~*8',
+  'Two voices on the B and high e squeeze toward each other a half step at a time: 3 and ♭7, 4 and 6, ♯4 and ♭6, until both arrive on the 5 as the 5 chord lands. The 1 on the G string belongs to the first three chords, so pick it between the pairs as an anchor while everything around it moves. Then 4 falls through a quick ♭3 → 3 hammer and the line drops to the 1.', ['doublestops', 'blues', 'soul'], 'ragtime and blues turnarounds');
+L('i', 'Slow-dance arpeggio (1 → 6 → 4 → 5)', 'G', 66, '1@0 6@8 4@16 5@24', '6:3+1:3*t 3:0*t 2:0*t 2:3*t 3:0*t 4:0*t 6:0+1:3*t 3:0*t 2:0*t 1:0*t 2:0*t 3:0*t 5:3+1:0*t 3:0*t 2:1*t 1:3*t 2:1*t 3:0*t 4:0+2:3*t 3:2*t 4:0*t 1:2*t 2:3*t 3:2*t',
+  'The rolling triplets behind every slow-dance ballad, with a tune hidden on the beats: 1 5 over the 1 chord, 1 6 over the 6 chord, 6 1 over the 4 chord and 5 7 over the 5 chord, where the 7 climbs to the 1 when it loops. The 6 sits on both sides of the change from the 6 chord to the 4 chord, so the harmony moves under a note that doesn’t. Count “1-trip-let, 2-trip-let” through the whole bar, accent the note on each beat and keep the notes between them quiet.', ['soul', 'fingerstyle'], 'doo-wop and 50s soul ballads');
+
+L('a', 'Triad pairs (5 → 1)', 'C', 72, '5:7@0 1@16', '3:7*t 2:8*t 1:7*t 3:10*t 2:10*t 1:8*t 3:12*t 2:12*t 1:10*t 1:8*t 2:10*t 3:10*t 3:9~*4 2:8*1 1:8*1 1:10*2 s1:12~*8',
+  'Over the 5 chord, alternate two plain major triads a step apart: the 5 triad (its root, 3rd and 5th) and the 4 triad (its ♭7, 9 and 4th). One sounds settled and one sounds suspended, so climbing back and forth between them builds tension using shapes you already know. The last triad falls 1 6 4 and that 4 drops a half step onto the 3 of the 1 chord; pick each triad as one three-string sweep or with index, middle and ring, one triad per beat.', ['neosoul', 'soul'], 'modern jazz and gospel');
+L('a', 'Late sixths (1 → 5 → 4 → 3 and back)', 'C', 69, '1@0 5@4 4@8 3@12 4@16 5@20 1@24', '3:9+1:8*4 3:7+1:8*2 p1:7*2 3:5+1:7*2 p1:5*2 3:4+1:5*2 p1:3*2 3:5+1:3*2 h1:5*2 3:7+1:5*2 h1:7*2 3:9+1:7*2 h1:8~*6',
+  'Sixths on the G and high e where the top voice is always half a beat behind. The lower note moves on the beat with the chord, the top note hangs over from the last one and rubs, then slips into place: it falls on the way down (1 → 7, 7 → 6, 6 → 5) and rises on the way back up (5 → 6, 6 → 7, 7 → 1). Pluck both strings on the beat, then pull or hammer only the top note, and keep the G-string finger down through every release.', ['doublestops', 'soul', 'fingerstyle'], 'hymn and gospel voice-leading');
+/* Batch 2026-12-17 */
+ADDED = '2026-12-17';
+L('f', 'Upbeat 3rds (1 → 4 → 5 → 1)', 'C', 88, '1@0 4@16 5:7@32 1@48', '_ 3:5+2:5 _ 3:7+2:6 _ 3:9+2:8 _ 3:9+2:8 _ 3:10+2:10 _ 3:10+2:10 _ 3:9+2:8 _ 3:10+2:10 _ 3:7+2:6 _ 3:7+2:6 _ 3:9+2:8 _ 3:7+2:6 3:5+2:5*12 _*4',
+  'Leave every beat empty and play 3rds on the “and”, the rocksteady way of making a simple part bounce. The top voice still sings a stepwise tune, 3 4 5 5, 6 6 5 6, 4 4 5 4, and each chord opens on two of its own notes; over the 5 chord those are its 5th and ♭7, which step down to 1 and 3. Everything stays off the beat until the last pair lands square on beat 1, so tap your foot where the rests are and lift your fingers to cut each pair short.', ['doublestops', 'soul'], 'rocksteady and ska');
+L('f', 'Snap rhythm (1 → 5 → 6 → 4)', 'C', 80, '1@0 5@8 6@16 4@24', '2:5*1 2:8*3 2:10*1 p2:8*3 2:8*1 1:7*3 1:8*1 p1:7*3 2:10*1 1:8*3 1:10*1 p1:8*3 2:6*1 1:5*3 1:7*1 p1:5*3',
+  'A snap puts a quick 16th note on the beat and the long note right after it, a rhythm shared by Scottish folk tunes and modern R&B. Pick one target per chord (5, then 7, 1 and 6) and snap into it twice, first from a 3rd below and then from the step above. The targets are the 1 chord’s 5th and then the 3rd of every other chord, so hit the short note hard, let the long one ring and the changes spell themselves.', ['folk', 'soul'], 'Scottish folk and modern R&B');
+
+L('p', 'Plagal chain (♭3 → ♭7 → 4 → 1)', 'C', 76, 'b3@0 b7@8 4@16 1@24', '3:12+2:11*4 1:11*2 h1:13*1 p1:11*1 3:10+2:11*4 1:10*2 h1:11*1 p1:10*1 3:10+2:10*4 1:8*2 h1:10*1 p1:8*1 3:9+2:8*4 1:8~*4',
+  'Each chord here is the 4 chord of the next one, so the whole progression is three “amen” changes in a row, a favorite of 60s rock and soul. At every change one note holds still (♭7, then 4, then 1) while the other two step down, and the top note falls ♭3, 2, 1 with a quick hammer and pull on the way. Pinch the pair on the G and B strings, let it ring under the high e, and move only the fingers that have to move.', ['doublestops', 'hendrix', 'soul'], 'Jimi Hendrix · 60s soul');
+L('p', 'One bend, four chords (1 → 6 → 4 → 5)', 'C', 76, '1@0 6@16 4:maj7@32 5@48', '1:10b2*4 1:8*2 2:10*2 2:8~*8 1:10b2*4 1:10*2 1:8*2 2:10~*8 1:10b2*4 1:8*2 2:10*2 3:10~*8 1:10~*6 1:8*2 2:12~*8',
+  'Open three bars in a row with the same bend, 2 up to 3, and let the chords change what it means: it’s the 3rd of the 1 chord, the 5th of the 6 chord and the 7th of the 4 chord. Only the tail changes, falling to 5, then 6, then 4, so it sounds like one singer repeating a word with new feeling. Over the 5 chord hold the 2 without bending, since it’s already that chord’s 5th, then step down to its 3rd; bend with your ring finger backed by your middle and match the pitch of the 3 every time.', ['blues', 'soul'], 'B.B. King · John Mayer');
+L('p', 'Key change up a step (1 → 2 and back)', 'C', 80, '1@0 6:7@16 2:@32 5:7@48', '2:5*3 2:8*1 1:5*2 2:8*2 1:8~*8 1:9=#1*4 1:7*2 2:10*2 2:8~*8 2:7=#4*3 2:10*1 1:7*2 2:10*2 1:10~*8 1:7*4 1:5*2 2:8*2 2:6~*8',
+  'The last-chorus key change, up a whole step. Sing the hook in the first key (3 5 6 5 1), then play the 6 chord as a 7 chord, which makes it the 5 chord of the new key: walk down from its 3rd to its ♭7 (♯1 7 6 5) and that last note falls a half step onto the ♯4, the 3rd of the new key and the first note of the hook again. The last bar uses the same falling line two frets lower (7 6 5 4) to slip back to the first key, so learn one hook and one connector and you can change key in either direction.', ['soul'], 'Motown and soul ballads');
+L('p', 'Pentatonic from the 3rd (1 → 4)', 'C', 80, '1:maj7@0 4:maj7@16', '2:10*1 1:7*3 1:10*2 p1:7*2 2:10*2 p2:8*2 3:9~*4 3:7*1 2:5*3 2:8*2 p2:5*2 3:7*2 p3:5*2 4:7~*4',
+  'Play the minor pentatonic that starts on a chord’s 3rd instead of its root and you get the 3rd, 5th, 6th, 7th and 9 of that chord with no root at all, an instant neo-soul color. Over the 1 chord that’s the scale from 3; over the 4 chord play the same phrase from 6, with the same picking moved one string lower. The first phrase ends on the 3 and the second steps in from the 2 back up to it, now the 4 chord’s 7th, so let the pull-offs run smoothly and settle on each chord’s 3rd with vibrato.', ['neosoul'], 'neo-soul guitar');
+
+L('i', 'Whole-tone 3rds (5 → 1)', 'C', 72, '5:aug@0 1@16', '3:4+2:4=#2*4 s3:6=#1+s2:6*2 s3:8=#2+s2:8*4 3:6=#1+2:6*2 s3:8=#2+s2:8*4 3:9+2:8*4 1:8*2 2:8*2 3:7+2:6*2 3:5+2:5*6',
+  'Raise the 5 chord’s 5th and the whole-tone scale fits it: every step is two frets and every 3rd is major, so on the G and B strings one finger flat across a single fret plays them all. Slide that shape up from 7 and ♯2 to ♯2 and 5, rock back once, and the tension floats with nowhere to rest until only the lower note moves, ♯2 up a half step to 3, and the 1 chord appears under the 5 you’re already holding. Keep steady pressure through the slides, then let 3rds walk you down to 1 and 3.', ['doublestops', 'soul', 'neosoul'], 'Stevie Wonder · gospel piano');
+L('i', 'Off the thumb (1 → 4 → 1 → 5 → 1)', 'C', 92, '1@0 4@16 1@32 5@40 1@48', '5:3 1:3 4:2 1:0 5:3 2:3 4:2 2:1 4:3 3:2 5:3 2:1 4:3 2:3 5:3 1:0 5:3 1:3 4:2 1:0 6:3 2:3 4:0 2:1 5:3 3:0 4:2 3:2 5:3+2:1*4 4:2*4',
+  'The thumb plays every beat and the tune lives between the beats until the final pinch, the rolling country-blues trick that makes one guitar sound like two. The melody falls 5 3 2 1, climbs 6 1 2 3, then falls 5 3 2 1 again, and the last note before each new bar belongs to the chord that’s coming, so it arrives an 8th note early while the bass lands on time. Get the thumb automatic on the A, D and low E strings, then drop the tune in with index on G, middle on B and ring on the high e.', ['bass', 'folk', 'blues', 'fingerstyle'], 'Mississippi John Hurt');
+L('i', 'Zigzag 4ths (2 → 5 → 1)', 'C', 84, '2:m7@0 5:7@8 1:maj7@16', '1:8 2:8 2:5 1:5 2:8 3:7 3:5 2:6 2:5 3:4 4:7 3:7 2:5~*8',
+  'Single notes in 4ths, one pair falling and the next pair climbing: 1 5, 3 6 over the 2 chord, 5 2, 1 4 over the 5 chord, 3 7, 6 2 over the 1 chord. The leaps sound modern and open, but the joins are nearly all steps (6 to 5, 2 to 1, 4 to 3, 7 to 6, 2 to 3), so it still hangs together as a line, and the 4 drops a half step onto the 3 right as the 1 chord lands. Where both notes of a pair share a fret, roll one fingertip from string to string so they don’t ring together.', ['neosoul'], 'modern jazz and neo-soul');
+
+L('a', 'Bossa comp (2 → 5 → 1)', 'C', 100, '2:m7@0 5:7@16 1:maj7@32', '5:5+4:3+3:5+2:6*6 4:3+3:5+2:6*2 5:5*4 4:3+3:5+2:5*4 6:3*4 4:3+3:4+2:5*4 6:3*2 4:3+3:4+2:4*6 5:3+4:2+3:4+2:3*6 4:2+3:4+2:3*2 5:3*4 4:2+3:4+2:3*4 5:3*4 4:2+3:4+2:3*4 5:3*2 1:3*2 2:5*4',
+  'Bossa nova fingerstyle: the thumb repeats each chord’s root on beats 1 and 3 like a soft bass drum, while three fingers pluck the rest of the chord in a syncopated pattern around it. On top a slow tune falls 4, 3, ♭3, 2, and underneath it the 1 drops to the 7 for the 5 chord and the 4 drops to the 3 for the 1 chord, so every finger voice slips down one fret at a time. Learn the three grips first, then tap the thumb alone and add the finger plucks one at a time until they float over it.', ['neosoul', 'bass', 'fingerstyle'], 'João Gilberto');
+L('a', 'Spread triads, tune inside (1 → 5 → 6 → 4)', 'C', 84, '1@0 5@8 6@16 4@24 1@32 5@40 4@48 1@56', '4:5 3:9 1:8 2:8 4:5 3:7 1:7 2:8 4:7 3:9 1:8 2:10 4:7 3:10 1:8 2:10 4:5 3:9 1:8 2:8 4:5 3:7 1:7 2:8 4:7 3:10 1:8 2:10 4:5+3:9+1:8*8',
+  'Take the middle note of a plain triad, move it up an octave and the chord opens up: that’s a spread triad, here on the D, G and high e strings with a chord tone filled in on the B. The outer voices barely move (5 5 6 6 in the bass, 1 7 1 1 on top), which leaves the G string free to sing the tune 3 2 3 4, answered by 3 2 4 3. Thumb on D, index on G, middle on B and ring on the high e; accent the G string and let every note ring until the next chord.', ['fingerstyle'], 'Eric Johnson');
+/* New batches go above this line: set ADDED to the date, then add L(...) calls. */
+
+const NEWEST = LIB.reduce((m, x) => x.added > m ? x.added : m, ''), OLDEST = LIB.reduce((m, x) => x.added < m ? x.added : m, NEWEST);
+const isNew = x => NEWEST !== OLDEST && x.added === NEWEST;
+
+/* ---------- placement ---------- */
+function place(Lk, key) {
+  const d = (keyOf(key)[1] - Lk.kpc + 12) % 12;
+  for (const c of [d - 12, d, d + 12]) {
+    let ok = true;
+    for (const e of Lk.ev) for (const n of e.notes) {
+      const f = n.f + c, need = n.b || n.t === 's' ? 1 : 0;
+      if (f < need || f > 17) ok = false;
+    }
+    if (ok) return c;
+  }
+  return d;
+}
+/* A slide that would start on an open string becomes a hammer-on; vibrato on an open string is dropped. */
+const techOf = (n, c) => n.t === 's' && n.from != null && n.from + c === 0 ? 'h' : n.t;
+const vibOn = (n, c) => n.v && n.f + c > 0;
+function span(Lk, c) { const fs = Lk.ev.flatMap(e => e.notes.map(n => n.f + c)); return [Math.min(...fs), Math.max(...fs)]; }
+
+/* ---------- state ---------- */
+let S = { id: LIB[0].id, key: 'C', loop: true, countIn: true, backing: true, click: false, tab: true, lvl: 'all', tag: 'any', bpm: {} };
+let got = {};
+try { Object.assign(S, JSON.parse(localStorage.getItem('ll.s') || '{}')); } catch (e) {}
+try { got = JSON.parse(localStorage.getItem('ll.got') || '{}') || {}; } catch (e) {}
+if (!S.bpm || typeof S.bpm !== 'object') S.bpm = {};
+if (!got || typeof got !== 'object') got = {};
+const byId = id => LIB.find(x => x.id === id);
+if (!byId(S.id)) S.id = LIB[0].id;
+if (!KEYS.some(k => k[0] === S.key)) S.key = 'C';
+if (!LV[S.lvl]) S.lvl = 'all';
+if (!TAGS.some(t => t[0] === S.tag)) S.tag = 'any';
+const cur = () => byId(S.id) || LIB[0];
+const bpm = () => S.bpm[cur().id] || cur().bpm;
+function save() { try { localStorage.setItem('ll.s', JSON.stringify(S)); localStorage.setItem('ll.got', JSON.stringify(got)); } catch (e) {} }
+
+/* ---------- sound engine (shared with Rhythm Lab) ---------- */
+let ctx = null, inBus = null, post = null, run = null, last = {}, cache = {}, one = {}, chordV = [];
+let seed = 11;
+const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const pick = a => a[(R() * a.length) | 0];
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+const hum = () => (R() - 0.5) * 0.004, vel = () => 0.92 + R() * 0.16;
+const TIM = {
+  pluck: { bright: 0.72, pos: 0.15, t60: 2.2, ramp: 0.001, dur: 2.4 },
+  legato: { bright: 0.46, pos: 0.24, t60: 2.1, ramp: 0.004, dur: 2.4 },
+  soft: { bright: 0.55, pos: 0.18, t60: 2.4, ramp: 0.002, dur: 2.6 }
+};
+function ks(f, dur, o) {
+  const sr = ctx.sampleRate, n = Math.floor(dur * sr), y = new Float32Array(n);
+  const P0 = sr / f, N = Math.floor(P0 - 0.6), fr = P0 - 0.5 - N, C = (1 - fr) / (1 + fr), a = 1 - o.bright;
+  let lp = 0, mean = 0;
+  for (let i = 0; i < N; i++) { lp = (1 - a) * (R() * 2 - 1) + a * lp; y[i] = lp; }
+  const k = Math.max(1, Math.round(o.pos * N));
+  for (let i = N - 1; i >= k; i--) y[i] -= y[i - k];
+  for (let i = 0; i < N; i++) mean += y[i];
+  mean /= N;
+  const rn = Math.max(1, Math.floor(o.ramp * sr));
+  for (let i = 0; i < N; i++) { y[i] -= mean; if (i < rn) y[i] *= i / rn; }
+  const d = Math.pow(0.001, 1 / (f * o.t60));
+  let x1 = 0, y1 = 0;
+  for (let i = N; i < n; i++) {
+    const v = 0.5 * (y[i - N] + (i - N - 1 >= 0 ? y[i - N - 1] : 0)), ap = C * v + x1 - C * y1;
+    x1 = v; y1 = ap; y[i] = d * ap;
+  }
+  const fe = Math.min(Math.floor(0.08 * sr), Math.floor(n / 3));
+  for (let j = 0; j < fe; j++) y[n - fe + j] *= 1 - j / fe;
+  return y;
+}
+function norm(y) { let pk = 0; for (let i = 0; i < y.length; i++) pk = Math.max(pk, Math.abs(y[i])); if (pk) for (let i = 0; i < y.length; i++) y[i] /= pk; return y; }
+function mk(y) { norm(y); const b = ctx.createBuffer(1, y.length, ctx.sampleRate); b.getChannelData(0).set(y); return b; }
+function buf(tim, midi) { const k = tim + midi; if (!cache[k]) cache[k] = [mk(ks(hz(midi), TIM[tim].dur, TIM[tim])), mk(ks(hz(midi), TIM[tim].dur, TIM[tim]))]; return pick(cache[k]); }
+function clickArr(fq) {
+  const sr = ctx.sampleRate, n = Math.floor(0.06 * sr), y = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const t = i / sr; y[i] = Math.sin(2 * Math.PI * fq * t) * Math.exp(-t / 0.012) + 0.35 * Math.sin(2 * Math.PI * fq * 2.76 * t) * Math.exp(-t / 0.006); }
+  return y;
+}
+function irBuf() {
+  const sr = ctx.sampleRate, n = Math.floor(1.1 * sr), b = ctx.createBuffer(2, n, sr);
+  for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (R() * 2 - 1) * Math.exp(-i / sr / 0.2) * Math.min(1, i / (sr * 0.008)); }
+  return b;
+}
+function build() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  ctx = new AC();
+  one = { click: mk(clickArr(1750)), accent: mk(clickArr(2350)) };
+  const bq = (type, fq, q, g) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = fq; b.Q.value = q; b.gain.value = g; return b; };
+  inBus = ctx.createGain();
+  const p1 = bq('peaking', 105, 1.4, 3), p2 = bq('peaking', 230, 1.1, 1.5), p3 = bq('peaking', 2800, 0.9, 2), hs = bq('highshelf', 7500, 0.7, -4);
+  post = ctx.createDynamicsCompressor();
+  post.threshold.value = -14; post.knee.value = 8; post.ratio.value = 3; post.attack.value = 0.003; post.release.value = 0.12;
+  const out = ctx.createGain(); out.gain.value = 0.95;
+  inBus.connect(p1); p1.connect(p2); p2.connect(p3); p3.connect(hs); hs.connect(post); post.connect(out); out.connect(ctx.destination);
+  const cv = ctx.createConvolver(); cv.buffer = irBuf();
+  const send = ctx.createGain(); send.gain.value = 0.12;
+  hs.connect(send); send.connect(cv); cv.connect(post);
+}
+function newRun() {
+  const g = ctx.createGain(), lk = ctx.createGain(), cb = ctx.createGain(), ck = ctx.createGain();
+  lk.connect(g); cb.connect(g); g.connect(inBus); ck.connect(post);
+  cb.gain.value = 0.42; ck.gain.value = 0.9;
+  run = { g, lk, cb, ck }; last = {}; chordV = [];
+}
+function killRun() {
+  if (!run) return;
+  const r = run, now = ctx.currentTime;
+  r.g.gain.setTargetAtTime(0, now, 0.025); r.ck.gain.setTargetAtTime(0, now, 0.01);
+  setTimeout(() => { try { r.g.disconnect(); r.ck.disconnect(); } catch (e) {} }, 500);
+  run = null;
+}
+function ensureRun() { if (!ctx) build(); if (ctx.state !== 'running') ctx.resume(); if (!run) newRun(); }
+function cut(key, t) { const p = last[key]; if (!p) return; p.v.gain.setTargetAtTime(0, t, 0.012); try { p.s.stop(t + 0.3); } catch (e) {} last[key] = null; }
+function voice(b, t, g, bus, key) {
+  const s = ctx.createBufferSource(), v = ctx.createGain();
+  s.buffer = b; v.gain.value = g; s.connect(v); v.connect(bus); s.start(Math.max(t, ctx.currentTime));
+  const o = { s, v, base: 0, rate: 1 };
+  if (key) { cut(key, t); last[key] = o; }
+  return o;
+}
+function vib(o, n, t0, durS, c) {
+  if (!vibOn(n, c)) return;
+  const pr = o.s.playbackRate, base = o.rate, w = Math.pow(2, 0.28 / 12), end = t0 + Math.min(durS + 0.4, 2.2);
+  let x = t0, up = true;
+  pr.setValueAtTime(base, x);
+  while (x < end) { x += 0.075; pr.linearRampToValueAtTime(base * (up ? w : 1 / w), x); up = !up; }
+  pr.linearRampToValueAtTime(base, x + 0.075);
+}
+function playEvent(e, t, c, sd, solo) {
+  const durS = e.dur * sd;
+  e.notes.slice().sort((a, z) => z.s - a.s).forEach((n, k) => {
+    const tt = Math.max(t + k * 0.007 + hum(), ctx.currentTime), mi = OPEN[n.s - 1] + n.f + c, key = 's' + n.s, tq = techOf(n, c);
+    if (tq === 's') {
+      const p = solo ? null : last[key], st = Math.min(0.12, durS * 0.5);
+      if (p && n.from != null) {
+        const r1 = Math.pow(2, (mi - p.base) / 12);
+        p.s.playbackRate.setValueAtTime(p.rate, tt); p.s.playbackRate.linearRampToValueAtTime(r1, tt + st);
+        p.rate = r1; vib(p, n, tt + st + 0.1, durS, c);
+        return;
+      }
+      const fm = n.from != null ? OPEN[n.s - 1] + n.from + c : mi - 2;
+      const o = voice(buf('pluck', fm), tt, 0.56 * vel(), run.lk, key), r1 = Math.pow(2, (mi - fm) / 12);
+      o.base = fm; o.s.playbackRate.setValueAtTime(1, tt + 0.02); o.s.playbackRate.linearRampToValueAtTime(r1, tt + 0.02 + st); o.rate = r1;
+      vib(o, n, tt + st + 0.12, durS, c);
+      return;
+    }
+    const leg = tq === 'h' || tq === 'p';
+    const o = voice(buf(leg ? 'legato' : 'pluck', mi), tt, (leg ? (tq === 'p' ? 0.5 : 0.44) : 0.6) * vel(), run.lk, key);
+    o.base = mi;
+    let vs = tt + 0.15;
+    if (n.b) {
+      const r = Math.pow(2, n.b / 12), a = tt + 0.05, bt = Math.min(0.2, durS * 0.4), pr = o.s.playbackRate;
+      pr.setValueAtTime(1, a); pr.linearRampToValueAtTime(r, a + bt); o.rate = r; vs = a + bt + 0.05;
+      if (n.r) { const rs = Math.max(tt + durS * 0.55, a + bt + 0.05); pr.setValueAtTime(r, rs); pr.linearRampToValueAtTime(1, rs + bt); o.rate = 1; vs = rs + bt + 0.05; }
+    }
+    vib(o, n, vs, durS, c);
+  });
+}
+function chordNotes(chd, kp) {
+  const root = (kp + chd.semi) % 12;
+  return [40 + (root - 4 + 12) % 12].concat(QI[chd.q].map(i => 52 + ((root + i) % 12 - 4 + 12) % 12).sort((a, z) => a - z));
+}
+function strum(chd, t, kp) {
+  chordV.forEach(o => { o.v.gain.setTargetAtTime(0, t, 0.05); try { o.s.stop(t + 0.6); } catch (e) {} });
+  chordV = chordNotes(chd, kp).map((m, k) => voice(buf('soft', m), t + k * 0.022, 0.3, run.cb, null));
+}
+function click(t, acc, loud) { voice(acc ? one.accent : one.click, t, loud ? 0.5 : acc ? 0.38 : 0.28, run.ck, null); }
+function warm(Lk, c) {
+  const kp = keyOf(S.key)[1];
+  for (const e of Lk.ev) for (const n of e.notes) {
+    const mi = OPEN[n.s - 1] + n.f + c, tq = techOf(n, c);
+    buf(tq === 'h' || tq === 'p' ? 'legato' : 'pluck', mi);
+    if (tq === 's') buf('pluck', n.from != null ? OPEN[n.s - 1] + n.from + c : mi - 2);
+  }
+  if (S.backing) for (const x of Lk.ch) chordNotes(x, kp).forEach(m => buf('soft', m));
+}
+
+/* ---------- scheduler ---------- */
+let playing = false, timer = 0, nextPass = 0, queue = [], tapT = 0;
+const sixteenth = () => 60 / bpm() / 4;
+function schedPass(t0) {
+  const Lk = cur(), c = place(Lk, S.key), kp = keyOf(S.key)[1], s = sixteenth(), n = Lk.bars * 16;
+  if (S.backing) {
+    const ats = new Set(Lk.ch.map(x => x.at));
+    for (let b = 0; b < Lk.bars; b++) ats.add(b * 16);
+    [...ats].sort((a, z) => a - z).forEach(at => { const chd = chordAt(Lk.ch, at); if (chd) strum(chd, t0 + at * s - 0.015, kp); });
+  }
+  Lk.ev.forEach((e, i) => { if (e.notes.length) playEvent(e, t0 + e.at * s, c, s, false); queue.push({ t: t0 + e.at * s, i, id: Lk.id }); });
+  if (S.click) for (let b = 0; b < n / 4; b++) click(t0 + b * 4 * s, b % 4 === 0, false);
+  return t0 + n * s;
+}
+function tick() {
+  if (!playing) return;
+  const now = ctx.currentTime;
+  if (S.loop) { if (now > nextPass - 0.3) nextPass = schedPass(nextPass); }
+  else if (now > nextPass + 0.15) finish();
+}
+function start() {
+  ensureRun(); killRun(); newRun();
+  const Lk = cur(); warm(Lk, place(Lk, S.key));
+  queue = [];
+  const s = sixteenth();
+  let t = ctx.currentTime + 0.1;
+  if (S.countIn) { for (let k = 0; k < 4; k++) { click(t + k * 4 * s, k === 0, true); queue.push({ t: t + k * 4 * s, count: k + 1 }); } t += 16 * s; }
+  nextPass = schedPass(t);
+  playing = true; clearInterval(timer); timer = setInterval(tick, 30);
+  setPlayUI(); requestAnimationFrame(frame);
+}
+function stop() { playing = false; clearInterval(timer); queue = []; killRun(); setPlayUI(); light(-1); idle(); }
+function finish() { playing = false; clearInterval(timer); queue = []; setPlayUI(); setTimeout(() => { if (!playing) light(-1); }, 350); idle(); }
+function frame() {
+  if (!playing) return;
+  const now = ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0);
+  let ev = null;
+  while (queue.length && queue[0].t <= now) ev = queue.shift();
+  if (ev) show(ev);
+  requestAnimationFrame(frame);
+}
+function show(ev) {
+  if (ev.count) { light(-1); $('where').textContent = 'Count-in · ' + ev.count; return; }
+  if (ev.id !== cur().id) return;
+  light(ev.i); $('where').textContent = posText();
+}
+
+/* ---------- view ---------- */
+let cols = [], nowCol = -1;
+function light(i) {
+  if (nowCol >= 0 && cols[nowCol]) cols[nowCol].classList.remove('on');
+  nowCol = i;
+  const el = cols[i];
+  if (i >= 0 && el) {
+    el.classList.add('on');
+    const d = el.querySelector('.deg');
+    if (!reduce && d && d.animate) d.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 160, easing: 'ease-out' });
+  }
+}
+function posText() { const Lk = cur(), [a, b] = span(Lk, place(Lk, S.key)); return 'Key of ' + S.key + ' · frets ' + a + (b > a ? '–' + b : ''); }
+function idle() { $('where').textContent = posText(); }
+function cntLab(at) {
+  if (Math.abs(at - Math.round(at)) > 0.01) return '';
+  const s = Math.round(at) % 16;
+  return s % 4 === 0 ? String(s / 4 + 1) : ['', 'e', '&', 'a'][s % 4];
+}
+const TC = { h: 'th', p: 'tpu', s: 'tsl' };
+function tabTxt(n, c) {
+  const tq = techOf(n, c);
+  let pre = '';
+  if (tq === 'h' || tq === 'p') pre = tq;
+  else if (tq === 's') pre = n.from == null || n.f > n.from ? '/' : '\\';
+  return pre + (n.f + c) + (n.b ? 'b' + (n.r ? 'r' : '') : '') + (vibOn(n, c) ? '~' : '');
+}
+const degLab = n => n.b ? n.lab + '↗' + DEG[(n.semi + n.b) % 12] : n.lab;
+function preview(Lk) { return Lk.ev.filter(e => e.notes.length).map(e => e.notes.slice().sort((a, z) => a.s - z.s).map(degLab).join('/')).slice(0, 9).join('  '); }
+const emptyCol = (cls, g) => '<div class="ev rest ' + cls + '" style="flex-grow:' + g + '"><span class="chd"></span><span class="deg"></span><div class="tab">' + '<span class="tc"></span>'.repeat(6) + '</div><span class="cnt"></span></div>';
+function renderScore(Lk, c) {
+  let h = '';
+  for (let b = 0; b < Lk.bars; b++) {
+    const b0 = b * 16, b1 = b0 + 16, parts = [];
+    Lk.ev.forEach((e, i) => {
+      if (e.at < b0 - EPS || e.at >= b1 - EPS) return;
+      const cs = Lk.ch.find(x => Math.abs(x.at - e.at) < EPS);
+      const chd = cs ? '<b>' + esc(cs.lab) + '</b><span>' + esc(spell(S.key, cs.n, cs.semi) + QN[cs.q]) + '</span>' : '';
+      const ns = e.notes.slice().sort((a, z) => a.s - z.s);
+      const deg = ns.map(n => '<span class="dc' + (n.ct ? ' ct' : '') + '">' + esc(degLab(n)) + '</span>').join('');
+      let tab = '';
+      for (let s = 1; s <= 6; s++) {
+        const n = ns.find(x => x.s === s);
+        tab += n ? '<span class="tc"><b class="' + (n.b ? 'tbe' : TC[techOf(n, c)] || '') + '">' + esc(tabTxt(n, c)) + '</b></span>' : '<span class="tc"></span>';
+      }
+      const lbl = ns.length ? 'Play ' + ns.map(degLab).join(' and ') : 'Rest';
+      parts.push(cls => '<div class="ev ' + cls + (ns.length ? '' : ' rest') + '" data-i="' + i + '" role="button" tabindex="-1" aria-label="' + esc(lbl) + '" style="flex-grow:' + Math.min(e.dur, b1 - e.at) + '"><span class="chd">' + chd + '</span><span class="deg">' + deg + '</span><div class="tab">' + tab + '</div><span class="cnt">' + cntLab(e.at) + '</span></div>');
+    });
+    const lastEv = Lk.ev.filter(e => e.at < b1 - EPS).pop(), endAt = lastEv ? lastEv.at + lastEv.dur : b0;
+    if (endAt < b1 - EPS) parts.push(cls => emptyCol(cls, b1 - Math.max(endAt, b0)));
+    const row = parts.map((p, k) => p((k === 0 ? 'b0' : '') + (k === parts.length - 1 ? ' bz' : ''))).join('');
+    h += '<div class="bar"><div class="strs" aria-hidden="true"><span></span><span></span><div class="tab">' + 'eBGDAE'.split('').map(x => '<span>' + x + '</span>').join('') + '</div><span></span></div>' + row + '</div>';
+  }
+  const sc = $('score');
+  sc.style.setProperty('--dh', (Lk.stack * 22 + 6) + 'px');
+  sc.classList.toggle('notab', !S.tab);
+  sc.innerHTML = h;
+  cols = [];
+  sc.querySelectorAll('.ev[data-i]').forEach(el => { cols[+el.dataset.i] = el; });
+  nowCol = -1;
+}
+function renderLick() {
+  const Lk = cur(), c = place(Lk, S.key);
+  $('lname').textContent = Lk.name;
+  $('lmeta').textContent = LV[Lk.lvl] + ' · Over ' + Lk.path.join(' → ');
+  $('ldesc').textContent = Lk.desc;
+  $('lsrc').textContent = Lk.src ? 'Inspired by ' + Lk.src : '';
+  $('lsrc').hidden = !Lk.src;
+  $('ltags').innerHTML = (isNew(Lk) ? '<span class="tag new">New</span>' : '') + Lk.tags.map(t => '<span class="tag">' + esc(tagName(t)) + '</span>').join('');
+  renderScore(Lk, c);
+  renderGot();
+}
+function renderGot() { const on = !!got[cur().id], b = $('got'); b.textContent = on ? '✓ Learned' : 'Mark as learned'; b.setAttribute('aria-pressed', String(on)); }
+function list() {
+  const q = $('q').value.trim().toLowerCase(), qp = pretty(q);
+  return LIB.filter(x => (S.lvl === 'all' || x.lvl === S.lvl) && (S.tag === 'any' || x.tags.includes(S.tag)) &&
+    (!q || [x.name, x.desc, x.src, preview(x)].join(' ').toLowerCase().includes(q) || preview(x).includes(qp)))
+    .map((x, i) => [x, i]).sort((a, z) => LVO.indexOf(a[0].lvl) - LVO.indexOf(z[0].lvl) || a[1] - z[1]).map(a => a[0]);
+}
+function renderChips() {
+  const lv = [['all', 'All']].concat(Object.entries(LV));
+  $('lvls').innerHTML = lv.map(([k, n]) => '<button class="cat" data-v="' + k + '" aria-pressed="' + (S.lvl === k) + '">' + n + '<small>' + (k === 'all' ? LIB.length : LIB.filter(x => x.lvl === k).length) + '</small></button>').join('');
+  $('tagf').innerHTML = [['any', 'Any technique']].concat(TAGS).map(([k, n]) => '<button class="cat" data-v="' + k + '" aria-pressed="' + (S.tag === k) + '">' + n + '</button>').join('');
+}
+function renderList() {
+  const items = list(), C = cur();
+  let h = '', lastLv = '';
+  for (const x of items) {
+    if (S.lvl === 'all' && x.lvl !== lastLv) { lastLv = x.lvl; h += '<p class="grp">' + LV[x.lvl] + '</p>'; }
+    h += '<button class="prow" data-id="' + esc(x.id) + '"' + (x.id === C.id ? ' aria-current="true"' : '') + '><span class="pt"><b>' + esc(x.name) + (isNew(x) ? '<i class="nw">New</i>' : '') + '</b><small>' + esc(preview(x)) + '</small></span><span class="chk' + (got[x.id] ? ' on' : '') + '"' + (got[x.id] ? ' aria-label="Learned"' : '') + '>' + (got[x.id] ? '✓' : '') + '</span></button>';
+  }
+  $('list').innerHTML = h || '<p class="empty">No licks match.</p>';
+  const n = LIB.filter(x => got[x.id]).length, nn = LIB.filter(isNew).length;
+  $('lcount').textContent = n + ' of ' + LIB.length + ' learned' + (nn ? ' · ' + nn + ' new' : '');
+}
+function setPlayUI() {
+  $('play').innerHTML = playing ? '<svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>';
+  $('play').setAttribute('aria-label', playing ? 'Stop' : 'Play');
+}
+function syncTempo() {
+  const v = bpm(), r = $('tempo');
+  $('bpm').textContent = v; r.value = v;
+  r.style.setProperty('--p', ((v - 40) / 160 * 100) + '%');
+}
+function setBpm(v) {
+  v = Math.max(40, Math.min(200, Math.round(v)));
+  const Lk = cur();
+  if (v === Lk.bpm) delete S.bpm[Lk.id]; else S.bpm[Lk.id] = v;
+  syncTempo(); save();
+}
+function syncSwitches() { document.querySelectorAll('.sw[data-k]').forEach(b => b.setAttribute('aria-checked', String(!!S[b.dataset.k]))); }
+function select(id) {
+  const was = playing;
+  if (was) stop();
+  S.id = id; save();
+  renderLick(); renderList(); syncTempo(); idle();
+  if (was) start();
+}
+function step(d) {
+  const ls = list().length ? list() : LIB.slice().sort((a, z) => LVO.indexOf(a.lvl) - LVO.indexOf(z.lvl)), ix = ls.findIndex(x => x.id === S.id);
+  const nx = ix < 0 ? (d > 0 ? ls[0] : ls[ls.length - 1]) : ls[(ix + d + ls.length) % ls.length];
+  select(nx.id);
+}
+function setKey(k) {
+  const was = playing;
+  if (was) stop();
+  S.key = k; $('key').value = k; save();
+  renderLick(); idle();
+  if (was) start();
+}
+
+/* ---------- events ---------- */
+$('key').innerHTML = KEYS.map(k => '<option value="' + k[0] + '">' + k[0] + '</option>').join('');
+$('key').value = S.key;
+$('key').addEventListener('change', e => setKey(e.target.value));
+$('rkey').addEventListener('click', () => { const o = KEYS.filter(k => k[0] !== S.key); setKey(o[(Math.random() * o.length) | 0][0]); });
+$('prev').addEventListener('click', () => step(-1));
+$('next').addEventListener('click', () => step(1));
+$('play').addEventListener('click', () => { if (playing) stop(); else start(); });
+$('slower').addEventListener('click', () => setBpm(bpm() - 5));
+$('faster').addEventListener('click', () => setBpm(bpm() + 5));
+$('tempo').addEventListener('input', e => setBpm(+e.target.value));
+$('got').addEventListener('click', () => { const id = cur().id; if (got[id]) delete got[id]; else got[id] = true; save(); renderGot(); renderList(); });
+$('q').addEventListener('input', renderList);
+$('lvls').addEventListener('click', e => { const b = e.target.closest('.cat'); if (!b) return; S.lvl = b.dataset.v; save(); renderChips(); renderList(); });
+$('tagf').addEventListener('click', e => { const b = e.target.closest('.cat'); if (!b) return; S.tag = b.dataset.v; save(); renderChips(); renderList(); });
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('.prow'); if (!b) return;
+  select(b.dataset.id);
+  const card = $('lick'), top = card.getBoundingClientRect().top;
+  if (top < 0) card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+});
+document.querySelectorAll('.sw[data-k]').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.k; S[k] = !S[k]; save(); syncSwitches();
+  if (k === 'tab') renderScore(cur(), place(cur(), S.key));
+}));
+$('score').addEventListener('click', ev => {
+  const el = ev.target.closest('.ev[data-i]'); if (!el) return;
+  const Lk = cur(), e = Lk.ev[+el.dataset.i];
+  if (!e || !e.notes.length) return;
+  ensureRun();
+  playEvent(e, ctx.currentTime + 0.03, place(Lk, S.key), Math.max(sixteenth(), 0.12), true);
+  if (!playing) { light(+el.dataset.i); clearTimeout(tapT); tapT = setTimeout(() => { if (!playing) light(-1); }, 450); }
+});
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input, select, textarea')) return;
+  if (e.code === 'Space') { e.preventDefault(); if (playing) stop(); else start(); }
+  else if (e.key === 'ArrowLeft') step(-1);
+  else if (e.key === 'ArrowRight') step(1);
+});
+
+renderChips(); renderLick(); renderList(); syncTempo(); syncSwitches(); setPlayUI(); idle();
+window.lickLibrary = { LIB, place, span, preview, KEYS };
+}
+</script>
+</body>
+</html>

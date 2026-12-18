@@ -50,6 +50,10 @@ function glMergeSaved(k,cur,inc){let a,b;try{a=JSON.parse(cur);b=JSON.parse(inc)
   /* Fret Recall: your scores from the backup join the ones here (13 Dec 2026) */
   'fret-recall-scores':()=>list(r=>r&&r.t),
   'guitarlab-riff-kept-v1':()=>both(()=>{const o={...a};for(const [r,l] of Object.entries(b))o[r]=uni(Array.isArray(a[r])?a[r]:[],l,x=>x&&x.k);return o}),
+  /* Grooves: your own grooves from the backup join the ones here, and each groove keeps its best tempo (18 Dec 2026) */
+  'guitarlab-grooves-v1':()=>both(()=>{const ba=obj(a.best)?a.best:{},bb=obj(b.best)?b.best:{},best={...bb,...ba};for(const [id,v] of Object.entries(bb))if(+v>(+ba[id]||0))best[id]=v;return {...a,mine:uni(Array.isArray(a.mine)?a.mine:[],Array.isArray(b.mine)?b.mine:[]),best}}),
+  /* Lick library: licks marked as learned in the backup join the ones here (18 Dec 2026) */
+  'guitarlab-licks-v1':()=>both(()=>({...a,got:{...(obj(b.got)?b.got:{}),...(obj(a.got)?a.got:{})}})),
   /* Theory Quizzer: your own modes from the backup join the ones here (Dec 2026) */
   'gooby.progress.v1':()=>both(()=>obj(b.settings)&&Array.isArray(b.settings.modes)&&b.settings.modes.length?{...a,settings:{...(obj(a.settings)?a.settings:{}),modes:uni(obj(a.settings)&&Array.isArray(a.settings.modes)?a.settings.modes:[],b.settings.modes)}}:a)};
  for(const k2 of ['guitarlab-hz-saves','guitarlab-fill-grips-v1','guitarlab-fill-recipes-v1','guitarlab-pro-phrases-v1','guitarlab-tunings'])R[k2]=()=>list();

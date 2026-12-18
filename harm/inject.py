@@ -101,14 +101,22 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
 s=s.replace(a,a+""" {v:'2026-12-18-harmonizer-anticipations',date:'18 Dec 2026',title:'Explain early melody notes',items:[
   ['Anticipations','Try familiar Ode to Joy with Diatonic, Smart mix and Every 2 beats. Why this works and the held grip explain the early G before the next chord. The explanation checks the notes sounding in the guitar grip and bass.']]},
+ {v:'2026-12-18-licks-picking',date:'18 Dec 2026',title:'Licks with fingerpicking',items:[
+  ['Licks over a picked part','With Play it as set to a fingerpicking pattern, the licks you chose in Licks over the changes now play too: the thumb keeps the bass under each lick and the fingers play the lick, as you would on the guitar. A lick that runs into bar 1 plays between two passes of the loop.']]},
+ {v:'2026-12-18-licks',date:'18 Dec 2026',title:'Lick library, and licks over your progressions',items:[
+  ['Lick library','Your Lick library is now a page of Guitar Lab, under Fills and connections: every lick in any key, with its degrees, tab, tempo and backing chords. New licks arrive every night.'],
+  ['Licks over the changes','In the Progression generator, open Licks over the changes: for every chord change you get the licks whose own chords move the same way, moved to your key, with the tab. Use it, and Hear progression plays the lick over your chords; it is saved with the progression. A lick that carries on over several chords is listed where it starts.']]},
+ {v:'2026-12-18-grooves',date:'18 Dec 2026',title:'Grooves, with a Thumb pick section',items:[
+  ['Grooves','Rhythm Lab and the Dmaj9 slap grooves are now one page, Grooves, under Play and train: every strum, fingerpicking, percussive and slap groove on a step grid you can hear and change.'],
+  ['Thumb pick','A new section for a thumb pick: slap the low E for the backbeat, play the bass on the A and D strings, fingers on top. 43 grooves in groups (foundations, syncopation, bass lines, ghosts and dynamics, genre feels, fingers on top, timing drills), and an Idea machine that writes a new groove from a feel and says why it works. Keep it saves it to My grooves.'],
+  ['Your Rhythm Lab grooves','The Rhythm Lab page has a new Copy my grooves button; paste into Grooves, Bring in your Rhythm Lab grooves, and they join My grooves.']]},
+ {v:'2026-12-18-fills-push',date:'18 Dec 2026',title:'Fills that push into the chord',items:[
+  ['Landing an 8th early','Bossa, soul, pop and gospel fills now sometimes push: the whole line comes an 8th early, so the landing note arrives just before the next chord and is held into it, the way a band pushes the change. Funk and neo-soul push by a 16th. A fill with the Push feel nearly always does it. The story under the fill says so.'],
+  ['Jazz swings','Jazz fills now swing their 8ths about two times in three (was about one in three).']]},
  {v:'2026-12-17-harmonizer-audition',date:'17 Dec 2026',title:'Hear two complete harmonizations',items:[
   ['Hear A/B','In Melody harmonizer → Write & develop → Versions, Hear A/B plays the two settings you last compared from start to finish, with a bar between. It uses the current tempo and guitar sound, plucked chords and written note lengths.'],
   ['Keep your place','Auditioning reads the saved grips while your working line, chosen harmony and undo history stay in place. Stop comparison also cancels a pending sound load.'],
   ['Compare the same melody','The pair must keep the same notes, timing, articulation, tuning and capo. Older melody-only versions still load; save a harmonized version to include it in Hear A/B.']]},
- {v:'2026-12-16-harmonizer-versions',date:'16 Dec 2026',title:'Compare the harmony you chose',items:[
-  ['Versions keep chords and grips','In Melody harmonizer, Write & develop → Versions, saving a version now keeps the chosen chords, guitar grips, key and tuning with the melody. Save a second setting and use A/B flip to compare them. Use With chords to hear those grips.'],
-  ['One shared listening setup','Tempo and guitar sound stay as set when you flip. The status says whether the written melody and articulation match. Compare a whole phrase before changing texture. Older versions still load their melody; their harmony was not stored.'],
-  ['Keep saved work intact','Switching is undoable. A full browser store or changes from another tab leave the saved list intact. A loaded comparison uses an independent working copy of Your chords.']]},
  {v:'2026-12-17-fills-leaps',date:'17 Dec 2026',title:'Leaps that come back',items:[
   ['A wide leap gets a step back','When a fill leaps wider than a 5th, the next note now steps back the other way, as a singer would, instead of carrying on in the same direction. On Hard, rock and country fills now make a wide leap in about 1 of 40 fills, down from about 1 in 8.'],
   ['A new rhythm too','The next fill in the same genre also avoids the exact rhythm you just heard when another line fits.']]},
@@ -118,6 +126,10 @@ s=s.replace(a,a+""" {v:'2026-12-18-harmonizer-anticipations',date:'18 Dec 2026',
  {v:'2026-12-17-fills-scales',date:'17 Dec 2026',title:'Fill scales that agree with the chords',items:[
   ['No scale against the chords','A fill scale no longer holds the note next door to a chord note instead of the chord note itself, like C Mixolydian with its B flat over a G7 that has B. Such a scale is now counted from the chord instead (G Mixolydian over Dm7 → G7, the funk way) or swapped for another scale of the genre. Before, about 1 funk fill in 3 and 1 jazz fill in 6 had such a clash; now none do.'],
   ['Blue notes stay','Minor pentatonic and blues scales keep their flat 3 over major and dominant chords in blues, rock and funk: that rub is the sound of the style.']]},
+ {v:'2026-12-16-harmonizer-versions',date:'16 Dec 2026',title:'Compare the harmony you chose',items:[
+  ['Versions keep chords and grips','In Melody harmonizer, Write & develop → Versions, saving a version now keeps the chosen chords, guitar grips, key and tuning with the melody. Save a second setting and use A/B flip to compare them. Use With chords to hear those grips.'],
+  ['One shared listening setup','Tempo and guitar sound stay as set when you flip. The status says whether the written melody and articulation match. Compare a whole phrase before changing texture. Older versions still load their melody; their harmony was not stored.'],
+  ['Keep saved work intact','Switching is undoable. A full browser store or changes from another tab leave the saved list intact. A loaded comparison uses an independent working copy of Your chords.']]},
  {v:'2026-12-16-fills-dark',date:'16 Dec 2026',title:'Dark fills fit their chords',items:[
   ['A scale that fits both chords','Dark and cinematic fills now pick chords and a scale that belong together, as Spanish fills do since this morning: harmonic minor over 5 → 1 and ♭6 → 5, Phrygian over ♭2 → 1, natural minor over ♭6 → ♭7 and 1 → 4. Before, more than half of them named a scale that left out a note of one of the chords, like A Phrygian over an E major chord, with G against its G sharp.'],
   ['More 5 → 1 in Spanish fills','Spanish fills now pick chord colours that fit a scale before choosing the move, so 5 → 1 comes up about as often as the other moves again.']]},

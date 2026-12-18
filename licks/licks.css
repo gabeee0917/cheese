@@ -1,0 +1,24 @@
+/* Licks over the changes (Progression generator) */
+#lab .lkDetail .lkCount { font-size: 11px; font-weight: 650; color: var(--ink-2); white-space: nowrap; margin-left: auto; }
+#lab .lkDetail .mfDetailBody { padding: 0 0 16px; }
+#lab .lkUsing { border: 1px solid var(--hair); border-radius: 12px; padding: 10px 12px; margin: 0 0 12px; background: var(--surface); }
+#lab .lkUsing > b { display: block; font-size: 12px; margin-bottom: 4px; }
+#lab .lkUseRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--ink-2); padding: 4px 0; }
+#lab .lkUseRow span { min-width: 0; }
+#lab .lkGroup { margin: 14px 0 0; }
+#lab .lkGroup h4 { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--ink); }
+#lab .lkGroup h4 span { font-weight: 550; color: var(--ink-2); margin-left: 6px; }
+#lab .lkCard { border: 1px solid var(--hair); border-radius: 12px; padding: 10px 12px; margin: 0 0 8px; background: var(--surface); }
+#lab .lkCard.isUsed { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+#lab .lkTop { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+#lab .lkTop b { font-size: 13px; }
+#lab .lkMeta { font-size: 11px; color: var(--ink-2); }
+#lab .lkCard p { margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: var(--ink-2); }
+#lab .lkActs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+#lab .lkActs .btn.small { min-height: 34px; padding: 6px 10px; }
+#lab .lkMore { margin-top: 2px; }
+#lab .lkTabs { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; }
+#lab .lkBar { min-width: 0; max-width: 100%; }
+#lab .lkBarHead { font-size: 11px; font-weight: 650; color: var(--ink); margin: 0 0 2px 1.5ch; }
+#lab .lkTab { margin: 0; font: 10.5px/1.35 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--ink); white-space: pre; overflow-x: auto; max-width: 100%; }
+@media (max-width: 420px) { #lab .lkTab { font-size: 9.5px; } }
