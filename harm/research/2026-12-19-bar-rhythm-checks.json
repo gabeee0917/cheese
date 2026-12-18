@@ -1,0 +1,361 @@
+{
+  "date": "2026-12-19",
+  "publicBuildSha256": "d7702f18065169d4423e3c5c227224d640784e31bc918f1aa856fff90c15f57b",
+  "chromium": "151.0.7922.34",
+  "sources": {
+    "checkedOn": "2026-12-19",
+    "sourceMaterial": "CC0-1.0",
+    "ode": {
+      "sourceBlob": "46cb6b64635d1aab2aa599b71cdd2efbe5c7080f",
+      "exactMelodyEvents": 30,
+      "metre": [
+        4,
+        4
+      ],
+      "lead": 0,
+      "retainedPhraseEnds": [
+        16,
+        32
+      ],
+      "eventsPerVoice": {
+        "soprano": 30,
+        "alto": 30,
+        "tenor": 30,
+        "bass": 30
+      },
+      "cadenceVoicesSATB": {
+        "28": [
+          69,
+          67,
+          62,
+          50
+        ],
+        "29": [
+          69,
+          66,
+          62,
+          50
+        ],
+        "29.5": [
+          67,
+          66,
+          62,
+          50
+        ],
+        "30": [
+          67,
+          62,
+          59,
+          43
+        ]
+      }
+    },
+    "grace": {
+      "sourceBlob": "6c0e7012fb8b30b0f3569501c4f37d0e1042aeba",
+      "exactMelodyEvents": 16,
+      "metre": [
+        3,
+        4
+      ],
+      "lead": 2,
+      "retainedPhraseEnds": [
+        14,
+        24
+      ],
+      "eventsPerVoice": {
+        "soprano": 16,
+        "alto": 14,
+        "tenor": 14,
+        "bass": 16
+      },
+      "cadenceVoicesSATB": {
+        "18": [
+          71,
+          62,
+          55,
+          50
+        ],
+        "20": [
+          69,
+          62,
+          54,
+          48
+        ],
+        "21": [
+          74,
+          62,
+          55,
+          47
+        ]
+      }
+    },
+    "greensleeves": {
+      "sourceBlob": "7b684d518e1ce8b8b6d29bbbce4ff1f66b3c0414",
+      "notes": 38,
+      "writtenBeats": 49.0,
+      "pickupBeats": 1,
+      "metre": [
+        3,
+        4
+      ],
+      "lead": 2,
+      "phraseEnds": [
+        26,
+        51
+      ],
+      "exactLilyPondEvents": true,
+      "closingMelodyAndBassMidi": {
+        "44": [
+          68,
+          52
+        ],
+        "45": [
+          69,
+          57
+        ],
+        "48": [
+          69,
+          57
+        ]
+      },
+      "editionSourceCaveat": "Historical source listed as Unknown"
+    }
+  },
+  "mechanicalComparison": {
+    "baselineCommit": "5862c846b8ada88525d08b44ec537e9e9c128260",
+    "previousGridsAndPlaybackIdentical": true,
+    "legacy": {
+      "settings": 118,
+      "grips": 2734,
+      "maxFrettedSpan": 4,
+      "unconfirmedNonChordTones": 142
+    },
+    "newGrid": {
+      "settings": 60,
+      "grips": 1370,
+      "maxFrettedSpan": 4,
+      "unconfirmedNonChordTones": 71
+    },
+    "tripleMetre": {
+      "fixed": {
+        "settings": 20,
+        "grips": 540,
+        "maxFrettedSpan": 4,
+        "unconfirmedNonChordTones": 55
+      },
+      "barAligned": {
+        "settings": 20,
+        "grips": 540,
+        "maxFrettedSpan": 4,
+        "unconfirmedNonChordTones": 28
+      }
+    },
+    "evenMetreAndRegressionIdentical": [
+      "ode-to-joy-chubb-opening",
+      "jingle-bells-maddock-verse",
+      "drunken-sailor-terry-verse",
+      "earlier-3-2-1"
+    ]
+  },
+  "offlineAppRenders": {
+    "bpm": 80,
+    "tone": "clean",
+    "accompaniment": "plucked",
+    "melodyVelocity": 0.82,
+    "accompanimentVelocity": 0.5,
+    "generatedRenders": 80,
+    "scoreReferenceRenders": 3,
+    "viewports": [
+      390,
+      1440
+    ],
+    "peakRange": [
+      0.5638447403907776,
+      0.9881576299667358
+    ],
+    "peaksAboveOne": 0,
+    "allFiniteAndNonSilent": true,
+    "subjectiveListening": false,
+    "styles": [
+      "borrowed",
+      "chromatic",
+      "diatonic",
+      "jazz",
+      "pedal"
+    ],
+    "audioEngine": "GuitarLabVault compile/playEvent via native OfflineAudioContext",
+    "logSha256": "7fc2aee8b2c7bce010f886448eabd29ef320cb07b4e629915b53d3ce34cfbd4f"
+  },
+  "repeatAppRenders": {
+    "generatedRenders": 80,
+    "scoreReferenceRenders": 3,
+    "identicalRoutesJoinsAndDuration": true,
+    "allFiniteAndNonSilent": true,
+    "peakRange": [
+      0.564347505569458,
+      1.0031789541244507
+    ],
+    "peakAboveOne": [
+      {
+        "melody": "greensleeves-fontaine-verse",
+        "rhythm": "beat2bar",
+        "style": "diatonic",
+        "width": 390,
+        "peak": 1.0031789541244507
+      }
+    ],
+    "logSha256": "3eeeb2ad920f2920c974a37a49d45d6daac5f8614557d4b13ee9ac154bd0edfe"
+  },
+  "unitChecks": {
+    "harmonizerAndBridge": {
+      "passed": 174,
+      "failed": 0,
+      "logSha256": "a0044fbba0dae22a8b53211f5454cfb13a1fc81b7a29dbab35ebefdc2b7e0d6b"
+    },
+    "writing": {
+      "passed": 113,
+      "failed": 0,
+      "logSha256": "2d2bfa58a5f392b8460355d51b165b01eeeb7c4bdb34861cd22aa9aa0d1fccad"
+    }
+  },
+  "inlineSyntax": {
+    "scripts": 55,
+    "json": 1
+  },
+  "dataSafety": {
+    "seededKeys": 29,
+    "savedItems": 37,
+    "steps": 12,
+    "allRetained": true
+  },
+  "initialTestFailuresAndRetests": [
+    {
+      "script": "hz38.js",
+      "firstAttempt": "file-URL reload showed the original disposable seed bytes",
+      "retest": "loopback HTTP with one-time context storage state retained both versions"
+    },
+    {
+      "script": "bk1.js",
+      "firstAttempt": "the manual reload overlapped the app reload",
+      "retest": "waiting for the app reload verified restore and collision preservation"
+    }
+  ],
+  "targetedNative": [
+    {
+      "script": "bk1.js",
+      "exitCode": 0,
+      "failures": [],
+      "logSha256": "16e33be65c3f57015909ed29f5086185b733169288e73f5182bfb7bf0d5058ad"
+    },
+    {
+      "script": "bz1.js",
+      "exitCode": 0,
+      "failures": [],
+      "logSha256": "d1d5b0effda3db445a2ec92ed31a679ca88a890ed6cffce52964bd034036eae0"
+    },
+    {
+      "script": "ds1.js",
+      "exitCode": 0,
+      "failures": [],
+      "logSha256": "888b3770f4de4cc2944c49259679e1ccf111e462ca3684e35b3ce49e170c19e5"
+    },
+    {
+      "script": "ds2.js",
+      "exitCode": 0,
+      "failures": [],
+      "logSha256": "1d1fca00e54765ef4a7619d807e956449805fcd88899572a71deebcfe64563f1"
+    },
+    {
+      "script": "hz15.js",
+      "exitCode": 0,
+      "failures": [],
+      "logSha256": "1215948d6e23abd8767312cce7b56d4ca726bcb1918f93e7aaf866b991e78586"
+    },
+    {
+      "script": "hz19.js",
+      "exitCode": 0,
+      "failures": [],
+      "logSha256": "c3d7a8d841f370c7375385b69f5eb006786079326f1715931e6b89a9f5c27916"
+    },
+    {
+      "script": "hz20.js",
+      "exitCode": 0,
+      "failures": [],
+      "logSha256": "850120f77d39d5a763b93d93f206e1b79d3921e37c4b68fbc58f4e6bf65cf955"
+    },
+    {
+      "script": "hz21.js",
+      "exitCode": 0,
+      "failures": [],
+      "logSha256": "2bf8926673a7378a5d797514af8f4a9f363c6c7989d8da6f0e2cf452e5fff115"
+    },
+    {
+      "script": "hz28.js",
+      "exitCode": 0,
+      "failures": [],
+      "logSha256": "5bfd670baaee21f00c19ba7aa397bd783fd7fdb759900e904f3ee7a4f893ecaa"
+    },
+    {
+      "script": "hz38.js",
+      "exitCode": 0,
+      "failures": [],
+      "logSha256": "049d58a2e8abd2af344b87777c323e76d5b1c48450c34f03c3d99f41b37d9716"
+    },
+    {
+      "script": "hz40.js",
+      "exitCode": 0,
+      "failures": [],
+      "logSha256": "92e304daab315cb9202f7b590fd149182297e745048de941d6f6625fd70b3036"
+    },
+    {
+      "script": "hz42.js",
+      "exitCode": 0,
+      "failures": [],
+      "logSha256": "3e913f985ee1b0d032c42594c1a47550750c7055e2e3f77b40dd9d7e7000fa0f"
+    }
+  ],
+  "broaderSuiteAtSourceCheckpoint": {
+    "scheduled": 80,
+    "suiteCompleted": 38,
+    "distinctResultsIncludingTargeted": 43,
+    "cleanResults": 42,
+    "fontui": [
+      "FAIL list rows drawn in Helvetica: Liberation Sans(SYSTEM),DejaVu Sans",
+      "FAIL hint drawn in Helvetica: Liberation Sans(SYSTEM)"
+    ],
+    "verifiedOnUnchangedMain": [
+      "Both Helvetica expectations also fail on the public system-font build.",
+      "Font scan reaches completion with one file-origin console warning per viewport."
+    ]
+  },
+  "joinColumns": [
+    "beat",
+    "melodyMidi",
+    "soundedAccompanimentMidi"
+  ],
+  "closingJoins": [
+    {"melody": "ode-to-joy-chubb-opening", "setting": "verified score", "events": [[28, 69, [50, 62, 67]], [29.5, 67, [50, 62, 66]], [30, 67, [43, 59, 62]]]},
+    {"melody": "amazing-grace-new-britain-dunlop", "setting": "verified score", "events": [[18, 71, [50, 55, 62]], [20, 69, [48, 54, 62]], [21, 74, [47, 55, 62]]]},
+    {"melody": "greensleeves-fontaine-verse", "setting": "verified score", "events": [[44, 68, [52]], [45, 69, [57]], [48, 69, [57]]]},
+    {"melody": "amazing-grace-new-britain-dunlop", "rhythm": "beat2", "setting": "diatonic", "events": [[18, 71, [50, 55, 66]], [20, 69, [50, 60, 66]], [21, 74, [50, 66]]]},
+    {"melody": "amazing-grace-new-britain-dunlop", "rhythm": "beat2bar", "setting": "diatonic", "events": [[18, 71, [50, 55, 66]], [20, 69, [50, 60, 66]], [21, 74, [47, 50, 55, 66]]]},
+    {"melody": "amazing-grace-new-britain-dunlop", "rhythm": "beat2", "setting": "borrowed", "events": [[18, 71, [50, 55, 66]], [20, 69, [50, 60, 66]], [21, 74, [50, 66]]]},
+    {"melody": "amazing-grace-new-britain-dunlop", "rhythm": "beat2bar", "setting": "borrowed", "events": [[18, 71, [50, 55, 66]], [20, 69, [53, 60, 64, 69]], [21, 74, [55, 59]]]},
+    {"melody": "amazing-grace-new-britain-dunlop", "rhythm": "beat2", "setting": "chromatic", "events": [[18, 71, [48, 50, 55, 64]], [20, 69, [50, 60, 66]], [21, 74, [50, 66]]]},
+    {"melody": "amazing-grace-new-britain-dunlop", "rhythm": "beat2bar", "setting": "chromatic", "events": [[18, 71, [50, 55, 66]], [20, 69, [54, 60, 69]], [21, 74, [55, 59]]]},
+    {"melody": "amazing-grace-new-britain-dunlop", "rhythm": "beat2", "setting": "jazz", "events": [[18, 71, [50, 60, 66]], [20, 69, [47, 50, 55, 66]], [21, 74, [47, 50, 55, 66]]]},
+    {"melody": "amazing-grace-new-britain-dunlop", "rhythm": "beat2bar", "setting": "jazz", "events": [[18, 71, [55, 66]], [20, 69, [53, 63, 69]], [21, 74, [55, 59]]]},
+    {"melody": "amazing-grace-new-britain-dunlop", "rhythm": "beat2", "setting": "pedal", "events": [[18, 71, [55, 66]], [20, 69, [55, 66, 69]], [21, 74, [55, 66]]]},
+    {"melody": "amazing-grace-new-britain-dunlop", "rhythm": "beat2bar", "setting": "pedal", "events": [[18, 71, [43, 50, 55, 66]], [20, 69, [43, 45, 50, 60, 66]], [21, 74, [55, 59]]]},
+    {"melody": "greensleeves-fontaine-verse", "rhythm": "beat2", "setting": "diatonic", "events": [[44, 68, [40, 50, 68]], [45, 69, [45, 50, 69]], [48, 69, [45, 55, 69]]]},
+    {"melody": "greensleeves-fontaine-verse", "rhythm": "beat2bar", "setting": "diatonic", "events": [[44, 68, [40, 47, 50, 59]], [45, 69, [40, 45, 50, 59]], [48, 69, [45, 48, 50, 55, 59]]]},
+    {"melody": "greensleeves-fontaine-verse", "rhythm": "beat2", "setting": "borrowed", "events": [[44, 68, [45, 56, 61, 64]], [45, 69, [45, 56, 61, 64]], [48, 69, [45, 55, 60, 64]]]},
+    {"melody": "greensleeves-fontaine-verse", "rhythm": "beat2bar", "setting": "borrowed", "events": [[44, 68, [45, 61, 64]], [45, 69, [45, 50, 55]], [48, 69, [45, 55]]]},
+    {"melody": "greensleeves-fontaine-verse", "rhythm": "beat2", "setting": "chromatic", "events": [[44, 68, [45, 50, 60, 64]], [45, 69, [45, 50, 60, 64]], [48, 69, [45, 55, 60, 64]]]},
+    {"melody": "greensleeves-fontaine-verse", "rhythm": "beat2bar", "setting": "chromatic", "events": [[44, 68, [45, 50, 60, 64]], [45, 69, [45, 50, 55]], [48, 69, [45, 50, 60, 64]]]},
+    {"melody": "greensleeves-fontaine-verse", "rhythm": "beat2", "setting": "jazz", "events": [[44, 68, [45, 50, 60, 64]], [45, 69, [45, 50, 60, 64]], [48, 69, [45, 55]]]},
+    {"melody": "greensleeves-fontaine-verse", "rhythm": "beat2bar", "setting": "jazz", "events": [[44, 68, [40, 50, 60, 64]], [45, 69, [45, 50, 60, 64]], [48, 69, [45, 55]]]},
+    {"melody": "greensleeves-fontaine-verse", "rhythm": "beat2", "setting": "pedal", "events": [[44, 68, [45, 50, 64]], [45, 69, [45, 50, 64]], [48, 69, [45, 55, 60, 64]]]},
+    {"melody": "greensleeves-fontaine-verse", "rhythm": "beat2bar", "setting": "pedal", "events": [[44, 68, [45, 50, 59, 64]], [45, 69, [45, 50, 64]], [48, 69, [45, 55, 60, 64]]]}
+  ]
+}

@@ -284,3 +284,18 @@ script parses. Subjective listening remains open.
 The dated research and check records track exact source blobs and the
 selected joins. They retain the previous full-suite limits for Claude's
 review. Draft PR 3 carries the source update for review and integration.
+
+### 19 December 2026 · Bar-aligned harmonic rhythm
+
+PR 3 is merged history. The 19 December continuation starts from live
+main at `5862c84` and follows the autonomous Harmonizer release loop.
+The new rhythm is a choice in the existing Where chords fall menu. It
+uses the existing rhythm field. Loading or comparing an old choice still
+uses its original grid. The explicit tied-note edit follows the selected
+automatic grid and can be undone.
+
+The research record compares the written Grace and Greensleeves arrivals
+and the unchanged Ode and 3–2–1 controls. It keeps updated score
+verification, complete-phrase render evidence and the next musical question.
+Native reload and legacy JSON backup tests use disposable seeds. Fixture
+bytes and generated root index.html stay outside the feature commit.

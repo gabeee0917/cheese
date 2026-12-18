@@ -7,14 +7,33 @@
   if (root) root.GuitarLabHarmonicGrid = api;
 })(typeof window !== 'undefined' ? window : null, function () {
   'use strict';
+  const EPSILON = 1e-6;
+
+  function makeGrid(options = {}) {
+    const mode = options.mode;
+    const barLength = Number.isFinite(options.barBeats) && options.barBeats > EPSILON ? options.barBeats : 4;
+    const withinBar = mode === 'beat2bar';
+    const pulse = Number.isFinite(options.beatLength) && options.beatLength > EPSILON ? options.beatLength : 1;
+    const step = mode === 'bar' ? barLength : withinBar ? 2 * pulse : 2;
+
+    function at(position) {
+      const onset = position + EPSILON;
+      const barStart = withinBar ? Math.floor(onset / barLength) * barLength : 0;
+      const start = barStart + Math.floor((onset - barStart) / step) * step;
+      const end = withinBar ? Math.min(start + step, barStart + barLength) : start + step;
+      return {start, end};
+    }
+    return {step, at};
+  }
+
   function segment(notes, options = {}) {
     const mode = options.mode || 'manual';
-    const step = mode === 'bar' ? (options.barBeats || 4) : 2;
+    const automatic = mode === 'beat2' || mode === 'bar' || mode === 'beat2bar';
+    const grid = makeGrid(options);
     const segments = [];
     let position = options.lead || 0, previousCell = null;
     notes.forEach((note, index) => {
-      const cell = Math.floor((position + 1e-6) / step);
-      const automatic = mode === 'beat2' || mode === 'bar';
+      const cell = grid.at(position).start;
       const change = index === 0 || mode === 'note' ||
         (automatic ? cell !== previousCell : !!note.chord);
       if (change) segments.push({start: index, notes: [note], beat: position});
@@ -25,5 +44,5 @@
     segments.forEach(s => { s.beats = s.notes.reduce((n, note) => n + note.len + (note.gap || 0), 0); });
     return segments;
   }
-  return {segment};
+  return {segment, makeGrid};
 });

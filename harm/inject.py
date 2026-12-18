@@ -36,7 +36,8 @@ examples=json.load(open(H+'fixtures/familiar-melodies.json',encoding='utf-8'))['
 patch='const HZ_FAMILIAR='+json.dumps(examples,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+';\n'
 patch+='\n'.join(open(H+f,encoding='utf-8').read() for f in ['legacy-patch.js','editor.js','tech.js','play.js','hline.js','ideas.js','vary.js','backing.js','hum.js','suggest.js','harmony.js','keyfind.js','songflow.js','examples.js'])
 rep("fillSel($('hzPreset'),PRESETS,'');","fillSel($('hzPreset'),PRESETS,'');hzInitExamples();")
-rep('Every 2 beats (others are passing notes)','Every 2 beats')
+rep('<option value="beat2">Every 2 beats (others are passing notes)</option>',
+    '<option value="beat2">Every 2 beats</option><option value="beat2bar">2 beats within each bar</option>')
 rep("const v=$('hzPreset').value;if(!v)return;const {mode}=hzKey();","const v=$('hzPreset').value;if(!v)return;if(v.startsWith('example:')){hzLoadExample(v.slice(8));$('hzPreset').value='';return}hz.example=null;hzExampleInfo();const {mode}=hzKey();")
 # 1 engine + css before the legacy harmony module
 anchor='<script data-source="assets/legacy-6.js">'
@@ -99,7 +100,9 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-18-evening',date:'18 Dec 2026',title:'Spanish triplets and 9 new licks',items:[
+s=s.replace(a,a+""" {v:'2026-12-19-bar-aligned-harmony',date:'19 Dec 2026',title:'Chord changes that follow the bars',items:[
+  ['Melody harmonizer','Choose 2 beats within each bar under Where chords fall. In Amazing Grace the harmony can change on the final D downbeat while all melody notes keep their timing. Compare it with Every 2 beats using Versions.']]},
+ {v:'2026-12-18-evening',date:'18 Dec 2026',title:'Spanish triplets and 9 new licks',items:[
   ['Spanish fills','Spanish fills now run in triplets about half the time, like flamenco runs, instead of one in four; the hemiola and straight feels stay in the mix.'],
   ['New licks','Nine new licks in the Lick library, aimed at chord changes that had none yet: 1 to minor 3 in 3rds, minor 2 to 4, the diminished 7 chord between minor 2 or 4 and minor 3 (single notes and 6ths), the Neapolitan flat 2 to 5, the minor 4 sigh, a thumb bass climb for fingerstyle, minor 3 to 5, and a harmonic-minor 2 to 5 to 1. They show up in Licks over the changes too.']]},
  {v:'2026-12-18-harmonizer-anticipations',date:'18 Dec 2026',title:'Explain early melody notes',items:[

@@ -35,6 +35,19 @@ await run('3 4 5:6 6 5 3:4 2 1:4','C','major','beat2');const n0=await H(()=>Guit
 await p.click('#hzUnderBtn');await p.waitForTimeout(300);const aft=await H(()=>{const D=GuitarLabHzDebug();return {n:D.hz.notes.length,slots:D.opt.slots.length,ties:D.hz.notes.filter(n=>n.tie).length,beats:D.hz.notes.reduce((a,n)=>a+n.len,0)}});
 ok(aft.n>n0&&aft.slots>s0&&aft.ties===aft.n-n0&&Math.abs(aft.beats-19)<1e-6,'long notes split into tied pieces, same total length, more chords ('+JSON.stringify(aft)+')');
 await H(()=>document.getElementById('hzUndo').click());await p.waitForTimeout(200);ok(await H(()=>GuitarLabHzDebug().hz.notes.length)===n0,'undo puts the long notes back');
+// The explicit tie edit follows the shortened cell before a triple-metre barline.
+await H(()=>{GuitarLabHzDebug().hz.ts=[3,4]});
+await run('r:2 1:4 5:3','C','major','beat2bar');
+const timing=()=>H(()=>GuitarLabHzDebug().timing().map(({t,n})=>[t,n.len,!!n.tie,n.m]));
+const beforeGridSplit=await timing();
+await p.click('#hzUnderBtn');
+const split=await timing();
+const [low,high]=beforeGridSplit.map(n=>n[3]);
+ok(JSON.stringify(split)===JSON.stringify([[2,1,true,low],[3,2,true,low],[5,1,false,low],[6,2,true,high],[8,1,false,high]]),
+ 'bar-aligned long-note cuts follow the grid and retain the pitch and length');
+await H(()=>document.getElementById('hzUndo').click());
+ok(JSON.stringify(await timing())===JSON.stringify(beforeGridSplit),'undo restores the unsplit written notes');
+await H(()=>{GuitarLabHzDebug().hz.ts=[4,4]});
 // palette shows the new chord types
 await run('3 2 1:2','C','major','note');await H(()=>{const b=[...document.querySelectorAll('#hzResults .hzActs button')].find(x=>/Swap chord/.test(x.textContent));b.click()});await p.waitForTimeout(200);
 // phone

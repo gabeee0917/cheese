@@ -580,3 +580,37 @@ comparisons and H4 completion open until their evidence exists.
   anticipations, sequences, Jazz openings, Fills, Grooves and Lick library.
   The wider suite was not repeated in full. Listening assessment and the
   Amazing Grace bass timing comparison remain open.
+
+### 19 December 2026 · Give triple-metre downbeats a chord slot
+
+- PR 3 had already merged at `97c70ca`. Its build succeeded, and the live
+  page matched the workflow index from then-current main `5862c84`. This
+  round starts a focused branch from that main rather than repeating PR 3.
+- The Dunlop *New Britain* score puts D7/C → G/B under the final A → D. The
+  Fontaine *Greensleeves* two-voice score puts E → A under G♯ → A at beat 45.
+  Its current CC0 blob matches all 38 fixture melody events, pickup, metre
+  and phrase ends. Chubb's 4/4 *Ode* supplies the earlier anticipation check.
+- **2 beats within each bar** restarts the chord grid at each barline. The
+  short last group in 3/4 allows a chord on the following downbeat. The
+  existing automatic grids, manual marks and saved choices keep their
+  behavior. Versions carry the selected rhythm in the existing field.
+- Compared 118 baseline settings and 2,734 grips with exact matches for
+  the earlier grids, and 60 bar-aligned settings with 1,370 grips. All
+  generated shapes reach within four frets. The old 3–2–1 and familiar
+  even-metre grids retain their routes, note timing and playback.
+- In Grace's bar-aligned Diatonic route, D7 gives way to Gmaj7 at beat
+  21 with bass D3 → B2. The voicing retains F♯ as a seventh. In the
+  Greensleeves Diatonic route the first A still has a suspended chord and
+  the minor arrival follows at 48. Jazz enters its tonic-colour chord
+  on 45. These differences are visible in the complete phrase joins.
+- The public build, 173 harmonizer tests, 113 writing tests and 55 script
+  parses passed. Chromium retained all disposable data through ds1 and
+  restored ZIP, recordings and old JSON. It rendered 80 generated phrases
+  and three complete score references at matched levels, with 390 and
+  1440 layout and saved-rhythm checks. No subjective listening is claimed.
+  [Verification record](research/2026-12-19-bar-rhythm-checks.json)
+- The next experiment should retain the downbeat slot while measuring which
+  earlier changes can be held. Compare the voices and colour on both long
+  As in Greensleeves and check headroom in its fullest grips. Continue H1
+  listening and H3 gospel/soulful comparisons.
+  [Sources, results and reproduction](research/2026-12-19-bar-aligned-rhythm.md)

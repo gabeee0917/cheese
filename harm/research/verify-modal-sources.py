@@ -75,19 +75,23 @@ def midi_tracks(raw):
     return tracks
 
 
-def lily_verse(raw):
-    match = re.search(r"melody = \\new Voice \\relative ([a-g][',]*) \{([\s\S]*?)\\bar \"\|\|\"", raw)
-    assert match, 'The identified upper voice and first double bar must exist'
-    anchor, body = match.groups()
+def relative_events(anchor, body, onset):
     letters, pcs = 'cdefgab', (0, 2, 4, 5, 7, 9, 11)
     previous = 7 * (3 + anchor.count("'") - anchor.count(',')) + letters.index(anchor[0])
     denominator, dots, notes = 4, 0, []
     for token in body.split():
-        if token in ('|', r'\voiceOne'):
+        if token in ('|', r'\voiceOne', r'\voiceTwo'):
             continue
-        note = re.fullmatch(r"([a-g])(is|es)?([',]*)(\d+)?(\.*)", token)
+        note = re.fullmatch(r"([a-gr])(is|es)?([',]*)(\d+)?(\.*)", token)
         assert note, 'Unsupported notation in the selected voice: ' + token
         letter, accidental, octaves, duration, dot = note.groups()
+        if duration:
+            denominator, dots = int(duration), len(dot)
+        length = 4 / denominator * (2 - 2 ** (-dots))
+        if letter == 'r':
+            assert not accidental and not octaves
+            onset += length
+            continue
         step = previous // 7 * 7 + letters.index(letter)
         while step - previous > 3:
             step -= 7
@@ -95,11 +99,44 @@ def lily_verse(raw):
             step += 7
         step += 7 * (octaves.count("'") - octaves.count(','))
         previous = step
-        if duration:
-            denominator, dots = int(duration), len(dot)
         pitch = 12 * (step // 7 + 1) + pcs[step % 7] + (1 if accidental == 'is' else -1 if accidental == 'es' else 0)
-        notes.append({'m': pitch, 'len': 4 / denominator * (2 - 2 ** (-dots))})
-    return notes
+        notes.append({'m': pitch, 't': onset, 'len': length})
+        onset += length
+    return notes, onset
+
+
+def verify_greensleeves(raw, melody):
+    blob = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
+    assert blob == melody['sourceBlob'], 'Different LilyPond version'
+    score = raw.decode('utf-8')
+    assert 'license = "CC0-1.0"' in score and r'\key a \minor' in score
+    assert r'\time 3/4' in score and r'\partial 4' in score and r'\tempo 4 = 160' in score
+    upper = re.search(r"melody = \\new Voice \\relative ([a-g][',]*) \{([\s\S]*?)\\bar \"\|\|\"", score)
+    lower = re.search(r"harmony = \\new Voice \\relative ([a-g][',]*) \{([\s\S]*?)\n\n", score)
+    assert upper and lower, 'The identified verse voices must exist'
+    assert melody['lead'] == 2
+    soprano, end = relative_events(*upper.groups(), melody['lead'])
+    bass, bass_end = relative_events(*lower.groups(), melody['lead'])
+    assert [{'m': n['m'], 'len': n['len']} for n in soprano] == melody['notes']
+    onset = melody['lead']
+    for written, note in zip(melody['notes'], soprano):
+        assert note['t'] == onset
+        onset += written['len'] + written.get('gap', 0)
+    # The repeated pickup starts after the first E ends, and the double bar
+    # follows two separately attacked dotted-half As.
+    assert [soprano[19]['t'], end] == melody['phraseEnds'] == [26, 51]
+    assert soprano[18]['m'] == 64 and soprano[18]['t'] + soprano[18]['len'] == soprano[19]['t']
+    assert [n['m'] for n in soprano[-2:]] == [69, 69] and bass_end == end == onset
+    assert (bass[0]['t'], bass[0]['m']) == (3, 57), 'Bass has a written quarter rest under the pickup'
+    at = lambda events, t: next(n['m'] for n in events if n['t'] <= t < n['t'] + n['len'])
+    joins = {str(t): [at(soprano, t), at(bass, t)] for t in (44, 45, 48)}
+    assert joins == {'44': [68, 52], '45': [69, 57], '48': [69, 57]}
+    return {
+        'sourceBlob': blob, 'notes': len(soprano), 'writtenBeats': end - melody['lead'],
+        'pickupBeats': 1, 'metre': melody['ts'], 'lead': melody['lead'],
+        'phraseEnds': melody['phraseEnds'], 'exactLilyPondEvents': True,
+        'closingMelodyAndBassMidi': joins, 'editionSourceCaveat': 'Historical source listed as Unknown',
+    }, {'soprano': soprano, 'bass': bass}
 
 
 def verify(args):
@@ -126,17 +163,10 @@ def verify(args):
             expected = next(a['sha256'] for a in shanty['sourceAssets'] if a['kind'] == page)
             assert hashlib.sha256(Path(filename).read_bytes()).hexdigest() == expected
 
-    raw = Path(args.greensleeves_source).read_bytes()
-    assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == green['sourceBlob'], 'Different LilyPond version'
-    score = raw.decode('utf-8')
-    assert 'license = "CC0-1.0"' in score and r'\key a \minor' in score
-    assert r'\time 3/4' in score and r'\partial 4' in score and r'\tempo 4 = 160' in score
-    assert lily_verse(score) == green['notes'], 'Written pitches or durations differ'
-    assert green['lead'] == 2 and sum(n['len'] for n in green['notes']) == 49
+    green_report, _ = verify_greensleeves(Path(args.greensleeves_source).read_bytes(), green)
     return {'Drunken Sailor': {'notes': len(events), 'writtenBeats': total, 'maxMidiOnsetDeviation': deviation,
                               'gateDurationsCopied': False, 'scorePages': '30–31, manually checked'},
-            'Greensleeves': {'notes': len(green['notes']), 'writtenBeats': 49, 'pickupBeats': 1,
-                            'exactLilyPondEvents': True, 'editionSourceCaveat': 'Historical source listed as Unknown'}}
+            'Greensleeves': green_report}
 
 
 if __name__ == '__main__':

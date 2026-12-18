@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm');
-const {segment} = require('./harm/rhythm-grid.js');
+const {segment, makeGrid} = require('./harm/rhythm-grid.js');
 const melodies = require('./harm/fixtures/familiar-melodies.json').melodies;
 const fixture = id => melodies.find(m => m.id.startsWith(id));
 const options = (m, mode = 'beat2') => ({mode, lead: m.lead, barBeats: m.ts[0] * 4 / m.ts[1]});
@@ -57,8 +57,42 @@ test('Triplet arithmetic near a boundary does not delay the chord another two be
   const notes = Array.from({length:8}, () => ({m:60, len:1/3}));
   assert.deepEqual(segment(notes, {mode:'beat2'}).map(s => s.start), [0, 6]);
 });
+test('In triple metre, the new grid restarts at the barline without losing the pickup or crowded notes', () => {
+  const m = fixture('amazing');
+  const segs = segment(m.notes, options(m, 'beat2bar'));
+  assert.deepEqual(segs.map(s => s.beat), [2, 3, 5, 6, 8, 9, 11, 12, 14, 15, 17, 18, 20, 21]);
+  assert.equal(segs.at(-1).notes[0], m.notes.at(-1));
+  assert.deepEqual(segs.slice(-2).map(s => s.beats), [1, 3]);
+});
+test('The chromatic Greensleeves verse gets a new slot when its written A lands at 45', () => {
+  const m = fixture('greensleeves');
+  const segs = segment(m.notes, options(m, 'beat2bar'));
+  assert.deepEqual(segs.slice(-3).map(s => [s.beat, s.notes[0].m]), [[44, 68], [45, 69], [48, 69]]);
+  assert.equal(segment(m.notes, options(m)).at(-2).notes.at(-1), m.notes.at(-2));
+});
+test('Even quarter-note metres and the earlier 3–2–1 control share the original two-beat grid', () => {
+  for (const m of [fixture('ode'), fixture('jingle'), fixture('drunken')]) {
+    assert.deepEqual(segment(m.notes, options(m, 'beat2bar')), segment(m.notes, options(m)));
+  }
+  const notes = [{m:64, len:1}, {m:62, len:1}, {m:60, len:2}];
+  assert.deepEqual(segment(notes, {mode:'beat2bar'}), segment(notes, {mode:'beat2'}));
+});
+test('Two beats in 6/8 are two dotted quarters, with the next slot at the occupied bar', () => {
+  const notes = [{m:67, len:.5}, {m:69, len:2.75}, {m:71, len:.25}, {m:72, len:1}];
+  const meter = {lead:2.5, barBeats:3, beatLength:1.5};
+  assert.deepEqual(segment(notes, {...meter, mode:'beat2bar'}), segment(notes, {...meter, mode:'bar'}));
+  assert.deepEqual(makeGrid({mode:'beat2bar', barBeats:3, beatLength:1}).at(2), {start:2, end:3});
+});
+test('Bar-aligned windows keep a tie and rests intact and skip unoccupied cells', () => {
+  const notes = [{m:67, len:2.9999995, conn:'tie', tie:true}, {m:67, len:.5, gap:7, acc:true}, {m:71, len:1}];
+  const segs = segment(notes, {mode:'beat2bar', barBeats:3});
+  assert.deepEqual(segs.map(s => s.start), [0, 1, 2]);
+  assert.equal(segs[1].beat, notes[0].len);
+  assert.equal(segs[2].beat, notes[0].len + notes[1].len + notes[1].gap);
+  assert.deepEqual(segs.flatMap(s => s.notes), notes);
+});
 test('Every fixture retains all original note objects, fields, order and total duration', () => {
-  for (const m of melodies) for (const mode of ['beat2','bar','note','manual']) {
+  for (const m of melodies) for (const mode of ['beat2','beat2bar','bar','note','manual']) {
     const original = JSON.stringify(m);
     const notes = m.notes.map(n => Object.freeze({...n, with:Object.freeze([{m:55,s:2,f:5}]), acc:true}));
     Object.freeze(notes);
@@ -77,9 +111,13 @@ test('The built page loads this helper before the real harmonizer and its delega
   assert.ok(html.indexOf(gridTag) > 0 && html.indexOf(gridTag) < html.indexOf('<script data-source="assets/legacy-6.js">'));
   const start = html.indexOf(gridTag) + gridTag.length;
   assert.equal(html.slice(start, html.indexOf('</script>', start)).trim(), fs.readFileSync(__dirname + '/harm/rhythm-grid.js', 'utf8').trim());
+  const gridOptions = html.match(/function hzGridOptions\(\)\{[^\n]+\}/)[0];
   const declaration = html.match(/function hzSegments\(\)\{return window\.GuitarLabHarmonicGrid[^\n]+\}/)[0];
   const m = fixture('amazing');
-  const delegate = vm.runInNewContext('(' + declaration + ')', {window:{GuitarLabHarmonicGrid:{segment}}, hz:m,
-    $:() => ({value:'beat2'}), hzBarLen:() => 3});
+  const field = {value:'beat2'};
+  const delegate = vm.runInNewContext(gridOptions + '\n(' + declaration + ')', {window:{GuitarLabHarmonicGrid:{segment}}, hz:m,
+    $:() => field, hzBarLen:() => 3, hzBeatLen:() => 1});
   assert.deepEqual(delegate().map(s => s.beat), [2, 5, 6, 8, 11, 12, 14, 17, 18, 20]);
+  field.value = 'beat2bar';
+  assert.deepEqual(delegate().map(s => s.beat), [2, 3, 5, 6, 8, 9, 11, 12, 14, 15, 17, 18, 20, 21]);
 });

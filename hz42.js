@@ -13,11 +13,13 @@ const regression = {
 };
 const sourceFile = process.env.HZ42_SCORE_REFERENCE;
 const references = sourceFile ? JSON.parse(fs.readFileSync(sourceFile, 'utf8')).referenceVoices : {};
-const styles = sourceFile ? ['diatonic', 'borrowed', 'chromatic', 'jazz', 'pedal'] : ['diatonic', 'jazz', 'pedal'];
+const compareGrids = process.argv.includes('--compare-grids');
+const styles = sourceFile || compareGrids ? ['diatonic', 'borrowed', 'chromatic', 'jazz', 'pedal'] : ['diatonic', 'jazz', 'pedal'];
+const melodies = [...bank.slice(0, 2), ...(compareGrids ? [bank.find(m => m.id.startsWith('greensleeves'))] : []), regression];
 const seed = JSON.parse(fs.readFileSync('ds-seed.json', 'utf8'));
 
-async function useSetting(page, melody, style) {
-  await page.evaluate(({id, style, regression}) => {
+async function loadMelody(page, melody) {
+  await page.evaluate(({id, regression}) => {
     const debug = GuitarLabHzDebug();
     const hz = debug.hz;
     hz.lock = false;
@@ -36,11 +38,10 @@ async function useSetting(page, melody, style) {
     document.getElementById('hzOpen').checked = true;
     hz.arr = 'smart';
     hz.voice = 'top';
-    hz.style = style;
+    hz.style = 'diatonic';
     Object.assign(hz.view, {ringAll: false, strum: 'pluck', tone: 'clean', speed: 1});
     debug.compute();
-    debug.ensure(GuitarLabHzDebug().opt);
-  }, {id: melody.id, style, regression});
+  }, {id: melody.id, regression});
 }
 
 function snapshot(page) {
@@ -63,7 +64,7 @@ function scoreReference(creation, voices) {
   assert.deepEqual(melody.map(n => [pitch(n), n.t, n.d]), voices.soprano.map(n => [n.m, n.t, n.len]));
   const singerStrings = new Set(melody.map(note => note.s));
   const openStrings = creation.tuning.map((_, string) => string).filter(string => !singerStrings.has(string));
-  const parts = [voices.bass, voices.tenor, voices.alto];
+  const parts = [voices.bass, voices.tenor, voices.alto].filter(Boolean);
   const fretFor = (note, string) => note.m - creation.tuning[string] - creation.capo;
   function placeParts(index, available) {
     if (index === parts.length) return [];
@@ -87,7 +88,7 @@ function phraseJoins(creation, ends) {
   const melody = creation.notes.filter(note => note.ni != null);
   return ends.map(end => ({
     end,
-    arrivals: melody.filter(note => note.t < end).slice(-2).map(note => ({
+    arrivals: melody.filter(note => note.t < end).slice(-3).map(note => ({
       beat: note.t,
       melody: creation.tuning[note.s] + creation.capo + note.f,
       accompaniment: creation.notes.filter(other => other.chord && other.t <= note.t && other.t + other.d > note.t)
@@ -147,59 +148,73 @@ async function renderPhrase(page, creation) {
       await page.waitForFunction(() => window.GuitarLabHzExamples);
       await page.evaluate(() => document.querySelector('[data-tab=harmonizer]').click());
 
-      for (const melody of [...bank.slice(0, 2), regression]) {
-        for (const style of styles) {
-          await useSetting(page, melody, style);
-          const before = await snapshot(page);
-          const why = page.locator('#hzResults .hzWhy');
-          await why.evaluate(element => { element.open = true; });
-          const annotations = why.locator('.hzAnticipation');
-          const early = await annotations.allTextContents();
-          if (melody.id === bank[0].id && style === 'diatonic') {
-            assert.ok(early.some(text => /reaches G before.*anticipation/.test(text)));
-            await page.locator('#hzRow .hzShape[data-ni="28"]').click();
-            const descriptions = await page.locator('#hzRow .hzDesc').allTextContents();
-            assert.ok(descriptions.some(text => /anticipation/.test(text) && !text.includes('(passing note)')));
-            if (process.env.HZ42_SCREENSHOTS) {
-              await annotations.first().screenshot({
-                path: path.join(process.env.HZ42_SCREENSHOTS, 'anticipation-' + width + '.png')
-              });
+      for (const melody of melodies) {
+        await loadMelody(page, melody);
+        for (const rhythm of compareGrids ? ['beat2', 'beat2bar'] : ['beat2']) {
+          if (rhythm === 'beat2bar') await page.locator('#hzRhythm').selectOption({label:'2 beats within each bar'});
+          for (const style of styles) {
+            const title = style[0].toUpperCase() + style.slice(1);
+            await page.locator('#hzResults .hzTab').filter({has:page.getByText(title,{exact:true})}).click();
+            const before = await snapshot(page);
+            const why = page.locator('#hzResults .hzWhy');
+            await why.evaluate(element => { element.open = true; });
+            const annotations = why.locator('.hzAnticipation');
+            const early = await annotations.allTextContents();
+            if (melody.id === bank[0].id && style === 'diatonic') {
+              assert.ok(early.some(text => /reaches G before.*anticipation/.test(text)));
+              await page.locator('#hzRow .hzShape[data-ni="28"]').click();
+              const descriptions = await page.locator('#hzRow .hzDesc').allTextContents();
+              assert.ok(descriptions.some(text => /anticipation/.test(text) && !text.includes('(passing note)')));
+              if (process.env.HZ42_SCREENSHOTS && rhythm === 'beat2') {
+                await annotations.first().screenshot({
+                  path: path.join(process.env.HZ42_SCREENSHOTS, 'anticipation-' + width + '.png')
+                });
+              }
+            } else if (melody.id === regression.id || rhythm === 'beat2' &&
+                (melody.id === bank[1].id || melody.id === bank[0].id && ['jazz', 'pedal'].includes(style))) {
+              assert.equal(early.length, 0, melody.id + ' ' + style);
             }
-          } else if (melody.id !== bank[0].id || style === 'jazz' || style === 'pedal') {
-            assert.equal(early.length, 0, melody.id + ' ' + style);
-          }
 
-          const creation = await page.evaluate(() => GuitarLabSongflow.creation('full'));
-          assert.equal(creation.bpm, 80);
-          assert.equal(creation.tone, 'clean');
-          let onset = melody.lead;
-          const expected = melody.notes.map(note => {
-            const event = [note.m, onset, note.len, note.acc || 0, note.vel ?? .82];
-            onset += note.len + (note.gap || 0);
-            return event;
-          });
-          const pitches = creation.notes.filter(note => note.ni != null).map(note => [
-            creation.tuning[note.s] + creation.capo + note.f, note.t, note.d, note.x.acc || 0, note.v
-          ]);
-          assert.deepEqual(pitches, expected);
-          assert.ok(creation.notes.some(note => note.chord), 'The full phrase has accompaniment');
-          assert.ok(creation.notes.filter(note => note.chord).every(note => note.v === .5 && !note.x.strum));
+            const creation = await page.evaluate(() => GuitarLabSongflow.creation('full'));
+            const slots = await page.evaluate(() => {
+              const {opt} = GuitarLabHzDebug();
+              return opt.segs.map((seg, i) => {
+                const ch = opt.slots[i].ch;
+                return {beat:seg.beat, root:ch.r, quality:ch.q, bass:ch.b ?? ch.r};
+              });
+            });
+            if (melody.id === bank[1].id) assert.equal(slots.at(-1).beat, rhythm === 'beat2bar' ? 21 : 20);
+            assert.equal(creation.bpm, 80);
+            assert.equal(creation.tone, 'clean');
+            let onset = melody.lead;
+            const expected = melody.notes.map(note => {
+              const event = [note.m, onset, note.len, note.acc || 0, note.vel ?? .82];
+              onset += note.len + (note.gap || 0);
+              return event;
+            });
+            const pitches = creation.notes.filter(note => note.ni != null).map(note => [
+              creation.tuning[note.s] + creation.capo + note.f, note.t, note.d, note.x.acc || 0, note.v
+            ]);
+            assert.deepEqual(pitches, expected);
+            assert.ok(creation.notes.some(note => note.chord), 'The full phrase has accompaniment');
+            assert.ok(creation.notes.filter(note => note.chord).every(note => note.v === .5 && !note.x.strum));
 
-          const audio = await renderPhrase(page, creation);
-          assert.equal(audio.nonfinite, 0);
-          assert.ok(audio.peak > 1e-5);
-          const ends = melody.phraseEnds || [onset];
-          const joins = phraseJoins(creation, ends);
-          if (width === 1440 && style === 'diatonic' && references[melody.id]) {
-            const reference = scoreReference(creation, references[melody.id]);
-            const rendered = await renderPhrase(page, reference);
-            assert.equal(rendered.nonfinite, 0);
-            assert.ok(rendered.peak > 1e-5);
-            referenceRenders.push({melody: melody.id, audio: rendered, joins: phraseJoins(reference, ends)});
+            const audio = await renderPhrase(page, creation);
+            assert.equal(audio.nonfinite, 0);
+            assert.ok(audio.peak > 1e-5);
+            const ends = melody.phraseEnds || [onset];
+            const joins = phraseJoins(creation, ends);
+            if (width === 1440 && style === 'diatonic' && rhythm === 'beat2' && references[melody.id]) {
+              const reference = scoreReference(creation, references[melody.id]);
+              const rendered = await renderPhrase(page, reference);
+              assert.equal(rendered.nonfinite, 0);
+              assert.ok(rendered.peak > 1e-5);
+              referenceRenders.push({melody: melody.id, audio: rendered, joins: phraseJoins(reference, ends)});
+            }
+            assert.equal(await snapshot(page), before, 'Reading the explanation changed editor or stored data');
+            assert.ok(!await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1));
+            report.push({width, melody: melody.id, style, rhythm, slots, early, exactMelodyEvents: true, editorAndStoresUnchanged: true, audio, joins});
           }
-          assert.equal(await snapshot(page), before, 'Reading the explanation changed editor or stored data');
-          assert.ok(!await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1));
-          report.push({width, melody: melody.id, style, early, exactMelodyEvents: true, editorAndStoresUnchanged: true, audio, joins});
         }
       }
       assert.deepEqual(errors, []);
