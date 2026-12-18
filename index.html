@@ -5047,6 +5047,20 @@ function enrich(c,A,B,main,R,form,profile,scale,pool,random){
    if(near){near.notes.unshift(note);near.purpose+=' · supporting bass'}else events.push({notes:[note],purpose:'Independent bass '+midiName(bass.m),beat,duration:step*.72,velocity:.65*c.bassLevel/60,v2:true,composer:true,land:R.land,section:'bass'});
   }
  }
+ /* ghost notes (19 Dec 2026, fills plan S4): in a funk 16th groove the picking hand never stops; a muted scratch on the string
+    of the next note, a 16th before it, makes the 16ths felt (Nile Rodgers, Cory Wong). Only on the e or a of a beat, only
+    where nothing is sounding, never before a hammer, pull, slide or bend; at most three. Played as a short click, x in the tab.
+    The funk feel anywhere, and the Simple view's funk genre in its 16th feels too. */
+ if((R.feel==='funk'||(c.cellRhythm==='funk'&&['sixteenths','syncopated','push'].includes(R.feel)))&&!c.exactEnds){
+  const mel=events.filter(e=>e.melodyIndex!=null).sort((a,b)=>a.beat-b.beat);let k=0;
+  for(let i=1;i<mel.length&&k<3;i++){
+   const e=mel[i],p=mel[i-1],at=Math.round((e.beat-.25)*4)/4,pos=((at%1)+1)%1;
+   if(Math.abs((e.beat-.25)*4-Math.round((e.beat-.25)*4))>.02||!(Math.abs(pos-.25)<.01||Math.abs(pos-.75)<.01))continue;
+   if(at<p.beat+(p.duration||0)-.01||events.some(x=>Math.abs(x.beat-at)<.2))continue;
+   const n=e.notes.find(x=>x.role==='melody');if(!n||n.g||n.harmonic||n.hold)continue;
+   if(random()>.6)continue;
+   events.push({notes:[{...n,role:'ghost',ghost:true,g:'',vibrato:0,ring:0}],purpose:'Ghost note: a muted scratch on the next note’s string',beat:at,duration:.1,velocity:.3,v2:true,composer:true,land:R.land,section:'ghost'});k++}
+ }
  events.sort((a,b)=>a.beat-b.beat);return{events,texture,art};
 }
 const TECH_FORMS={pentseq:['pentroll','sequence','motifladder'],walkup:['run','climb','rise'],sweep:['arpsweep','arch'],guidetone:['guide','answer'],ornate:['trill','turn','answer'],stringskip:['angular','inversion','zigzag'],roll:['answer','pentroll'],chordmelody:['pedalhigh','answer','neighbour']};
@@ -5953,6 +5967,7 @@ function musicalPhraseExplanation(a,b,events){const summary=musicalSummary(event
 /* One event model feeds the tab, editor, notebook and sample playback. */
 let mfAudioSession=0,mfDeletedPhrase=null;
 function scheduleMusicalNote(n,at,dur,gain){
+ if(n.ghost)return C.pluck(n.m,at,.05,gain*.42);
  const g=n.g||'',bend=g[0]==='b'?(+g.slice(1)||1):0,release=g[0]==='r'?(+g.slice(1)||1):0;
  const startM=bend?n.m-bend:release?n.m+release:g==='gr'&&Number.isFinite(n.gm)?n.gm:n.m;
  const source=C.pluck(startM,at,Math.max(.12,dur),gain*(g==='h'||g==='p'?.58:g==='/'||g==='\\'?.74:n.harmonic?.7:1));if(!source)return null;
@@ -6390,11 +6405,11 @@ function generateLegacyPhrase(dir=1){stopPlayback();let a=getTsChord('From'),b=g
   const last=ev[ev.length-1],tones=last.notes.filter(n=>!n.hold).map(n=>chordDeg(n.m,b.r,b.q)).filter(Boolean);
   $('tsGenerateStatus').textContent=`Fill ${FV.idx+1} of ${FV.list.length} · ${FV.list.length>=85?'the most musical of every unique':'every unique musical'} ${count}-attack fill for this pair, best first · lands on the ${[...new Set(tones)].join(' + ')} of ${chord(b.r,b.q)}.`;
   const pb=$('tsPrev');if(pb)pb.disabled=FV.list.length<2;renderPhrase()}
-function gtxt(n,ev){if(n.harmonic)return '<'+n.f+'>';const g=n.g||'';if(n.hold)return'('+n.f+')';if(!g)return String(n.f)+(n.vibrato?'~':'')+(ev&&ev.gesture&&ev.notes.length===1?ev.gesture:'');if(g==='h'||g==='p')return g+n.f;if(g==='gr'&&Number.isFinite(n.gf))return n.gf+'h'+n.f;if(g==='/'||g==='\\')return g+n.f;if(g[0]==='b')return n.f+'b'+(n.f+(+g.slice(1)||1));if(g[0]==='r')return'('+(n.f+(+g.slice(1)||1))+')r'+n.f;return n.f+g}
+function gtxt(n,ev){if(n.ghost)return 'x';if(n.harmonic)return '<'+n.f+'>';const g=n.g||'';if(n.hold)return'('+n.f+')';if(!g)return String(n.f)+(n.vibrato?'~':'')+(ev&&ev.gesture&&ev.notes.length===1?ev.gesture:'');if(g==='h'||g==='p')return g+n.f;if(g==='gr'&&Number.isFinite(n.gf))return n.gf+'h'+n.f;if(g==='/'||g==='\\')return g+n.f;if(g[0]==='b')return n.f+'b'+(n.f+(+g.slice(1)||1));if(g[0]==='r')return'('+(n.f+(+g.slice(1)||1))+')r'+n.f;return n.f+g}
 async function playFillV2(){stopPlayback();const gen=ts.generation;ts.playing=true;$('tsNowPlaying').textContent='Loading acoustic guitar recordings…';
   try{await C.prepareAudio();if(!ts.playing||ts.generation!==gen)return;const a=getTsChord('From'),b=getTsChord('To'),ctx=C.getAudioCtx(),bpm=+$('tsBpm').value*Number($('tsSpeed').value),bs=60/bpm,t=ctx.currentTime+.1,ev=ts.events,land=ev[ev.length-1].land??ev[ev.length-1].beat,src=[];
     const first=ev[0].beat;for(const n of notesIn(a.frets)){const s=C.pluck(n.m,t+n.s*.022,Math.max(.5,(first-.05)*bs),.17);if(s)src.push(s)}
-    ev.forEach((e,i)=>{const at=t+e.beat*bs;e.notes.forEach(n=>{if(n.hold)return;let dur=e.duration;for(let j=i+1;j<ev.length&&ev[j].notes.some(x=>x.hold&&x.s===n.s&&x.f===n.f);j++)dur=ev[j].beat+ev[j].duration-e.beat;if(n.ring)dur=Math.max(dur,n.ring);const g=n.g||'';let gain=e.notes.length>1?.25:.34;if(g==='h'||g==='p')gain*=.6;if(g==='/'||g==='\\')gain*=.72;
+    ev.forEach((e,i)=>{const at=t+e.beat*bs;e.notes.forEach(n=>{if(n.hold)return;let dur=e.duration;for(let j=i+1;j<ev.length&&ev[j].notes.some(x=>x.hold&&x.s===n.s&&x.f===n.f);j++)dur=ev[j].beat+ev[j].duration-e.beat;if(n.ring)dur=Math.max(dur,n.ring);if(n.ghost){const s=C.pluck(n.m,at,.05,.14);if(s)src.push(s);return}const g=n.g||'';let gain=e.notes.length>1?.25:.34;if(g==='h'||g==='p')gain*=.6;if(g==='/'||g==='\\')gain*=.72;
         const bend=g[0]==='b'?(+g.slice(1)||1):0,rel=g[0]==='r'?(+g.slice(1)||1):0,startM=bend?n.m-bend:rel?n.m+rel:n.m;const s=C.pluck(startM,at,Math.max(.18,dur*bs),gain);if(!s)return;src.push(s);const r0=s.playbackRate.value;
         if(bend){s.playbackRate.setValueAtTime(r0,at+.04);s.playbackRate.linearRampToValueAtTime(r0*Math.pow(2,bend/12),at+.18)}
         else if(rel){s.playbackRate.setValueAtTime(r0,at+.03);s.playbackRate.linearRampToValueAtTime(r0*Math.pow(2,-rel/12),at+.16)}
@@ -6432,7 +6447,7 @@ function explainPhrase(a,b,events,tech){if(events[0]?.chainInfo)return chainExpl
 function renderPhrase(){let a=getTsChord('From'),b=getTsChord('To');renderTransitionControls();const ki=tsKeyInfo(),kScale=ki.mode==='minor'?'minor':'major';$('tsPhraseTitle').textContent=mfChainTitle()||`${tsName(a)} → ${tsName(b)}`;mfChainNote();let events=ts.events,tab=$('tsTab');tab.replaceChildren();if(!events.length){tab.textContent='Press Generate to write a fill. Tab appears here.';neck($('tsLiveNeck'),a.frets,a.r,a.q,{fullRange:true,view:ts.boardMode==='frets'?'frets':ts.boardMode==='notes'?'notes':'intervals',scaleRoot:ki.key,scale:kScale,showTones:false,label:`Starting grip · ${chord(a.r,a.q)} · ${roots[ki.key]} ${ki.mode} around it`});$('tsExplanation').textContent='Choose a musical direction and generate a phrase.';renderMusicalPhrase();return}
 let grid=document.createElement('div');grid.className='tabRoll';grid.style.setProperty('--columns',events.length);let marker=document.createElement('div');marker.className='tabString head';marker.textContent='#';grid.append(marker);events.forEach((ev,i)=>{let b=document.createElement('div');b.className='tabNumber';b.textContent=i+1;grid.append(b)});
 for(let s=5;s>=0;s--){let str=document.createElement('div');str.className='tabString';str.textContent=STR[s];grid.append(str);events.forEach((ev,i)=>{let cell=document.createElement('button');cell.type='button';cell.className='tabCell'+(ts.active===i?' on':'')+(ev.notes.length===0?' rest':'');let n=ev.notes.find(x=>x.s===s);cell.classList.add(n?'hasNote':'isEmpty');if(n){let number=document.createElement('span');number.className='tabFret';number.textContent=gtxt(n,ev);cell.append(number)}else cell.textContent='—';if(n&&n.g)cell.title='';cell.title=`Attack ${i+1} · ${ev.purpose} · beat ${ev.beat.toFixed(2)} · click to audition`;cell.addEventListener('click',()=>{if(ts.hidden)return;stopPlayback();mfEditIndex=i;audition(ev.notes,`Attack ${i+1}: ${ev.purpose}`);ts.active=i;renderPhrase()});grid.append(cell)})}
-let footer=document.createElement('div');footer.className='tabString head';footer.textContent=events[0].v2?'Count':'Beat';grid.append(footer);events.forEach(e=>{let div=document.createElement('div');div.className='tabDuration';div.textContent=e.v2?(e.cnt||countOf(e.beat)):e.beat.toFixed(2);grid.append(div)});let dl=document.createElement('div');dl.className='tabString head';dl.textContent='Deg';grid.append(dl);events.forEach(e=>{let div=document.createElement('div');div.className='tabDuration degRow';div.textContent=e.notes.map(n=>keyDeg(n.m,ki)).join('/');grid.append(div)});tab.append(grid);tab.classList.toggle('challengeHidden',ts.hidden);let highlighted=ts.active>=0?events[ts.active]?.notes:[];neck($('tsLiveNeck'),ts.active>=0?toFs(highlighted):a.frets,ts.active>=0?b.r:a.r,ts.active>=0?b.q:a.q,{fullRange:true,view:ts.boardMode==='degrees'?'intervals':ts.boardMode==='notes'?'notes':'frets',scaleRoot:ki.key,scale:kScale,highlight:highlighted,showTones:false,label:ts.active>=0?`Attack ${ts.active+1} / ${events.length} · ${events[ts.active].purpose}`:`Starting grip · ${chord(a.r,a.q)}`});let exp=$('tsExplanation');exp.replaceChildren();(ts.hidden?['Tab and harmonic analysis are hidden for this challenge. Listen, imitate, then choose Reveal / hide tab to check yourself.']:ts.explanation).forEach((x,i)=>{let p=document.createElement('p');p.innerHTML=x;exp.append(p)});$('tsNowPlaying').textContent=ts.active>=0?`Attack ${ts.active+1} / ${events.length} · ${events[ts.active].purpose}`:`Ready: ${events.length} attacks. Audio plays the initial chord, the exact tab, then resolves to chord B.`;
+let footer=document.createElement('div');footer.className='tabString head';footer.textContent=events[0].v2?'Count':'Beat';grid.append(footer);events.forEach(e=>{let div=document.createElement('div');div.className='tabDuration';div.textContent=e.v2?(e.cnt||countOf(e.beat)):e.beat.toFixed(2);grid.append(div)});let dl=document.createElement('div');dl.className='tabString head';dl.textContent='Deg';grid.append(dl);events.forEach(e=>{let div=document.createElement('div');div.className='tabDuration degRow';div.textContent=e.notes.map(n=>n.ghost?'x':keyDeg(n.m,ki)).join('/');grid.append(div)});tab.append(grid);tab.classList.toggle('challengeHidden',ts.hidden);let highlighted=ts.active>=0?events[ts.active]?.notes:[];neck($('tsLiveNeck'),ts.active>=0?toFs(highlighted):a.frets,ts.active>=0?b.r:a.r,ts.active>=0?b.q:a.q,{fullRange:true,view:ts.boardMode==='degrees'?'intervals':ts.boardMode==='notes'?'notes':'frets',scaleRoot:ki.key,scale:kScale,highlight:highlighted,showTones:false,label:ts.active>=0?`Attack ${ts.active+1} / ${events.length} · ${events[ts.active].purpose}`:`Starting grip · ${chord(a.r,a.q)}`});let exp=$('tsExplanation');exp.replaceChildren();(ts.hidden?['Tab and harmonic analysis are hidden for this challenge. Listen, imitate, then choose Reveal / hide tab to check yourself.']:ts.explanation).forEach((x,i)=>{let p=document.createElement('p');p.innerHTML=x;exp.append(p)});$('tsNowPlaying').textContent=ts.active>=0?`Attack ${ts.active+1} / ${events.length} · ${events[ts.active].purpose}`:`Ready: ${events.length} attacks. Audio plays the initial chord, the exact tab, then resolves to chord B.`;
 renderMusicalPhrase();
 }
 function toFs(notes){let fs=[null,null,null,null,null,null];for(let n of notes)fs[n.s]=n.f;return fs}
@@ -6885,7 +6900,7 @@ async function sfMake(play){
   mfApply({...settings,launch:keyLaunch?'key':settings.launch,bpm:chosen.bpm});$('mfPreset').value='';mfSig='';
   {const c0=chosen,dia=c0.keyMode==='minor'?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],sig=v=>sfSignature(genre.id,v.events,c0.key,c0.keyMode,dia);result.variants.forEach((v,i)=>{v._sig=sig(v);v._i=i});
    /* nor the exact rhythm just heard (17 Dec 2026): a line with the last fill's rhythm goes behind the others */
-   const rhOf=v=>{const b=(v.events||[]).filter(e=>(e.notes||[]).some(n=>n.role!=='bass')).map(e=>e.beat).sort((x,y)=>x-y);return b.slice(1).map((x,i)=>+(x-b[i]).toFixed(2)).join(' ')},same=v=>prev0&&prev0.genre===genre.id&&prev0.rh&&rhOf(v)===prev0.rh?1:0;
+   const rhOf=v=>{const b=(v.events||[]).filter(e=>(e.notes||[]).some(n=>n.role!=='bass'&&n.role!=='ghost')).map(e=>e.beat).sort((x,y)=>x-y);return b.slice(1).map((x,i)=>+(x-b[i]).toFixed(2)).join(' ')},same=v=>prev0&&prev0.genre===genre.id&&prev0.rh&&rhOf(v)===prev0.rh?1:0;
    result.variants.sort((a,b)=>same(a)-same(b)||b._sig-a._sig||a._i-b._i);if(sfPrev)sfPrev.rh=rhOf(result.variants[0])}
   result.variants.forEach(v=>{v.summary.randomLevel=level;v.summary.genreTag=genre.name+' · '+SF_LEVELS[level][0]});generateMusicalPhrase(1,result,true);
   sfLast={genre,chosen,surprise:SF.genre==='surprise'};sfStory();
@@ -6990,6 +7005,7 @@ function sfStory(){
  let vocTxt='';try{const vb=mfCurrent&&mfCurrent.config&&mfCurrent.config.vocab;if(vb&&vb.name)vocTxt=vb.kind==='close'?'lands '+(vb.over?'on '+vb.over+' ':'')+'with '+vb.name:'opens '+(vb.over?'over '+vb.over+' ':'')+'with '+vb.name}catch(e){}
  let cellTxt='';try{const cl=mfCurrent&&mfCurrent.cell;if(cl&&cl.length){const mx=Math.max(...cl),mn=Math.min(...cl);cellTxt='a '+cl.map(v=>v===mx?'long':v===mn?'short':'medium').join('-')+' rhythm that comes back'+(mfCurrent.cellBreath?', with a breath before the answer':'')}}catch(e){}
  /* the push, in plain words (18 Dec 2026) */
+ try{const gh=(ts.events||[]).filter(e=>e.section==='ghost').length;if(gh)cellTxt=[cellTxt,'with '+(gh===1?'a ghost note':gh+' ghost notes')+' (x in the tab: a muted scratch a 16th before a note, so the 16ths keep moving)'].filter(Boolean).join(', ')}catch(e){}
  try{const pu=mfCurrent&&mfCurrent.pushed;if(pu)cellTxt=[cellTxt,'landing '+(pu<.3?'a 16th':'an 8th')+' early, pushed into the next chord'].filter(Boolean).join(', ')}catch(e){}
  const line=sfEl('p','sfStoryLine',[story.move+', '+story.why,'Scale: '+sc+outside,[vocTxt,tech,rh,cellTxt].filter(Boolean).join(', '),chosen.bpm+' BPM'+(story.artist&&!/own/i.test(story.artist)?', after '+story.artist:'')].filter(Boolean).join(' · '));
  const why=sfEl('p','sfStoryWhy',genre.name+': '+genre.why+'.');
@@ -18009,6 +18025,8 @@ scan();
 <script data-source="assets/whats-new.js">
 /* What's new — the daily upgrade log. Newest entry first. */
 window.GL_UPDATES=[
+ {v:'2026-12-19-fills-ghosts',date:'19 Dec 2026',title:'Ghost notes in funk fills',items:[
+  ['Ghost notes','Funk fills now scratch a muted note a 16th before some of their notes, on the same string and fret, so the 16ths keep moving the way Nile Rodgers or Cory Wong play. They show as x in the tab and in the degree row, sound as a short click, and the story says how many there are. About half the funk fills have one to three; other genres have none.']]},
  {v:'2026-12-19-bar-aligned-harmony',date:'19 Dec 2026',title:'Chord changes that follow the bars',items:[
   ['Melody harmonizer','Choose 2 beats within each bar under Where chords fall. In Amazing Grace the harmony can change on the final D downbeat while all melody notes keep their timing. Compare it with Every 2 beats using Versions.']]},
  {v:'2026-12-18-evening',date:'18 Dec 2026',title:'Spanish triplets and 9 new licks',items:[
