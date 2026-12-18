@@ -66,16 +66,21 @@ Publish source and reusable test fixtures only. Keep all personal data and
 delivery records outside this public repository. Follow the compatibility and
 data-protection rules in `AGENTS.md`.
 
-## Shared source status · 9 December 2026
+## Shared source and release process · 18 December 2026
 
 The writing-studio migration is already merged into current `main`; source
 review history is in https://github.com/gabeee0917/cheese/pull/1. Do not repeat
 that migration or recreate its branch. Preserve the retained source history.
 
-Continue harmonizer source work on `harmonizer/development`, in existing draft
-PR 2. Fetch current shared branches before changes and publication. Claude runs
-native checks and merges. A feature-branch commit is not a live-site release.
-Use disposable inputs for public regression evidence.
+Claude merged harmonizer PR 2 on 13 December. [PR 3](https://github.com/gabeee0917/cheese/pull/3)
+includes the sequence and Jazz opening fixes, modal examples, saved harmony
+comparisons and anticipation explanations.
+
+Codex reviews, tests and merges its own Melody harmonizer changes through
+GitHub. The release steps in `harm/MELODY_HARMONIZER_PLAN.md` supersede the
+earlier review handoffs below. Keep the existing GitHub checks and branch
+protections. Use disposable inputs for public regression evidence and verify
+the generated page separately after a merge.
 
 The older chat update task remains paused. The existing Codex Melody harmonizer
 update task is active; keep its established priority and the harmonizer plan.
@@ -179,3 +184,103 @@ Build, 116 focused/bridge checks, 113 writing checks, 49 script parses and earli
 rhythm/context audits pass. Native ds1/hz28, rendered layouts, audio and listening
 remain pending: Chromium is missing and its matching official download returned
 HTTP 403. Continue the existing harmonizer branch/draft PR 2 for Claude review.
+
+## 14 December 2026 · Sequences and Jazz openings after the merge
+
+PR 2 is merged; its source history stays intact. The new
+[`harmonizer/phrase-alternatives`](https://github.com/gabeee0917/cheese/tree/harmonizer/phrase-alternatives)
+review branch repairs the reported sequence/Jazz-opening cases while retaining
+the supported ending policy. It also retains Claude's concurrent `eee579c`
+fill-position update and workflow head `0fb2da8`. Melody events and user-storage
+formats stay fixed.
+Build, 128 focused/bridge checks, 113 writing checks and 50 script parses pass.
+The research record compares 238 settings/3,774 grips and retains an extra
+Grace open-Jazz warning for full-phrase audition. Native ds1/hz19/hz20/hz28,
+390/1440 rendered layouts and audio/listening remain pending: required Chromium
+v1234 is missing and its matching download returned HTTP 403. Claude tests and
+merges this source branch; no live publication is performed by this round.
+
+## 14 December 2026 · Verified Dorian and chromatic example-bank continuation
+
+The same PR 3 review branch now offers five source-verified familiar examples.
+Terry's Drunken Sailor verse keeps D Dorian's natural 6; Fontaine's identified
+Greensleeves version keeps its chromatic 6/7 notes and written pickup. Optional
+captions/source context generalize to future versions without storage changes.
+The old three musical profiles remain unchanged. Sources, edition caveats and
+verification commands are in `harm/research/2026-12-14-modal-bank.md`.
+
+Build, 138 focused/bridge checks, 113 writing checks and 50 script parses pass.
+The expanded same-input comparison retains all 238 harmonic routes at `326ac10`
+across 5,474 grips. No search improvement or listening result is inferred from
+the larger bank. Native ds1/hz28 were attempted but remain blocked by missing
+Chromium; native data safety, 390/1440 layouts and listening remain for Claude.
+Keep the existing review branch and continuing task; no live publication or
+personal-data change is performed by this continuation.
+
+## 16 December 2026 · Retain chosen harmony in A/B versions
+
+Continue the **open draft PR 3**, `harmonizer/phrase-alternatives`, for harmonizer
+review. PR 2 / `harmonizer/development` is already merged history. Latest main's
+fill, Explorer, metronome and Midnight changes are retained. Do not recreate the
+writing migration or publish duplicate copies.
+
+The existing Versions tool now retains the chosen harmony/grips and composition
+context, with undo and common playback settings. The same version key and old
+note-only records remain readable; failure/stale-write handling and backup
+checks protect stored work. A restored Your chords comparison is an independent
+working copy and never implicitly writes that progression store. No personal
+backup or recording was used for testing or added to Git.
+
+Source-verified familiar-phrase comparisons cover 24 versions, 548 grips and
+48 exact playback-event restores. Build, 154 focused/bridge checks, 113 writing
+checks and 52 script parses pass. Native ds1 and new hz38 cannot launch because
+Chromium is missing; its matching download returns HTTP 403. Full native suite,
+390/1440 rendered layouts, native data safety, audio rendering and listening
+remain for Claude before merging. Source review is not live-site publication.
+The harmonizer plan and dated research record retain evidence and the next step.
+
+## 17 December 2026 · Whole-phrase A/B audition and available native checks
+
+Continue existing draft PR 3 / `harmonizer/phrase-alternatives`. Current shared
+main's Spanish/cinematic fill, scale-fit and bend-reach changes are retained.
+Versions → Hear A/B now plays two full saved settings using one tempo/sound
+setup, preserving the working composition and stores. The main Stop/Space and
+navigation cancel pending audio loading; the shared player respects cancellation.
+No user data key/format or backing-recording store is changed.
+
+Matching Chromium is available from the official storage origin this round.
+Native data safety, backup restore, prior harmonizer regressions and 390/1440
+comparison checks pass. The hz38/bz1 harnesses now wait/seed correctly. The
+unchanged percussion check had an intermittent phone click miss; baseline and
+retry pass, with evidence retained. Build, 164 focused/bridge checks, 113 writing
+checks and 52 script parses pass. Consult the dated research/native record for
+full-suite details rather than treating earlier missing-browser limits as current.
+The ignored microphone fixture can be prepared synthetically without replacing
+existing files. The separate backing/hum WAV fixtures and licensed Helvetica
+are absent here; hz15 and two fontui assertions remain documented limits. The
+full font scan completes with file-origin console warnings, also retained.
+
+Two complete source-verified Ode/Grace comparisons were rendered through the
+app's actual guitar engine; subjectively heard/mood validation remains pending.
+Audio deliverables stay outside public Git. The plan records source joins,
+full-phrase evidence and the next musical priority. Claude still tests/merges;
+this review does not publish generated index.html or duplicate downstream apps.
+
+### 18 December 2026 · Anticipations and score references
+
+PR 3 explains a separately attacked early melody note across a chord change.
+The Why line and held grip use the written timing, held pitches, bass and
+the sounded arrival. The two-beat setting retains its existing value.
+The baseline audit matched 118 settings, 2,734 grips and every playback event.
+
+The source checker verified the Chubb and Dunlop scores and all four written
+voices in the selected excerpts. Native Chromium rendered both references
+and 30 generated phrases through the app engine with shared settings.
+Data safety, backup restoration, saved versions, A/B, phone and desktop
+layout, sequence and Jazz regressions, and Claude's new fill test passed.
+The build passed 179 focused and bridge checks, 113 writing checks and 52
+script parses. Subjective listening remains open.
+
+The dated research and check records track exact source blobs and the
+selected joins. They retain the previous full-suite limits for Claude's
+review. Draft PR 3 carries the source update for review and integration.

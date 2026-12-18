@@ -28,9 +28,9 @@ ok(z.rec===13,'the backing recording is inside (recordings/my take.wav)');
 const after=await p.evaluate(()=>document.getElementById('data-message').innerHTML);ok(/Last full backup from this browser: .*\(today\)/.test(after),'Settings now shows the last full backup: today');
 await ctx.close();
 // 2 · an empty browser: restore the .zip
-const restore=async(file,label)=>{const o=await open(1440,900,false);await settings(o.p);await o.p.setInputFiles('#studio-import-file',file);await o.p.waitForTimeout(900);
+const restore=async(file,label)=>{const o=await open(1440,900,false);await settings(o.p);await o.p.setInputFiles('#studio-import-file',file);await o.p.locator('#confirm-dialog[open]').waitFor();
  const q=await o.p.evaluate(()=>document.getElementById('confirm-text')?.textContent||'');
- await o.p.evaluate(()=>document.getElementById('confirm-action').click());await o.p.waitForTimeout(2600);
+ await Promise.all([o.p.waitForEvent('load'),o.p.locator('#confirm-action').click()]);
  const st=await o.p.evaluate(()=>new Promise(res=>{const o={};for(const k of Object.keys(localStorage))o[k]=localStorage.getItem(k);const r=indexedDB.open('guitarlab-hz-backing',1);r.onupgradeneeded=()=>r.result.createObjectStore('t');r.onsuccess=()=>{const db=r.result;const g=db.transaction('t').objectStore('t').get('cur');g.onsuccess=()=>{res({ls:o,rec:g.result?{name:g.result.name,n:g.result.bytes.byteLength}:null});db.close()}}}));
  const lost=[];for(const k of Object.keys(seed).filter(k=>!/gemini|zz-not|guitarlab-last-tab|guitarlab-view/.test(k)))for(const m of new Set((seed[k].match(/DSKEEP[^"\\]*/g)||[])))if(!(st.ls[k]||'').includes(m))lost.push(k+': '+m);
  ok(/Restore this backup/.test(await o.p.evaluate(()=>document.getElementById('confirm-title')?.textContent||'Restore this backup'))&&q.length>0&&!lost.length,`${label}: every saved item is back${lost.length?' — lost '+lost.slice(0,4).join(' · '):''}`);

@@ -212,8 +212,9 @@ function hzYoursOpts(){if(!hz.prog||!hz.notes.length)return [];const tm=hzTiming
   const notes=idx.map(i=>hz.notes[i]),ch={r:o.c.r,q:o.c.q,cat:o.c.pcs.every(p=>S.includes(p))?'diatonic':'borrowed',deg:DN(mod(o.c.r-K))};if(o.c.bass!=null)ch.b=o.c.bass;
   const f=hzFit(ch,notes[0].m,'jazz');segs.push({start:idx[0],notes,beat:o.ts,beats:notes.reduce((a,n)=>a+n.len+(n.gap||0),0)});slots.push({ch,d:f.ok?f.d:'·',ext:!!f.ext,clash:!f.ok,pi:o.i})});
  if(!segs.length||segs[0].start!==0)return [];return [{segs,slots,tag:'your chords',yours:true}]}
-/* Swap chord on "Your chords" changes the chord in your progression */
-function hzProgSyncFromOpt(){if(!hz.prog||hz.style!=='yours')return;const opt=curOpt();if(!opt||!opt.yours||!opt.edited)return;let ch=false;opt.slots.forEach(s=>{const c=hz.prog.chords[s.pi];if(!c)return;if(c.r!==s.ch.r||c.q!==s.ch.q){const x=hzMakeChord({r:s.ch.r,q:s.ch.q,bass:s.ch.b},null);Object.assign(c,{r:x.r,q:x.q,pcs:x.pcs,bass:x.bass,frets:x.frets,label:x.label,why:'your swap'});ch=true}});if(ch){hzProgStore();hzProgBar()}}
+/* Swap chord on "Your chords" changes the chord in your progression.
+   A loaded A/B option is an independent copy, so rendering it never writes that store. */
+function hzProgSyncFromOpt(){if(!hz.prog||hz.style!=='yours')return;const opt=curOpt();if(!opt||!opt.yours||!opt.edited||opt.versionCopy)return;let ch=false;opt.slots.forEach(s=>{const c=hz.prog.chords[s.pi];if(!c)return;if(c.r!==s.ch.r||c.q!==s.ch.q){const x=hzMakeChord({r:s.ch.r,q:s.ch.q,bass:s.ch.b},null);Object.assign(c,{r:x.r,q:x.q,pcs:x.pcs,bass:x.bass,frets:x.frets,label:x.label,why:'your swap'});ch=true}});if(ch){hzProgStore();hzProgBar()}}
 /* ---------- Write & develop: Melody over my chords ---------- */
 HZ_ID_GROUPS[0][1].unshift('chords');HZ_ID_TABS.push(['chords','Melody over my chords']);HZ_ID_ASK.chords=['I have chords, I need a melody','Lines built on your chords, each note with a reason.'];
 {const base=hzIdFns;hzIdFns=function(){return Object.assign(base(),{chords:hzId_chords})}}

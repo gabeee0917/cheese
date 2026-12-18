@@ -4,20 +4,22 @@ function hzVX(n){const x={...(n.x||{})};delete x.lh;delete x.rh;if(n.ph)x.dead=t
  if(n.slin)x.slin=n.slin==='b'?'below':'above';if(n.slout)x.slout=n.slout==='d'?'down':'up';if(n.bend&&!x.harm&&!x.dead&&!x.perc){x.bend=n.bt||'bend';x.bamt=n.bend}
  if(n.vib)x.vib=n.vib===2?2:1;if(n.st)x.stac=true;if(n.acc)x.acc=n.acc===2?2:1;return x}
 function hzVFret(n){const x=n.x||{};if(x.harm||x.dead||x.perc)return n.f;return n.bend>=1?Math.max(0,n.f-Math.floor(n.bend)):n.f}
-function hzCreation(mode,opt){const tu=hzTuning(),v=hzView(),tm=hzTiming(),notes=[];let id=0;const nid=()=>'h'+(id++);let jj=0;const j0=k=>{let j=k;while(tm[j+1]&&hzConn(tm[j].n)==='tie'&&tm[j+1].n.m===tm[j].n.m)j++;return j+1};
+// A saved-line source lets previews use this same event builder without loading the editor.
+function hzCreation(mode,opt,source){const tu=source?source.tune:hzTuning(),v=source?source.view:hzView(),ts=source?source.ts:hzTS(),bar=ts[0]*4/ts[1];let at=source?source.lead||0:0;
+ const tm=source?source.notes.map(n=>{const t=at;at+=n.len+(n.gap||0);return {n,t}}):hzTiming(),last=tm.at(-1),end=source?(last?last.t+last.n.len:0):hzEndBeat(),notes=[];let id=0;const nid=()=>'h'+(id++);const j0=k=>{let j=k;while(tm[j+1]&&hzConn(tm[j].n)==='tie'&&tm[j+1].n.m===tm[j].n.m)j++;return j+1};
  for(let k=0;k<tm.length;k++){const {n,t}=tm[k],p=k>0?tm[k-1].n:null;if(p&&hzConn(p)==='tie'&&p.m===n.m)continue;let j=k,d=n.len;while(tm[j+1]&&hzConn(tm[j].n)==='tie'&&tm[j+1].n.m===tm[j].n.m){j++;d=+(tm[j].t+tm[j].n.len-t).toFixed(4)}
   const x=hzVX(n);if(j>k){const lx=hzVX(tm[j].n);['leg','sl','slout','stac'].forEach(q=>{if(lx[q]!=null)x[q]=lx[q];else delete x[q]})}
   {const cut=(()=>{for(let j=j0(k);j<tm.length;j++){const q=tm[j];if(q.n.s===n.s||(q.n.with||[]).some(e=>e.s===n.s))return q.t}return Infinity})();const lastN=tm[j0(k)-1].n;let dd=d;if(n.ring>n.len)dd=Math.max(dd,n.ring);if(v.ringAll&&!n.st&&!(n.x&&(n.x.pm||n.x.dead||n.x.perc))&&hzConn(lastN)==='pick')dd=Math.max(dd,Math.min(6,cut-t));if(hzConn(lastN)==='pick')dd=Math.min(dd,Math.max(d,cut-t));d=dd}
   notes.push({id:nid(),s:n.s,f:hzVFret(n),t,d:Math.max(.02,d),v:clamp(n.vel??.82,.05,1),x,ni:k});
   (n.with||[]).forEach(e=>notes.push({id:nid(),s:e.s,f:e.f,t,d:Math.max(.02,e.len||n.len),v:clamp((n.vel??.82)*.85,.05,1),x:x.pm?{pm:true}:{},ni:k}))}
  if(mode==='prog'&&hz.prog){notes.push(...hzProgChordNotes(0,Math.max(hzEndBeat(),hzProgLen()),notes.slice()))}
- else if(mode==='full'&&opt&&opt.slots&&opt.slots.length&&opt.slots.every(s=>s.shapes)){const shapes=opt.slots.flatMap(s=>s.shapes),act=Array(6).fill(null),endT=hzEndBeat(),own0=notes.slice();
+ else if(mode==='full'&&opt&&opt.slots&&opt.slots.length&&opt.slots.every(s=>s.shapes)){const shapes=opt.slots.flatMap(s=>s.shapes),act=Array(6).fill(null),endT=end,own0=notes.slice();
   const ringAt=(s,t)=>own0.some(q=>q.s===s&&q.t<t-1e-6&&q.t+q.d>t+1e-6);const close=(s,t)=>{const a=act[s];if(a){a.d=Math.max(.05,+(t-a.t).toFixed(4));act[s]=null}};
   tm.forEach(({n,t},k)=>{const sh=shapes[k];if(!sh)return;const own=new Set([n.s,...(n.with||[]).map(e=>e.s)]),held=new Set(sh.held||[]),isHeld=sh.kind==='held';
    for(let s=0;s<6;s++){const f=sh.frets[s];if(own.has(s)||f==null||ringAt(s,t)){close(s,t);continue}if(held.has(s)&&!isHeld){close(s,t);continue}
     if(isHeld&&act[s]&&act[s].f===f)continue;close(s,t);const c={id:nid(),s,f,t,d:1,v:.5,x:v.strum==='pluck'?{}:{strum:v.strum},chord:true};act[s]=c;notes.push(c)}});
   for(let s=0;s<6;s++)close(s,endT)}
- return {name:'Melody harmonizer',bpm:hzBpmNow(),ts:hzTS(),tuning:tu.n.slice(),tuningName:tu.name,capo:tu.capo,tone:v.tone,bars:Math.max(1,Math.ceil((Math.max(hzEndBeat(),mode==='prog'&&hz.prog?hzProgEnd():0)+.01)/hzBarLen())),notes}}
+ return {name:'Melody harmonizer',bpm:source?source.bpm:hzBpmNow(),ts:ts.slice(),tuning:tu.n.slice(),tuningName:tu.name,capo:tu.capo,tone:v.tone,bars:Math.max(1,Math.ceil((Math.max(end,mode==='prog'&&hz.prog?hzProgEnd():0)+.01)/bar)),notes}}
 async function hzPlayFrom(mode,from,opt,o={}){if(mode==='prog'&&!hz.prog)mode='full';if(!hz.notes.length){if(mode==='prog'&&hz.prog)return hzProgPlay({loop:hzView().loop});hzSay('Add some notes first.');return}const V=hzVApi(),v=hzView();stopAll();
  if(mode==='full'){opt=opt||curOpt();if(!opt){hzCompute();opt=curOpt()}if(opt)hzEnsure(opt);else mode='mel'}
  if(!V){if(mode==='full'&&opt)return hzPlayOld(opt);return hzPlayMelOld()}
@@ -34,8 +36,8 @@ function hzOnPos(q,tok){if(!hz.playing||hz.playing.token!==tok)return;hz.lastQ=q
  if(k>=0){const n=tm[k].n,p=hzNeckXY(n.s,Math.min(n.f,22));if(c){c.setAttribute('cx',p.x);c.setAttribute('cy',p.y)}const opt=hz.playing.opt||curOpt();if(opt&&opt.segs&&hz.playing.mode==='full'){let si=-1;opt.segs.forEach((s,i)=>{if(s.start<=k)si=i});if(typeof hzMarkPlaying==='function')hzMarkPlaying(si);hzMarkNote(k)}}
  else if(c){c.setAttribute('cx',-50);c.setAttribute('cy',-50)}}
 function hzPlayEnded(){hz.playing=null;hz.playK=-2;const ph=$('hzPH');if(ph)ph.style.display='none';const c=$('hzNeckPlay');if(c){c.setAttribute('cx',-50);c.setAttribute('cy',-50)}if(typeof hzMarkPlaying==='function')hzMarkPlaying(-1);hzMarkNote(-1);hzEdSync()}
-function hzTogglePlay(){if(hz.playing){stopAll();return}hzPlayFrom(hzView().mode)}
-function stopAll(){stopAllOld();hzBkStop();const V=window.GuitarLabVault;if(V&&V.stopExt)try{V.stopExt()}catch(e){}if(hz.playing)hzPlayEnded()}
+function hzTogglePlay(){if(hz.playing||hz.verPreview){stopAll();return}hzPlayFrom(hzView().mode)}
+function stopAll(){if(typeof hzVerStop==='function')hzVerStop();stopAllOld();hzBkStop();const V=window.GuitarLabVault;if(V&&V.stopExt)try{V.stopExt()}catch(e){}if(hz.playing)hzPlayEnded()}
 /* edits while it plays: carry on from the same spot with the new version */
 function hzLive(){if(!hz.playing)return;clearTimeout(hz.liveT);hz.liveT=setTimeout(()=>{const p=hz.playing;if(!p)return;const q=hz.lastQ??p.a;hzPlayFrom(p.mode,p.loop?p.a:q,null,{loop:p.loop,resume:q,noCount:true,range:p.loop?[p.a,p.b]:null})},140)}
 function hzChanged(){hzChangedOld();if($('hzTLSvg'))hzRenderTL();hzLive()}

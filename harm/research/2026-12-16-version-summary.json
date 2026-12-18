@@ -1,0 +1,982 @@
+{
+  "method": "Actual built engines and own playback-event creator, 80 BPM clean/pluck at fixed note levels. Version storage is disposable in-memory storage. No browser, sound rendering or listening.",
+  "baseline": "a26fd16",
+  "totals": {
+    "melodies": 6,
+    "versions": 24,
+    "roundTrips": 48,
+    "chosenGrips": 548
+  },
+  "examples": [
+    {
+      "id": "ode-to-joy-chubb-opening",
+      "notes": 30,
+      "phraseEnds": [
+        16,
+        32
+      ],
+      "lead": 0,
+      "ts": [
+        4,
+        4
+      ],
+      "distinctRoutes": 4,
+      "versionBytes": 108334,
+      "roundTrips": 8,
+      "allWrittenEventsAndFullPlaybackPreserved": true,
+      "chosenGripsPreserved": true,
+      "previousVersionLostHarmony": true,
+      "routes": [
+        {
+          "style": "diatonic",
+          "target": "warm / settled baseline",
+          "chords": [
+            "Gmaj7",
+            "D7",
+            "Gmaj7",
+            "Asus2",
+            "Gmaj7",
+            "D7",
+            "Gmaj7",
+            "Gmaj7"
+          ],
+          "shapes": 30,
+          "joins": [
+            {
+              "end": 16,
+              "pitches": [
+                45,
+                50,
+                59,
+                69
+              ]
+            },
+            {
+              "end": 32,
+              "pitches": [
+                43,
+                50,
+                55,
+                59,
+                67
+              ]
+            }
+          ]
+        },
+        {
+          "style": "borrowed",
+          "target": "wistful comparison",
+          "chords": [
+            "Gmaj7",
+            "D7",
+            "Gmaj7",
+            "Asus2",
+            "Bm7",
+            "Am7♭5",
+            "D7sus4",
+            "Gmaj7"
+          ],
+          "shapes": 30,
+          "joins": [
+            {
+              "end": 16,
+              "pitches": [
+                45,
+                50,
+                59,
+                69
+              ]
+            },
+            {
+              "end": 32,
+              "pitches": [
+                43,
+                50,
+                55,
+                59,
+                67
+              ]
+            }
+          ]
+        },
+        {
+          "style": "jazz",
+          "target": "jazz colours",
+          "chords": [
+            "Gmaj9",
+            "A7sus4",
+            "Dm9",
+            "G13",
+            "Cmaj9",
+            "F9",
+            "G7",
+            "G6"
+          ],
+          "shapes": 30,
+          "joins": [
+            {
+              "end": 16,
+              "pitches": [
+                40,
+                45,
+                50,
+                55,
+                59,
+                69
+              ]
+            },
+            {
+              "end": 32,
+              "pitches": [
+                59,
+                64,
+                67,
+                67
+              ]
+            }
+          ]
+        },
+        {
+          "style": "pedal",
+          "target": "floating / open",
+          "chords": [
+            "Gmaj7",
+            "D7",
+            "Gmaj7",
+            "Asus2",
+            "Gmaj7",
+            "D7",
+            "Gmaj7",
+            "Gmaj7"
+          ],
+          "pedal": 7,
+          "shapes": 30,
+          "joins": [
+            {
+              "end": 16,
+              "pitches": [
+                55,
+                59,
+                69
+              ]
+            },
+            {
+              "end": 32,
+              "pitches": [
+                55,
+                66,
+                67,
+                67
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amazing-grace-new-britain-dunlop",
+      "notes": 16,
+      "phraseEnds": [
+        14,
+        24
+      ],
+      "lead": 2,
+      "ts": [
+        3,
+        4
+      ],
+      "distinctRoutes": 4,
+      "versionBytes": 70037,
+      "roundTrips": 8,
+      "allWrittenEventsAndFullPlaybackPreserved": true,
+      "chosenGripsPreserved": true,
+      "previousVersionLostHarmony": true,
+      "routes": [
+        {
+          "style": "diatonic",
+          "target": "warm / settled baseline",
+          "chords": [
+            "Gmaj7",
+            "Cmaj7",
+            "Bm7",
+            "Am7",
+            "D7",
+            "Gmaj7",
+            "Asus2",
+            "Gmaj7"
+          ],
+          "shapes": 16,
+          "joins": [
+            {
+              "end": 14,
+              "pitches": [
+                45,
+                54,
+                60,
+                62
+              ]
+            },
+            {
+              "end": 24,
+              "pitches": [
+                47,
+                50,
+                55,
+                66,
+                74
+              ]
+            }
+          ]
+        },
+        {
+          "style": "borrowed",
+          "target": "wistful comparison",
+          "chords": [
+            "Gmaj7",
+            "Cmaj7",
+            "Bm7",
+            "A7",
+            "D7",
+            "Gmaj7",
+            "Asus2",
+            "Gmaj7"
+          ],
+          "shapes": 16,
+          "joins": [
+            {
+              "end": 14,
+              "pitches": [
+                42,
+                45,
+                50,
+                60,
+                62
+              ]
+            },
+            {
+              "end": 24,
+              "pitches": [
+                47,
+                50,
+                55,
+                66,
+                74
+              ]
+            }
+          ]
+        },
+        {
+          "style": "jazz",
+          "target": "jazz colours",
+          "chords": [
+            "Gmaj9",
+            "F9",
+            "G13",
+            "C9",
+            "B7♭9",
+            "E7♭9",
+            "Am7",
+            "Gmaj9"
+          ],
+          "shapes": 16,
+          "joins": [
+            {
+              "end": 14,
+              "pitches": [
+                47,
+                51,
+                57,
+                62,
+                62
+              ]
+            },
+            {
+              "end": 24,
+              "pitches": [
+                55,
+                59,
+                74
+              ]
+            }
+          ]
+        },
+        {
+          "style": "pedal",
+          "target": "floating / open",
+          "chords": [
+            "Gmaj7",
+            "Cmaj7",
+            "Bm7",
+            "Am7",
+            "D7",
+            "Gmaj7",
+            "Asus2",
+            "Gmaj7"
+          ],
+          "pedal": 7,
+          "shapes": 16,
+          "joins": [
+            {
+              "end": 14,
+              "pitches": [
+                43,
+                45,
+                54,
+                60,
+                62
+              ]
+            },
+            {
+              "end": 24,
+              "pitches": [
+                55,
+                59,
+                74
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jingle-bells-maddock-verse",
+      "notes": 14,
+      "phraseEnds": [
+        10
+      ],
+      "lead": 1.5,
+      "ts": [
+        2,
+        4
+      ],
+      "distinctRoutes": 4,
+      "versionBytes": 56947,
+      "roundTrips": 8,
+      "allWrittenEventsAndFullPlaybackPreserved": true,
+      "chosenGripsPreserved": true,
+      "previousVersionLostHarmony": true,
+      "routes": [
+        {
+          "style": "diatonic",
+          "target": "warm / settled baseline",
+          "chords": [
+            "E♭7",
+            "A♭maj7",
+            "C♯sus2",
+            "E♭7",
+            "A♭maj7"
+          ],
+          "shapes": 14,
+          "joins": [
+            {
+              "end": 10,
+              "pitches": [
+                44,
+                48,
+                55,
+                63
+              ]
+            }
+          ]
+        },
+        {
+          "style": "borrowed",
+          "target": "wistful comparison",
+          "chords": [
+            "E♭7",
+            "A♭maj7",
+            "Emaj7",
+            "E♭7",
+            "A♭maj7"
+          ],
+          "shapes": 14,
+          "joins": [
+            {
+              "end": 10,
+              "pitches": [
+                44,
+                48,
+                55,
+                63
+              ]
+            }
+          ]
+        },
+        {
+          "style": "jazz",
+          "target": "jazz colours",
+          "chords": [
+            "E♭9",
+            "A♭13",
+            "C♯m6",
+            "F♯9",
+            "A♭"
+          ],
+          "shapes": 14,
+          "joins": [
+            {
+              "end": 10,
+              "pitches": [
+                56,
+                60,
+                63,
+                63
+              ]
+            }
+          ]
+        },
+        {
+          "style": "pedal",
+          "target": "floating / open",
+          "chords": [
+            "E♭7",
+            "A♭maj7",
+            "C♯sus2",
+            "E♭7",
+            "A♭maj7"
+          ],
+          "pedal": 8,
+          "shapes": 14,
+          "joins": [
+            {
+              "end": 10,
+              "pitches": [
+                44,
+                48,
+                55,
+                63
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drunken-sailor-terry-verse",
+      "notes": 36,
+      "phraseEnds": [
+        4,
+        8,
+        12,
+        16
+      ],
+      "lead": 0,
+      "ts": [
+        2,
+        4
+      ],
+      "distinctRoutes": 4,
+      "versionBytes": 125275,
+      "roundTrips": 8,
+      "allWrittenEventsAndFullPlaybackPreserved": true,
+      "chosenGripsPreserved": true,
+      "previousVersionLostHarmony": true,
+      "routes": [
+        {
+          "style": "diatonic",
+          "target": "warm / settled baseline",
+          "chords": [
+            "Fmaj7",
+            "Dm7",
+            "Em7",
+            "Cmaj7",
+            "Fmaj7",
+            "Em7",
+            "Am7",
+            "Dm7"
+          ],
+          "shapes": 36,
+          "joins": [
+            {
+              "end": 4,
+              "pitches": [
+                50,
+                60,
+                69,
+                69
+              ]
+            },
+            {
+              "end": 8,
+              "pitches": [
+                52,
+                67,
+                67
+              ]
+            },
+            {
+              "end": 12,
+              "pitches": [
+                55,
+                62,
+                74,
+                74
+              ]
+            },
+            {
+              "end": 16,
+              "pitches": [
+                50,
+                62,
+                62
+              ]
+            }
+          ]
+        },
+        {
+          "style": "borrowed",
+          "target": "wistful comparison",
+          "chords": [
+            "A7",
+            "Dm7",
+            "Em7",
+            "Am7",
+            "A7",
+            "Dm7",
+            "Am7",
+            "Dmaj7"
+          ],
+          "shapes": 36,
+          "joins": [
+            {
+              "end": 4,
+              "pitches": [
+                50,
+                60,
+                69,
+                69
+              ]
+            },
+            {
+              "end": 8,
+              "pitches": [
+                45,
+                67,
+                67
+              ]
+            },
+            {
+              "end": 12,
+              "pitches": [
+                50,
+                60,
+                74
+              ]
+            },
+            {
+              "end": 16,
+              "pitches": [
+                45,
+                54,
+                62,
+                62
+              ]
+            }
+          ]
+        },
+        {
+          "style": "jazz",
+          "target": "jazz colours",
+          "chords": [
+            "A7♭9",
+            "D13",
+            "G13",
+            "C13",
+            "F9",
+            "E7sus4",
+            "A7♭9",
+            "Dm(maj7)"
+          ],
+          "shapes": 36,
+          "joins": [
+            {
+              "end": 4,
+              "pitches": [
+                50,
+                60,
+                69
+              ]
+            },
+            {
+              "end": 8,
+              "pitches": [
+                40,
+                48,
+                50,
+                58,
+                67
+              ]
+            },
+            {
+              "end": 12,
+              "pitches": [
+                40,
+                45,
+                50,
+                59,
+                74
+              ]
+            },
+            {
+              "end": 16,
+              "pitches": [
+                45,
+                53,
+                62,
+                62
+              ]
+            }
+          ]
+        },
+        {
+          "style": "pedal",
+          "target": "floating / open",
+          "chords": [
+            "Fmaj7",
+            "Dm7",
+            "Em7",
+            "Cmaj7",
+            "Fmaj7",
+            "Em7",
+            "Am7",
+            "Dm7"
+          ],
+          "pedal": 2,
+          "shapes": 36,
+          "joins": [
+            {
+              "end": 4,
+              "pitches": [
+                50,
+                60,
+                69
+              ]
+            },
+            {
+              "end": 8,
+              "pitches": [
+                50,
+                55,
+                67
+              ]
+            },
+            {
+              "end": 12,
+              "pitches": [
+                50,
+                55,
+                59,
+                74
+              ]
+            },
+            {
+              "end": 16,
+              "pitches": [
+                50,
+                53,
+                62,
+                62
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "greensleeves-fontaine-verse",
+      "notes": 38,
+      "phraseEnds": [
+        26,
+        51
+      ],
+      "lead": 2,
+      "ts": [
+        3,
+        4
+      ],
+      "distinctRoutes": 4,
+      "versionBytes": 157704,
+      "roundTrips": 8,
+      "allWrittenEventsAndFullPlaybackPreserved": true,
+      "chosenGripsPreserved": true,
+      "previousVersionLostHarmony": true,
+      "routes": [
+        {
+          "style": "diatonic",
+          "target": "warm / settled baseline",
+          "chords": [
+            "Am7",
+            "Dm7",
+            "Cmaj7",
+            "Bm7♭5",
+            "Em7",
+            "Am7",
+            "Fmaj7",
+            "E7",
+            "Am7",
+            "Dm7",
+            "Cmaj7",
+            "Bm7♭5",
+            "Em7",
+            "Am7",
+            "E7",
+            "Asus4",
+            "Am7"
+          ],
+          "shapes": 38,
+          "joins": [
+            {
+              "end": 26,
+              "pitches": [
+                45,
+                50,
+                60,
+                64,
+                64
+              ]
+            },
+            {
+              "end": 51,
+              "pitches": [
+                45,
+                48,
+                50,
+                55,
+                59,
+                69
+              ]
+            }
+          ]
+        },
+        {
+          "style": "borrowed",
+          "target": "wistful comparison",
+          "chords": [
+            "Am7",
+            "D7",
+            "Cmaj7",
+            "Bm7",
+            "Em7",
+            "Am7",
+            "Fmaj7",
+            "E7",
+            "Amaj7",
+            "Dm7",
+            "Cmaj7",
+            "Bm7",
+            "Em7",
+            "E7",
+            "Amaj7",
+            "Gsus2",
+            "Am7"
+          ],
+          "shapes": 38,
+          "joins": [
+            {
+              "end": 26,
+              "pitches": [
+                45,
+                56,
+                64,
+                64
+              ]
+            },
+            {
+              "end": 51,
+              "pitches": [
+                45,
+                55,
+                69,
+                69
+              ]
+            }
+          ]
+        },
+        {
+          "style": "jazz",
+          "target": "jazz colours",
+          "chords": [
+            "Am9",
+            "Gm9",
+            "C13",
+            "F9",
+            "E7♭9",
+            "A7♭9",
+            "D13",
+            "G13",
+            "C13",
+            "F9",
+            "E7♯5",
+            "Am9",
+            "G13",
+            "C13",
+            "F9",
+            "E7sus4",
+            "Am"
+          ],
+          "shapes": 38,
+          "joins": [
+            {
+              "end": 26,
+              "pitches": [
+                45,
+                50,
+                60,
+                64,
+                64
+              ]
+            },
+            {
+              "end": 51,
+              "pitches": [
+                45,
+                50,
+                60,
+                64,
+                69
+              ]
+            }
+          ]
+        },
+        {
+          "style": "pedal",
+          "target": "floating / open",
+          "chords": [
+            "Am7",
+            "Dm7",
+            "Cmaj7",
+            "Bm7♭5",
+            "Em7",
+            "Am7",
+            "Fmaj7",
+            "E7",
+            "Am7",
+            "Dm7",
+            "Cmaj7",
+            "Bm7♭5",
+            "Em7",
+            "Am7",
+            "E7",
+            "Asus4",
+            "Am7"
+          ],
+          "pedal": 9,
+          "shapes": 38,
+          "joins": [
+            {
+              "end": 26,
+              "pitches": [
+                45,
+                64,
+                64
+              ]
+            },
+            {
+              "end": 51,
+              "pitches": [
+                45,
+                55,
+                60,
+                64,
+                69
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "earlier-3-2-1",
+      "notes": 3,
+      "phraseEnds": [
+        4
+      ],
+      "lead": 0,
+      "ts": [
+        4,
+        4
+      ],
+      "distinctRoutes": 3,
+      "versionBytes": 13951,
+      "roundTrips": 8,
+      "allWrittenEventsAndFullPlaybackPreserved": true,
+      "chosenGripsPreserved": true,
+      "previousVersionLostHarmony": true,
+      "routes": [
+        {
+          "style": "diatonic",
+          "target": "warm / settled baseline",
+          "chords": [
+            "Cmaj7"
+          ],
+          "shapes": 3,
+          "joins": [
+            {
+              "end": 4,
+              "pitches": [
+                48,
+                52,
+                60
+              ]
+            }
+          ]
+        },
+        {
+          "style": "borrowed",
+          "target": "wistful comparison",
+          "chords": [
+            "Cmaj7"
+          ],
+          "shapes": 3,
+          "joins": [
+            {
+              "end": 4,
+              "pitches": [
+                48,
+                52,
+                60
+              ]
+            }
+          ]
+        },
+        {
+          "style": "jazz",
+          "target": "jazz colours",
+          "chords": [
+            "C"
+          ],
+          "shapes": 3,
+          "joins": [
+            {
+              "end": 4,
+              "pitches": [
+                48,
+                52,
+                60
+              ]
+            }
+          ]
+        },
+        {
+          "style": "pedal",
+          "target": "floating / open",
+          "chords": [
+            "Cmaj7"
+          ],
+          "pedal": 0,
+          "shapes": 3,
+          "joins": [
+            {
+              "end": 4,
+              "pitches": [
+                48,
+                52,
+                60
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

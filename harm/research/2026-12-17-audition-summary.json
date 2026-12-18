@@ -1,0 +1,306 @@
+{
+  "method": "Whole-phrase A/B event composition through the actual app builder at 80 BPM clean/pluck. Disposable memory; native playback/audio rendering/listening are separate.",
+  "baseline": "a26fd16",
+  "totals": {
+    "melodies": 6,
+    "versions": 24,
+    "roundTrips": 48,
+    "chosenGrips": 548
+  },
+  "examples": [
+    {
+      "id": "ode-to-joy-chubb-opening",
+      "notes": 30,
+      "phraseEnds": [
+        16,
+        32
+      ],
+      "lead": 0,
+      "ts": [
+        4,
+        4
+      ],
+      "auditions": [
+        {
+          "styles": [
+            "diatonic",
+            "borrowed"
+          ],
+          "secondStart": 36,
+          "end": 68,
+          "events": 131,
+          "workingStateKept": true,
+          "exactPlaybackEvents": true
+        },
+        {
+          "styles": [
+            "diatonic",
+            "jazz"
+          ],
+          "secondStart": 36,
+          "end": 68,
+          "events": 173,
+          "workingStateKept": true,
+          "exactPlaybackEvents": true
+        },
+        {
+          "styles": [
+            "diatonic",
+            "pedal"
+          ],
+          "secondStart": 36,
+          "end": 68,
+          "events": 142,
+          "workingStateKept": true,
+          "exactPlaybackEvents": true
+        }
+      ],
+      "distinctRoutes": 4
+    },
+    {
+      "id": "amazing-grace-new-britain-dunlop",
+      "notes": 16,
+      "phraseEnds": [
+        14,
+        24
+      ],
+      "lead": 2,
+      "ts": [
+        3,
+        4
+      ],
+      "auditions": [
+        {
+          "styles": [
+            "diatonic",
+            "borrowed"
+          ],
+          "secondStart": 27,
+          "end": 51,
+          "events": 92,
+          "workingStateKept": true,
+          "exactPlaybackEvents": true
+        },
+        {
+          "styles": [
+            "diatonic",
+            "jazz"
+          ],
+          "secondStart": 27,
+          "end": 51,
+          "events": 92,
+          "workingStateKept": true,
+          "exactPlaybackEvents": true
+        },
+        {
+          "styles": [
+            "diatonic",
+            "pedal"
+          ],
+          "secondStart": 27,
+          "end": 51,
+          "events": 93,
+          "workingStateKept": true,
+          "exactPlaybackEvents": true
+        }
+      ],
+      "distinctRoutes": 4
+    },
+    {
+      "id": "jingle-bells-maddock-verse",
+      "notes": 14,
+      "phraseEnds": [
+        10
+      ],
+      "lead": 1.5,
+      "ts": [
+        2,
+        4
+      ],
+      "auditions": [
+        {
+          "styles": [
+            "diatonic",
+            "borrowed"
+          ],
+          "secondStart": 12,
+          "end": 22,
+          "events": 55,
+          "workingStateKept": true,
+          "exactPlaybackEvents": true
+        },
+        {
+          "styles": [
+            "diatonic",
+            "jazz"
+          ],
+          "secondStart": 12,
+          "end": 22,
+          "events": 60,
+          "workingStateKept": true,
+          "exactPlaybackEvents": true
+        },
+        {
+          "styles": [
+            "diatonic",
+            "pedal"
+          ],
+          "secondStart": 12,
+          "end": 22,
+          "events": 55,
+          "workingStateKept": true,
+          "exactPlaybackEvents": true
+        }
+      ],
+      "distinctRoutes": 4
+    },
+    {
+      "id": "drunken-sailor-terry-verse",
+      "notes": 36,
+      "phraseEnds": [
+        4,
+        8,
+        12,
+        16
+      ],
+      "lead": 0,
+      "ts": [
+        2,
+        4
+      ],
+      "auditions": [
+        {
+          "styles": [
+            "diatonic",
+            "borrowed"
+          ],
+          "secondStart": 18,
+          "end": 34,
+          "events": 147,
+          "workingStateKept": true,
+          "exactPlaybackEvents": true
+        },
+        {
+          "styles": [
+            "diatonic",
+            "jazz"
+          ],
+          "secondStart": 18,
+          "end": 34,
+          "events": 142,
+          "workingStateKept": true,
+          "exactPlaybackEvents": true
+        },
+        {
+          "styles": [
+            "diatonic",
+            "pedal"
+          ],
+          "secondStart": 18,
+          "end": 34,
+          "events": 138,
+          "workingStateKept": true,
+          "exactPlaybackEvents": true
+        }
+      ],
+      "distinctRoutes": 4
+    },
+    {
+      "id": "greensleeves-fontaine-verse",
+      "notes": 38,
+      "phraseEnds": [
+        26,
+        51
+      ],
+      "lead": 2,
+      "ts": [
+        3,
+        4
+      ],
+      "auditions": [
+        {
+          "styles": [
+            "diatonic",
+            "borrowed"
+          ],
+          "secondStart": 54,
+          "end": 105,
+          "events": 244,
+          "workingStateKept": true,
+          "exactPlaybackEvents": true
+        },
+        {
+          "styles": [
+            "diatonic",
+            "jazz"
+          ],
+          "secondStart": 54,
+          "end": 105,
+          "events": 257,
+          "workingStateKept": true,
+          "exactPlaybackEvents": true
+        },
+        {
+          "styles": [
+            "diatonic",
+            "pedal"
+          ],
+          "secondStart": 54,
+          "end": 105,
+          "events": 263,
+          "workingStateKept": true,
+          "exactPlaybackEvents": true
+        }
+      ],
+      "distinctRoutes": 4
+    },
+    {
+      "id": "earlier-3-2-1",
+      "notes": 3,
+      "phraseEnds": [
+        4
+      ],
+      "lead": 0,
+      "ts": [
+        4,
+        4
+      ],
+      "auditions": [
+        {
+          "styles": [
+            "diatonic",
+            "borrowed"
+          ],
+          "secondStart": 8,
+          "end": 12,
+          "events": 22,
+          "workingStateKept": true,
+          "exactPlaybackEvents": true
+        },
+        {
+          "styles": [
+            "diatonic",
+            "jazz"
+          ],
+          "secondStart": 8,
+          "end": 12,
+          "events": 18,
+          "workingStateKept": true,
+          "exactPlaybackEvents": true
+        },
+        {
+          "styles": [
+            "diatonic",
+            "pedal"
+          ],
+          "secondStart": 8,
+          "end": 12,
+          "events": 22,
+          "workingStateKept": true,
+          "exactPlaybackEvents": true
+        }
+      ],
+      "distinctRoutes": 3
+    }
+  ]
+}

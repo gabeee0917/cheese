@@ -43,6 +43,7 @@ function xTick(P){if(!P.on)return;const ctx=AU.ctx,now=ctx.currentTime,horizon=n
  if(!P.loop&&P.idx>=P.ev.length&&now>P.base+P.len+.4)xStop();pruneVoices()}
 async function playExt(c0,o={}){xStop();try{stopPlay()}catch(e){}const c=sanitize(c0);if(!c||!c.notes.length)return false;
  try{await audioReady();await loadGroup(TONES[c.tone].grp)}catch(e){if(o.onError)o.onError(e.message||'Audio could not start.');return false}
+ if(o.shouldStart&&!o.shouldStart())return false;
  xStop();const ctx=AU.ctx,speed=clamp(+o.speed||1,.25,2),spq=60/(c.bpm*speed),end=Math.max(songEndQ(c),EPS),from=Math.max(0,+o.from||0),to=o.to!=null?Math.max(from+.05,+o.to):end+.05,loop=!!o.loop&&to-from>.05;
  const lead=.08+(o.countIn?barQ(c)*spq:0);if(o.countIn)for(let q=0;q<barQ(c)-1e-9;q+=beatQ(c))vClick(ctx.currentTime+.08+q*spq,q<1e-6);
  const P={on:true,c,from,to,loop,spq,base:ctx.currentTime+lead,click:!!o.click,idx:0,onEnd:o.onEnd||null,onLoop:o.onLoop||null};P.len=(to-from)*spq;P.ev=xComp(P,from,to);const st0=o.start!=null?+o.start:null;if(st0!=null&&st0>from&&st0<to){P.base-=(st0-from)*spq;P.idx=P.ev.findIndex(e=>e.t>=st0-1e-6);if(P.idx<0)P.idx=P.ev.length}XP.P=P;if(o.onStart)try{o.onStart({ctx,base:P.base,from,to,spq,loop,len:P.len,speed,out:AU.master||null})}catch(e){console.warn(e)}P.timer=setInterval(()=>xTick(P),35);xTick(P);

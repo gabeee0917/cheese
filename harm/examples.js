@@ -1,9 +1,9 @@
 /* Source-checked starting lines, using the same editor and playback as personal melodies.
    HZ_FAMILIAR is embedded from fixtures/familiar-melodies.json by the build. */
 function hzExampleInfo(){const p=$('hzExampleInfo');if(!p)return;const m=HZ_FAMILIAR.find(x=>x.id===hz.example);p.replaceChildren();p.hidden=!m;if(!m)return;
- p.append('Starting example: '+m.edition+'. ');const a=document.createElement('a');a.href=m.source;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Score source';p.append(a,'. Try Diatonic, Borrowed, Pedal or Jazz with the same tempo and sound. Undo brings back your line and chord choices.')}
+ p.append('Starting example: '+m.edition+'. ');if(m.focus)p.append(m.focus+' ');const a=document.createElement('a');a.href=m.source;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Score source';p.append(a,'. Try Diatonic, Borrowed, Pedal or Jazz with the same tempo and sound. Undo brings back your line and chord choices.')}
 function hzInitExamples(){const sel=$('hzPreset');if(!sel||sel.querySelector('[data-hz-examples]'))return;const group=document.createElement('optgroup');group.label='Familiar melodies';group.dataset.hzExamples='';
- HZ_FAMILIAR.forEach(m=>{const o=document.createElement('option');o.value='example:'+m.id;o.textContent=m.title+(m.id.startsWith('jingle-')?' · verse':'');group.append(o)});sel.append(group);
+ HZ_FAMILIAR.forEach(m=>{const o=document.createElement('option');o.value='example:'+m.id;o.textContent=m.pickerLabel||m.title;group.append(o)});sel.append(group);
  const p=document.createElement('p');p.id='hzExampleInfo';p.className='micro';p.hidden=true;sel.closest('label').after(p);hzExampleInfo()}
 function hzLoadExample(id){const m=HZ_FAMILIAR.find(x=>x.id===id);if(!m)return false;if(hzLockBlock())return false;
  // Validate every pitch before changing anything. Never octave-shift an example to fit a tuning.

@@ -85,21 +85,24 @@ const HZ_TC=new Map();let HZ_CC=null;
 function hzEndingTier(ch,seg,K,mode){const n=seg.notes.at(-1);return window.GuitarLabEndingPolicy.rank(ch,{key:K,mode:hzModal(),melody:n.m,pitches:pcsOf(ch.r,ch.q),open:hzOpenEnd(),unpitched:!!(n.ph||(n.x&&(n.x.dead||n.x.perc)))})}
 function hzKeepsEnding(opt,base){if(hzOpenEnd()||!base)return true;if(!opt||!opt.slots.length)return false;const {K,mode}=hzKey();return hzEndingTier(opt.slots.at(-1).ch,opt.segs.at(-1),K,mode)>=hzEndingTier(base.slots.at(-1).ch,base.segs.at(-1),K,mode)}
 function hzBestEndings(out){if(hzOpenEnd()||!out.length)return out;const {K,mode}=hzKey(),tiers=out.map(o=>hzEndingTier(o.slots.at(-1).ch,o.segs.at(-1),K,mode)),best=Math.max(...tiers);return out.filter((_,i)=>tiers[i]===best)}
+function hzStableOpening(ch){return !isDimQ(ch.q)&&!['passing','secondary','tritone','iiV'].includes(ch.cat)}
 function hzTransC(p,c,K,mode,style){const k=style+'|'+K+mode+'|'+p.r+p.q+(p.b??'')+(p.cat||'')+(p.target??'')+(p.dom??'')+'>'+c.r+c.q+(c.b??'')+(c.cat||'')+(c.target??'')+(c.dom??'');let v=HZ_TC.get(k);if(v===undefined){v=hzTransX(p,c,K,mode,style);if(HZ_TC.size>200000)HZ_TC.clear();HZ_TC.set(k,v)}return v}
-function dpRun(style,segs,penal){const {K,mode}=hzKey(),vocab=$('hzVocab').value,n=segs.length,ck=style+'|'+K+mode+'|'+vocab+'|'+hzOpenEnd()+'|'+JSON.stringify(window.HZ_TUNE||{})+'|'+(window.HZ_BASSDIR||0)+'|'+hzScoreContextKey(segs);
+function dpRun(style,segs,penal,stableStart=false){const {K,mode}=hzKey(),vocab=$('hzVocab').value,n=segs.length,ck=style+'|'+K+mode+'|'+vocab+'|'+hzOpenEnd()+'|'+JSON.stringify(window.HZ_TUNE||{})+'|'+(window.HZ_BASSDIR||0)+'|'+hzScoreContextKey(segs);
  let base=HZ_CC&&HZ_CC.k===ck?HZ_CC.v:null;if(!base){const pool=hzPool(K,mode,style,vocab),PE=hzPhraseEnds(segs);base=segs.map((seg,i)=>{let list=[];pool.forEach(ch0=>{const bw=segWeight(ch0,seg,i,n,style,K);if(!bw)return;const ra=(HZ_ROLE_ADJ[style]||{})[bw.d]||0;hzInvVariants(ch0,style).forEach(ch=>{let w=bw.w+ra+hzColourAdj(ch,seg);
    if(ch.inv){w-=HZ_INV_W[ch.inv];if(i===0)w-=3.2;if(i===n-1&&!hzOpenEnd())w-=4.6;if(mod(seg.notes[0].m)===ch.b)w-=1.8}const openEnd=hzOpenEnd();if(HZ_SUS.has(ch.q)||HZ_ADD9.has(ch.q)){if(i===0)w-=1.6;if(i===n-1&&!openEnd){w-=2.6;const lp=mod(seg.notes.at(-1).m-ch.r),tone=ch.q==='sus2'?2:ch.q==='sus4'||ch.q==='7sus4'?5:2;if(lp!==tone)w-=3}}if(i===n-1&&openEnd)w+=hzOpenEndAdj(ch,K,mode);w+=hzFrameAdj(ch,seg,i,n,style,K,mode,openEnd)+hzPhraseAdj(ch,seg,i,PE,K,mode);if(ch.cat==='cliche'||ch.cat==='mediant')w-=.3;if(ch.cat==='slash'){w-=.6;if(i===0)w-=2.6;if(i===n-1&&!openEnd)w-=4.6}if(style!=='diatonic'&&seg.beats>=2&&i>0&&i<n-1){const d=bw.d;if(['7','9','6','11','♯11','13','2','4'].includes(d))w+=.6;else if(d==='1'&&style==='jazz')w-=.3}
    list.push({ch,w,d:bw.d,ext:bw.ext})})});
   if(!list.length)list=hzOutOfKey(seg,i,n,style,K,mode,vocab);if(!list.length)list=[{ch:pool[0],w:-6,d:'—',ext:false,clash:true}];list.sort((a,b)=>b.w-a.w);return list.slice(0,70)});const reg=new Map();base.forEach(l=>l.forEach(c=>{const k=c.ch.r+'|'+c.ch.q+'|'+(c.ch.b??'')+'|'+(c.ch.cat||'')+'|'+(c.ch.target??'')+'|'+(c.ch.dom??'');let id=reg.get(k);if(id==null){id=reg.size;reg.set(k,id)}c.id=id}));const N=reg.size;HZ_CC={k:ck,v:base,N,tm:new Float64Array(N*N).fill(NaN)}}
  const TM=HZ_CC.tm,NN=HZ_CC.N;
  const cands=base.map((list,i)=>list.map(c=>({...c,w:c.w-(i===0||i===n-1?1.2:2.4)*(penal.get(i+'|'+c.ch.r+'|'+c.ch.q+'|'+(c.ch.b??''))||0)})));
+ /* First jazz suggestions establish a frame when the melody allows one. Later routes may begin with an approach chord. */
+ if(stableStart){const first=cands[0].filter(c=>hzStableOpening(c.ch));if(first.length)cands[0]=first}
  const rep=segs.map((sg,i)=>i>0&&mod(sg.notes[0].m)===mod(segs[i-1].notes.at(-1).m));
  const layers=[cands[0].map(c=>{const o=[null,null];o[c.ch.cat!=='diatonic'?1:0]={s:c.w,back:null};return o})];
  for(let i=1;i<cands.length;i++){layers.push(cands[i].map(c=>{const o=[null,null],sp=c.ch.cat!=='diatonic'?1:0;cands[i-1].forEach((pc,pj)=>{for(let pf=0;pf<2;pf++){const st=layers[i-1][pj][pf];if(!st)continue;const nf=pf||sp;const ti=pc.id*NN+c.id;let tv=TM[ti];if(tv!==tv){tv=hzTransX(pc.ch,c.ch,K,mode,style);TM[ti]=tv}let v=st.s+c.w+tv;if(rep[i]&&!hzSameCh(pc.ch,c.ch)&&pc.d!==c.d){v+=.9;if(Math.abs(mod(hzBassOf(c.ch)-hzBassOf(pc.ch)+6)-6)<=2)v+=.4}if(st.back&&i>=3){const p2=cands[i-2][st.back[0]],s2=layers[i-2][st.back[0]][st.back[1]];if(s2&&s2.back){const p3=cands[i-3][s2.back[0]];if(hzSameCh(p2.ch,c.ch)&&hzSameCh(p3.ch,pc.ch))v-=2.2;else if(p2.ch.r===c.ch.r&&p3.ch.r===pc.ch.r&&c.ch.r!==pc.ch.r)v-=1.4}}if(st.back){const p2=cands[i-1-1]&&cands[i-2][st.back[0]];if(p2&&p2.ch.r===pc.ch.r&&pc.ch.r===c.ch.r){const L=(x)=>HZ_CL[x.q]??null,U=(x)=>HZ_CLU[x.q]??null;if((L(p2.ch)!=null&&L(pc.ch)===L(p2.ch)+1&&L(c.ch)===L(pc.ch)+1)||(U(p2.ch)!=null&&U(pc.ch)===U(p2.ch)+1&&U(c.ch)===U(pc.ch)+1))v+=1.2}if(p2){const sd=(a,b)=>{const d=mod(b-a+6)-6;return d},d1=sd(hzBassOf(p2.ch),hzBassOf(pc.ch)),d2=sd(hzBassOf(pc.ch),hzBassOf(c.ch));if(d1&&d2&&Math.abs(d1)<=2&&Math.abs(d2)<=2){if(Math.sign(d1)===Math.sign(d2))v+=.5;else if(pc.ch.b!=null||c.ch.b!=null||p2.ch.b!=null)v-=.9}}}if(!o[nf]||v>o[nf].s)o[nf]={s:v,back:[pj,pf]}}});return o}))}
  const want=style==='diatonic'?0:1,terminal=[];for(const f of [want,1-want])layers.at(-1).forEach((o,j)=>{if(o[f])terminal.push({s:o[f].s,j,f,tier:hzEndingTier(cands.at(-1)[j].ch,segs.at(-1),K,mode)})});const best=window.GuitarLabEndingPolicy.select(terminal,want);if(!best)return null;
  const slots=[];let j=best.j,f=best.f;for(let i=cands.length-1;i>=0;i--){const c=cands[i][j];slots.unshift({ch:{...c.ch},d:c.d,ext:c.ext,clash:!!c.clash});const st=layers[i][j][f];if(!st.back)break;[j,f]=st.back}return slots}
-function kbest(style,segs,max=6){const out=kbestCore(style,segs,max);try{const wb=hzWalkOption(style,segs);if(wb&&hzKeepsEnding(wb,out[0])&&!out.some(o=>o.slots.map(x=>x.ch.r+x.ch.q+(x.ch.b??'')).join()===wb.slots.map(x=>x.ch.r+x.ch.q+(x.ch.b??'')).join())){out.splice(Math.min(2,out.length),0,wb);if(out.length>max)out.pop()}}catch(e){console.warn(e)}try{const cl=hzClicheOption(style,segs,out[0]);if(cl&&hzKeepsEnding(cl,out[0])&&!out.some(o=>o.slots.map(x=>x.ch.r+x.ch.q).join()===cl.slots.map(x=>x.ch.r+x.ch.q).join())){out.splice(Math.min(1,out.length),0,cl);if(out.length>max)out.pop()}}catch(e){console.warn(e)}try{let sq=null;for(const base of out.slice(0,4)){sq=hzSeqOption(style,segs,base);if(sq)break}if(sq&&hzKeepsEnding(sq,out[0])&&!out.some(o=>o.slots.map(x=>x.ch.r+x.ch.q).join()===sq.slots.map(x=>x.ch.r+x.ch.q).join())){out.splice(Math.min(1,out.length),0,sq);if(out.length>max)out.pop()}}catch(e){console.warn(e)}return hzBestEndings(out)}
-function kbestCore(style,segs,max=6){const out=[],seen=new Set(),penal=new Map();for(let t=0;t<max*3&&out.length<max;t++){const slots=dpRun(style,segs,penal);if(!slots)break;const sig=slots.map(s=>s.ch.r+s.ch.q+'/'+(s.ch.b??'')).join(',');slots.forEach((s,i)=>{const k=i+'|'+s.ch.r+'|'+s.ch.q+'|'+(s.ch.b??'');penal.set(k,(penal.get(k)||0)+1)});if(seen.has(sig))continue;seen.add(sig);out.push({segs,slots})}return out}
+function kbest(style,segs,max=6){const out=kbestCore(style,segs,max);try{const wb=hzWalkOption(style,segs);if(wb&&hzKeepsEnding(wb,out[0])&&!out.some(o=>o.slots.map(x=>x.ch.r+x.ch.q+(x.ch.b??'')).join()===wb.slots.map(x=>x.ch.r+x.ch.q+(x.ch.b??'')).join())){out.splice(Math.min(2,out.length),0,wb);if(out.length>max)out.pop()}}catch(e){console.warn(e)}try{const cl=hzClicheOption(style,segs,out[0]);if(cl&&hzKeepsEnding(cl,out[0])&&!out.some(o=>o.slots.map(x=>x.ch.r+x.ch.q).join()===cl.slots.map(x=>x.ch.r+x.ch.q).join())){out.splice(Math.min(1,out.length),0,cl);if(out.length>max)out.pop()}}catch(e){console.warn(e)}try{let sq=null;for(const base of out.slice(0,4)){sq=hzSeqOption(style,segs,base);if(sq&&hzKeepsEnding(sq,out[0])&&(style!=='jazz'||!hzStableOpening(out[0].slots[0].ch)||hzStableOpening(sq.slots[0].ch))&&!out.some(o=>o.slots.map(x=>x.ch.r+x.ch.q).join()===sq.slots.map(x=>x.ch.r+x.ch.q).join()))break;sq=null}if(sq){out.splice(Math.min(1,out.length),0,sq);if(out.length>max)out.pop()}}catch(e){console.warn(e)}return hzBestEndings(out)}
+function kbestCore(style,segs,max=6){const out=[],seen=new Set(),penal=new Map();for(let t=0;t<max*3&&out.length<max;t++){const slots=dpRun(style,segs,penal,style==='jazz'&&out.length<2);if(!slots)break;const sig=slots.map(s=>s.ch.r+s.ch.q+'/'+(s.ch.b??'')).join(',');slots.forEach((s,i)=>{const k=i+'|'+s.ch.r+'|'+s.ch.q+'|'+(s.ch.b??'');penal.set(k,(penal.get(k)||0)+1)});if(seen.has(sig))continue;seen.add(sig);out.push({segs,slots})}return out}
 /* ---------- why: name the device ---------- */
 function hzDeviceNote(p,c,K,mode){const bp=hzBassOf(p.ch),bc=hzBassOf(c.ch),dv=mod(bc-bp+6)-6,cr=mod(c.ch.r-K),pr=mod(p.ch.r-K),maj=mode!=='minor',out=[];
  if((p.ch.b!=null||c.ch.b!=null)&&Math.abs(dv)>=1&&Math.abs(dv)<=2)out.push(`the bass ${dv<0?'walks down':'climbs'} ${p.ch.b!=null?hzSpellBass(p.ch):C.chordName(p.ch.r,'maj')} → ${c.ch.b!=null?hzSpellBass(c.ch):C.chordName(c.ch.r,'maj')} by ${Math.abs(dv)===1?'a semitone':'a step'} while the chords change above it (a moving bass, like “God Only Knows” and “Waltz #2”)`);
@@ -162,13 +165,94 @@ function hzOptSummary(opt,K,mode){const sl=opt.slots,n=sl.length,parts=[],nm=s=>
  const lean=sl.filter(s=>['secondary','iiV','tritone'].includes(s.ch.cat)).length;if(lean)parts.push(`${lean} chord${lean>1?'s lean':' leans'} hard into the next one`);
  if(opt.cliche||sl.some((s,i)=>i&&s.ch.r===sl[i-1].ch.r&&HZ_CL[s.ch.q]!=null&&HZ_CL[sl[i-1].ch.q]===HZ_CL[s.ch.q]-1))parts.push('an inner line slides inside a held chord (a line cliché)');
  if(opt.walk)parts.push(`the bass walks ${opt.walk<0?'down':'up'} step by step`);else{const sb=sl.filter(s=>s.ch.b!=null).length;if(sb)parts.push(`the bass moves under ${sb} chord${sb>1?'s':''}`)}
- if(opt.seq)parts.push('the chords repeat your melody’s sequence');
+ if(opt.seq)parts.push(opt.seq.cadenceAt!=null?'the chords follow your sequence, then turn toward the cadence':'the chords repeat your melody’s sequence');
  const col=sl.filter(s=>HZ_SUS.has(s.ch.q)||HZ_ADD9.has(s.ch.q)).length;if(col)parts.push(col>1?`there are ${col} sus or add9 colours`:'there’s a sus or add9 colour');
  let end;const p=sl[n-2]&&sl[n-2].ch;if(hzOpenEnd()&&!(l.r===K&&l.b==null&&!HZ_SUS.has(l.q)&&!HZ_ADD9.has(l.q)))end=`ends open on ${nm(sl.at(-1))}, so it hangs in the air`;else if(l.r===K){const cad=p?hzCadenceName(p,l,K,mode):'';end=`lands home on ${nm(sl.at(-1))}${cad?` (${cad})`:''}`}else if(mod(l.r-K)===7)end=`stops on the 5 chord (${nm(sl.at(-1))}), a half cadence that wants to go on`;else end=`ends on ${nm(sl.at(-1))}`;
  const body=parts.slice(1);return `${parts[0]}${body.length?', '+body.slice(0,-1).join(', ')+(body.length>1?' and ':'')+body.at(-1):''}, then ${end}.`}
+/* Explain the join using the selected grips and the written chord boundary. */
+function hzSlotAnticipation(opt, slot) {
+ const context = window.GuitarLabMelodyContext;
+ const segment = opt?.segs?.[slot];
+ const following = opt?.segs?.[slot + 1];
+ if (!context?.anticipation || !segment?.notes || segment.notes.length < 2 || !following?.notes?.length) return null;
+
+ const current = opt.slots?.[slot];
+ const next = opt.slots?.[slot + 1];
+ const previousGrip = current?.shapes?.at(-2);
+ const earlyGrip = current?.shapes?.at(-1);
+ const arrivalGrip = next?.shapes?.[0];
+ if (earlyGrip?.kind !== 'held' || earlyGrip.passing || !Array.isArray(earlyGrip.held) || !earlyGrip.held.length) return null;
+ if (!Array.isArray(previousGrip?.frets) || !Array.isArray(earlyGrip.frets) || !Array.isArray(arrivalGrip?.frets)) return null;
+ if (arrivalGrip.passing || arrivalGrip.chName || !C.CHORDS[current.ch?.q] || !C.CHORDS[next.ch?.q]) return null;
+
+ const tuning = hzTuning();
+ const pitchAt = (fret, string) => mod(tuning.n[string] + tuning.capo + fret);
+ const currentChord = pcsOf(current.ch.r, current.ch.q);
+ const nextChord = pcsOf(next.ch.r, next.ch.q);
+ const holdsGrip = earlyGrip.held.every(string => Number.isFinite(earlyGrip.frets[string]) &&
+  earlyGrip.frets[string] === previousGrip.frets[string]);
+ if (!holdsGrip || !earlyGrip.held.some(string => currentChord.includes(pitchAt(earlyGrip.frets[string], string)))) return null;
+
+ const accompaniment = earlyGrip.frets.flatMap((fret, string) =>
+  string !== earlyGrip.mel && Number.isFinite(fret) ? [pitchAt(fret, string)] : []);
+ const before = [...currentChord, ...accompaniment];
+ const after = [...nextChord];
+ if (current.ch.b != null) before.push(current.ch.b);
+ if (next.ch.b != null) after.push(next.ch.b);
+ if (opt.pedal != null) {
+  before.push(opt.pedal);
+  after.push(opt.pedal);
+ }
+ const hasArrivalHarmony = arrivalGrip.frets.some((fret, string) => {
+  if (string === arrivalGrip.mel || !Number.isFinite(fret)) return false;
+  const pitch = pitchAt(fret, string);
+  return after.includes(pitch) && !accompaniment.includes(pitch);
+ });
+ if (!hasArrivalHarmony) return null;
+
+ const last = segment.notes.length - 1;
+ const index = segment.start + last;
+ if (!Number.isInteger(index) || following.start !== index + 1) return null;
+ const notes = [...segment.notes, following.notes[0]];
+ const figure = context.anticipation(notes, last, {
+  chordPcs: before,
+  nextChordPcs: after,
+  startBeat: segment.beat,
+  beatLength: hzBeatLen()
+ });
+ if (!figure || !Number.isFinite(following.beat) || Math.abs(figure.resolveAt - following.beat) > 1e-6) return null;
+ return {
+  ...figure, index, resolution: following.start, slot,
+  text: `The melody reaches ${hzNoteLetter(notes[last].m)} before ${slotName(next,opt)}, then repeats when that chord begins (an anticipation). The held strings carry the previous harmony.`
+ };
+}
+
+function hzAnticipations(opt) {
+ return opt?.segs?.map((_, slot) => hzSlotAnticipation(opt, slot)).filter(Boolean) || [];
+}
+
+function hzShapeDescription(shape, anticipation) {
+ if (anticipation && shape?.kind === 'held') return anticipation.text;
+ return typeof shape?.desc === 'string' ? shape.desc : '';
+}
 function hzWhyExtras(){try{hzCardsClarity()}catch(e){console.warn(e)}const opt=curOpt(),ul=document.querySelector('#hzResults .hzWhy ul');if(!opt||!ul||ul.dataset.dev)return;ul.dataset.dev='1';const {K,mode}=hzKey();const lis=[...ul.children];
  try{const sm=hzOptSummary(opt,K,mode);if(sm){const pEl=document.createElement('p');pEl.className='hzWhySum';const b=document.createElement('b');b.textContent='In short: ';pEl.append(b,document.createTextNode(sm));ul.before(pEl)}}catch(e){console.warn(e)}
- opt.slots.forEach((s,i)=>{if(i===0)return;const notes=hzDeviceNote(opt.slots[i-1],s,K,mode);if(!notes.length)return;const li=lis[i-1];if(li)li.append(document.createTextNode(` Into ${slotName(s,opt)}: ${notes.join('; ')}.`))})}
+ opt.slots.forEach((s,i)=>{if(i===0)return;const notes=hzDeviceNote(opt.slots[i-1],s,K,mode);if(!notes.length)return;const li=lis[i-1];if(li)li.append(document.createTextNode(` Into ${slotName(s,opt)}: ${notes.join('; ')}.`))});
+ const early = hzAnticipations(opt);
+ for (const anticipation of early.slice(0, 3)) {
+  const line = lis[anticipation.slot];
+  if (!line) {
+   ul.append(el('li', 'hzAnticipation', anticipation.text));
+   continue;
+  }
+  for (const node of line.childNodes) {
+   if (node.nodeType === Node.TEXT_NODE) node.textContent = node.textContent.replace(' The other melody notes in this chord are passing notes over it.', '');
+  }
+  line.append(document.createTextNode(' ' + anticipation.text));
+  line.classList.add('hzAnticipation');
+ }
+ if (early.length > 3) ul.append(el('li', 'hzAnticipation', `${early.length - 3} more early melody arrivals occur later in the phrase.`));
+}
 
 function pedalOpts(segs){const o=pedalOptsOld(segs);o.forEach(x=>x.slots.forEach(s=>{delete s.ch.b;delete s.ch.inv}));return o}
 
@@ -231,6 +315,11 @@ function hzClicheOption(style,segs,base){if(!base||!['chromatic','jazz','borrowe
   if(!hit)continue;for(let k=0;k<hit.L;k++){const q=hit.run.q[hit.start+k];G[g+k].ix.forEach(ix=>{slots[ix].ch={r:hit.r,q,cat:'cliche',deg:DN(mod(hit.r-K)),label:'Line cliché: one chord, an inner line walking with your melody'};slots[ix].d=C.CHORDS[q].find(x=>C.DEG[x]===mod(ms[ix]-hit.r))||'1';slots[ix].ext=false;slots[ix].clash=false})}
   used++;g+=hit.L-1}
  if(!used)return null;return {segs,slots,cliche:true,tag:'line cliché'}}
+/* A sequential expansion may yield to the closing phrase. Keep the generated cadence, never rewrite the melody. */
+function hzSequenceArrival(opt,base,starts){if(hzKeepsEnding(opt,base))return opt;const last=starts.at(-1),from=last>starts[1]?last:opt.slots.length-1;
+ const slots=opt.slots.map((s,i)=>i<from?s:{...base.slots[i],ch:{...base.slots[i].ch}});
+ if(!slots.some((s,i)=>i>=starts[1]&&(!hzSameCh(s.ch,base.slots[i].ch)||s.ch.b!==base.slots[i].ch.b)))return null;
+ return {...opt,slots,seq:{...opt.seq,cadenceAt:from},tag:'sequence into a cadence'}}
 function hzSeqOption(style,segs,base){if(!base||!['diatonic','borrowed','chromatic','jazz'].includes(style))return null;const sq=hzFindSequence(segs);if(!sq)return null;const {K,mode}=hzKey(),kp=hzKP(K,mode),S=hzScalePcs();
  const slots=base.slots.map(s=>({...s,ch:{...s.ch}}));const gap=sq.b-sq.a,ms=segs.map(x=>x.notes[0].m),starts=[sq.a,sq.b];
  const dia=m=>{let k=0;for(let x=0;x<mod(m);x++)if(S.includes(x))k++;return k+7*Math.floor(m/12)};for(let c=sq.b+gap;c+sq.L<=segs.length;c+=gap){const p0=starts.at(-1);let okc=sq.real?ms[c]-ms[p0]===sq.t:dia(ms[c])-dia(ms[p0])===sq.steps;for(let k=0;k<sq.L-1&&okc;k++){if(sq.real?ms[c+k+1]-ms[c+k]!==ms[p0+k+1]-ms[p0+k]:dia(ms[c+k+1])-dia(ms[c+k])!==dia(ms[p0+k+1])-dia(ms[p0+k]))okc=false;if(Math.abs(segs[c+k].beats-segs[p0+k].beats)>1e-6)okc=false}if(!okc)break;starts.push(c)}
@@ -241,7 +330,7 @@ function hzSeqOption(style,segs,base){if(!base||!['diatonic','borrowed','chromat
   const seg=segs[tgt],sw=segWeight(ch,seg,tgt,segs.length,style==='diatonic'?'diatonic':'jazz',K);if(!sw)return null;slots[tgt]={ch,d:sw.d,ext:sw.ext,clash:false}}
  if(starts.length>2){for(let r=2;r<starts.length;r++){const prevS=starts[r-1],cur=starts[r];for(let k=0;k<sq.L;k++){const src=slots[prevS+k].ch,t=ms[cur]-ms[prevS];let ch;if(sq.real&&style!=='diatonic'){ch={...src,r:mod(src.r+t),deg:DN(mod(src.r+t-K))};if(src.b!=null)ch.b=mod(src.b+t)}else{const idx=S.indexOf(src.r);if(idx<0)return null;const ni=mod(idx+sq.steps,7),rr=S[ni];let q=src.q;if(!pcsOf(rr,q).every(p=>kp.includes(p))){const QV=HZQ[style==='jazz'?'colour':($('hzVocab').value||'sevenths')]||HZQ.sevenths;q=QV[kinds[ni]];if(!pcsOf(rr,q).every(p=>kp.includes(p)))q=HZQ.triads[kinds[ni]]}ch={...src,r:rr,q,deg:DN(mod(rr-K))};delete ch.b}
    const sw=segWeight(ch,segs[cur+k],cur+k,segs.length,style==='diatonic'?'diatonic':'jazz',K);if(!sw)return null;slots[cur+k]={ch,d:sw.d,ext:sw.ext,clash:false}}}}
- return {segs,slots,seq:sq,tag:'follows your sequence'}}
+ return hzSequenceArrival({segs,slots,seq:sq,tag:'follows your sequence'},base,starts)}
 /* ---------- change the chord halfway through a long note ---------- */
 /* ---------- let the harmony move under long notes (Jobim, Brian Wilson, Radiohead): split every long note into tied pieces on the chord grid ---------- */
 function hzSplitLong(){if(!hz.notes.length){hzSay('Add a melody first.');return}if(hzLockBlock&&hzLockBlock())return;const rm=$('hzRhythm').value,step=rm==='bar'?hzBarLen():2,tm=hzTiming();
