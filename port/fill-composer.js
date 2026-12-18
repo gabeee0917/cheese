@@ -564,6 +564,20 @@ function enrich(c,A,B,main,R,form,profile,scale,pool,random){
    if(near){near.notes.unshift(note);near.purpose+=' · supporting bass'}else events.push({notes:[note],purpose:'Independent bass '+midiName(bass.m),beat,duration:step*.72,velocity:.65*c.bassLevel/60,v2:true,composer:true,land:R.land,section:'bass'});
   }
  }
+ /* ghost notes (19 Dec 2026, fills plan S4): in a funk 16th groove the picking hand never stops; a muted scratch on the string
+    of the next note, a 16th before it, makes the 16ths felt (Nile Rodgers, Cory Wong). Only on the e or a of a beat, only
+    where nothing is sounding, never before a hammer, pull, slide or bend; at most three. Played as a short click, x in the tab.
+    The funk feel anywhere, and the Simple view's funk genre in its 16th feels too. */
+ if((R.feel==='funk'||(c.cellRhythm==='funk'&&['sixteenths','syncopated','push'].includes(R.feel)))&&!c.exactEnds){
+  const mel=events.filter(e=>e.melodyIndex!=null).sort((a,b)=>a.beat-b.beat);let k=0;
+  for(let i=1;i<mel.length&&k<3;i++){
+   const e=mel[i],p=mel[i-1],at=Math.round((e.beat-.25)*4)/4,pos=((at%1)+1)%1;
+   if(Math.abs((e.beat-.25)*4-Math.round((e.beat-.25)*4))>.02||!(Math.abs(pos-.25)<.01||Math.abs(pos-.75)<.01))continue;
+   if(at<p.beat+(p.duration||0)-.01||events.some(x=>Math.abs(x.beat-at)<.2))continue;
+   const n=e.notes.find(x=>x.role==='melody');if(!n||n.g||n.harmonic||n.hold)continue;
+   if(random()>.6)continue;
+   events.push({notes:[{...n,role:'ghost',ghost:true,g:'',vibrato:0,ring:0}],purpose:'Ghost note: a muted scratch on the next note’s string',beat:at,duration:.1,velocity:.3,v2:true,composer:true,land:R.land,section:'ghost'});k++}
+ }
  events.sort((a,b)=>a.beat-b.beat);return{events,texture,art};
 }
 const TECH_FORMS={pentseq:['pentroll','sequence','motifladder'],walkup:['run','climb','rise'],sweep:['arpsweep','arch'],guidetone:['guide','answer'],ornate:['trill','turn','answer'],stringskip:['angular','inversion','zigzag'],roll:['answer','pentroll'],chordmelody:['pedalhigh','answer','neighbour']};
