@@ -1,4 +1,4 @@
-"""Read-only verification of the pinned Chubb Ode and Dunlop New Britain editions.
+"""Read-only verification of pinned Chubb, Dunlop and optional Fontaine editions.
 
 Accept original LilyPond files and an explicit --checked-on date. The optional
 --reference-voices output supplies the verified excerpts to the render check.
@@ -9,6 +9,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import runpy
 
 BANK = Path(__file__).resolve().parents[1] / 'fixtures/familiar-melodies.json'
 
@@ -35,7 +36,7 @@ def parse_voice(text, transpose=0, beats=None, count=None):
     return notes
 
 
-def verify(ode_raw, grace_raw, checked_on, reference_voices=False):
+def verify(ode_raw, grace_raw, checked_on, reference_voices=False, greensleeves_raw=None):
     datetime.date.fromisoformat(checked_on)
     bank = json.loads(BANK.read_text())['melodies']
     for raw, melody in zip((ode_raw, grace_raw), bank[:2]):
@@ -91,6 +92,10 @@ def verify(ode_raw, grace_raw, checked_on, reference_voices=False):
             }
     assert report['ode']['cadenceVoicesSATB']['29.5'] == [67, 66, 62, 50]
     assert report['ode']['cadenceVoicesSATB']['30'] == [67, 62, 59, 43]
+    if greensleeves_raw is not None:
+        greensleeves = next(m for m in bank if m['id'] == 'greensleeves-fontaine-verse')
+        verify_green = runpy.run_path(str(Path(__file__).with_name('verify-modal-sources.py')))['verify_greensleeves']
+        report['greensleeves'], references[greensleeves['id']] = verify_green(greensleeves_raw, greensleeves)
     if reference_voices:
         report['referenceVoices'] = references
     return report
@@ -100,8 +105,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--ode-source', required=True)
     parser.add_argument('--grace-source', required=True)
+    parser.add_argument('--greensleeves-source')
     parser.add_argument('--checked-on', required=True)
     parser.add_argument('--reference-voices', action='store_true')
     args = parser.parse_args()
     print(json.dumps(verify(Path(args.ode_source).read_bytes(), Path(args.grace_source).read_bytes(),
-                            args.checked_on, args.reference_voices), indent=2))
+                            args.checked_on, args.reference_voices,
+                            Path(args.greensleeves_source).read_bytes() if args.greensleeves_source else None), indent=2))

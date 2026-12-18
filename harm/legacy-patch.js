@@ -72,7 +72,8 @@ function parseLine(txt){const {K}=hzKey();const out=[];let prev,lead=0;
  if(out.length>96)return {error:'96 notes is the most for one line.'};return {notes:out,lead}}
 function hzLineText(){const {K}=hzKey();const parts=[];if(hz.lead)parts.push('r'+(hz.lead!==1?':'+hzLenTxt(hz.lead):''));
  let pvm;hz.notes.forEach(n=>{const ex0=nearOct(tonicBase(K)+mod(n.m-K),pvm),ko=Math.round((n.m-ex0)/12);pvm=n.m;const d=DN(n.m-K).replace('♭','b').replace('♯','#')+(ko>0?"'".repeat(ko):ko<0?','.repeat(-ko):'');{const c=hzConn(n);const xs=hzW(n)?n.with.slice().sort((a,b)=>b.m-a.m).map(e=>{const p0=n.m-mod(n.m-e.m)-(mod(n.m-e.m)===0?12:0),k=Math.round((p0-e.m)/12);return '+'+DN(e.m-K).replace('♭','b').replace('♯','#')+(k>0?','.repeat(k):k<0?"'".repeat(-k):'')}).join(''):'';parts.push(d+xs+(n.len!==1?':'+hzLenTxt(n.len):'')+(c==='tie'?'-':c==='h'?'~':c==='sl'||c==='ss'?'/':'')+(n.st?'!':'')+(n.acc?'>':''))}if(n.gap)parts.push('r'+(n.gap!==1?':'+hzLenTxt(n.gap):''))});return parts.join(' ')}
-function hzSegments(){return window.GuitarLabHarmonicGrid.segment(hz.notes,{mode:$('hzRhythm').value,lead:hz.lead||0,barBeats:hzBarLen()})}
+function hzGridOptions(){return {mode:$('hzRhythm').value,lead:hz.lead||0,barBeats:hzBarLen(),beatLength:hzBeatLen()}}
+function hzSegments(){return window.GuitarLabHarmonicGrid.segment(hz.notes,hzGridOptions())}
 /* Keep the existing short-lean route; longer boundary passing/neighbor figures need both anchors.
    See research/2026-12-10-non-chord-context.md for the source and scoring policy. */
 function hzBoundaryTone(ch,seg){const a=seg.notes[0],p=hz.notes[seg.start-1];if(!p||hz.notes[seg.start]!==a)return null;

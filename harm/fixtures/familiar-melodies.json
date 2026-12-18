@@ -519,7 +519,7 @@
       "pickerLabel": "Greensleeves · chromatic verse",
       "edition": "Aaron Fontaine, Mutopia-2013/03/23-109 (titled Greensleaves), upper voice from the pickup to the first double bar",
       "source": "https://github.com/MutopiaProject/MutopiaProject/blob/master/ftp/Traditional/Greensleaves/Greensleaves.ly",
-      "sourceBlob": "8c0c6f0ea0ff74ac7984a424f780d0d05a161ada",
+      "sourceBlob": "7b684d518e1ce8b8b6d29bbbce4ff1f66b3c0414",
       "credit": "Traditional melody; edition typeset by Aaron Fontaine",
       "license": "CC0-1.0 (current source header; public-domain dedication)",
       "key": 9,
@@ -697,7 +697,7 @@
         }
       ],
       "verification": "Read the upper voice through the first double bar in the identified published score and re-parsed its relative-pitch LilyPond source, including every dotted duration and chromatic accidental. Retain the quarter pickup and the next-phrase pickup A at beat 26. The two final dotted-half As are separate attacks, not a tie. No rests or written accents occur in this excerpt. The edition lists its historical source as Unknown; this verifies Fontaine’s specific version, not an earliest or universal Greensleeves melody.",
-      "verifiedOn": "2026-12-14"
+      "verifiedOn": "2026-12-19"
     }
   ]
 }
