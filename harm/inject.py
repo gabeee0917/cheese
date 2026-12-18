@@ -98,7 +98,9 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-18-licks',date:'18 Dec 2026',title:'Lick library, and licks over your progressions',items:[
+s=s.replace(a,a+""" {v:'2026-12-18-licks-picking',date:'18 Dec 2026',title:'Licks with fingerpicking',items:[
+  ['Licks over a picked part','With Play it as set to a fingerpicking pattern, the licks you chose in Licks over the changes now play too: the thumb keeps the bass under each lick and the fingers play the lick, as you would on the guitar. A lick that runs into bar 1 plays between two passes of the loop.']]},
+ {v:'2026-12-18-licks',date:'18 Dec 2026',title:'Lick library, and licks over your progressions',items:[
   ['Lick library','Your Lick library is now a page of Guitar Lab, under Fills and connections: every lick in any key, with its degrees, tab, tempo and backing chords. New licks arrive every night.'],
   ['Licks over the changes','In the Progression generator, open Licks over the changes: for every chord change you get the licks whose own chords move the same way, moved to your key, with the tab. Use it, and Hear progression plays the lick over your chords; it is saved with the progression. A lick that carries on over several chords is listed where it starts.']]},
  {v:'2026-12-18-grooves',date:'18 Dec 2026',title:'Grooves, with a Thumb pick section',items:[

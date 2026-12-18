@@ -325,6 +325,45 @@
     return out;
   }
 
+  /* called when the chords play as a fingerpicking pattern (Play it as): the chosen licks join the picked part as notes of
+     the same guitar. While a lick plays, the thumb keeps the bass on the strings below it and the fingers play the lick, so
+     the pattern's notes on the lick's strings and above give way for those beats. A lick running into bar 1 plays between
+     two passes of the loop. */
+  function forPicking(res) {
+    const g = home();
+    if (!g || !res || !Array.isArray(res.occ) || !Array.isArray(res.notes)) return 0;
+    const n = g.atoms.length, used = chosen().map(u => resolve(u, g)).filter(Boolean);
+    if (!used.length) return 0;
+    const bl = res.barLen || 4, st = bl / 16, add = [], spans = [];
+    const occAt = (i, p) => res.occ.find(o => o.i === i && o.p === p && !o.extra);
+    let id = 0;
+    for (const f of used) for (let p = 0; p < (res.passes || 1); p++) {
+      const o0 = occAt(f.i, p);
+      if (!o0) continue;
+      if (f.wrap && !occAt((f.i + f.m - 1) % n, p + 1)) continue;
+      const base = o0.t0 - f.i * bl, last = {}, mine = [];
+      let a = Infinity, b = -Infinity, lo = 9;
+      for (const e of f.cut.ev) {
+        const t = base + (f.i * 16 + f.lead + e.at * f.z) * st, d = e.dur * f.z * st;
+        for (const nt of e.notes) {
+          const vs = 6 - nt.s, x = {}, note = { id: 'lk' + (id++), s: vs, f: nt.f + f.c, t: +t.toFixed(4), d: +Math.max(0.06, d).toFixed(4), v: nt.t === 'h' || nt.t === 'p' ? 0.66 : 0.8, x };
+          const pv = last[vs];
+          if (pv && (nt.t === 'h' || nt.t === 'p')) pv.x.leg = true;
+          if (pv && nt.t === 's') pv.x.sl = 'legato';
+          if (nt.b) { x.bend = nt.r ? 'br' : 'bend'; x.bamt = nt.b; }
+          if (nt.v && nt.f + f.c > 0) x.vib = 1;
+          last[vs] = note; mine.push(note);
+          a = Math.min(a, t); b = Math.max(b, t + d); lo = Math.min(lo, vs);
+        }
+      }
+      if (!mine.length) continue;
+      add.push(...mine); spans.push([a - 0.01, b, lo]);
+    }
+    if (!add.length) return 0;
+    res.notes = res.notes.filter(x => !spans.some(([a, b, lo]) => x.t >= a && x.t < b && x.s >= lo)).concat(add);
+    return add.length;
+  }
+
   /* ---------- tab in your key ---------- */
   const NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
   const SHARP = { 2: 1, 4: 1, 6: 1, 7: 1, 9: 1, 11: 1 };
@@ -401,7 +440,7 @@
       h += '<div class="lkUsing"><b>Playing over your chords</b>' + live.map(({ u, f }, k) => {
         const L = (LIB || []).find(x => x.id === u.id);
         return '<div class="lkUseRow"><span>' + esc(L ? L.name : u.id) + ' · ' + (f ? barsTxt(f, n) + (f.wrap && !loop ? ' (plays when Loop is on)' : '') : 'no longer fits these chords, so it is skipped') + '</span><button type="button" class="btn small" data-lkdrop="' + k + '">Remove</button></div>';
-      }).join('') + (window.GuitarLabHome.isPicking() ? '<p class="micro">Licks play with strummed chords: set Play it as to Strummed chords to hear them.</p>' : '') + '</div>';
+      }).join('') + (window.GuitarLabHome.isPicking() ? '<p class="micro">With a fingerpicking pattern, the thumb keeps the bass under each lick and the fingers play the lick; a lick into bar 1 plays between two passes of the loop.</p>' : '') + '</div>';
     }
     if (!listed.length) {
       h += '<p class="micro">No lick in the library moves the way these chords do yet. Licks fit when their own chords make the same moves (same root steps, the same kind of chord). Try ↻ Swap on a chord, or another progression; the library grows every night.</p>';
@@ -469,7 +508,7 @@
   }
 
   function refresh() { try { render(); } catch (e) { /* the generator keeps working without licks */ } }
-  window.GuitarLabProgLicks = { refresh, schedule, stopPreview };
+  window.GuitarLabProgLicks = { refresh, schedule, stopPreview, forPicking };
   window.GuitarLabLicks = { load, fits, place, tabOf };
   D.addEventListener('click', e => { if (e.target.closest && e.target.closest('#stop-all')) stopPreview(); }, true);
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', refresh); else refresh();

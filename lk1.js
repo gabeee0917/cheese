@@ -60,6 +60,14 @@ for(const [nm,w,h] of [['d',1440,1000],['m',390,844]]){
   const a=await without();const keep=window.GuitarLabHome.licks().slice();window.GuitarLabHome.keepLicks([]);const b2=await without();window.GuitarLabHome.keepLicks(keep);C.pluck=orig;return {withLick:a,without:b2}});
  ok(heard.withLick>heard.without+3,`${nm}: ▶ Hear progression plays the lick over the chords (${heard.withLick} notes with it, ${heard.without} without)`);
  if(nm==='d'){
+  // with Play it as a fingerpicking pattern, the lick joins the picked part: thumb bass below it, the fingers play the lick
+  const pk=await p.evaluate(async()=>{const sel=document.getElementById('hpPickSel'),opt=[...sel.options].find(o=>o.value&&o.value!=='strum');sel.value=opt.value;sel.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(r=>setTimeout(r,200));
+   const V=window.GuitarLabVault,orig=V.playExt;let cr=null;V.playExt=(c,o)=>{cr=c;return orig(c,o)};document.getElementById('hpPlay').click();await new Promise(r=>setTimeout(r,1200));document.getElementById('hpStop').click();V.playExt=orig;
+   sel.value='strum';sel.dispatchEvent(new Event('change',{bubbles:true}));
+   if(!cr)return {none:true};const lk=cr.notes.filter(n=>/^lk/.test(n.id)),pk=cr.notes.filter(n=>!/^lk/.test(n.id));
+   const clash=lk.filter(l=>pk.some(q=>Math.abs(q.t-l.t)<.02&&q.s>=Math.min(...lk.filter(x=>Math.abs(x.t-l.t)<2).map(x=>x.s)))).length;
+   return {pattern:opt.textContent,lk:lk.length,pk:pk.length,clash,bass:pk.some(q=>lk.some(l=>Math.abs(q.t-l.t)<.02))}});
+  ok(pk.lk>=4&&pk.clash===0,`d: with ${pk.pattern}, the lick joins the picked part (${pk.lk} lick notes, ${pk.pk} picked; no picked note on the lick's strings while it plays: ${pk.clash})`);
   // saved with the progression, and still there after a reload
   await p.evaluate(()=>document.getElementById('hpSave').click());await p.waitForTimeout(100);
   await p.reload();await p.waitForTimeout(1500);await p.evaluate(()=>window.GuitarLabStudio.navigate('progGen'));await p.waitForTimeout(300);
