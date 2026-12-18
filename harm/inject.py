@@ -99,7 +99,10 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-18-harmonizer-anticipations',date:'18 Dec 2026',title:'Explain early melody notes',items:[
+s=s.replace(a,a+""" {v:'2026-12-18-evening',date:'18 Dec 2026',title:'Spanish triplets and 9 new licks',items:[
+  ['Spanish fills','Spanish fills now run in triplets about half the time, like flamenco runs, instead of one in four; the hemiola and straight feels stay in the mix.'],
+  ['New licks','Nine new licks in the Lick library, aimed at chord changes that had none yet: 1 to minor 3 in 3rds, minor 2 to 4, the diminished 7 chord between minor 2 or 4 and minor 3 (single notes and 6ths), the Neapolitan flat 2 to 5, the minor 4 sigh, a thumb bass climb for fingerstyle, minor 3 to 5, and a harmonic-minor 2 to 5 to 1. They show up in Licks over the changes too.']]},
+ {v:'2026-12-18-harmonizer-anticipations',date:'18 Dec 2026',title:'Explain early melody notes',items:[
   ['Anticipations','Try familiar Ode to Joy with Diatonic, Smart mix and Every 2 beats. Why this works and the held grip explain the early G before the next chord. The explanation checks the notes sounding in the guitar grip and bass.']]},
  {v:'2026-12-18-licks-picking',date:'18 Dec 2026',title:'Licks with fingerpicking',items:[
   ['Licks over a picked part','With Play it as set to a fingerpicking pattern, the licks you chose in Licks over the changes now play too: the thumb keeps the bass under each lick and the fingers play the lick, as you would on the guitar. A lick that runs into bar 1 plays between two passes of the loop.']]},
