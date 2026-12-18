@@ -2623,7 +2623,7 @@ html:not(#glZ) body select{text-overflow:ellipsis}
   <label class="field"><span>Or load a preset line</span><select id="hzPreset"></select></label>
   <div class="hzNoteTools" id="hzNoteTools" hidden><div class="hzToolsHead"><b id="hzSelLabel">Note</b><small>The pad now replaces this note. Click it again to deselect.</small></div><div class="fields2"><label class="field"><span>Length</span><select id="hzLenSel"></select></label><div class="field"><span>Chord</span><button class="btn small" id="hzChordHere" type="button" style="width:100%">Chord here</button></div></div><div class="buttonRow" style="margin-top:4px"><button class="btn small" id="hzNoteUp" type="button">↑ 8ve</button><button class="btn small" id="hzNoteDown" type="button">↓ 8ve</button><button class="btn small" id="hzNoteDel" type="button">Delete note</button></div></div>
   <div class="eyebrow" style="margin-top:18px">2 · Harmony settings</div>
-  <label class="field"><span>Where chords fall</span><select id="hzRhythm"><option value="note">On every note</option><option value="beat2">Every 2 beats (others are passing notes)</option><option value="bar">Once per bar</option><option value="manual">Manual · choose per note</option></select></label>
+  <label class="field"><span>Where chords fall</span><select id="hzRhythm"><option value="note">On every note</option><option value="beat2">Every 2 beats</option><option value="bar">Once per bar</option><option value="manual">Manual · choose per note</option></select></label>
   <label class="field"><span>Ending</span><select id="hzEnding"><option value="home" selected>Land home on 1</option><option value="open">Leave it open (sus, add9, 4, 6…)</option></select></label>
   <div class="fields2"><label class="field"><span>Chord vocabulary</span><select id="hzVocab"><option value="triads">Triads</option><option value="sevenths" selected>7ths</option><option value="colour">9ths & colour</option></select></label><label class="field"><span>Voicing texture</span><select id="hzTexture"><option value="auto" selected>Auto (by note length)</option><option value="full">Full grips</option><option value="shell">Shells · root + 3/7</option><option value="frag">Fragments · no root</option><option value="dyad">Dyads · 2 notes</option><option value="bass">Bass + melody</option></select></label></div>
   <label class="field"><span>Neck position</span><select id="hzPos"><option value="any">Anywhere</option><option value="low">Open – fret 5</option><option value="mid">Frets 4 – 9</option><option value="high">Frets 7 – 12</option><option value="top">Frets 10 – 17</option></select></label>
@@ -8479,7 +8479,32 @@ W.GuitarLabArrange={TEX,TEXN,VOICES,arrange,shapesFor,chordPcs,voiceOf};
  function key(segs,beatLength){return JSON.stringify([beatLength,segs.map(s=>[s.beat,s.beats,s.notes.map(n=>[
   n.m,n.len,n.gap||0,n.acc||0,n.conn||(n.tie?'tie':''),!!n.ph,!!(n.x&&n.x.dead),!!(n.x&&n.x.perc),
   (n.with||[]).filter(e=>!e.gen).map(e=>e.m)])])])}
- return {analyse,penalty,key};
+ // Describe a separately attacked anticipation at a known chord change.
+ function anticipation(notes, index, options = {}) {
+  const approach = notes[index - 1];
+  const early = notes[index];
+  const arrival = notes[index + 1];
+  const beat = options.beatLength ?? 1;
+  if (![approach, early, arrival].every(n => pitched(n) && Number.isFinite(n.len) && n.len > 0)) return null;
+  if (!Number.isFinite(beat) || beat <= 0 || early.acc || early.len >= beat - 1e-6) return null;
+
+  const linked = n => tied(n) || n.leg || ['h', 'sl', 'ss'].includes(n.conn) || n.x?.leg || n.x?.sl;
+  if ([approach, early].some(n => linked(n) || Math.abs(n.gap || 0) > 1e-6)) return null;
+  if (!step(early.m - approach.m) || arrival.m !== early.m) return null;
+
+  const before = new Set((options.chordPcs || []).map(pc));
+  const after = new Set((options.nextChordPcs || []).map(pc));
+  if (!before.has(pc(approach.m)) || before.has(pc(early.m)) || !after.has(pc(arrival.m))) return null;
+
+  let onset = options.startBeat ?? 0;
+  for (let i = 0; i < index; i++) onset += notes[i].len + (notes[i].gap || 0);
+  const resolveAt = onset + early.len;
+  const onBeat = t => Math.abs(t / beat - Math.round(t / beat)) < 1e-6;
+  if (!Number.isFinite(onset) || onBeat(onset) || !onBeat(resolveAt)) return null;
+
+  return {kind: 'anticipation', index, resolution: index + 1, onset, resolveAt, beatsBefore: early.len / beat};
+ }
+ return {analyse,penalty,key,anticipation};
 });
 
 </script>
@@ -8812,7 +8837,7 @@ function voiceOptionClassic(opt,style){const pos=({any:null,low:[0,5],mid:[4,9],
   const others=['full','shell','frag','dyad','bass'].filter(t=>t!==tex&&style!=='pedal');for(const t of others)alts.push(...cmVoicings(s.ch,m,t,ctx).slice(0,3));if(!alts.length)alts=[melodyOnly(m)];
   const seen=new Set();alts=alts.filter(v=>{const k=v.frets.join();if(seen.has(k))return false;seen.add(k);return true});s.alts=alts;if(s.vi===undefined||s.vi>=alts.length)s.vi=0;s.v=alts[s.vi];prevAvg=s.v.avg})}
 
-const HZ_FAMILIAR=[{"id":"ode-to-joy-chubb-opening","title":"Ode to Joy","edition":"Peter Chubb, Mutopia-2009/08/05-528, soprano, first eight bars","source":"https://github.com/MutopiaProject/MutopiaProject/blob/master/ftp/BeethovenLv/ode/ode.ly","sourceBlob":"4872ed235211b31fc860add6b539f498b4333d81","credit":"L. V. Beethoven; edition typeset by Peter Chubb","license":"CC0-1.0 (current source header; public-domain dedication)","key":7,"mode":"major","ts":[4,4],"lead":0,"sourceTempo":100,"bpm":80,"phraseEnds":[16,32],"notes":[{"m":71,"len":1},{"m":71,"len":1},{"m":72,"len":1},{"m":74,"len":1},{"m":74,"len":1},{"m":72,"len":1},{"m":71,"len":1},{"m":69,"len":1},{"m":67,"len":1},{"m":67,"len":1},{"m":69,"len":1},{"m":71,"len":1},{"m":71,"len":1.5},{"m":69,"len":0.5},{"m":69,"len":2},{"m":71,"len":1},{"m":71,"len":1},{"m":72,"len":1},{"m":74,"len":1},{"m":74,"len":1},{"m":72,"len":1},{"m":71,"len":1},{"m":69,"len":1},{"m":67,"len":1},{"m":67,"len":1},{"m":69,"len":1},{"m":71,"len":1},{"m":69,"len":1.5},{"m":67,"len":0.5},{"m":67,"len":2}],"verification":"Read the soprano part in the cited LilyPond source. The dotted-quarter/eighth patterns in bars 4 and 8 are retained; no simplified quarter-note ending. G major register is unchanged.","verifiedOn":"2026-12-13"},{"id":"amazing-grace-new-britain-dunlop","title":"Amazing Grace / New Britain","edition":"Steve Dunlop, Mutopia-2008/02/19-1283, soprano, pickup through the first seven complete bars","source":"https://github.com/MutopiaProject/MutopiaProject/blob/master/ftp/Anonymous/new_britain/new_britain.ly","sourceBlob":"8c339799c6cc60bc1244324c245a2464407e5cd2","credit":"Anonymous tune; edition typeset by Steve Dunlop","license":"CC0-1.0 (current source header; public-domain dedication)","key":7,"mode":"major","ts":[3,4],"lead":2,"sourceTempo":50,"bpm":80,"phraseEnds":[14,24],"notes":[{"m":62,"len":1},{"m":67,"len":2},{"m":71,"len":0.5},{"m":67,"len":0.5},{"m":71,"len":2},{"m":69,"len":1},{"m":67,"len":2},{"m":64,"len":1},{"m":62,"len":2},{"m":62,"len":1},{"m":67,"len":2},{"m":71,"len":0.5},{"m":67,"len":0.5},{"m":71,"len":2},{"m":69,"len":1},{"m":74,"len":3}],"verification":"Read the Soprano and parallel ABC voice 1 in the cited source. Two leading alignment beats place the quarter-note pickup on beat 3; they are not part of the source melody. Preserve the 3/4 metre and eighth-note pairs. Phrase-end times are absolute on this aligned timeline.","verifiedOn":"2026-12-13"},{"id":"jingle-bells-maddock-verse","title":"Jingle Bells / The One Horse Open Sleigh","edition":"Dave Maddock, Project Gutenberg 10535, versemelody, pickup and first four verse bars","source":"https://www.gutenberg.org/files/10535/10535-ly/10535.ly","credit":"James Pierpont; facsimile transcription prepared by Dave Maddock","license":"Public Domain (source header and Gutenberg catalogue)","key":8,"mode":"major","ts":[2,4],"lead":1.5,"bpm":80,"sourceTempo":120,"phraseEnds":[10],"notes":[{"m":63,"len":0.5},{"m":63,"len":0.5},{"m":72,"len":0.5},{"m":70,"len":0.5},{"m":68,"len":0.5},{"m":63,"len":1,"gap":0.5},{"m":63,"len":0.25},{"m":63,"len":0.25},{"m":63,"len":0.5},{"m":72,"len":0.5},{"m":70,"len":0.5},{"m":68,"len":0.5},{"m":63,"len":1.5},{"m":63,"len":0.5}],"verification":"Read versemelody source lines 121-130. The 1.5 leading alignment beats place the eighth-note pickup on the final offbeat. Retain the half-beat rest in bar 2 and the two sixteenth notes after it. The final repeated notes are under a phrasing slur, not a tie: both written attacks remain. Use the verse; the historical chorus differs from the familiar modern one.","verifiedOn":"2026-12-08"}];
+const HZ_FAMILIAR=[{"id":"ode-to-joy-chubb-opening","title":"Ode to Joy","edition":"Peter Chubb, Mutopia-2009/08/05-528, soprano, first eight bars","source":"https://github.com/MutopiaProject/MutopiaProject/blob/master/ftp/BeethovenLv/ode/ode.ly","sourceBlob":"46cb6b64635d1aab2aa599b71cdd2efbe5c7080f","credit":"L. V. Beethoven; edition typeset by Peter Chubb","license":"CC0-1.0 (current source header; public-domain dedication)","key":7,"mode":"major","ts":[4,4],"lead":0,"sourceTempo":100,"bpm":80,"phraseEnds":[16,32],"notes":[{"m":71,"len":1},{"m":71,"len":1},{"m":72,"len":1},{"m":74,"len":1},{"m":74,"len":1},{"m":72,"len":1},{"m":71,"len":1},{"m":69,"len":1},{"m":67,"len":1},{"m":67,"len":1},{"m":69,"len":1},{"m":71,"len":1},{"m":71,"len":1.5},{"m":69,"len":0.5},{"m":69,"len":2},{"m":71,"len":1},{"m":71,"len":1},{"m":72,"len":1},{"m":74,"len":1},{"m":74,"len":1},{"m":72,"len":1},{"m":71,"len":1},{"m":69,"len":1},{"m":67,"len":1},{"m":67,"len":1},{"m":69,"len":1},{"m":71,"len":1},{"m":69,"len":1.5},{"m":67,"len":0.5},{"m":67,"len":2}],"verification":"Read the soprano part in the cited LilyPond source. The dotted-quarter/eighth patterns in bars 4 and 8 are retained; no simplified quarter-note ending. G major register is unchanged.","verifiedOn":"2026-12-17"},{"id":"amazing-grace-new-britain-dunlop","title":"Amazing Grace / New Britain","edition":"Steve Dunlop, Mutopia-2008/02/19-1283, soprano, pickup through the first seven complete bars","source":"https://github.com/MutopiaProject/MutopiaProject/blob/master/ftp/Anonymous/new_britain/new_britain.ly","sourceBlob":"6c0e7012fb8b30b0f3569501c4f37d0e1042aeba","credit":"Anonymous tune; edition typeset by Steve Dunlop","license":"CC0-1.0 (current source header; public-domain dedication)","key":7,"mode":"major","ts":[3,4],"lead":2,"sourceTempo":50,"bpm":80,"phraseEnds":[14,24],"notes":[{"m":62,"len":1},{"m":67,"len":2},{"m":71,"len":0.5},{"m":67,"len":0.5},{"m":71,"len":2},{"m":69,"len":1},{"m":67,"len":2},{"m":64,"len":1},{"m":62,"len":2},{"m":62,"len":1},{"m":67,"len":2},{"m":71,"len":0.5},{"m":67,"len":0.5},{"m":71,"len":2},{"m":69,"len":1},{"m":74,"len":3}],"verification":"Read the Soprano and parallel ABC voice 1 in the cited source. Two leading alignment beats place the quarter-note pickup on beat 3; they are not part of the source melody. Preserve the 3/4 metre and eighth-note pairs. Phrase-end times are absolute on this aligned timeline.","verifiedOn":"2026-12-17"},{"id":"jingle-bells-maddock-verse","title":"Jingle Bells / The One Horse Open Sleigh","edition":"Dave Maddock, Project Gutenberg 10535, versemelody, pickup and first four verse bars","source":"https://www.gutenberg.org/files/10535/10535-ly/10535.ly","credit":"James Pierpont; facsimile transcription prepared by Dave Maddock","license":"Public Domain (source header and Gutenberg catalogue)","key":8,"mode":"major","ts":[2,4],"lead":1.5,"bpm":80,"sourceTempo":120,"phraseEnds":[10],"notes":[{"m":63,"len":0.5},{"m":63,"len":0.5},{"m":72,"len":0.5},{"m":70,"len":0.5},{"m":68,"len":0.5},{"m":63,"len":1,"gap":0.5},{"m":63,"len":0.25},{"m":63,"len":0.25},{"m":63,"len":0.5},{"m":72,"len":0.5},{"m":70,"len":0.5},{"m":68,"len":0.5},{"m":63,"len":1.5},{"m":63,"len":0.5}],"verification":"Read versemelody source lines 121-130. The 1.5 leading alignment beats place the eighth-note pickup on the final offbeat. Retain the half-beat rest in bar 2 and the two sixteenth notes after it. The final repeated notes are under a phrasing slur, not a tie: both written attacks remain. Use the verse; the historical chorus differs from the familiar modern one.","verifiedOn":"2026-12-08","pickerLabel":"Jingle Bells / The One Horse Open Sleigh · verse"},{"id":"drunken-sailor-terry-verse","title":"Drunken Sailor","pickerLabel":"Drunken Sailor · Dorian verse","edition":"R. R. Terry, The Shanty Book Part I (1921), no. 14, pp. 30–31, vocal verse after the piano introduction","source":"https://www.gutenberg.org/files/20774/20774-h/20774-h.htm#What_shall_we_do_with_the_drunken_sailor","credit":"Traditional melody; collected and edited by Richard Runciman Terry","license":"Public domain (1921 publication; Terry died 1938; Gutenberg 20774)","key":2,"mode":"dorian","ts":[2,4],"lead":0,"sourceTempo":108,"bpm":80,"phraseEnds":[4,8,12,16],"notes":[{"m":69,"len":0.5},{"m":69,"len":0.25},{"m":69,"len":0.25},{"m":69,"len":0.5},{"m":69,"len":0.25},{"m":69,"len":0.25},{"m":69,"len":0.5},{"m":62,"len":0.5},{"m":65,"len":0.5},{"m":69,"len":0.5},{"m":67,"len":0.5},{"m":67,"len":0.25},{"m":67,"len":0.25},{"m":67,"len":0.5},{"m":67,"len":0.25},{"m":67,"len":0.25},{"m":67,"len":0.5},{"m":60,"len":0.5},{"m":64,"len":0.5},{"m":67,"len":0.5},{"m":69,"len":0.5},{"m":69,"len":0.25},{"m":69,"len":0.25},{"m":69,"len":0.5},{"m":69,"len":0.25},{"m":69,"len":0.25},{"m":69,"len":0.5},{"m":71,"len":0.5},{"m":72,"len":0.5},{"m":74,"len":0.5},{"m":72,"len":0.5},{"m":69,"len":0.5},{"m":67,"len":0.5},{"m":64,"len":0.5},{"m":62,"len":1},{"m":62,"len":1}],"focus":"D Dorian: B is 6 and C is ♭7. Keep the repeated attacks and the final two D notes separate.","sourceAssets":[{"kind":"printed score, page 30","url":"https://www.gutenberg.org/files/20774/20774-h/images/14adrunken.png","sha256":"b712887d00a1e4413b5b41c1784932f543bfed30094266b223b94a5857883bd3"},{"kind":"printed score, page 31","url":"https://www.gutenberg.org/files/20774/20774-h/images/14bdrunken.png","sha256":"6b82a995ee94608370b7dada30e5fe431129df4e477c3464548c195510206db3"},{"kind":"source MIDI","url":"https://www.gutenberg.org/files/20774/20774-h/music/14drunken.midi","sha256":"c65ca47a8069259c4a3be0c97962daf9d4331247ff605df2ea7b22f5eb161f90","track":"Voice","excerptStartBeat":10}],"verification":"Read the vocal verse on printed pages 30–31; exclude the piano introduction and refrain. Cross-check all 36 pitches and notated onsets against the Voice MIDI track (performance humanization is not copied). First three two-bar phrases use eighth/sixteenth repeated attacks; the last two D quarters are not tied. No written pickup, rests, ties or accent marks occur in this vocal excerpt. B natural at beat 10.5 is the Dorian sixth; do not flatten it for darker harmonizations.","verifiedOn":"2026-12-14"},{"id":"greensleeves-fontaine-verse","title":"Greensleeves","pickerLabel":"Greensleeves · chromatic verse","edition":"Aaron Fontaine, Mutopia-2013/03/23-109 (titled Greensleaves), upper voice from the pickup to the first double bar","source":"https://github.com/MutopiaProject/MutopiaProject/blob/master/ftp/Traditional/Greensleaves/Greensleaves.ly","sourceBlob":"8c0c6f0ea0ff74ac7984a424f780d0d05a161ada","credit":"Traditional melody; edition typeset by Aaron Fontaine","license":"CC0-1.0 (current source header; public-domain dedication)","key":9,"mode":"minor","ts":[3,4],"lead":2,"sourceTempo":160,"bpm":80,"phraseEnds":[26,51],"notes":[{"m":69,"len":1},{"m":72,"len":2},{"m":74,"len":1},{"m":76,"len":1.5},{"m":77,"len":0.5},{"m":76,"len":1},{"m":74,"len":2},{"m":71,"len":1},{"m":67,"len":1.5},{"m":69,"len":0.5},{"m":71,"len":1},{"m":72,"len":2},{"m":69,"len":1},{"m":69,"len":1.5},{"m":68,"len":0.5},{"m":69,"len":1},{"m":71,"len":2},{"m":68,"len":1},{"m":64,"len":2},{"m":69,"len":1},{"m":72,"len":2},{"m":74,"len":1},{"m":76,"len":1.5},{"m":77,"len":0.5},{"m":76,"len":1},{"m":74,"len":2},{"m":71,"len":1},{"m":67,"len":1.5},{"m":69,"len":0.5},{"m":71,"len":1},{"m":72,"len":1.5},{"m":71,"len":0.5},{"m":69,"len":1},{"m":68,"len":1.5},{"m":66,"len":0.5},{"m":68,"len":1},{"m":69,"len":3},{"m":69,"len":3}],"focus":"A minor in this edition: keep F♯ (6) and G♯ (7), plus the written F (♭6) and G (♭7). Harmony changes must leave this line fixed.","sourceAssets":[{"kind":"printed score","url":"https://www.mutopiaproject.org/ftp/Traditional/Greensleaves/Greensleaves-a4.pdf"}],"verification":"Read the upper voice through the first double bar in the identified published score and re-parsed its relative-pitch LilyPond source, including every dotted duration and chromatic accidental. Retain the quarter pickup and the next-phrase pickup A at beat 26. The two final dotted-half As are separate attacks, not a tie. No rests or written accents occur in this excerpt. The edition lists its historical source as Unknown; this verifies Fontaine’s specific version, not an earliest or universal Greensleeves melody.","verifiedOn":"2026-12-14"}];
 /* ---------- modes: Dorian, Phrygian, Lydian and Mixolydian ride on the minor or major logic with their own scale ---------- */
 const HZ_SCALES={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10],dorian:[0,2,3,5,7,9,10],phrygian:[0,1,3,5,7,8,10],lydian:[0,2,4,6,7,9,11],mixolydian:[0,2,4,5,7,9,10]};
 function hzFam(m){return ['minor','dorian','phrygian'].includes(m)?'minor':'major'}
@@ -8846,9 +8871,11 @@ function hzArrRow(){const A=window.GuitarLabArrange,w=el('div','hzArr');if(!A)re
  const chips=el('div','hzArrChips');chips.setAttribute('role','radiogroup');chips.setAttribute('aria-label','How to play it');
  A.TEX.forEach(t=>{const b=btn(t.name,'hzArrChip'+(t.id===cur?' on':''),()=>{if(hz.arr===t.id)return;hz.arr=t.id;try{localStorage.setItem('guitarlab-hz-arr',t.id)}catch(e){}for(const st of HZSTYLES)(hz.opts[st.id]||[]).forEach(o=>{o.locks={};if(!o.arrDirty)hzArrange(o)});hzRender();$('hzStatus').textContent=`${t.name}: ${t.desc}`},t.desc);b.setAttribute('role','radio');b.setAttribute('aria-checked',String(t.id===cur));chips.append(b)});w.append(chips,hzVoiceRow());return w}
 function hzShapeStrip(opt,s,i){const {K}=hzKey(),seg=opt.segs[i],w=el('div','hzStrip'),row=el('div','hzShapes'+(s.shapes.length===1?' one':''));
- s.shapes.forEach((sh,k)=>{const n=seg.notes[k];const b=btn('','hzShape'+(k===s.sel?' on':'')+(sh.kind==='held'?' held':'')+(sh.kind==='single'?' single':''),()=>{s.sel=k;hz.selSlot=i;hzRender();hzPlayShape(sh,n)},`Melody ${DN(n.m-K)}: ${sh.desc}`);b.dataset.ni=sh.ni;
+ const early = hzSlotAnticipation(opt, i);
+ const description = (shape, index) => hzShapeDescription(shape, index === seg.notes.length - 1 ? early : null);
+ s.shapes.forEach((sh,k)=>{const n=seg.notes[k];const b=btn('','hzShape'+(k===s.sel?' on':'')+(sh.kind==='held'?' held':'')+(sh.kind==='single'?' single':''),()=>{s.sel=k;hz.selSlot=i;hzRender();hzPlayShape(sh,n)},`Melody ${DN(n.m-K)}: ${description(sh,k)}`);b.dataset.ni=sh.ni;
   b.append(window.glChordBox(sh.frets,{top:sh.mel,titles:hzDotTitles(sh.frets,sh.mel,sh.ch||s.ch)}),el('small','',`${hzNoteLetter(n.m)} · ${DN(n.m-K)}`+(sh.chName?` · ${sh.chName}`:'')));row.append(b)});w.append(row);
- const cur=s.shapes[s.sel]||s.shapes[0];w.append(el('small','hzDesc',cur.desc));
+ const cur=s.shapes[s.sel]||s.shapes[0];w.append(el('small','hzDesc',description(cur,s.shapes.indexOf(cur))));
  if(window.GuitarLabArrange&&window.GuitarLabArrange.VOICES){const vr=el('div','hzVoiceOne');vr.append(el('small','','Melody here:'));const sg=el('div','hzSeg mini');window.GuitarLabArrange.VOICES.forEach(v=>{const on=(cur.kind==='single'?null:cur.voice)===v.id;const b=btn(v.name,'hzSegBtn'+(on?' on':''),()=>{opt.voiceLocks=opt.voiceLocks||{};if(v.id===hzVoice())delete opt.voiceLocks[cur.ni];else opt.voiceLocks[cur.ni]=v.id;if(opt.locks)delete opt.locks[cur.ni];opt.edited=true;hzArrange(opt);hz.selSlot=i;hzRender();const s2=opt.slots[i],sh2=s2&&s2.shapes&&s2.shapes[s2.sel];if(sh2){hzPlayShape(sh2,seg.notes[s2.sel]);if(sh2.voice!==v.id||sh2.kind==='single')$('hzStatus').textContent=`No good shape puts this note ${v.id==='top'?'on top':v.id==='mid'?'in the middle':'on the bottom'} here. ${v.id==='low'?'Try moving the line down an octave.':'Try another texture.'}`}},`Put the melody ${v.id==='top'?'on top':v.id==='mid'?'in the middle':'on the bottom'} for this note`);b.setAttribute('aria-pressed',String(on));sg.append(b)});vr.append(sg);w.append(vr)}
  const alts=opt.arr&&opt.arr.alts?opt.arr.alts[cur.ni]||[]:[];if(alts.length>1){const ai=Math.max(0,alts.findIndex(a=>a.key===cur.key));const nav=el('div','hzVNav');
   const go=d=>{const a=alts[(ai+d+alts.length)%alts.length];opt.locks=opt.locks||{};opt.locks[cur.ni]=a.key;opt.edited=true;hzArrange(opt);hz.selSlot=i;hzRender();const s2=opt.slots[i],sh2=s2&&s2.shapes&&s2.shapes[s2.sel];if(sh2)hzPlayShape(sh2,seg.notes[s2.sel])};
@@ -9070,13 +9097,19 @@ function hzDeselectAll(){const n=hzSelNotes().length;if(!n&&!hz.selX)return;if(h
 function hzSelectSet(list){const S=hzSelObjs();S.clear();hz.selX=null;hz.stackArm=null;list=list.filter(n=>hz.notes.includes(n));list.forEach(n=>S.add(n));hz.sel=list.length?hz.notes.indexOf(list[list.length-1]):-1}
 /* ---------- undo / redo ---------- */
 function hzState(){return JSON.stringify({notes:hz.notes,lead:hz.lead||0,ts:hzTS()})}
+/* Chosen harmony has composition settings; tempo and sound stay shared for A/B. */
+const HZ_CONTEXT_FIELDS=['hzRhythm','hzVocab','hzTexture','hzEnding','hzPos','hzOpen'];
+function hzHarmonySettings(){const fields={};HZ_CONTEXT_FIELDS.forEach(id=>{const e=$(id);if(e)fields[id]={value:e.value,checked:!!e.checked}});
+ return {fields,arr:typeof hzArrTex==='function'?hzArrTex():hz.arr||null,voice:typeof hzVoice==='function'?hzVoice():hz.voice||'top',tune:hzTuning(),prog:hz.prog||null}}
+function hzApplyHarmonySettings(c){if(!c)return;HZ_CONTEXT_FIELDS.forEach(id=>{const e=$(id),v=c.fields&&c.fields[id];if(e&&v){if(typeof v.value==='string')e.value=v.value;if(typeof v.checked==='boolean')e.checked=v.checked}});
+ if('prog' in c){hz.prog=c.prog?JSON.parse(JSON.stringify(c.prog)):null;if(typeof hzProgStyles==='function')hzProgStyles(!!hz.prog)}if('arr' in c)hz.arr=c.arr;if(c.voice)hz.voice=c.voice;if(c.tune){hz.tune=JSON.parse(JSON.stringify(c.tune));hzApplyTuning()}}
 /* undo steps also remember the key and scale, so a key change can be undone */
 function hzStateK(K,mode,context=false){const o={notes:hz.notes,lead:hz.lead||0,ts:hzTS(),K:K!=null?String(K):$('hzKey').value,mode:mode||$('hzMode').value,example:hz.example||null};
  // Only replacing a whole line needs the larger, in-memory harmony snapshot.
- if(context)o.context={rhythm:$('hzRhythm').value,style:hz.style,idx:hz.idx,opts:hz.opts,loopR:hz.loopR,cur:hz.cur,ringAll:hzView().ringAll};return JSON.stringify(o)}
+ if(context)o.context={rhythm:$('hzRhythm').value,style:hz.style,idx:hz.idx,opts:hz.opts,loopR:hz.loopR,cur:hz.cur,ringAll:hzView().ringAll,settings:hzHarmonySettings()};return JSON.stringify(o)}
 function hzSnapshot(K,mode,context=false){hz.hist=hz.hist||[];hz.hist.push(hzStateK(K,mode,context));if(hz.hist.length>200)hz.hist.shift();hz.fut=[]}
 function hzRestore(st){const o=JSON.parse(st);if(o.K!=null&&(o.K!==$('hzKey').value||o.mode!==$('hzMode').value)){$('hzKey').value=o.K;hz.lastK=+o.K;$('hzMode').value=o.mode;hz.lastMode=o.mode;hzRenderPad()}hz.notes=o.notes;hz.lead=o.lead||0;hz.ts=o.ts;hz.example=o.example||null;hz.sel=-1;hz.selRest=null;hz.selX=null;hzSelObjs().clear();hz.stackArm=null;
- if(o.context){stopAll();$('hzRhythm').value=o.context.rhythm;hz.loopR=o.context.loopR;hz.cur=o.context.cur;if('ringAll' in o.context)hzView().ringAll=o.context.ringAll}hzChanged();
+ if(o.context){stopAll();hzApplyHarmonySettings(o.context.settings);$('hzRhythm').value=o.context.rhythm;hz.loopR=o.context.loopR;hz.cur=o.context.cur;if('ringAll' in o.context)hzView().ringAll=o.context.ringAll}hzChanged();
  if(o.context){hz.style=o.context.style;hz.idx=o.context.idx;hz.opts=o.context.opts;
   // JSON snapshots duplicate note objects: reconnect each option to the restored line.
   Object.values(hz.opts).forEach(opts=>opts.forEach(opt=>(opt.segs||[]).forEach(seg=>{seg.notes=hz.notes.slice(seg.start,seg.start+seg.notes.length)})));hzRender();hzRenderMel()}
@@ -9132,13 +9165,13 @@ function hzBuildEditor(){const box=$('hzMelody');if($('hzTL'))return;box.replace
  sc.addEventListener('touchend',()=>{pinch=null});
  if(!window.__hzPops){window.__hzPops=1;document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#glPick,#glPickOv'))return;document.querySelectorAll('#hzMelody details.hzPop[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})},true);document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#hzMelody .hzPopBody button');if(b){const d=b.closest('details.hzPop');if(d)setTimeout(()=>{d.open=false},0)}},true)}
  if(!window.__hzKeys){window.__hzKeys=1;document.addEventListener('keydown',e=>{if(e.key!==' '||e.ctrlKey||e.metaKey)return;const a=document.activeElement,m=$('hzMelody');if(!m||!m.offsetParent||!a||!m.contains(a)||a.id==='hzTL'||['INPUT','TEXTAREA','SELECT','BUTTON','SUMMARY'].includes(a.tagName))return;e.preventDefault();hzTogglePlay()})}
- const secEl=$('harmonizer');if(secEl&&!secEl.__hzObs){secEl.__hzObs=1;new MutationObserver(()=>{hzApplyTuning();if(!secEl.classList.contains('active')&&hz.playing)stopAll()}).observe(secEl,{attributes:true,attributeFilter:['class']})}
+ const secEl=$('harmonizer');if(secEl&&!secEl.__hzObs){secEl.__hzObs=1;new MutationObserver(()=>{hzApplyTuning();if(!secEl.classList.contains('active')&&(hz.playing||hz.verPreview))stopAll()}).observe(secEl,{attributes:true,attributeFilter:['class']})}
  window.addEventListener('resize',()=>{clearTimeout(hz.rsz);hz.rsz=setTimeout(()=>{if($('hzTL')&&$('hzTL').offsetParent){hzRenderTL();hzRenderNeck()}},150)})}
 function hzTuneList(){const V=window.GuitarLabVault;return V&&V.tunings?V.tunings():[{name:'Standard',n:HZ_STD}]}
 function hzTuneFill(s){const list=hzTuneList(),tu=hzTuning();s.replaceChildren();let idx=list.findIndex(t=>t.n.every((m,i)=>m===tu.n[i]));list.forEach((t,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=`Tuning: ${t.name}`;s.append(o)});if(idx<0){const o=document.createElement('option');o.value='cur';o.textContent=`Tuning: ${tu.name}`;s.append(o);idx='cur'}s.value=String(idx)}
 function hzTuneSel(){const s=hzSel('hzTuneSel',[],'',val=>{if(val==='cur')return;const t=hzTuneList()[+val];if(t)hzSetTuning(t.name,t.n,hzTuning().capo)},'Tuning (your own tunings from the Riff Vault are here too)');hzTuneFill(s);s.addEventListener('focus',()=>hzTuneFill(s));s.addEventListener('pointerdown',()=>hzTuneFill(s));return s}
 function hzVaultImportSel(){const s=document.createElement('select');s.id='hzVaultImp';s.title='Bring a Riff Vault tab in as your line';const fill=()=>{const V=window.GuitarLabVault;s.replaceChildren();const o0=document.createElement('option');o0.value='';o0.textContent='Bring in from Riff Vault…';s.append(o0);(V&&V.list?V.list():[]).forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=`${c.name} (${c.notes} notes)`;s.append(o)})};fill();s.addEventListener('focus',fill);s.addEventListener('pointerdown',fill);s.addEventListener('change',()=>{if(s.value)hzFromVault(s.value);s.value=''});return s}
-function hzEdSync(){const v=hzView(),pb=$('hzEdPlay');if(!pb)return;pb.textContent=hz.playing?'■ Stop':'▶ Play';pb.setAttribute('aria-label',hz.playing?'Stop (Space)':'Play (Space)');
+function hzEdSync(){const v=hzView(),pb=$('hzEdPlay'),playing=!!(hz.playing||hz.verPreview);if(!pb)return;pb.textContent=playing?'■ Stop':'▶ Play';pb.setAttribute('aria-label',playing?'Stop (Space)':'Play (Space)');
  document.querySelectorAll('#hzEdMode .hzSegBtn').forEach(b=>{if(b.dataset.k==='prog')b.hidden=!hz.prog;const on=b.dataset.k===(v.mode==='prog'&&!hz.prog?'full':v.mode);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
  const lb=$('hzEdLoop');lb.classList.toggle('on',!!v.loop);lb.setAttribute('aria-pressed',String(!!v.loop));const rg=$('hzEdRing');if(rg){rg.classList.toggle('on',!!v.ringAll);rg.setAttribute('aria-pressed',String(!!v.ringAll))}
  $('hzZoomVal').textContent=hz.ppbUser?Math.round(hz.ppbUser/40*100)+'%':'Fit';$('hzSnapSel').value=v.snap;$('hzTSSel').value=hzTS().join('/');
@@ -9499,20 +9532,22 @@ function hzVX(n){const x={...(n.x||{})};delete x.lh;delete x.rh;if(n.ph)x.dead=t
  if(n.slin)x.slin=n.slin==='b'?'below':'above';if(n.slout)x.slout=n.slout==='d'?'down':'up';if(n.bend&&!x.harm&&!x.dead&&!x.perc){x.bend=n.bt||'bend';x.bamt=n.bend}
  if(n.vib)x.vib=n.vib===2?2:1;if(n.st)x.stac=true;if(n.acc)x.acc=n.acc===2?2:1;return x}
 function hzVFret(n){const x=n.x||{};if(x.harm||x.dead||x.perc)return n.f;return n.bend>=1?Math.max(0,n.f-Math.floor(n.bend)):n.f}
-function hzCreation(mode,opt){const tu=hzTuning(),v=hzView(),tm=hzTiming(),notes=[];let id=0;const nid=()=>'h'+(id++);let jj=0;const j0=k=>{let j=k;while(tm[j+1]&&hzConn(tm[j].n)==='tie'&&tm[j+1].n.m===tm[j].n.m)j++;return j+1};
+// A saved-line source lets previews use this same event builder without loading the editor.
+function hzCreation(mode,opt,source){const tu=source?source.tune:hzTuning(),v=source?source.view:hzView(),ts=source?source.ts:hzTS(),bar=ts[0]*4/ts[1];let at=source?source.lead||0:0;
+ const tm=source?source.notes.map(n=>{const t=at;at+=n.len+(n.gap||0);return {n,t}}):hzTiming(),last=tm.at(-1),end=source?(last?last.t+last.n.len:0):hzEndBeat(),notes=[];let id=0;const nid=()=>'h'+(id++);const j0=k=>{let j=k;while(tm[j+1]&&hzConn(tm[j].n)==='tie'&&tm[j+1].n.m===tm[j].n.m)j++;return j+1};
  for(let k=0;k<tm.length;k++){const {n,t}=tm[k],p=k>0?tm[k-1].n:null;if(p&&hzConn(p)==='tie'&&p.m===n.m)continue;let j=k,d=n.len;while(tm[j+1]&&hzConn(tm[j].n)==='tie'&&tm[j+1].n.m===tm[j].n.m){j++;d=+(tm[j].t+tm[j].n.len-t).toFixed(4)}
   const x=hzVX(n);if(j>k){const lx=hzVX(tm[j].n);['leg','sl','slout','stac'].forEach(q=>{if(lx[q]!=null)x[q]=lx[q];else delete x[q]})}
   {const cut=(()=>{for(let j=j0(k);j<tm.length;j++){const q=tm[j];if(q.n.s===n.s||(q.n.with||[]).some(e=>e.s===n.s))return q.t}return Infinity})();const lastN=tm[j0(k)-1].n;let dd=d;if(n.ring>n.len)dd=Math.max(dd,n.ring);if(v.ringAll&&!n.st&&!(n.x&&(n.x.pm||n.x.dead||n.x.perc))&&hzConn(lastN)==='pick')dd=Math.max(dd,Math.min(6,cut-t));if(hzConn(lastN)==='pick')dd=Math.min(dd,Math.max(d,cut-t));d=dd}
   notes.push({id:nid(),s:n.s,f:hzVFret(n),t,d:Math.max(.02,d),v:clamp(n.vel??.82,.05,1),x,ni:k});
   (n.with||[]).forEach(e=>notes.push({id:nid(),s:e.s,f:e.f,t,d:Math.max(.02,e.len||n.len),v:clamp((n.vel??.82)*.85,.05,1),x:x.pm?{pm:true}:{},ni:k}))}
  if(mode==='prog'&&hz.prog){notes.push(...hzProgChordNotes(0,Math.max(hzEndBeat(),hzProgLen()),notes.slice()))}
- else if(mode==='full'&&opt&&opt.slots&&opt.slots.length&&opt.slots.every(s=>s.shapes)){const shapes=opt.slots.flatMap(s=>s.shapes),act=Array(6).fill(null),endT=hzEndBeat(),own0=notes.slice();
+ else if(mode==='full'&&opt&&opt.slots&&opt.slots.length&&opt.slots.every(s=>s.shapes)){const shapes=opt.slots.flatMap(s=>s.shapes),act=Array(6).fill(null),endT=end,own0=notes.slice();
   const ringAt=(s,t)=>own0.some(q=>q.s===s&&q.t<t-1e-6&&q.t+q.d>t+1e-6);const close=(s,t)=>{const a=act[s];if(a){a.d=Math.max(.05,+(t-a.t).toFixed(4));act[s]=null}};
   tm.forEach(({n,t},k)=>{const sh=shapes[k];if(!sh)return;const own=new Set([n.s,...(n.with||[]).map(e=>e.s)]),held=new Set(sh.held||[]),isHeld=sh.kind==='held';
    for(let s=0;s<6;s++){const f=sh.frets[s];if(own.has(s)||f==null||ringAt(s,t)){close(s,t);continue}if(held.has(s)&&!isHeld){close(s,t);continue}
     if(isHeld&&act[s]&&act[s].f===f)continue;close(s,t);const c={id:nid(),s,f,t,d:1,v:.5,x:v.strum==='pluck'?{}:{strum:v.strum},chord:true};act[s]=c;notes.push(c)}});
   for(let s=0;s<6;s++)close(s,endT)}
- return {name:'Melody harmonizer',bpm:hzBpmNow(),ts:hzTS(),tuning:tu.n.slice(),tuningName:tu.name,capo:tu.capo,tone:v.tone,bars:Math.max(1,Math.ceil((Math.max(hzEndBeat(),mode==='prog'&&hz.prog?hzProgEnd():0)+.01)/hzBarLen())),notes}}
+ return {name:'Melody harmonizer',bpm:source?source.bpm:hzBpmNow(),ts:ts.slice(),tuning:tu.n.slice(),tuningName:tu.name,capo:tu.capo,tone:v.tone,bars:Math.max(1,Math.ceil((Math.max(end,mode==='prog'&&hz.prog?hzProgEnd():0)+.01)/bar)),notes}}
 async function hzPlayFrom(mode,from,opt,o={}){if(mode==='prog'&&!hz.prog)mode='full';if(!hz.notes.length){if(mode==='prog'&&hz.prog)return hzProgPlay({loop:hzView().loop});hzSay('Add some notes first.');return}const V=hzVApi(),v=hzView();stopAll();
  if(mode==='full'){opt=opt||curOpt();if(!opt){hzCompute();opt=curOpt()}if(opt)hzEnsure(opt);else mode='mel'}
  if(!V){if(mode==='full'&&opt)return hzPlayOld(opt);return hzPlayMelOld()}
@@ -9529,8 +9564,8 @@ function hzOnPos(q,tok){if(!hz.playing||hz.playing.token!==tok)return;hz.lastQ=q
  if(k>=0){const n=tm[k].n,p=hzNeckXY(n.s,Math.min(n.f,22));if(c){c.setAttribute('cx',p.x);c.setAttribute('cy',p.y)}const opt=hz.playing.opt||curOpt();if(opt&&opt.segs&&hz.playing.mode==='full'){let si=-1;opt.segs.forEach((s,i)=>{if(s.start<=k)si=i});if(typeof hzMarkPlaying==='function')hzMarkPlaying(si);hzMarkNote(k)}}
  else if(c){c.setAttribute('cx',-50);c.setAttribute('cy',-50)}}
 function hzPlayEnded(){hz.playing=null;hz.playK=-2;const ph=$('hzPH');if(ph)ph.style.display='none';const c=$('hzNeckPlay');if(c){c.setAttribute('cx',-50);c.setAttribute('cy',-50)}if(typeof hzMarkPlaying==='function')hzMarkPlaying(-1);hzMarkNote(-1);hzEdSync()}
-function hzTogglePlay(){if(hz.playing){stopAll();return}hzPlayFrom(hzView().mode)}
-function stopAll(){stopAllOld();hzBkStop();const V=window.GuitarLabVault;if(V&&V.stopExt)try{V.stopExt()}catch(e){}if(hz.playing)hzPlayEnded()}
+function hzTogglePlay(){if(hz.playing||hz.verPreview){stopAll();return}hzPlayFrom(hzView().mode)}
+function stopAll(){if(typeof hzVerStop==='function')hzVerStop();stopAllOld();hzBkStop();const V=window.GuitarLabVault;if(V&&V.stopExt)try{V.stopExt()}catch(e){}if(hz.playing)hzPlayEnded()}
 /* edits while it plays: carry on from the same spot with the new version */
 function hzLive(){if(!hz.playing)return;clearTimeout(hz.liveT);hz.liveT=setTimeout(()=>{const p=hz.playing;if(!p)return;const q=hz.lastQ??p.a;hzPlayFrom(p.mode,p.loop?p.a:q,null,{loop:p.loop,resume:q,noCount:true,range:p.loop?[p.a,p.b]:null})},140)}
 function hzChanged(){hzChangedOld();if($('hzTLSvg'))hzRenderTL();hzLive()}
@@ -9744,18 +9779,59 @@ function hzRhythmOnto(){if(!hz.rclip){hzSay('Copy a rhythm first.');return}const
 function hzRhythmAsNew(){if(!hz.rclip){hzSay('Copy a rhythm first.');return}if(hzLockBlock())return;hzSnapshot();const t0=hzCursor().t,list=hzTiming(),L=hz.rclipLen,base=hz.notes.length?hz.notes.at(-1).m:tonicBase(hzKey().K);if(list.some(o=>o.t>=t0-1e-6&&o.t<t0+L-1e-6))list.forEach(o=>{if(o.t>=t0-1e-6)o.t=+(o.t+L).toFixed(4)});
  hz.rclip.forEach(r=>{const p=hzPos(base,5,4)||{s:4,f:base-T[4]};list.push({n:{m:base,len:r.len,chord:false,s:p.s,f:p.f,ph:true},t:+(t0+r.dt).toFixed(4)})});hzWriteTimeline(list);hz.fill=true;hzSelectOnly(null);hzChanged();hzIdeasRender();hzSay('Added the rhythm as “?” notes. Tap the neck to give each one its pitch.')}
 /* ---------- versions (A/B) ---------- */
-function hzVersions(){if(!hz.vers){let v=[];try{v=JSON.parse(localStorage.getItem('guitarlab-hz-versions')||'[]')||[]}catch(e){}hz.vers=Array.isArray(v)?v.filter(x=>x&&x.state).slice(0,12):[]}return hz.vers}
-function hzVerSave(){try{localStorage.setItem('guitarlab-hz-versions',JSON.stringify(hz.vers))}catch(e){hzSay('Couldn’t save versions: browser storage is full.')}}
+function hzVersions(){if(!hz.vers){hz.versReadError=false;hz.versRaw=undefined;let v=[];try{const raw=localStorage.getItem('guitarlab-hz-versions');hz.versRaw=raw;v=raw==null?[]:JSON.parse(raw);if(!Array.isArray(v))throw Error('Not a version list');if(v.some(x=>!x||typeof x.state!=='string'||typeof x.name!=='string'))hz.versReadError=true}catch(e){hz.versReadError=true;v=[]}hz.vers=v.filter(x=>x&&typeof x.state==='string'&&typeof x.name==='string')}return hz.vers}
+// Check for newer bytes before writing; commit in memory only after storage accepts the list.
+function hzVerSave(next,prior){try{const raw=localStorage.getItem('guitarlab-hz-versions');if(raw!==hz.versRaw){hz.vers=null;hz.verCur=null;hz.prevVer=null;hzVersions();hzIdeasRender();hzSay('Versions changed in storage. They are kept; choose your version again before saving.');return false}
+ if(prior&&prior!==hz.vers){hzIdeasRender();hzSay('Versions changed while editing. They are kept; choose your version again.');return false}
+ if(hz.versReadError){hzSay('Some stored versions could not be read. Their data is kept; export a full backup before repairing it.');return false}const encoded=JSON.stringify(next);localStorage.setItem('guitarlab-hz-versions',encoded);hz.vers=next;hz.versRaw=encoded;return true}catch(e){hzSay('Could not save versions. Your stored versions and current line are unchanged.');return false}}
 function hzVerName(i){return String.fromCharCode(65+i)}
-function hzVerAdd(){const V=hzVersions();if(!hz.notes.length){hzSay('Add some notes first.');return}if(V.length>=12){hzSay('12 versions is the most. Delete one first.');return}V.push({name:`Version ${hzVerName(V.length)}`,state:hzState(),at:Date.now(),bpm:hzBpmNow()});hz.verCur=V.length-1;hzVerSave();hzIdeasRender();hzSay(`Saved as ${V.at(-1).name}. Change the line, save another, then flip between them (even while it plays).`)}
-function hzVerLoad(i){const V=hzVersions(),v=V[i];if(!v)return;if(hz.verCur!=null&&V[hz.verCur]&&hz.verCur!==i&&hzState()!==V[hz.verCur].state)hz.verDirty=true;hzSnapshot();const o=JSON.parse(v.state);hz.notes=o.notes;hz.lead=o.lead||0;hz.ts=o.ts;hzSelectOnly(null);hz.prevVer=hz.verCur;hz.verCur=i;hzChanged();hzIdeasRender();hzSay(`${v.name}${hz.playing?' (still playing)':''}.`)}
-function hzVerUpdate(){const V=hzVersions(),i=hz.verCur;if(i==null||!V[i]){hzVerAdd();return}V[i].state=hzState();V[i].at=Date.now();hzVerSave();hzIdeasRender();hzSay(`${V[i].name} updated with your line.`)}
-function hzVerFlip(){const V=hzVersions();if(V.length<2){hzSay('Save two versions to flip between them.');return}const a=hz.verCur??V.length-1,b=hz.prevVer!=null&&hz.prevVer!==a&&V[hz.prevVer]?hz.prevVer:(a===V.length-1?V.length-2:V.length-1);hzVerLoad(b)}
-function hzId_ver(p){const V=hzVersions();p.append(hzP('Keep several versions of a phrase and switch between them, even while it plays, without undoing anything.'));
+function hzVerRead(state){try{const o=JSON.parse(state);if(!o||!Array.isArray(o.notes)||!Array.isArray(o.ts)||o.ts.length!==2||!o.ts.every(n=>Number.isFinite(n)&&n>0)||!Number.isFinite(o.lead||0)||(o.lead||0)<0||o.notes.some(n=>!n||!Number.isFinite(n.m)||!Number.isFinite(n.len)||n.len<=0||(n.gap!=null&&(!Number.isFinite(n.gap)||n.gap<0))))return null;
+ if(o.harmony){const h=o.harmony,c=h.settings,t=c&&c.tune,p=h.option,shape=v=>v&&Array.isArray(v.frets)&&v.frets.length===6&&v.frets.every(f=>f==null||(Number.isFinite(f)&&f>=0));
+  if(h.format!==1||!c||!t||!Array.isArray(t.n)||t.n.length!==6||!t.n.every(n=>Number.isFinite(n)&&n>=20&&n<=90)||!Number.isInteger(t.capo)||t.capo<0||t.capo>12||!(h.style==='yours'||HZSTYLES.some(s=>s.id===h.style))||!Number.isInteger(+o.K)||+o.K<0||+o.K>11||!['major','minor','dorian','phrygian','lydian','mixolydian'].includes(o.mode))return null;
+  if(!c.fields||typeof c.fields!=='object'||Array.isArray(c.fields)||(c.arr!=null&&typeof c.arr!=='string')||!['top','mid','low'].includes(c.voice)||HZ_CONTEXT_FIELDS.some(id=>c.fields[id]&&(typeof c.fields[id].value!=='string'||typeof c.fields[id].checked!=='boolean')))return null;
+  if(c.prog&&(!Array.isArray(c.prog.chords)||!c.prog.chords.length||c.prog.chords.some(ch=>!ch||!Number.isFinite(ch.r)||!Array.isArray(C.CHORDS[ch.q])||!Array.isArray(ch.pcs)||!ch.pcs.every(Number.isFinite)||!Number.isFinite(ch.len)||ch.len<=0)))return null;
+  if(h.style==='yours'&&!c.prog)return null;
+  if(p){if(!Array.isArray(p.segs)||!Array.isArray(p.slots)||!p.slots.length||p.segs.length!==p.slots.length)return null;let covered=0;for(let i=0;i<p.segs.length;i++){const seg=p.segs[i],s=p.slots[i];if(!seg||seg.start!==covered||!Array.isArray(seg.notes)||!seg.notes.length||!s||!s.ch||!Number.isFinite(s.ch.r)||!Array.isArray(C.CHORDS[s.ch.q])||!shape(s.v))return null;
+    if(s.shapes&&(!Array.isArray(s.shapes)||s.shapes.length!==seg.notes.length||!s.shapes.every(shape)))return null;covered+=seg.notes.length}if(covered!==o.notes.length)return null}}
+ return o}catch(e){return null}}
+function hzVerLine(o){return JSON.stringify([o.lead||0,o.ts,o.notes.map(n=>[n.m,n.len,n.gap||0,hzConn(n),!!n.st,n.acc||0,n.vel??.82,n.ring||0,!!n.ph,n.x||null,n.bend||0,n.bt||null,n.vib||0,n.slin||null,n.slout||null])])}
+function hzVerState(previous){const prior=previous?hzVerRead(previous):{};if(!prior)throw Error('Unsupported version');const state={...prior,...JSON.parse(hzStateK())},opt=curOpt();if(opt)hzEnsure(opt);const settings=hzHarmonySettings();
+ const choice=opt?{...opt,arr:undefined,arrDirty:false,saved:true,edited:true,versionCopy:true,savedArr:settings.arr,slots:opt.slots.map(s=>{const v=s.v||(s.shapes||[])[s.sel||0];return {...s,v,vi:0,alts:v?[v]:[],savedShapes:s.shapes||s.savedShapes}})}:null;
+ state.harmony={...(prior.harmony||{}),format:1,settings,style:hz.style,option:choice};const encoded=JSON.stringify(state);if(!hzVerRead(encoded))throw Error('Incomplete harmony');return encoded}
+function hzVerAdd(){const V=hzVersions();if(!hz.notes.length){hzSay('Add some notes first.');return false}if(V.length>=12){hzSay('12 versions is the most. Delete one first.');return false}let state;try{state=hzVerState()}catch(e){hzSay('Could not capture this version. Your saved versions are unchanged.');return false}
+ const next=V.concat({name:`Version ${hzVerName(V.length)}`,state,at:Date.now(),bpm:hzBpmNow()});if(!hzVerSave(next,V))return false;hz.verCur=next.length-1;hzIdeasRender();hzSay(`Saved as ${next.at(-1).name}${JSON.parse(state).harmony.option?", with its chosen harmony":" (melody only)"}. Tempo and sound stay shared when you flip.`);return true}
+function hzVerLoad(i){const V=hzVersions(),v=V[i],o=v&&hzVerRead(v.state);if(!o){hzSay('Could not read this version. Your current line and stored data are unchanged.');return false}const same=hzVerLine(JSON.parse(hzStateK()))===hzVerLine(o);if(hz.lock&&!same){hzLockBlock();return false}
+ hzSnapshot(null,null,true);if(o.harmony)hzApplyHarmonySettings(o.harmony.settings);hzRestore(JSON.stringify({...o,context:undefined}));
+ if(o.harmony){const h=o.harmony;if(h.option){const opt=h.option;opt.segs.forEach(seg=>{seg.notes=hz.notes.slice(seg.start,seg.start+seg.notes.length)});hz.opts[h.style]=[opt,...(hz.opts[h.style]||[])];hz.idx[h.style]=0}hz.style=h.style;hzRender();hzRenderMel()}
+ hz.prevVer=hz.verCur;hz.verCur=i;hzIdeasRender();hzSay(`${v.name}. ${o.harmony?(o.harmony.option?(same?'Same melody events; chosen harmony restored.':'Melody or articulation differs; chosen harmony restored.'):'Melody restored; this version had no chosen harmony.'):'Older melody version: a chosen harmony was not stored.'} Tempo and sound stay as set.`);return true}
+function hzVerUpdate(){const V=hzVersions(),i=hz.verCur;if(i==null||!V[i])return hzVerAdd();let state;try{state=hzVerState(V[i].state)}catch(e){hzSay('Could not capture this version. Your saved versions are unchanged.');return false}
+ const next=V.map((v,j)=>j===i?{...v,state,at:Date.now(),bpm:hzBpmNow()}:v);if(!hzVerSave(next,V))return false;hzIdeasRender();hzSay(`${next[i].name} updated with your line${JSON.parse(state).harmony.option?" and chosen harmony":""}.`);return true}
+function hzVerPair(){const V=hzVersions();if(V.length<2)return null;const a=hz.verCur!=null&&V[hz.verCur]?hz.verCur:V.length-1,b=hz.prevVer!=null&&hz.prevVer!==a&&V[hz.prevVer]?hz.prevVer:(a===V.length-1?V.length-2:V.length-1);return [a,b]}
+function hzVerFlip(){const pair=hzVerPair();if(!pair){hzSay('Save two versions to flip between them.');return false}return hzVerLoad(pair[1])}
+function hzVerDelete(){const V=hzVersions(),i=hz.verCur;if(i==null||!V[i])return false;const next=V.filter((_,j)=>j!==i);if(!hzVerSave(next,V))return false;hz.verCur=null;hz.prevVer=null;hzIdeasRender();hzSay('Version deleted (your line stays as it is).');return true}
+function hzId_ver(p){const V=hzVersions();p.append(hzP('Keep versions of your line and chosen harmony. Flip between them at the same tempo and sound; compare whole phrases before changing the texture. Hear A/B plays both saved settings with plucked chords and a bar between them.'));
  const strip=el('div','hzVerStrip');V.forEach((v,i)=>{const b=btn('','hzVerChip'+(hz.verCur===i?' on':''),()=>hzVerLoad(i),`Switch to ${v.name}`);b.innerHTML=`<b>${hzVerName(i)}</b><span>${hzEsc(v.name.replace(/^Version [A-Z]$/,''))||hzVerSummary(v)}</span>`;strip.append(b)});if(!V.length)strip.append(el('span','hzHLTip','No versions yet.'));p.append(strip);
- const a=el('div','hzHLActs');a.append(btn('+ Save as a new version','btn small primary',hzVerAdd),btn('Update the current one','btn small',hzVerUpdate,'Overwrite the version you’re on with the line as it is now'),btn('⇄ A/B flip','btn small',hzVerFlip,'Jump between the last two versions you used'),hzVerRenameBtn(V),btn('Delete','btn small',()=>{const i=hz.verCur;if(i==null||!V[i])return;V.splice(i,1);hz.verCur=null;hzVerSave();hzIdeasRender();hzSay('Version deleted (your line stays as it is).')},'Delete the current version'));p.append(a)}
-function hzVerRenameBtn(V){const rb=btn('Rename','btn small',()=>{const i=hz.verCur;if(i==null||!V[i]){hzSay('Pick or save a version first.');return}const inp=document.createElement('input');inp.className='hzVerName';inp.value=V[i].name;inp.maxLength=40;inp.setAttribute('aria-label','Version name');const done=ok=>{if(inp._d)return;inp._d=1;const n=inp.value.trim();if(ok&&n&&n!==V[i].name){V[i].name=n;hzVerSave();hzSay(`Renamed to ${n}.`)}hzIdeasRender()};inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();done(true)}else if(e.key==='Escape'){e.preventDefault();done(false)}});inp.addEventListener('blur',()=>done(true));rb.replaceWith(inp);inp.focus();inp.select()},'Give the current version a name');return rb}
-function hzVerSummary(v){try{const o=JSON.parse(v.state),{K}=hzKey();return o.notes.slice(0,6).map(n=>DN(mod(n.m-K))).join(' ')+(o.notes.length>6?' …':'')}catch(e){return ''}}
+ const a=el('div','hzHLActs');a.append(btn('+ Save as a new version','btn small primary',hzVerAdd),btn('Update the current one','btn small',hzVerUpdate,'Overwrite the version you’re on with the line as it is now'),btn('⇄ A/B flip','btn small',hzVerFlip,'Jump between the last two versions you used'),hzVerHearBtn(),hzVerRenameBtn(V),btn('Delete','btn small',hzVerDelete,'Delete the current version'));p.append(a)}
+function hzVerRenameBtn(V){const rb=btn('Rename','btn small',()=>{const i=hz.verCur;if(i==null||!V[i]){hzSay('Pick or save a version first.');return}const inp=document.createElement('input');inp.className='hzVerName';inp.value=V[i].name;inp.maxLength=40;inp.setAttribute('aria-label','Version name');const done=ok=>{if(inp._d)return;inp._d=1;const n=inp.value.trim();if(ok&&n&&n!==V[i].name){const next=V.map((v,j)=>j===i?{...v,name:n}:v);if(hzVerSave(next,V))hzSay(`Renamed to ${n}.`)}hzIdeasRender()};inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();done(true)}else if(e.key==='Escape'){e.preventDefault();done(false)}});inp.addEventListener('blur',()=>done(true));rb.replaceWith(inp);inp.focus();inp.select()},'Give the current version a name');return rb}
+function hzVerSummary(v){try{const o=JSON.parse(v.state),K=o.K!=null?+o.K:hzKey().K;return o.notes.slice(0,6).map(n=>DN(mod(n.m-K))).join(' ')+(o.notes.length>6?' …':'')}catch(e){return ''}}
+/* A whole-phrase comparison reads saved choices; it never loads or writes a composition. */
+function hzVerComparison(){const pair=hzVerPair();if(!pair){hzSay('Save two harmonized versions of the same melody first.');return null}const V=hzVersions(),ids=pair.slice().sort((a,b)=>a-b),states=ids.map(i=>hzVerRead(V[i].state));
+ if(states.some(o=>!o||!o.harmony||!o.harmony.option||!o.harmony.option.slots.every(s=>s.shapes&&s.shapes.length))){hzSay('Hear A/B needs two versions saved with their guitar grips. Older melody versions can still be loaded.');return null}
+ if(hzVerLine(states[0])!==hzVerLine(states[1])){hzSay('These versions change the melody or articulation. Save two harmonies of the same line for Hear A/B.');return null}
+ const tunes=states.map(o=>o.harmony.settings.tune);if(JSON.stringify([tunes[0].n,tunes[0].capo])!==JSON.stringify([tunes[1].n,tunes[1].capo])){hzSay('Use the same tuning and capo in both versions for Hear A/B. You can still load each version separately.');return null}
+ const view={...hzView(),ringAll:false,strum:'pluck'},takes=states.map(o=>hzCreation('full',o.harmony.option,{...o,tune:o.harmony.settings.tune,view,bpm:hzBpmNow()}));
+ if(takes.some(c=>!c.notes.length||c.notes.some(n=>!Number.isInteger(n.s)||n.s<0||n.s>5||!Number.isFinite(n.f)||n.f<0||!Number.isFinite(n.t)||!Number.isFinite(n.d)))){hzSay('One saved version has an incomplete guitar position. Load and check it before comparing.');return null}
+ const writtenEnd=o=>(o.lead||0)+o.notes.reduce((t,n)=>t+n.len+(n.gap||0),0),bar=states[0].ts[0]*4/states[0].ts[1],endA=Math.max(writtenEnd(states[0]),...takes[0].notes.map(n=>n.t+n.d)),offset=(Math.ceil((endA-1e-6)/bar)+1)*bar,
+  notes=takes.flatMap((c,i)=>c.notes.map(n=>({...n,id:`${i}-${n.id}`,t:n.t+(i?offset:0)}))),end=Math.max(offset+writtenEnd(states[1]),...notes.map(n=>n.t+n.d)),names=ids.map(i=>`${hzVerName(i)} · ${V[i].name}`);
+ return {creation:{...takes[0],name:names.join(' then '),notes,bars:Math.max(1,Math.ceil((end+.01)/bar))},offset,end,names,speed:view.speed||1}}
+function hzVerPreviewUI(){hzIdeasRender();hzEdSync()}
+function hzVerStop(){if(!hz.verPreview)return;hz.verPreview=null;hzVerPreviewUI();hzSay('Comparison stopped. Your working line is kept.')}
+function hzVerHearBtn(){const b=btn(hz.verPreview?'■ Stop comparison':'▶ Hear A/B','btn small',hzVerHear,'Hear two complete saved harmonizations at the same tempo and sound. Your working line stays in place.');b.id='hzVerHear';return b}
+async function hzVerHear(){if(hz.verPreview){stopAll();return false}const pair=hzVerComparison(),V=hzVApi();if(!pair)return false;if(!V){hzSay('Guitar playback is unavailable.');return false}stopAll();const run={pair,phase:0};hz.verPreview=run;hzVerPreviewUI();hzSay(`Hearing ${pair.names[0]}, then ${pair.names[1]}. Your working line is kept.`);
+ const current=()=>hz.verPreview===run,finish=()=>{if(!current())return;hz.verPreview=null;hzVerPreviewUI();hzSay(`Compared ${pair.names[0]} then ${pair.names[1]}. Your working line is kept.`)};
+ try{const ok=await V.playExt(pair.creation,{from:0,to:pair.end+.05,loop:false,speed:pair.speed,click:false,countIn:false,shouldStart:current,
+  onPos:q=>{if(current()&&q>=pair.offset&&!run.phase){run.phase=1;hzSay(`Hearing ${pair.names[1]}. Your working line is kept.`)}},onEnd:finish,
+  onError:m=>{if(current()){hz.verPreview=null;hzVerPreviewUI();hzSay(m)}}});if(!ok&&current()){hz.verPreview=null;hzVerPreviewUI();hzSay('Comparison could not start. Your working line and saved versions are kept.')}return !!ok}catch(e){if(current()){hz.verPreview=null;hzVerPreviewUI();hzSay('Comparison could not start. Your working line and saved versions are kept.')}return false}}
 
 /* ===== Variations (H10), motif development (H11), lead to a note (H12), phrase fingering (H13) ===== */
 function hzRng(seed){let a=(seed>>>0)||1;return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -10215,21 +10291,24 @@ const HZ_TC=new Map();let HZ_CC=null;
 function hzEndingTier(ch,seg,K,mode){const n=seg.notes.at(-1);return window.GuitarLabEndingPolicy.rank(ch,{key:K,mode:hzModal(),melody:n.m,pitches:pcsOf(ch.r,ch.q),open:hzOpenEnd(),unpitched:!!(n.ph||(n.x&&(n.x.dead||n.x.perc)))})}
 function hzKeepsEnding(opt,base){if(hzOpenEnd()||!base)return true;if(!opt||!opt.slots.length)return false;const {K,mode}=hzKey();return hzEndingTier(opt.slots.at(-1).ch,opt.segs.at(-1),K,mode)>=hzEndingTier(base.slots.at(-1).ch,base.segs.at(-1),K,mode)}
 function hzBestEndings(out){if(hzOpenEnd()||!out.length)return out;const {K,mode}=hzKey(),tiers=out.map(o=>hzEndingTier(o.slots.at(-1).ch,o.segs.at(-1),K,mode)),best=Math.max(...tiers);return out.filter((_,i)=>tiers[i]===best)}
+function hzStableOpening(ch){return !isDimQ(ch.q)&&!['passing','secondary','tritone','iiV'].includes(ch.cat)}
 function hzTransC(p,c,K,mode,style){const k=style+'|'+K+mode+'|'+p.r+p.q+(p.b??'')+(p.cat||'')+(p.target??'')+(p.dom??'')+'>'+c.r+c.q+(c.b??'')+(c.cat||'')+(c.target??'')+(c.dom??'');let v=HZ_TC.get(k);if(v===undefined){v=hzTransX(p,c,K,mode,style);if(HZ_TC.size>200000)HZ_TC.clear();HZ_TC.set(k,v)}return v}
-function dpRun(style,segs,penal){const {K,mode}=hzKey(),vocab=$('hzVocab').value,n=segs.length,ck=style+'|'+K+mode+'|'+vocab+'|'+hzOpenEnd()+'|'+JSON.stringify(window.HZ_TUNE||{})+'|'+(window.HZ_BASSDIR||0)+'|'+hzScoreContextKey(segs);
+function dpRun(style,segs,penal,stableStart=false){const {K,mode}=hzKey(),vocab=$('hzVocab').value,n=segs.length,ck=style+'|'+K+mode+'|'+vocab+'|'+hzOpenEnd()+'|'+JSON.stringify(window.HZ_TUNE||{})+'|'+(window.HZ_BASSDIR||0)+'|'+hzScoreContextKey(segs);
  let base=HZ_CC&&HZ_CC.k===ck?HZ_CC.v:null;if(!base){const pool=hzPool(K,mode,style,vocab),PE=hzPhraseEnds(segs);base=segs.map((seg,i)=>{let list=[];pool.forEach(ch0=>{const bw=segWeight(ch0,seg,i,n,style,K);if(!bw)return;const ra=(HZ_ROLE_ADJ[style]||{})[bw.d]||0;hzInvVariants(ch0,style).forEach(ch=>{let w=bw.w+ra+hzColourAdj(ch,seg);
    if(ch.inv){w-=HZ_INV_W[ch.inv];if(i===0)w-=3.2;if(i===n-1&&!hzOpenEnd())w-=4.6;if(mod(seg.notes[0].m)===ch.b)w-=1.8}const openEnd=hzOpenEnd();if(HZ_SUS.has(ch.q)||HZ_ADD9.has(ch.q)){if(i===0)w-=1.6;if(i===n-1&&!openEnd){w-=2.6;const lp=mod(seg.notes.at(-1).m-ch.r),tone=ch.q==='sus2'?2:ch.q==='sus4'||ch.q==='7sus4'?5:2;if(lp!==tone)w-=3}}if(i===n-1&&openEnd)w+=hzOpenEndAdj(ch,K,mode);w+=hzFrameAdj(ch,seg,i,n,style,K,mode,openEnd)+hzPhraseAdj(ch,seg,i,PE,K,mode);if(ch.cat==='cliche'||ch.cat==='mediant')w-=.3;if(ch.cat==='slash'){w-=.6;if(i===0)w-=2.6;if(i===n-1&&!openEnd)w-=4.6}if(style!=='diatonic'&&seg.beats>=2&&i>0&&i<n-1){const d=bw.d;if(['7','9','6','11','♯11','13','2','4'].includes(d))w+=.6;else if(d==='1'&&style==='jazz')w-=.3}
    list.push({ch,w,d:bw.d,ext:bw.ext})})});
   if(!list.length)list=hzOutOfKey(seg,i,n,style,K,mode,vocab);if(!list.length)list=[{ch:pool[0],w:-6,d:'—',ext:false,clash:true}];list.sort((a,b)=>b.w-a.w);return list.slice(0,70)});const reg=new Map();base.forEach(l=>l.forEach(c=>{const k=c.ch.r+'|'+c.ch.q+'|'+(c.ch.b??'')+'|'+(c.ch.cat||'')+'|'+(c.ch.target??'')+'|'+(c.ch.dom??'');let id=reg.get(k);if(id==null){id=reg.size;reg.set(k,id)}c.id=id}));const N=reg.size;HZ_CC={k:ck,v:base,N,tm:new Float64Array(N*N).fill(NaN)}}
  const TM=HZ_CC.tm,NN=HZ_CC.N;
  const cands=base.map((list,i)=>list.map(c=>({...c,w:c.w-(i===0||i===n-1?1.2:2.4)*(penal.get(i+'|'+c.ch.r+'|'+c.ch.q+'|'+(c.ch.b??''))||0)})));
+ /* First jazz suggestions establish a frame when the melody allows one. Later routes may begin with an approach chord. */
+ if(stableStart){const first=cands[0].filter(c=>hzStableOpening(c.ch));if(first.length)cands[0]=first}
  const rep=segs.map((sg,i)=>i>0&&mod(sg.notes[0].m)===mod(segs[i-1].notes.at(-1).m));
  const layers=[cands[0].map(c=>{const o=[null,null];o[c.ch.cat!=='diatonic'?1:0]={s:c.w,back:null};return o})];
  for(let i=1;i<cands.length;i++){layers.push(cands[i].map(c=>{const o=[null,null],sp=c.ch.cat!=='diatonic'?1:0;cands[i-1].forEach((pc,pj)=>{for(let pf=0;pf<2;pf++){const st=layers[i-1][pj][pf];if(!st)continue;const nf=pf||sp;const ti=pc.id*NN+c.id;let tv=TM[ti];if(tv!==tv){tv=hzTransX(pc.ch,c.ch,K,mode,style);TM[ti]=tv}let v=st.s+c.w+tv;if(rep[i]&&!hzSameCh(pc.ch,c.ch)&&pc.d!==c.d){v+=.9;if(Math.abs(mod(hzBassOf(c.ch)-hzBassOf(pc.ch)+6)-6)<=2)v+=.4}if(st.back&&i>=3){const p2=cands[i-2][st.back[0]],s2=layers[i-2][st.back[0]][st.back[1]];if(s2&&s2.back){const p3=cands[i-3][s2.back[0]];if(hzSameCh(p2.ch,c.ch)&&hzSameCh(p3.ch,pc.ch))v-=2.2;else if(p2.ch.r===c.ch.r&&p3.ch.r===pc.ch.r&&c.ch.r!==pc.ch.r)v-=1.4}}if(st.back){const p2=cands[i-1-1]&&cands[i-2][st.back[0]];if(p2&&p2.ch.r===pc.ch.r&&pc.ch.r===c.ch.r){const L=(x)=>HZ_CL[x.q]??null,U=(x)=>HZ_CLU[x.q]??null;if((L(p2.ch)!=null&&L(pc.ch)===L(p2.ch)+1&&L(c.ch)===L(pc.ch)+1)||(U(p2.ch)!=null&&U(pc.ch)===U(p2.ch)+1&&U(c.ch)===U(pc.ch)+1))v+=1.2}if(p2){const sd=(a,b)=>{const d=mod(b-a+6)-6;return d},d1=sd(hzBassOf(p2.ch),hzBassOf(pc.ch)),d2=sd(hzBassOf(pc.ch),hzBassOf(c.ch));if(d1&&d2&&Math.abs(d1)<=2&&Math.abs(d2)<=2){if(Math.sign(d1)===Math.sign(d2))v+=.5;else if(pc.ch.b!=null||c.ch.b!=null||p2.ch.b!=null)v-=.9}}}if(!o[nf]||v>o[nf].s)o[nf]={s:v,back:[pj,pf]}}});return o}))}
  const want=style==='diatonic'?0:1,terminal=[];for(const f of [want,1-want])layers.at(-1).forEach((o,j)=>{if(o[f])terminal.push({s:o[f].s,j,f,tier:hzEndingTier(cands.at(-1)[j].ch,segs.at(-1),K,mode)})});const best=window.GuitarLabEndingPolicy.select(terminal,want);if(!best)return null;
  const slots=[];let j=best.j,f=best.f;for(let i=cands.length-1;i>=0;i--){const c=cands[i][j];slots.unshift({ch:{...c.ch},d:c.d,ext:c.ext,clash:!!c.clash});const st=layers[i][j][f];if(!st.back)break;[j,f]=st.back}return slots}
-function kbest(style,segs,max=6){const out=kbestCore(style,segs,max);try{const wb=hzWalkOption(style,segs);if(wb&&hzKeepsEnding(wb,out[0])&&!out.some(o=>o.slots.map(x=>x.ch.r+x.ch.q+(x.ch.b??'')).join()===wb.slots.map(x=>x.ch.r+x.ch.q+(x.ch.b??'')).join())){out.splice(Math.min(2,out.length),0,wb);if(out.length>max)out.pop()}}catch(e){console.warn(e)}try{const cl=hzClicheOption(style,segs,out[0]);if(cl&&hzKeepsEnding(cl,out[0])&&!out.some(o=>o.slots.map(x=>x.ch.r+x.ch.q).join()===cl.slots.map(x=>x.ch.r+x.ch.q).join())){out.splice(Math.min(1,out.length),0,cl);if(out.length>max)out.pop()}}catch(e){console.warn(e)}try{let sq=null;for(const base of out.slice(0,4)){sq=hzSeqOption(style,segs,base);if(sq)break}if(sq&&hzKeepsEnding(sq,out[0])&&!out.some(o=>o.slots.map(x=>x.ch.r+x.ch.q).join()===sq.slots.map(x=>x.ch.r+x.ch.q).join())){out.splice(Math.min(1,out.length),0,sq);if(out.length>max)out.pop()}}catch(e){console.warn(e)}return hzBestEndings(out)}
-function kbestCore(style,segs,max=6){const out=[],seen=new Set(),penal=new Map();for(let t=0;t<max*3&&out.length<max;t++){const slots=dpRun(style,segs,penal);if(!slots)break;const sig=slots.map(s=>s.ch.r+s.ch.q+'/'+(s.ch.b??'')).join(',');slots.forEach((s,i)=>{const k=i+'|'+s.ch.r+'|'+s.ch.q+'|'+(s.ch.b??'');penal.set(k,(penal.get(k)||0)+1)});if(seen.has(sig))continue;seen.add(sig);out.push({segs,slots})}return out}
+function kbest(style,segs,max=6){const out=kbestCore(style,segs,max);try{const wb=hzWalkOption(style,segs);if(wb&&hzKeepsEnding(wb,out[0])&&!out.some(o=>o.slots.map(x=>x.ch.r+x.ch.q+(x.ch.b??'')).join()===wb.slots.map(x=>x.ch.r+x.ch.q+(x.ch.b??'')).join())){out.splice(Math.min(2,out.length),0,wb);if(out.length>max)out.pop()}}catch(e){console.warn(e)}try{const cl=hzClicheOption(style,segs,out[0]);if(cl&&hzKeepsEnding(cl,out[0])&&!out.some(o=>o.slots.map(x=>x.ch.r+x.ch.q).join()===cl.slots.map(x=>x.ch.r+x.ch.q).join())){out.splice(Math.min(1,out.length),0,cl);if(out.length>max)out.pop()}}catch(e){console.warn(e)}try{let sq=null;for(const base of out.slice(0,4)){sq=hzSeqOption(style,segs,base);if(sq&&hzKeepsEnding(sq,out[0])&&(style!=='jazz'||!hzStableOpening(out[0].slots[0].ch)||hzStableOpening(sq.slots[0].ch))&&!out.some(o=>o.slots.map(x=>x.ch.r+x.ch.q).join()===sq.slots.map(x=>x.ch.r+x.ch.q).join()))break;sq=null}if(sq){out.splice(Math.min(1,out.length),0,sq);if(out.length>max)out.pop()}}catch(e){console.warn(e)}return hzBestEndings(out)}
+function kbestCore(style,segs,max=6){const out=[],seen=new Set(),penal=new Map();for(let t=0;t<max*3&&out.length<max;t++){const slots=dpRun(style,segs,penal,style==='jazz'&&out.length<2);if(!slots)break;const sig=slots.map(s=>s.ch.r+s.ch.q+'/'+(s.ch.b??'')).join(',');slots.forEach((s,i)=>{const k=i+'|'+s.ch.r+'|'+s.ch.q+'|'+(s.ch.b??'');penal.set(k,(penal.get(k)||0)+1)});if(seen.has(sig))continue;seen.add(sig);out.push({segs,slots})}return out}
 /* ---------- why: name the device ---------- */
 function hzDeviceNote(p,c,K,mode){const bp=hzBassOf(p.ch),bc=hzBassOf(c.ch),dv=mod(bc-bp+6)-6,cr=mod(c.ch.r-K),pr=mod(p.ch.r-K),maj=mode!=='minor',out=[];
  if((p.ch.b!=null||c.ch.b!=null)&&Math.abs(dv)>=1&&Math.abs(dv)<=2)out.push(`the bass ${dv<0?'walks down':'climbs'} ${p.ch.b!=null?hzSpellBass(p.ch):C.chordName(p.ch.r,'maj')} → ${c.ch.b!=null?hzSpellBass(c.ch):C.chordName(c.ch.r,'maj')} by ${Math.abs(dv)===1?'a semitone':'a step'} while the chords change above it (a moving bass, like “God Only Knows” and “Waltz #2”)`);
@@ -10292,13 +10371,94 @@ function hzOptSummary(opt,K,mode){const sl=opt.slots,n=sl.length,parts=[],nm=s=>
  const lean=sl.filter(s=>['secondary','iiV','tritone'].includes(s.ch.cat)).length;if(lean)parts.push(`${lean} chord${lean>1?'s lean':' leans'} hard into the next one`);
  if(opt.cliche||sl.some((s,i)=>i&&s.ch.r===sl[i-1].ch.r&&HZ_CL[s.ch.q]!=null&&HZ_CL[sl[i-1].ch.q]===HZ_CL[s.ch.q]-1))parts.push('an inner line slides inside a held chord (a line cliché)');
  if(opt.walk)parts.push(`the bass walks ${opt.walk<0?'down':'up'} step by step`);else{const sb=sl.filter(s=>s.ch.b!=null).length;if(sb)parts.push(`the bass moves under ${sb} chord${sb>1?'s':''}`)}
- if(opt.seq)parts.push('the chords repeat your melody’s sequence');
+ if(opt.seq)parts.push(opt.seq.cadenceAt!=null?'the chords follow your sequence, then turn toward the cadence':'the chords repeat your melody’s sequence');
  const col=sl.filter(s=>HZ_SUS.has(s.ch.q)||HZ_ADD9.has(s.ch.q)).length;if(col)parts.push(col>1?`there are ${col} sus or add9 colours`:'there’s a sus or add9 colour');
  let end;const p=sl[n-2]&&sl[n-2].ch;if(hzOpenEnd()&&!(l.r===K&&l.b==null&&!HZ_SUS.has(l.q)&&!HZ_ADD9.has(l.q)))end=`ends open on ${nm(sl.at(-1))}, so it hangs in the air`;else if(l.r===K){const cad=p?hzCadenceName(p,l,K,mode):'';end=`lands home on ${nm(sl.at(-1))}${cad?` (${cad})`:''}`}else if(mod(l.r-K)===7)end=`stops on the 5 chord (${nm(sl.at(-1))}), a half cadence that wants to go on`;else end=`ends on ${nm(sl.at(-1))}`;
  const body=parts.slice(1);return `${parts[0]}${body.length?', '+body.slice(0,-1).join(', ')+(body.length>1?' and ':'')+body.at(-1):''}, then ${end}.`}
+/* Explain the join using the selected grips and the written chord boundary. */
+function hzSlotAnticipation(opt, slot) {
+ const context = window.GuitarLabMelodyContext;
+ const segment = opt?.segs?.[slot];
+ const following = opt?.segs?.[slot + 1];
+ if (!context?.anticipation || !segment?.notes || segment.notes.length < 2 || !following?.notes?.length) return null;
+
+ const current = opt.slots?.[slot];
+ const next = opt.slots?.[slot + 1];
+ const previousGrip = current?.shapes?.at(-2);
+ const earlyGrip = current?.shapes?.at(-1);
+ const arrivalGrip = next?.shapes?.[0];
+ if (earlyGrip?.kind !== 'held' || earlyGrip.passing || !Array.isArray(earlyGrip.held) || !earlyGrip.held.length) return null;
+ if (!Array.isArray(previousGrip?.frets) || !Array.isArray(earlyGrip.frets) || !Array.isArray(arrivalGrip?.frets)) return null;
+ if (arrivalGrip.passing || arrivalGrip.chName || !C.CHORDS[current.ch?.q] || !C.CHORDS[next.ch?.q]) return null;
+
+ const tuning = hzTuning();
+ const pitchAt = (fret, string) => mod(tuning.n[string] + tuning.capo + fret);
+ const currentChord = pcsOf(current.ch.r, current.ch.q);
+ const nextChord = pcsOf(next.ch.r, next.ch.q);
+ const holdsGrip = earlyGrip.held.every(string => Number.isFinite(earlyGrip.frets[string]) &&
+  earlyGrip.frets[string] === previousGrip.frets[string]);
+ if (!holdsGrip || !earlyGrip.held.some(string => currentChord.includes(pitchAt(earlyGrip.frets[string], string)))) return null;
+
+ const accompaniment = earlyGrip.frets.flatMap((fret, string) =>
+  string !== earlyGrip.mel && Number.isFinite(fret) ? [pitchAt(fret, string)] : []);
+ const before = [...currentChord, ...accompaniment];
+ const after = [...nextChord];
+ if (current.ch.b != null) before.push(current.ch.b);
+ if (next.ch.b != null) after.push(next.ch.b);
+ if (opt.pedal != null) {
+  before.push(opt.pedal);
+  after.push(opt.pedal);
+ }
+ const hasArrivalHarmony = arrivalGrip.frets.some((fret, string) => {
+  if (string === arrivalGrip.mel || !Number.isFinite(fret)) return false;
+  const pitch = pitchAt(fret, string);
+  return after.includes(pitch) && !accompaniment.includes(pitch);
+ });
+ if (!hasArrivalHarmony) return null;
+
+ const last = segment.notes.length - 1;
+ const index = segment.start + last;
+ if (!Number.isInteger(index) || following.start !== index + 1) return null;
+ const notes = [...segment.notes, following.notes[0]];
+ const figure = context.anticipation(notes, last, {
+  chordPcs: before,
+  nextChordPcs: after,
+  startBeat: segment.beat,
+  beatLength: hzBeatLen()
+ });
+ if (!figure || !Number.isFinite(following.beat) || Math.abs(figure.resolveAt - following.beat) > 1e-6) return null;
+ return {
+  ...figure, index, resolution: following.start, slot,
+  text: `The melody reaches ${hzNoteLetter(notes[last].m)} before ${slotName(next,opt)}, then repeats when that chord begins (an anticipation). The held strings carry the previous harmony.`
+ };
+}
+
+function hzAnticipations(opt) {
+ return opt?.segs?.map((_, slot) => hzSlotAnticipation(opt, slot)).filter(Boolean) || [];
+}
+
+function hzShapeDescription(shape, anticipation) {
+ if (anticipation && shape?.kind === 'held') return anticipation.text;
+ return typeof shape?.desc === 'string' ? shape.desc : '';
+}
 function hzWhyExtras(){try{hzCardsClarity()}catch(e){console.warn(e)}const opt=curOpt(),ul=document.querySelector('#hzResults .hzWhy ul');if(!opt||!ul||ul.dataset.dev)return;ul.dataset.dev='1';const {K,mode}=hzKey();const lis=[...ul.children];
  try{const sm=hzOptSummary(opt,K,mode);if(sm){const pEl=document.createElement('p');pEl.className='hzWhySum';const b=document.createElement('b');b.textContent='In short: ';pEl.append(b,document.createTextNode(sm));ul.before(pEl)}}catch(e){console.warn(e)}
- opt.slots.forEach((s,i)=>{if(i===0)return;const notes=hzDeviceNote(opt.slots[i-1],s,K,mode);if(!notes.length)return;const li=lis[i-1];if(li)li.append(document.createTextNode(` Into ${slotName(s,opt)}: ${notes.join('; ')}.`))})}
+ opt.slots.forEach((s,i)=>{if(i===0)return;const notes=hzDeviceNote(opt.slots[i-1],s,K,mode);if(!notes.length)return;const li=lis[i-1];if(li)li.append(document.createTextNode(` Into ${slotName(s,opt)}: ${notes.join('; ')}.`))});
+ const early = hzAnticipations(opt);
+ for (const anticipation of early.slice(0, 3)) {
+  const line = lis[anticipation.slot];
+  if (!line) {
+   ul.append(el('li', 'hzAnticipation', anticipation.text));
+   continue;
+  }
+  for (const node of line.childNodes) {
+   if (node.nodeType === Node.TEXT_NODE) node.textContent = node.textContent.replace(' The other melody notes in this chord are passing notes over it.', '');
+  }
+  line.append(document.createTextNode(' ' + anticipation.text));
+  line.classList.add('hzAnticipation');
+ }
+ if (early.length > 3) ul.append(el('li', 'hzAnticipation', `${early.length - 3} more early melody arrivals occur later in the phrase.`));
+}
 
 function pedalOpts(segs){const o=pedalOptsOld(segs);o.forEach(x=>x.slots.forEach(s=>{delete s.ch.b;delete s.ch.inv}));return o}
 
@@ -10361,6 +10521,11 @@ function hzClicheOption(style,segs,base){if(!base||!['chromatic','jazz','borrowe
   if(!hit)continue;for(let k=0;k<hit.L;k++){const q=hit.run.q[hit.start+k];G[g+k].ix.forEach(ix=>{slots[ix].ch={r:hit.r,q,cat:'cliche',deg:DN(mod(hit.r-K)),label:'Line cliché: one chord, an inner line walking with your melody'};slots[ix].d=C.CHORDS[q].find(x=>C.DEG[x]===mod(ms[ix]-hit.r))||'1';slots[ix].ext=false;slots[ix].clash=false})}
   used++;g+=hit.L-1}
  if(!used)return null;return {segs,slots,cliche:true,tag:'line cliché'}}
+/* A sequential expansion may yield to the closing phrase. Keep the generated cadence, never rewrite the melody. */
+function hzSequenceArrival(opt,base,starts){if(hzKeepsEnding(opt,base))return opt;const last=starts.at(-1),from=last>starts[1]?last:opt.slots.length-1;
+ const slots=opt.slots.map((s,i)=>i<from?s:{...base.slots[i],ch:{...base.slots[i].ch}});
+ if(!slots.some((s,i)=>i>=starts[1]&&(!hzSameCh(s.ch,base.slots[i].ch)||s.ch.b!==base.slots[i].ch.b)))return null;
+ return {...opt,slots,seq:{...opt.seq,cadenceAt:from},tag:'sequence into a cadence'}}
 function hzSeqOption(style,segs,base){if(!base||!['diatonic','borrowed','chromatic','jazz'].includes(style))return null;const sq=hzFindSequence(segs);if(!sq)return null;const {K,mode}=hzKey(),kp=hzKP(K,mode),S=hzScalePcs();
  const slots=base.slots.map(s=>({...s,ch:{...s.ch}}));const gap=sq.b-sq.a,ms=segs.map(x=>x.notes[0].m),starts=[sq.a,sq.b];
  const dia=m=>{let k=0;for(let x=0;x<mod(m);x++)if(S.includes(x))k++;return k+7*Math.floor(m/12)};for(let c=sq.b+gap;c+sq.L<=segs.length;c+=gap){const p0=starts.at(-1);let okc=sq.real?ms[c]-ms[p0]===sq.t:dia(ms[c])-dia(ms[p0])===sq.steps;for(let k=0;k<sq.L-1&&okc;k++){if(sq.real?ms[c+k+1]-ms[c+k]!==ms[p0+k+1]-ms[p0+k]:dia(ms[c+k+1])-dia(ms[c+k])!==dia(ms[p0+k+1])-dia(ms[p0+k]))okc=false;if(Math.abs(segs[c+k].beats-segs[p0+k].beats)>1e-6)okc=false}if(!okc)break;starts.push(c)}
@@ -10371,7 +10536,7 @@ function hzSeqOption(style,segs,base){if(!base||!['diatonic','borrowed','chromat
   const seg=segs[tgt],sw=segWeight(ch,seg,tgt,segs.length,style==='diatonic'?'diatonic':'jazz',K);if(!sw)return null;slots[tgt]={ch,d:sw.d,ext:sw.ext,clash:false}}
  if(starts.length>2){for(let r=2;r<starts.length;r++){const prevS=starts[r-1],cur=starts[r];for(let k=0;k<sq.L;k++){const src=slots[prevS+k].ch,t=ms[cur]-ms[prevS];let ch;if(sq.real&&style!=='diatonic'){ch={...src,r:mod(src.r+t),deg:DN(mod(src.r+t-K))};if(src.b!=null)ch.b=mod(src.b+t)}else{const idx=S.indexOf(src.r);if(idx<0)return null;const ni=mod(idx+sq.steps,7),rr=S[ni];let q=src.q;if(!pcsOf(rr,q).every(p=>kp.includes(p))){const QV=HZQ[style==='jazz'?'colour':($('hzVocab').value||'sevenths')]||HZQ.sevenths;q=QV[kinds[ni]];if(!pcsOf(rr,q).every(p=>kp.includes(p)))q=HZQ.triads[kinds[ni]]}ch={...src,r:rr,q,deg:DN(mod(rr-K))};delete ch.b}
    const sw=segWeight(ch,segs[cur+k],cur+k,segs.length,style==='diatonic'?'diatonic':'jazz',K);if(!sw)return null;slots[cur+k]={ch,d:sw.d,ext:sw.ext,clash:false}}}}
- return {segs,slots,seq:sq,tag:'follows your sequence'}}
+ return hzSequenceArrival({segs,slots,seq:sq,tag:'follows your sequence'},base,starts)}
 /* ---------- change the chord halfway through a long note ---------- */
 /* ---------- let the harmony move under long notes (Jobim, Brian Wilson, Radiohead): split every long note into tied pieces on the chord grid ---------- */
 function hzSplitLong(){if(!hz.notes.length){hzSay('Add a melody first.');return}if(hzLockBlock&&hzLockBlock())return;const rm=$('hzRhythm').value,step=rm==='bar'?hzBarLen():2,tm=hzTiming();
@@ -10682,8 +10847,9 @@ function hzYoursOpts(){if(!hz.prog||!hz.notes.length)return [];const tm=hzTiming
   const notes=idx.map(i=>hz.notes[i]),ch={r:o.c.r,q:o.c.q,cat:o.c.pcs.every(p=>S.includes(p))?'diatonic':'borrowed',deg:DN(mod(o.c.r-K))};if(o.c.bass!=null)ch.b=o.c.bass;
   const f=hzFit(ch,notes[0].m,'jazz');segs.push({start:idx[0],notes,beat:o.ts,beats:notes.reduce((a,n)=>a+n.len+(n.gap||0),0)});slots.push({ch,d:f.ok?f.d:'·',ext:!!f.ext,clash:!f.ok,pi:o.i})});
  if(!segs.length||segs[0].start!==0)return [];return [{segs,slots,tag:'your chords',yours:true}]}
-/* Swap chord on "Your chords" changes the chord in your progression */
-function hzProgSyncFromOpt(){if(!hz.prog||hz.style!=='yours')return;const opt=curOpt();if(!opt||!opt.yours||!opt.edited)return;let ch=false;opt.slots.forEach(s=>{const c=hz.prog.chords[s.pi];if(!c)return;if(c.r!==s.ch.r||c.q!==s.ch.q){const x=hzMakeChord({r:s.ch.r,q:s.ch.q,bass:s.ch.b},null);Object.assign(c,{r:x.r,q:x.q,pcs:x.pcs,bass:x.bass,frets:x.frets,label:x.label,why:'your swap'});ch=true}});if(ch){hzProgStore();hzProgBar()}}
+/* Swap chord on "Your chords" changes the chord in your progression.
+   A loaded A/B option is an independent copy, so rendering it never writes that store. */
+function hzProgSyncFromOpt(){if(!hz.prog||hz.style!=='yours')return;const opt=curOpt();if(!opt||!opt.yours||!opt.edited||opt.versionCopy)return;let ch=false;opt.slots.forEach(s=>{const c=hz.prog.chords[s.pi];if(!c)return;if(c.r!==s.ch.r||c.q!==s.ch.q){const x=hzMakeChord({r:s.ch.r,q:s.ch.q,bass:s.ch.b},null);Object.assign(c,{r:x.r,q:x.q,pcs:x.pcs,bass:x.bass,frets:x.frets,label:x.label,why:'your swap'});ch=true}});if(ch){hzProgStore();hzProgBar()}}
 /* ---------- Write & develop: Melody over my chords ---------- */
 HZ_ID_GROUPS[0][1].unshift('chords');HZ_ID_TABS.push(['chords','Melody over my chords']);HZ_ID_ASK.chords=['I have chords, I need a melody','Lines built on your chords, each note with a reason.'];
 {const base=hzIdFns;hzIdFns=function(){return Object.assign(base(),{chords:hzId_chords})}}
@@ -10756,9 +10922,9 @@ function hzProgLaneClick(k){const o=hzProgOcc(hzProgEnd()+hzProgLen())[k];if(!o)
 /* Source-checked starting lines, using the same editor and playback as personal melodies.
    HZ_FAMILIAR is embedded from fixtures/familiar-melodies.json by the build. */
 function hzExampleInfo(){const p=$('hzExampleInfo');if(!p)return;const m=HZ_FAMILIAR.find(x=>x.id===hz.example);p.replaceChildren();p.hidden=!m;if(!m)return;
- p.append('Starting example: '+m.edition+'. ');const a=document.createElement('a');a.href=m.source;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Score source';p.append(a,'. Try Diatonic, Borrowed, Pedal or Jazz with the same tempo and sound. Undo brings back your line and chord choices.')}
+ p.append('Starting example: '+m.edition+'. ');if(m.focus)p.append(m.focus+' ');const a=document.createElement('a');a.href=m.source;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Score source';p.append(a,'. Try Diatonic, Borrowed, Pedal or Jazz with the same tempo and sound. Undo brings back your line and chord choices.')}
 function hzInitExamples(){const sel=$('hzPreset');if(!sel||sel.querySelector('[data-hz-examples]'))return;const group=document.createElement('optgroup');group.label='Familiar melodies';group.dataset.hzExamples='';
- HZ_FAMILIAR.forEach(m=>{const o=document.createElement('option');o.value='example:'+m.id;o.textContent=m.title+(m.id.startsWith('jingle-')?' · verse':'');group.append(o)});sel.append(group);
+ HZ_FAMILIAR.forEach(m=>{const o=document.createElement('option');o.value='example:'+m.id;o.textContent=m.pickerLabel||m.title;group.append(o)});sel.append(group);
  const p=document.createElement('p');p.id='hzExampleInfo';p.className='micro';p.hidden=true;sel.closest('label').after(p);hzExampleInfo()}
 function hzLoadExample(id){const m=HZ_FAMILIAR.find(x=>x.id===id);if(!m)return false;if(hzLockBlock())return false;
  // Validate every pitch before changing anything. Never octave-shift an example to fit a tuning.
@@ -17739,6 +17905,7 @@ function xTick(P){if(!P.on)return;const ctx=AU.ctx,now=ctx.currentTime,horizon=n
  if(!P.loop&&P.idx>=P.ev.length&&now>P.base+P.len+.4)xStop();pruneVoices()}
 async function playExt(c0,o={}){xStop();try{stopPlay()}catch(e){}const c=sanitize(c0);if(!c||!c.notes.length)return false;
  try{await audioReady();await loadGroup(TONES[c.tone].grp)}catch(e){if(o.onError)o.onError(e.message||'Audio could not start.');return false}
+ if(o.shouldStart&&!o.shouldStart())return false;
  xStop();const ctx=AU.ctx,speed=clamp(+o.speed||1,.25,2),spq=60/(c.bpm*speed),end=Math.max(songEndQ(c),EPS),from=Math.max(0,+o.from||0),to=o.to!=null?Math.max(from+.05,+o.to):end+.05,loop=!!o.loop&&to-from>.05;
  const lead=.08+(o.countIn?barQ(c)*spq:0);if(o.countIn)for(let q=0;q<barQ(c)-1e-9;q+=beatQ(c))vClick(ctx.currentTime+.08+q*spq,q<1e-6);
  const P={on:true,c,from,to,loop,spq,base:ctx.currentTime+lead,click:!!o.click,idx:0,onEnd:o.onEnd||null,onLoop:o.onLoop||null};P.len=(to-from)*spq;P.ev=xComp(P,from,to);const st0=o.start!=null?+o.start:null;if(st0!=null&&st0>from&&st0<to){P.base-=(st0-from)*spq;P.idx=P.ev.findIndex(e=>e.t>=st0-1e-6);if(P.idx<0)P.idx=P.ev.length}XP.P=P;if(o.onStart)try{o.onStart({ctx,base:P.base,from,to,spq,loop,len:P.len,speed,out:AU.master||null})}catch(e){console.warn(e)}P.timer=setInterval(()=>xTick(P),35);xTick(P);
@@ -17822,6 +17989,8 @@ scan();
 <script data-source="assets/whats-new.js">
 /* What's new — the daily upgrade log. Newest entry first. */
 window.GL_UPDATES=[
+ {v:'2026-12-18-harmonizer-anticipations',date:'18 Dec 2026',title:'Explain early melody notes',items:[
+  ['Anticipations','Try familiar Ode to Joy with Diatonic, Smart mix and Every 2 beats. Why this works and the held grip explain the early G before the next chord. The explanation checks the notes sounding in the guitar grip and bass.']]},
  {v:'2026-12-18-licks-picking',date:'18 Dec 2026',title:'Licks with fingerpicking',items:[
   ['Licks over a picked part','With Play it as set to a fingerpicking pattern, the licks you chose in Licks over the changes now play too: the thumb keeps the bass under each lick and the fingers play the lick, as you would on the guitar. A lick that runs into bar 1 plays between two passes of the loop.']]},
  {v:'2026-12-18-licks',date:'18 Dec 2026',title:'Lick library, and licks over your progressions',items:[
@@ -17834,6 +18003,10 @@ window.GL_UPDATES=[
  {v:'2026-12-18-fills-push',date:'18 Dec 2026',title:'Fills that push into the chord',items:[
   ['Landing an 8th early','Bossa, soul, pop and gospel fills now sometimes push: the whole line comes an 8th early, so the landing note arrives just before the next chord and is held into it, the way a band pushes the change. Funk and neo-soul push by a 16th. A fill with the Push feel nearly always does it. The story under the fill says so.'],
   ['Jazz swings','Jazz fills now swing their 8ths about two times in three (was about one in three).']]},
+ {v:'2026-12-17-harmonizer-audition',date:'17 Dec 2026',title:'Hear two complete harmonizations',items:[
+  ['Hear A/B','In Melody harmonizer → Write & develop → Versions, Hear A/B plays the two settings you last compared from start to finish, with a bar between. It uses the current tempo and guitar sound, plucked chords and written note lengths.'],
+  ['Keep your place','Auditioning reads the saved grips while your working line, chosen harmony and undo history stay in place. Stop comparison also cancels a pending sound load.'],
+  ['Compare the same melody','The pair must keep the same notes, timing, articulation, tuning and capo. Older melody-only versions still load; save a harmonized version to include it in Hear A/B.']]},
  {v:'2026-12-17-fills-leaps',date:'17 Dec 2026',title:'Leaps that come back',items:[
   ['A wide leap gets a step back','When a fill leaps wider than a 5th, the next note now steps back the other way, as a singer would, instead of carrying on in the same direction. On Hard, rock and country fills now make a wide leap in about 1 of 40 fills, down from about 1 in 8.'],
   ['A new rhythm too','The next fill in the same genre also avoids the exact rhythm you just heard when another line fits.']]},
@@ -17843,6 +18016,10 @@ window.GL_UPDATES=[
  {v:'2026-12-17-fills-scales',date:'17 Dec 2026',title:'Fill scales that agree with the chords',items:[
   ['No scale against the chords','A fill scale no longer holds the note next door to a chord note instead of the chord note itself, like C Mixolydian with its B flat over a G7 that has B. Such a scale is now counted from the chord instead (G Mixolydian over Dm7 → G7, the funk way) or swapped for another scale of the genre. Before, about 1 funk fill in 3 and 1 jazz fill in 6 had such a clash; now none do.'],
   ['Blue notes stay','Minor pentatonic and blues scales keep their flat 3 over major and dominant chords in blues, rock and funk: that rub is the sound of the style.']]},
+ {v:'2026-12-16-harmonizer-versions',date:'16 Dec 2026',title:'Compare the harmony you chose',items:[
+  ['Versions keep chords and grips','In Melody harmonizer, Write & develop → Versions, saving a version now keeps the chosen chords, guitar grips, key and tuning with the melody. Save a second setting and use A/B flip to compare them. Use With chords to hear those grips.'],
+  ['One shared listening setup','Tempo and guitar sound stay as set when you flip. The status says whether the written melody and articulation match. Compare a whole phrase before changing texture. Older versions still load their melody; their harmony was not stored.'],
+  ['Keep saved work intact','Switching is undoable. A full browser store or changes from another tab leave the saved list intact. A loaded comparison uses an independent working copy of Your chords.']]},
  {v:'2026-12-16-fills-dark',date:'16 Dec 2026',title:'Dark fills fit their chords',items:[
   ['A scale that fits both chords','Dark and cinematic fills now pick chords and a scale that belong together, as Spanish fills do since this morning: harmonic minor over 5 → 1 and ♭6 → 5, Phrygian over ♭2 → 1, natural minor over ♭6 → ♭7 and 1 → 4. Before, more than half of them named a scale that left out a note of one of the chords, like A Phrygian over an E major chord, with G against its G sharp.'],
   ['More 5 → 1 in Spanish fills','Spanish fills now pick chord colours that fit a scale before choosing the move, so 5 → 1 comes up about as often as the other moves again.']]},
@@ -17878,6 +18055,12 @@ window.GL_UPDATES=[
  {v:'2026-12-14-fills-licks',date:'14 Dec 2026',title:'Genre fills open with the genre licks',items:[
   ['A lick to start','In Fills & connections, Simple, many genre fills now open with a lick players of that genre use, then the line goes its own way: the blues curl (the ♭3 slipping up to the 3), the 1 → ♭7 → 5 turnaround tail, the gospel run 6 → 5 → 3 → 1, the 6 → 5 sigh in soul, an enclosure of the 3 in jazz, a chromatic approach from below in bossa nova, a G-run style walk in country, the ♭6 → 5 sigh in dark and cinematic, the Phrygian ♭2 → 1 in Spanish, and more (three to six for each genre).'],
   ['Named under the fill','The line under the fill says which lick it opens with and over which chord, for example: opens over D7 with the blues curl. The degrees are counted from that chord.']]},
+ {v:'2026-12-14-familiar-modes',date:'14 Dec 2026',title:'Two more familiar melodies to harmonize',items:[
+  ['A Dorian shanty','The familiar-melody picker now includes the Drunken Sailor verse from the Terry 1921 score. Its B natural is 6 in D Dorian. Compare harmonies while every repeated attack stays fixed.'],
+  ['A chromatic minor verse','Greensleeves uses the identified Fontaine score, including its written F-sharp and G-sharp. The source note explains the version and the important degrees. Loading remains undoable; saved items stay as they are.']]},
+ {v:'2026-12-14-harmonizer-phrases',date:'14 Dec 2026',title:'Harmonizer: sequences that can come home',items:[
+  ['A pattern with a destination','When a melody repeats a figure higher or lower, a sequence option can follow it and then turn toward the closing phrase. Land home keeps its supported arrival; Leave it open keeps the full pattern available. The melody stays fixed.'],
+  ['A grounded start for jazz','The first two Jazz suggestions now use an available opening that establishes a frame. Later options can still start with an approach chord; if only an approach chord fits, it remains available.']]},
  {v:'2026-12-14-fills-hand',date:'14 Dec 2026',title:'Genre fills sit under one hand',items:[
   ['One hand position','In Fills & connections, Simple, a genre fill now stays where one hand can play it: within about 5 frets, unless it slides somewhere on purpose. Before, about a third of the fills crept up or down the neck one note at a time and ended 6 to 9 frets from where they started. The notes are the same kind of lines as before; only where they are played changed.']]},
  {v:'2026-12-13-fills-rhythm',date:'13 Dec 2026',title:'Genre fills: a rhythm that comes back, and a breath',items:[
