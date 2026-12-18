@@ -1,6 +1,7 @@
-# Lick Library sync (18 Dec 2026): copies Maddie's Lick Library artifact into the repo as licks/licks.html.
-# The artifact gains a batch of licks every night (a scheduled task), so each Claude round reads the live artifact
-# (Artifact tool, action read) and runs:  python3 licks/sync.py <the saved file>
+# Lick Library import (18 Dec 2026): copies Maddie's Lick Library artifact into the repo as licks/licks.html.
+# Used once, on 18 Dec. Since then licks/licks.html is the Lick library: new batches are written straight into it
+# (Maddie, 18 Dec 14:03) and the artifact is no longer updated, so this is only for a one-off import:
+#   python3 licks/sync.py <a saved copy of the artifact>
 # The publish wrapper around the real page, if any, is removed; nothing else is changed here (licks/inject.py patches).
 import sys, re, os
 src = open(sys.argv[1], encoding='utf-8').read()

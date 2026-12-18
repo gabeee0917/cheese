@@ -19,7 +19,7 @@ Guitar Lab is Maddie's guitar practice and songwriting site. Three of us work on
 | What's new entries | `harm/inject.py`: copy the newest `{v:'YYYY-MM-DDx',…}` entry. No apostrophes in the text. |
 | Fingerpick it | `pick/` |
 | Grooves (Rhythm Lab, the Dmaj9 slap grooves, Thumb pick and its Idea machine) | `grooves/` (`grooves.html` is the tool, `inject.py` puts it in the site's frame like `apps/`) |
-| Lick library page, and Licks over the changes in the Progression generator | `licks/` (`licks.html` is the Lick Library artifact, copied each round by `python3 licks/sync.py <file from Artifact read>`; `inject.py` patches it; `prog-licks.js` fits licks to the generator's chords) |
+| Lick library page, and Licks over the changes in the Progression generator | `licks/` (`licks.html` is the Lick library itself (new batches go straight in, above the marker line; `node licks/check.js` checks them); `inject.py` patches it; `prog-licks.js` fits licks to the generator's chords) |
 | Ear training, Ear studio, Theory quizzer, Key chain, Fret Recall | `apps/` (the tools' own files in `apps/src/*.orig.html`, patched by `apps/inject.py`) |
 | Fretboard Explorer Real neck look (ebony neck, 3D, string rings) | `neck/` (`neck.css`, `neck.js`) on top of the Explorer in `pre-vault.html` |
 | Metronome volume (slider to 200%, phone volume button, louder while a mic is open on an iPhone) | `metro/` (`metro.js`, `metro.css`, `inject.py`) |
@@ -46,7 +46,7 @@ Guitar Lab is Maddie's guitar practice and songwriting site. Three of us work on
 
 ## Claude's daily rounds
 Claude works on Fills & connections (the Simple view, fills by genre) three times a day (times vary, New Zealand time); since 7 Dec 2026 ChatGPT works on the Melody harmonizer. Each Claude round:
-1. pulls first, and copies the newest Lick library into `licks/licks.html` (`python3 licks/sync.py <file>`, after reading the artifact);
+1. pulls first (and in the evening round adds the night's batch of licks to `licks/licks.html`);
 2. builds and runs the full suite (`bash runall.sh`, about 25 minutes);
 3. publishes the private claude.ai copy of the site;
 4. pushes the source.
