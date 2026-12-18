@@ -54,6 +54,13 @@ for(const [nm,opts] of [['d',{viewport:{width:1440,height:1000}}],['m',{viewport
  const jump=async t=>{await p.evaluate(t=>[...document.querySelectorAll('#earStudio .glAppJump button')].find(b=>b.textContent===t).click(),t);await p.waitForTimeout(700);return f.evaluate(()=>({lab:document.getElementById('singPane-interval').getAttribute('aria-selected'),mode:document.querySelector('#singModes [aria-pressed="true"]')?.dataset.smode}))};
  const j1=await jump('Interval lab'),j2=await jump('Melody checker');
  ok(j1.lab==='true'&&j2.lab==='false'&&j2.mode==='melody',`${nm}: the Interval lab chip opens the Interval lab; Melody checker goes back to Degree singing (${j1.lab}/${j2.lab}/${j2.mode})`);
+ // Clear notes (19 Dec 2026, Maddie: remove the muddy notes): with Clear sound on, the four takes that could not be cleaned
+ // (D#2, F#2, A2, G#3) play from the take a semitone away and every other note plays its own take; with it off, every
+ // recording plays as it is; nothing breaks and nothing is left sounding wrong
+ if(nm==='d'){const cn=await f.evaluate(async()=>{Sound.ensure();for(let i=0;i<80&&Sound.ready<Sound.total;i++)await new Promise(r=>setTimeout(r,100));
+  const ns=[39,42,45,56,52,55,60];const take=async clear=>{Sound.play({parts:ns.map(m=>[m]),gap:0.08},{clear});await new Promise(r=>setTimeout(r,900));const pl=Sound.plucks().slice(-ns.length);Sound.hush();return pl.map(x=>x.midi+'<'+x.take).join(' ')};
+  const on=await take(true),off=await take(false);Sound.play({parts:[[43,47,50,55,59,67]],gap:0},{clear:true});await new Promise(r=>setTimeout(r,300));Sound.hush();return {on,off,broken:Sound.broken}});
+  ok(cn.on==='39<40 42<43 45<44 56<55 52<52 55<55 60<60'&&cn.off==='39<39 42<42 45<45 56<56 52<52 55<55 60<60'&&!cn.broken,`d: Clear sound plays the four muddy takes from a clean neighbour (${cn.on}); off plays every recording as it is (${cn.off})`)}
  // Soundboard Echo (13 Dec 2026): a phrase can start on any note of the key, and ⌫ / Clear take your answer back
  await p.evaluate(()=>[...document.querySelectorAll('#earStudio .glAppJump button')].find(b=>b.textContent==='Soundboard').click());await p.waitForTimeout(700);
  await f.evaluate(()=>{if(document.getElementById('padEcho').getAttribute('aria-pressed')!=='true')document.getElementById('padEcho').click()});await p.waitForTimeout(200);

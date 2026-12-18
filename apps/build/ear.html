@@ -3997,6 +3997,21 @@ const Sound = (() => {
     e.pres.gain.value = on ? CLEAR.pres : 0;
   }
   const TRIM = typeof GUITAR_CLEAR === 'object' ? GUITAR_CLEAR : {};
+  /* Clear notes: per take, [dip at 260 Hz, shelf above 1.8 kHz] in dB, the level that keeps it as loud as before, and
+     the takes played from a neighbour a semitone away. Only with Clear sound on. */
+  const NOTE_EQ = {"38":[-5.5,0.5],"39":[-6.0,10.0],"40":[-5.0,6.0],"41":[-5.5,9.0],"42":[-6.0,10.0],"43":[-5.5,4.0],"44":[-5.5,0.5],"45":[-0.5,1.0],"46":[-6.0,3.5],"47":[-6.0,0.0],"49":[0.0,0.5],"51":[-2.5,0.5],"52":[-6.0,10.0],"53":[-5.5,10.0],"54":[-4.5,10.0],"55":[-5.5,6.5],"56":[-6.0,10.0],"57":[-5.5,0.5],"58":[-5.5,1.0],"59":[-5.0,3.0],"60":[-2.0,0.0],"68":[0.0,1.0]};
+  const NOTE_TRIM = {"38":2.341,"39":2.322,"40":2.105,"41":2.094,"42":2.132,"43":2.183,"44":1.944,"45":1.504,"46":2.313,"47":2.16,"49":1.321,"51":1.591,"52":1.907,"53":1.742,"54":1.736,"55":2.374,"56":2.854,"57":2.564,"58":2.345,"59":2.224,"60":1.446,"68":1.114};
+  const NOTE_SUB = { 39: 40, 42: 43, 45: 44, 56: 55 };
+  function noteEq(a, k) {
+    const q = NOTE_EQ[k];
+    if (!q) return null;
+    const dip = a.createBiquadFilter();
+    dip.type = 'peaking'; dip.frequency.value = 260; dip.Q.value = 0.7; dip.gain.value = q[0];
+    const lift = a.createBiquadFilter();
+    lift.type = 'highshelf'; lift.frequency.value = 1800; lift.gain.value = q[1];
+    dip.connect(lift);
+    return { in: dip, out: lift };
+  }
 
   const freq = midi => 440 * Math.pow(2, (midi - 69) / 12);
 
@@ -4109,12 +4124,13 @@ const Sound = (() => {
       // Not decoded yet (or out of its range): the acoustic plays it instead.
     }
     const m = Math.max(LOW, Math.min(HIGH, Math.round(midi)));
-    const buf = samples.get(m);
+    const tk = chain && chain.clear && NOTE_SUB[m] && samples.get(NOTE_SUB[m]) ? NOTE_SUB[m] : m;
+    const buf = samples.get(tk);
     const src = a.createBufferSource();
     let off = cents, st = null;
     if (buf) {
-      st = setTake(src, buf, m, sus, FIX[m] || 0);
-      off = (FIX[m] || 0) + cents;
+      st = setTake(src, buf, tk, sus, FIX[tk] || 0);
+      off = (m - tk) * 100 + (FIX[tk] || 0) + cents;
       if (src.detune) src.detune.value = off;
       else src.playbackRate.value = Math.pow(2, off / 1200);
     } else {
@@ -4123,15 +4139,18 @@ const Sound = (() => {
     }
     const g = a.createGain();
     // The model runs hotter per unit of gain, so it is trimmed to match.
-    const trim = buf && chain.clear ? (TRIM[m] || 1) : 1;
+    const trim = buf && chain.clear ? (NOTE_TRIM[tk] || TRIM[tk] || 1) : 1;
     g.gain.value = gain * (buf ? trim : 0.74) * (0.94 + Math.random() * 0.12);
     const lp = susFilter(a, st);
-    (lp ? src.connect(lp).connect(g) : src.connect(g)).connect(buf ? chain.acoustic : chain.model);
+    const eq = buf && chain.clear ? noteEq(a, tk) : null;
+    let head = lp ? src.connect(lp) : src;
+    if (eq) { head.connect(eq.in); head = eq.out; }
+    head.connect(g).connect(buf ? chain.acoustic : chain.model);
     const send = spaceIn(a, space);
     if (send) g.connect(send);
     src.start(at);
     sustain(src, g, lp, st, at, g.gain.value, hold || holdFor, holdFor);
-    const rec = { src, g, tag: tag || 'note', inst: 'guitar', midi: m, take: m, from: m, off, holdKey: hold && st ? hold : null };
+    const rec = { src, g, tag: tag || 'note', inst: 'guitar', midi: m, take: tk, from: m, off, holdKey: hold && st ? hold : null };
     lastOf[rec.tag] = rec;
     live.add(rec);
     capVoices();
@@ -12116,7 +12135,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     g.append(el('p', 'group-note', 'An ear trained on one acoustic guitar carries over less well to real records. With more than one on, each question is played on one of them, and the question shows which.'));
 
     const l2 = el('div', 'list');
-    l2.append(switchRow('Clear sound', 'Less boom from the acoustic, and each chord stops when the next one starts. Off plays the raw recordings',
+    l2.append(switchRow('Clear sound', 'Less boom from the acoustic, the muddy notes cleaned up (each dark take evened out with its neighbours, the four worst played from the next take), and each chord stops when the next one starts. Off plays the raw recordings',
       () => S.settings.clearSound !== false, val => { S.settings.clearSound = val; touched(); }));
     l2.append(switchRow('Play chords like a player', 'Down and up strums, arpeggios, bass first — the same chord, played the ways songs play it',
       () => !!S.settings.feel, val => { S.settings.feel = val; touched(); }));

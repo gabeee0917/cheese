@@ -197,6 +197,57 @@ rep("    v.append(g0);\n    const g = group('Chord voicings');", """    g0.appen
       + 'Starts with the next run.'));
     v.append(g0);
     const g = group('Chord voicings');""")
+# Clear notes (19 Dec 2026, Maddie: "remove all the muddy notes ... it just doesn't sound accurate at all"). Measured on
+# every take, through the Clear sound chain: the 150-500 Hz band sat 17-28 dB above the 1.5-6 kHz band on E3-B3, D#2-F#2
+# and A#2, against 9-13 dB on C3-D#3 and 0-10 dB from D4 up, so exactly the notes a run lives on (the key's 1 sits near
+# G3) were the muddy ones. With Clear sound on, each of those takes gets its own correction (a dip at 260 Hz and a shelf
+# above 1.8 kHz, sized to bring it in line with its clear neighbours, with its loudness put back), and four takes that no
+# correction could save (D#2 and F#2 too dark, A2 beating and 5 cents flat, G#3 the darkest of all) are played from the
+# next take, a semitone away. Clear sound off still plays every recording untouched.
+rep("'Less boom from the acoustic, and each chord stops when the next one starts. Off plays the raw recordings'",
+    "'Less boom from the acoustic, the muddy notes cleaned up (each dark take evened out with its neighbours, the four worst played from the next take), and each chord stops when the next one starts. Off plays the raw recordings'")
+rep("  const TRIM = typeof GUITAR_CLEAR === 'object' ? GUITAR_CLEAR : {};", """  const TRIM = typeof GUITAR_CLEAR === 'object' ? GUITAR_CLEAR : {};
+  /* Clear notes: per take, [dip at 260 Hz, shelf above 1.8 kHz] in dB, the level that keeps it as loud as before, and
+     the takes played from a neighbour a semitone away. Only with Clear sound on. */
+  const NOTE_EQ = {"38":[-5.5,0.5],"39":[-6.0,10.0],"40":[-5.0,6.0],"41":[-5.5,9.0],"42":[-6.0,10.0],"43":[-5.5,4.0],"44":[-5.5,0.5],"45":[-0.5,1.0],"46":[-6.0,3.5],"47":[-6.0,0.0],"49":[0.0,0.5],"51":[-2.5,0.5],"52":[-6.0,10.0],"53":[-5.5,10.0],"54":[-4.5,10.0],"55":[-5.5,6.5],"56":[-6.0,10.0],"57":[-5.5,0.5],"58":[-5.5,1.0],"59":[-5.0,3.0],"60":[-2.0,0.0],"68":[0.0,1.0]};
+  const NOTE_TRIM = {"38":2.341,"39":2.322,"40":2.105,"41":2.094,"42":2.132,"43":2.183,"44":1.944,"45":1.504,"46":2.313,"47":2.16,"49":1.321,"51":1.591,"52":1.907,"53":1.742,"54":1.736,"55":2.374,"56":2.854,"57":2.564,"58":2.345,"59":2.224,"60":1.446,"68":1.114};
+  const NOTE_SUB = { 39: 40, 42: 43, 45: 44, 56: 55 };
+  function noteEq(a, k) {
+    const q = NOTE_EQ[k];
+    if (!q) return null;
+    const dip = a.createBiquadFilter();
+    dip.type = 'peaking'; dip.frequency.value = 260; dip.Q.value = 0.7; dip.gain.value = q[0];
+    const lift = a.createBiquadFilter();
+    lift.type = 'highshelf'; lift.frequency.value = 1800; lift.gain.value = q[1];
+    dip.connect(lift);
+    return { in: dip, out: lift };
+  }""")
+rep("""    const m = Math.max(LOW, Math.min(HIGH, Math.round(midi)));
+    const buf = samples.get(m);
+    const src = a.createBufferSource();
+    let off = cents, st = null;
+    if (buf) {
+      st = setTake(src, buf, m, sus, FIX[m] || 0);
+      off = (FIX[m] || 0) + cents;""", """    const m = Math.max(LOW, Math.min(HIGH, Math.round(midi)));
+    const tk = chain && chain.clear && NOTE_SUB[m] && samples.get(NOTE_SUB[m]) ? NOTE_SUB[m] : m;
+    const buf = samples.get(tk);
+    const src = a.createBufferSource();
+    let off = cents, st = null;
+    if (buf) {
+      st = setTake(src, buf, tk, sus, FIX[tk] || 0);
+      off = (m - tk) * 100 + (FIX[tk] || 0) + cents;""")
+rep("""    const trim = buf && chain.clear ? (TRIM[m] || 1) : 1;
+    g.gain.value = gain * (buf ? trim : 0.74) * (0.94 + Math.random() * 0.12);
+    const lp = susFilter(a, st);
+    (lp ? src.connect(lp).connect(g) : src.connect(g)).connect(buf ? chain.acoustic : chain.model);""", """    const trim = buf && chain.clear ? (NOTE_TRIM[tk] || TRIM[tk] || 1) : 1;
+    g.gain.value = gain * (buf ? trim : 0.74) * (0.94 + Math.random() * 0.12);
+    const lp = susFilter(a, st);
+    const eq = buf && chain.clear ? noteEq(a, tk) : null;
+    let head = lp ? src.connect(lp) : src;
+    if (eq) { head.connect(eq.in); head = eq.out; }
+    head.connect(g).connect(buf ? chain.acoustic : chain.model);""")
+rep("    const rec = { src, g, tag: tag || 'note', inst: 'guitar', midi: m, take: m, from: m, off, holdKey: hold && st ? hold : null };",
+    "    const rec = { src, g, tag: tag || 'note', inst: 'guitar', midi: m, take: tk, from: m, off, holdKey: hold && st ? hold : null };")
 EAR = wrap('ear', box['s'], rd('ear-melody.css') + '\n' + rd('ear-embed.css'))
 
 # ---------- Theory Quizzer (was Gooby Goober) ----------
