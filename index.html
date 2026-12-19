@@ -4738,8 +4738,8 @@ const presets=[
 ].map(([name,settings])=>({name,settings}));
 const cells={sentence:[0,2,1,0,2,1,3,2],period:[0,1,2,1,0,1,-1,0],echo:[2,1,0,1,2,1,0,1],inversion:[0,2,3,1,0,-2,-3,-1],zigzag:[0,2,1,3,2,4,3,5],pedalhigh:[4,0,4,1,4,2,4,1],trill:[0,1,0,1,0,1,0,-1],motifladder:[0,1,2,1,2,3,2,3],pentroll:[0,1,2,1,2,3,2,3],octave:[0,1,2,1,0,2,1,0],breath:[0,0,1,0,2,1,0,0],answer:[0,2,1,0,2,1,-1,0],hook:[0,0,2,1,0,0,2,-1],sigh:[1,0,0,2,1,0,-1,0],neighbour:[0,1,0,-1,0,2,1,0],arch:[0,1,3,4,3,2,1,0],valley:[0,-1,-3,-2,-1,1,2,0],rise:[0,1,2,1,3,4,3,4],fall:[4,3,2,3,1,2,1,0],question:[0,2,1,3,0,2,1,0],sequence:[0,2,1,1,3,2,2,4],turn:[0,1,0,-1,0,2,1,0],enclosure:[0,2,1,0,2,1,-1,0],suspension:[0,1,2,1,1,1,1,0],pedal:[0,2,0,3,0,1,0,2],climb:[0,1,2,3,2,3,4,3],cascade:[4,3,2,3,2,1,2,1],angular:[0,4,3,2,1,4,3,2],bassreply:[0,2,1,0,-3,-2,-1,0],contrary:[0,1,3,2,4,3,2,1],crosspick:[0,2,4,2,1,3,4,2]};
 const defaults={mood:'wistful',artist:'own',form:'auto',tech:'voice',texture:'auto',palette:'auto',scaleRoot:'key',scaleNotes:'strict',rhythm:'auto',art:'auto',count:8,bars:1,meter:'4',space:55,tension:15,ornament:45,variation:50,register:'auto',motion:'balanced',target:'any',approach:'auto',launch:'auto',minFret:0,maxFret:17,strings:'all',open:'allow',stretch:4,reach:5,placement:'auto',bassLevel:45,touch:20,motif:'',feature:'off',featureAt:'.5'};
-function parseMotif(text,key=0,mode='major'){
- const words=String(text||'').trim().split(/[\s,]+/).filter(Boolean);if(words.length>4)return{error:'Use up to four seed notes; the composer will develop them into a longer phrase.'};const notes=[];
+function parseMotif(text,key=0,mode='major',max=4){
+ const words=String(text||'').trim().split(/[\s,]+/).filter(Boolean);if(words.length>max)return{error:'Use up to four seed notes; the composer will develop them into a longer phrase.'};const notes=[];
  for(const word of words){const m=word.match(/^([b#♭♯]?)([1-7])('?)$/);if(!m)return{error:'Write seed notes as scale degrees, for example 3 2 1, b3, #4 or 1\'.'};const steps=m[1]?scaleSteps.major:scaleSteps[mode]||scaleSteps.major,iv=steps[+m[2]-1]+(/[b♭]/.test(m[1])?-1:/[#♯]/.test(m[1])?1:0);notes.push({pc:mod(key+iv),iv,octave:m[3]?12:0})}
  return{notes};
 }
@@ -4873,6 +4873,8 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
  else if(c.launch.startsWith('m:'))starts=pitches.filter(m=>m===+c.launch.slice(2));
  if(c.strictScale&&c.launch==='auto'){const inS=starts.filter(m=>scale.has(mod(m)));if(inS.length)starts=inS}
  if(c.seedNotes?.length){const first=c.seedNotes[0];starts=(c.launch==='auto'?pitches:starts).filter(m=>mod(m)===first.pc&&Math.abs(m-center-first.octave)<=12)}
+ /* 20 Dec 2026: an opening lick starts where all of its notes are on the neck and the line still has room to reach the landing note from its last one */
+ if(c.seedOpen&&c.seedNotes?.length){const f0=c.seedNotes[0],l0=c.seedNotes.at(-1),lp=c.motion==='smooth'?5:c.motion==='bold'?12:profile.leap||7,room=(N-1-c.seedNotes.length)*lp-1,on=starts.filter(s0=>c.seedNotes.every(n=>pitches.includes(s0+(n.iv-f0.iv)+(n.octave-f0.octave)))),ok=on.filter(s0=>Math.abs(s0+(l0.iv-f0.iv)+(l0.octave-f0.octave)-target)<=room);if(ok.length)starts=ok;else if(on.length)starts=on}
  if(c.exactEnds)starts=uniq(chordNotes(A,c.tuning).map(n=>n.m)).filter(m=>pitches.includes(m));
  if(!starts.length)return null;
  if(c.register==='auto'&&c.launch==='auto'&&!c.exactEnds&&(!c.seedNotes?.length||c.seedOpen)){const near=starts.filter(m=>Math.abs(m-center)<=5);if(near.length)starts=near}
@@ -4900,6 +4902,8 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
    if(form==='run'||form==='guide')arc=0;
    desired=ladder[clamp(Math.round(si+(ti-si)*phase+arc+(variation%3-1)),0,ladder.length-1)];
   }
+  /* 20 Dec 2026: after an opening lick the line carries on from its last note and eases back to the planned shape over three notes */
+  if(c.seedOpen&&c.seedNotes?.length&&i>=c.seedNotes.length&&i<N-1){const f0=c.seedNotes[0],l0=c.seedNotes.at(-1),end=start+(l0.iv-f0.iv)+(l0.octave-f0.octave),w=Math.min(1,(i-c.seedNotes.length+1)/3);desired=end+(desired-end)*w}
   let options=i===N-1?[target]:pitches.filter(m=>Math.abs(m-desired)<=7&&inPal(m));
   /* c.seedOpen (genre fills' opening lick, 14 Dec 2026): the seed notes open the line, then it goes its own way (no restating) */
   if(c.seedNotes?.length&&i<N-2&&!(c.seedOpen&&i>=c.seedNotes.length)){const motif=c.seedNotes[i%c.seedNotes.length],want=start+(motif.iv-c.seedNotes[0].iv)+(motif.octave-c.seedNotes[0].octave);if(i<c.seedNotes.length){options=pitches.filter(m=>m===want)}else{desired=want+(form==='sequence'?Math.floor(i/c.seedNotes.length)*2:0);options=pitches.filter(m=>Math.abs(m-desired)<=4&&inPal(m))}}
@@ -4917,7 +4921,10 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
   }
   if(i===N-3&&!closeAt(i)&&approach==='enclose'&&c.palette!=='chord')options=uniq([...options,...pitches.filter(m=>m===target+1||m===target+2)]);
   if(tension>.3&&i<N-2&&i%4===2)options=uniq([...options,...pitches.filter(m=>Math.abs(m-desired)<=2)]);
-  if(c.seedNotes?.length&&i<c.seedNotes.length){const motif=c.seedNotes[i];options=options.filter(m=>m===start+(motif.iv-c.seedNotes[0].iv)+(motif.octave-c.seedNotes[0].octave))}
+  /* 20 Dec 2026: a genre fill's opening lick (c.seedOpen, up to 5 notes for a bebop line) is the lick itself, so its notes stand even where the technique would pick others (guide tones, chord tones, a diminished run) */
+  if(c.seedNotes?.length&&i<c.seedNotes.length){const motif=c.seedNotes[i],want=start+(motif.iv-c.seedNotes[0].iv)+(motif.octave-c.seedNotes[0].octave);options=c.seedOpen?pitches.filter(m=>m===want):options.filter(m=>m===want);
+   /* ...but in a rhythm where none of its notes that rub a half step against chord A sits on a beat for an 8th or longer (the bebop rule: chord notes on the beats); the next rhythm is tried instead */
+   if(c.seedOpen&&!ap.has(mod(want))&&[1,-1].some(d=>ap.has(mod(want+d)))&&Math.abs(R.beats[i]-Math.round(R.beats[i]))<.04&&R.durs[i]>=.45)return null}
   if(c.feature!=='off'&&i===clamp(Math.round((N-1)*Number(c.featureAt)),1,N-2)){const pc=c.feature.startsWith('key:')?mod(c.key+keySteps[+c.feature.slice(4)]):mod(Number(c.feature.replace('pc:','')));options=(c.seedNotes?.length&&i<c.seedNotes.length?options:pitches).filter(m=>mod(m)===pc&&Math.abs(m-desired)<=12)}
   // a chosen scale holds for the inner notes too (tension colours, guide tones, walk-ups and approach chords included) whenever an in-scale choice exists
   if(c.strictScale&&i<N-1){const f=options.filter(inPal);if(f.length)options=f}
@@ -5112,7 +5119,7 @@ function prepare(raw){
  if(!A||!B||!Array.isArray(A.frets)||!Array.isArray(B.frets)||!A.frets.some(f=>f!==null)||!B.frets.some(f=>f!==null))return{error:'Give both A and B at least one sounding note. A single note is a valid endpoint.'};
  if(c.minFret>c.maxFret)return{error:'The first fret must be at or below the last fret.'};
  c.tuning=c.tuning||[40,45,50,55,59,64];c.key=Number(c.key)||0;c.keyMode=c.keyMode||'major';
- const motif=parseMotif(c.motif,c.key,c.keyMode);if(motif.error)return{error:motif.error};c.seedNotes=motif.notes;if(c.seedNotes.length&&c.count<c.seedNotes.length+2)return{error:'Use at least '+(c.seedNotes.length+2)+' melody attacks so the seed has room to resolve.'};
+ const motif=parseMotif(c.motif,c.key,c.keyMode,c.seedOpen?5:4);if(motif.error)return{error:motif.error};c.seedNotes=motif.notes;if(c.seedNotes.length&&c.count<c.seedNotes.length+2)return{error:'Use at least '+(c.seedNotes.length+2)+' melody attacks so the seed has room to resolve.'};
  const mood=moods.find(m=>m.id===c.mood)||moods[0],profile=profiles.find(p=>p.id===c.artist)||profiles[0];
  const palette=c.palette==='auto'?(profile.palette||(c.tech==='bl'?'blues':c.tech==='pentseq'?(c.keyMode==='minor'?'minorPent':'majorPent'):c.keyMode)):c.palette;
  /* 2 Dec 2026: a scale you pick yourself is the line's whole note set (built on the key, or on chord A or B); the line lands on a note of B inside it */
@@ -18105,6 +18112,8 @@ scan();
 <script data-source="assets/whats-new.js">
 /* What's new — the daily upgrade log. Newest entry first. */
 window.GL_UPDATES=[
+ {v:'2026-12-20-opening-licks',date:'20 Dec 2026',title:'Opening licks play far more often',items:[
+  ['Opening licks','The genre licks that open a fill (the blues curl, the gospel run, jazz arpeggios and the new bebop lines) were often dropped because the fill could not fit them, so most fills opened without one. Now a lick starts where all of its notes are on the neck, the line carries on from its last note, and the lick keeps its own notes whatever technique the fill uses. Jazz fills open with a lick about a third of the time instead of one in twenty, and the other genres more often too. A lick note that rubs against the chord is kept off the beat.']]},
  {v:'2026-12-19-bebop-and-licks',date:'19 Dec 2026',title:'Bebop lines in jazz fills, 10 new licks',items:[
   ['Bebop lines','Jazz fills can now land with bebop passing notes: 2 to flat 2 to 1 sliding into a major chord, or 6 to flat 6 to 5 to 4 to 3 down onto its 3rd. The chromatic note sits between two chord notes, so the chord notes fall on the beats, the way bebop players keep a line in time with the changes. The story names the line. Opening bebop lines (1 to 7 to flat 7 to 6 to 5 over a 7 chord, and versions for major and minor chords) are there too when a fill has room.'],
   ['10 new licks','Tonight the Lick library gets 10 licks for chord moves that had none: 1 to 4maj7, 1 to minor 6, minor 2 to flat 6, minor 3 to minor 2, minor 3 to 5, minor 3 to flat 7, minor 3 to major 2, minor 2 to major 6, minor 2 to 1maj7 with a thumb bass, and minor 3 to minor 4. All of them show up in Licks over the changes when the Progression generator makes those moves.']]},
