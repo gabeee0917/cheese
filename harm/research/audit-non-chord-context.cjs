@@ -21,8 +21,8 @@ function run(engine,options={}){const {api,C,context}=engine,report=[];
  for(const m of options.cases||[...bank,regression])for(const rhythm of options.rhythms||['beat2','bar']){
   prepare(engine,m,rhythm,options.ending||'home');const sourceBefore=JSON.stringify(api.hz.notes),segs=api.hzSegments(),timing=api.hzTiming();
   const settings=[];for(const style of styles){api.hz.style=style;
-   const opts=style==='pedal'?api.pedalOpts(segs).slice(0,2):api.kbest(style,segs,2);assert.ok(opts.length);
-   opts.forEach((o,option)=>{const signature=crypto.createHash('sha256').update(JSON.stringify(o)).digest('hex'),finalChord=plain(o.slots.at(-1).ch);const segOf=o.segs.flatMap((s,i)=>s.notes.map((_,k)=>({i,k}))),issues=[],resolved=[];
+   const opts=(style==='pedal'?api.pedalOpts(segs):api.hzStyleOptions(style,segs,options.searchOptions||2)).slice(0,2);assert.ok(opts.length);
+   opts.forEach((o,option)=>{const signature=crypto.createHash('sha256').update(JSON.stringify(o)).digest('hex'),finalChord=plain(o.slots.at(-1).ch);const segOf=o.segs.flatMap((s,i)=>s.notes.map((_,k)=>({i,k,carry:k===0&&o.holdStarts?.includes(s.start)}))),issues=[],resolved=[];
     o.slots.forEach((s,i)=>o.segs[i].notes.forEach((n,k)=>{if(!k||api.hzFit(s.ch,n.m,style).ok)return;
      const analysis=NCT.analyse(o.segs[i].notes,k,{chordPcs:context.window.GuitarLabArrange.chordPcs(s.ch),
       startBeat:o.segs[i].beat,beatLength:m.ts[1]===8&&m.ts[0]>3&&m.ts[0]%3===0?1.5:4/m.ts[1]});

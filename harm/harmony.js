@@ -9,6 +9,7 @@
    · "Same note, different feeling": every chord under a melody note, what the note becomes and how it feels. */
 function CATTXT(c){if(c&&c.label)return c.label;return CATTXTOld(c)}
 function hzSameCh(a,b){return a.r===b.r&&a.q===b.q}
+function hzSameChordBass(a,b){return hzSameCh(a,b)&&(a.b??a.r)===(b.b??b.r)}
 function hzBassOf(ch){return ch&&ch.b!=null?ch.b:ch?ch.r:0}
 const HZ_LET='CDEFGAB',HZ_NAT=[0,2,4,5,7,9,11];
 function hzSpellBass(ch){const rn=C.chordName(ch.r,'maj');const L=HZ_LET.indexOf(rn[0]);const iv=mod(ch.b-ch.r);const steps={0:0,1:1,2:1,3:2,4:2,5:3,6:4,7:4,8:5,9:5,10:6,11:6}[iv];const degs=C.CHORDS[ch.q]||[];const d=degs.find(x=>C.DEG[x]===iv)||'';const st=/3/.test(d)?2:/5/.test(d)?4:/7/.test(d)?6:/6|13/.test(d)?5:/2|9/.test(d)?1:/4|11/.test(d)?3:steps;
@@ -103,6 +104,39 @@ function dpRun(style,segs,penal,stableStart=false){const {K,mode}=hzKey(),vocab=
  const slots=[];let j=best.j,f=best.f;for(let i=cands.length-1;i>=0;i--){const c=cands[i][j];slots.unshift({ch:{...c.ch},d:c.d,ext:c.ext,clash:!!c.clash});const st=layers[i][j][f];if(!st.back)break;[j,f]=st.back}return slots}
 function kbest(style,segs,max=6){const out=kbestCore(style,segs,max);try{const wb=hzWalkOption(style,segs);if(wb&&hzKeepsEnding(wb,out[0])&&!out.some(o=>o.slots.map(x=>x.ch.r+x.ch.q+(x.ch.b??'')).join()===wb.slots.map(x=>x.ch.r+x.ch.q+(x.ch.b??'')).join())){out.splice(Math.min(2,out.length),0,wb);if(out.length>max)out.pop()}}catch(e){console.warn(e)}try{const cl=hzClicheOption(style,segs,out[0]);if(cl&&hzKeepsEnding(cl,out[0])&&!out.some(o=>o.slots.map(x=>x.ch.r+x.ch.q).join()===cl.slots.map(x=>x.ch.r+x.ch.q).join())){out.splice(Math.min(1,out.length),0,cl);if(out.length>max)out.pop()}}catch(e){console.warn(e)}try{let sq=null;for(const base of out.slice(0,4)){sq=hzSeqOption(style,segs,base);if(sq&&hzKeepsEnding(sq,out[0])&&(style!=='jazz'||!hzStableOpening(out[0].slots[0].ch)||hzStableOpening(sq.slots[0].ch))&&!out.some(o=>o.slots.map(x=>x.ch.r+x.ch.q).join()===sq.slots.map(x=>x.ch.r+x.ch.q).join()))break;sq=null}if(sq){out.splice(Math.min(1,out.length),0,sq);if(out.length>max)out.pop()}}catch(e){console.warn(e)}return hzBestEndings(out)}
 function kbestCore(style,segs,max=6){const out=[],seen=new Set(),penal=new Map();for(let t=0;t<max*3&&out.length<max;t++){const slots=dpRun(style,segs,penal,style==='jazz'&&out.length<2);if(!slots)break;const sig=slots.map(s=>s.ch.r+s.ch.q+'/'+(s.ch.b??'')).join(',');slots.forEach((s,i)=>{const k=i+'|'+s.ch.r+'|'+s.ch.q+'|'+(s.ch.b??'');penal.set(k,(penal.get(k)||0)+1)});if(seen.has(sig))continue;seen.add(sig);out.push({segs,slots})}return out}
+/* Keep the chosen downbeat harmony. Offer a sparser route for compatible
+   short pickups into a bar without deleting their editable chord slots. */
+function hzStyleOptions(style, segments, max) {
+ const options=kbest(style,segments,max);
+ const base=options[0];
+ if(style!=='diatonic'||max<2||!base||$('hzRhythm').value!=='beat2bar')return options;
+ const {segs}=base, slots=base.slots.slice(), holdStarts=[];
+ const settings=hzGridOptions(), grid=window.GuitarLabHarmonicGrid.makeGrid(settings), EPS=1e-6;
+ const unpitched=n=>n.ph||n.x?.dead||n.x?.perc||n.x?.harm;
+ const {K}=hzKey(), phraseEnds=hzPhraseEnds(segs);
+ // Reserve the whole closing approach. Restarted phrases and written accents
+ // keep their attacks, even when the chord could technically span them.
+ for(let i=1;i<segs.length-3;i++){
+  const seg=segs[i], cell=grid.at(seg.beat), previous=segs[i-1].notes.at(-1);
+  const barStart=Math.floor((seg.beat+EPS)/settings.barBeats)*settings.barBeats;
+  if(cell.start<=barStart+EPS||cell.end-cell.start>settings.beatLength+EPS||
+   Math.abs(segs[i+1].beat-cell.end)>EPS||phraseEnds.has(i-1)||
+   seg.beats>settings.beatLength+EPS||previous.gap||previous.st||previous.x?.pm||unpitched(previous)||
+   seg.notes.some(n=>n.gap||n.acc||n.chord||n.st||n.x?.pm||unpitched(n)))continue;
+  const left=slots[i-1].ch, current=slots[i].ch, next=slots[i+1].ch;
+  if(hzSameChordBass(left,current)||hzSameChordBass(current,next)||current.cat!=='diatonic'||
+   isDimQ(current.q)||(mod(current.r-next.r)===7&&(isDom(current.q)||current.q==='maj')))continue;
+  const pcs=pcsOf(left.r,left.q);
+  if(!seg.notes.every(n=>pcs.includes(mod(n.m))&&(n.with||[]).every(v=>v.gen||pcs.includes(mod(v.m)))))continue;
+  const fit=segWeight(left,seg,i,segs.length,style,K);
+  if(!fit)continue;
+  slots[i]={ch:{...left},d:fit.d,ext:fit.ext,clash:false};
+  holdStarts.push(seg.start);
+ }
+ if(!holdStarts.length||options.some(o=>o.slots.every((slot,i)=>hzSameChordBass(slot.ch,slots[i].ch))))return options;
+ return [base,{segs,slots,holdStarts,tag:'longer chord holds'},...options.slice(1)].slice(0,max);
+}
+
 /* ---------- why: name the device ---------- */
 function hzDeviceNote(p,c,K,mode){const bp=hzBassOf(p.ch),bc=hzBassOf(c.ch),dv=mod(bc-bp+6)-6,cr=mod(c.ch.r-K),pr=mod(p.ch.r-K),maj=mode!=='minor',out=[];
  if((p.ch.b!=null||c.ch.b!=null)&&Math.abs(dv)>=1&&Math.abs(dv)<=2)out.push(`the bass ${dv<0?'walks down':'climbs'} ${p.ch.b!=null?hzSpellBass(p.ch):C.chordName(p.ch.r,'maj')} → ${c.ch.b!=null?hzSpellBass(c.ch):C.chordName(c.ch.r,'maj')} by ${Math.abs(dv)===1?'a semitone':'a step'} while the chords change above it (a moving bass, like “God Only Knows” and “Waltz #2”)`);
@@ -238,6 +272,7 @@ function hzShapeDescription(shape, anticipation) {
 function hzWhyExtras(){try{hzCardsClarity()}catch(e){console.warn(e)}const opt=curOpt(),ul=document.querySelector('#hzResults .hzWhy ul');if(!opt||!ul||ul.dataset.dev)return;ul.dataset.dev='1';const {K,mode}=hzKey();const lis=[...ul.children];
  try{const sm=hzOptSummary(opt,K,mode);if(sm){const pEl=document.createElement('p');pEl.className='hzWhySum';const b=document.createElement('b');b.textContent='In short: ';pEl.append(b,document.createTextNode(sm));ul.before(pEl)}}catch(e){console.warn(e)}
  opt.slots.forEach((s,i)=>{if(i===0)return;const notes=hzDeviceNote(opt.slots[i-1],s,K,mode);if(!notes.length)return;const li=lis[i-1];if(li)li.append(document.createTextNode(` Into ${slotName(s,opt)}: ${notes.join('; ')}.`))});
+ if(!opt.edited&&Array.isArray(opt.holdStarts)&&opt.holdStarts.length)ul.append(el('li','', 'The previous chord covers more of the melody on short weak beats. The closing chords stay in place.'));
  const early = hzAnticipations(opt);
  for (const anticipation of early.slice(0, 3)) {
   const line = lis[anticipation.slot];

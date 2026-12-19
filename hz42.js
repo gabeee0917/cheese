@@ -14,8 +14,11 @@ const regression = {
 const sourceFile = process.env.HZ42_SCORE_REFERENCE;
 const references = sourceFile ? JSON.parse(fs.readFileSync(sourceFile, 'utf8')).referenceVoices : {};
 const compareGrids = process.argv.includes('--compare-grids');
-const styles = sourceFile || compareGrids ? ['diatonic', 'borrowed', 'chromatic', 'jazz', 'pedal'] : ['diatonic', 'jazz', 'pedal'];
-const melodies = [...bank.slice(0, 2), ...(compareGrids ? [bank.find(m => m.id.startsWith('greensleeves'))] : []), regression];
+const compareHolds = process.argv.includes('--compare-holds');
+const rhythms = compareGrids ? ['beat2', 'beat2bar'] : compareHolds ? ['beat2bar'] : ['beat2'];
+const styles = sourceFile || compareGrids || compareHolds ? ['diatonic', 'borrowed', 'chromatic', 'jazz', 'pedal'] : ['diatonic', 'jazz', 'pedal'];
+const greensleeves = bank.find(m => m.id.startsWith('greensleeves'));
+const melodies = [...bank.slice(0, 2), ...(compareGrids || compareHolds ? [greensleeves] : []), regression];
 const seed = JSON.parse(fs.readFileSync('ds-seed.json', 'utf8'));
 
 async function loadMelody(page, melody) {
@@ -131,10 +134,65 @@ async function renderPhrase(page, creation) {
   }, creation);
 }
 
+async function compareLongerHolds(page, melody, width) {
+  await loadMelody(page, melody);
+  await page.locator('#hzRhythm').selectOption('beat2bar');
+  const stores = () => page.evaluate(() => Object.fromEntries(Object.entries(localStorage)));
+  const state = () => page.evaluate(() => {
+    const {opt} = GuitarLabHzDebug();
+    return {
+      chords:opt.slots.map(({ch}) => [ch.r,ch.q,ch.b ?? ch.r]),
+      beats:opt.segs.map(s => s.beat),
+      heldAt:opt.segs.filter(s => opt.holdStarts?.includes(s.start)).map(s => s.beat),
+      creation:GuitarLabSongflow.creation('full')
+    };
+  });
+  const stored = await stores();
+  const ordinary = await state();
+  await page.getByRole('button', {name:'Another option ›', exact:true}).click();
+  await page.getByText(/Option 2 of \d+ · longer chord holds/).waitFor();
+  const held = await state();
+  assert.ok(held.heldAt.length);
+  assert.deepEqual(held.beats, ordinary.beats);
+  assert.deepEqual(held.chords.slice(-3), ordinary.chords.slice(-3));
+  for (const [i, beat] of held.beats.entries()) {
+    if (!held.heldAt.includes(beat)) assert.deepEqual(held.chords[i], ordinary.chords[i]);
+  }
+  const attacks = take => take.creation.notes.filter(n => n.chord);
+  const changes = chords => chords.filter((chord,i) => i && chord.join() !== chords[i-1].join()).length;
+  assert.ok(changes(held.chords) < changes(ordinary.chords));
+  assert.deepEqual(held.creation.notes.filter(n => n.ni != null), ordinary.creation.notes.filter(n => n.ni != null));
+  const quietAt = held.heldAt.filter(beat => attacks(ordinary).some(n => n.t === beat) &&
+    !attacks(held).some(n => n.t === beat) && attacks(held).some(n => n.t < beat && n.t + n.d > beat));
+  const ringsAt = held.heldAt.filter(beat => attacks(held).some(n => n.t < beat && n.t + n.d > beat));
+  assert.deepEqual(await stores(), stored);
+  const audio = await renderPhrase(page, held.creation);
+  assert.ok(audio.peak > 1e-5 && audio.nonfinite === 0);
+  assert.ok(!await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1));
+
+  // Save, switch away and restore via the existing Versions control.
+  await page.locator('#hzIdeas').evaluate(element => { element.open = true; });
+  await page.locator('#hzIdTabs [data-k="ver"]').press('Enter');
+  await page.getByRole('button', {name:'+ Save as a new version', exact:true}).click();
+  const saved = await stores();
+  const before = JSON.parse(stored['guitarlab-hz-versions'] || '[]');
+  assert.deepEqual(JSON.parse(saved['guitarlab-hz-versions']).slice(0, before.length), before);
+  for (const key of Object.keys(stored)) if (key !== 'guitarlab-hz-versions') assert.equal(saved[key], stored[key]);
+  await page.locator('#hzRhythm').selectOption('beat2');
+  await page.locator('#hzIdPane .hzVerChip').last().click();
+  assert.equal(await page.locator('#hzRhythm').inputValue(), 'beat2bar');
+  assert.deepEqual((await state()).creation, held.creation);
+  assert.deepEqual(await stores(), saved);
+  return {melody:melody.id,width,heldAt:held.heldAt,quietAt,ringsAt,closingJoins:phraseJoins(held.creation,melody.phraseEnds),
+    ordinaryChanges:changes(ordinary.chords),alternateChanges:changes(held.chords),
+    ordinaryAttacks:attacks(ordinary).length,alternateAttacks:attacks(held).length,audio};
+}
+
 (async () => {
   const browser = await chromium.launch({args: ['--autoplay-policy=no-user-gesture-required']});
   const report = [];
   const referenceRenders = [];
+  const heldComparisons = [];
   try {
     for (const width of [390, 1440]) {
       const context = await browser.newContext({viewport: {width, height: 900}});
@@ -150,7 +208,7 @@ async function renderPhrase(page, creation) {
 
       for (const melody of melodies) {
         await loadMelody(page, melody);
-        for (const rhythm of compareGrids ? ['beat2', 'beat2bar'] : ['beat2']) {
+        for (const rhythm of rhythms) {
           if (rhythm === 'beat2bar') await page.locator('#hzRhythm').selectOption({label:'2 beats within each bar'});
           for (const style of styles) {
             const title = style[0].toUpperCase() + style.slice(1);
@@ -204,7 +262,7 @@ async function renderPhrase(page, creation) {
             assert.ok(audio.peak > 1e-5);
             const ends = melody.phraseEnds || [onset];
             const joins = phraseJoins(creation, ends);
-            if (width === 1440 && style === 'diatonic' && rhythm === 'beat2' && references[melody.id]) {
+            if (width === 1440 && style === 'diatonic' && rhythm === rhythms[0] && references[melody.id]) {
               const reference = scoreReference(creation, references[melody.id]);
               const rendered = await renderPhrase(page, reference);
               assert.equal(rendered.nonfinite, 0);
@@ -217,6 +275,10 @@ async function renderPhrase(page, creation) {
           }
         }
       }
+      if(compareHolds) {
+        for (const melody of [bank[1], greensleeves]) heldComparisons.push(await compareLongerHolds(page, melody, width));
+        assert.ok(heldComparisons.some(take => take.width===width&&take.quietAt.length), 'A quieter grip sustains through a short weak slot');
+      }
       assert.deepEqual(errors, []);
       console.log('PASS anticipations, fixed phrase events, saved bytes, app renders and layout at ' + width);
       await context.close();
@@ -224,6 +286,7 @@ async function renderPhrase(page, creation) {
     console.log(JSON.stringify({
       nativeComparisons: report,
       referenceRenders,
+      heldComparisons,
       audioEngine: 'GuitarLabVault compile/playEvent via native OfflineAudioContext',
       subjectiveListening: false
     }));

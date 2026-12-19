@@ -78,7 +78,7 @@ rep("Type degrees with spaces. <b>b</b>/<b>#</b> for flats/sharps, <b>8</b> = 1 
 rep("Type or tap a melody and Guitar Lab puts chords underneath it, with the melody always on top of the grip so you can play tune and harmony together.","Tap your melody on the neck and Guitar Lab turns every note into a chord shape you can play, with the melody on top, in the middle or on the bottom.")
 rep('placeholder="e.g. 3 2 1:2  ·  5 b3 #4 8"','placeholder="e.g. 3 2 1:2  ·  5:2- 5 3~ 2 r 1:2"')
 # 2 legacy-6 patches
-rep("let opts=id==='planing'?planingOpts():id==='pedal'?pedalOpts(segs):kbest(id,segs,6);","let opts=id==='yours'?hzYoursOpts():id==='planing'?planingOpts():id==='pedal'?pedalOpts(segs):kbest(id,segs,6);")
+rep("let opts=id==='planing'?planingOpts():id==='pedal'?pedalOpts(segs):kbest(id,segs,6);","let opts=id==='yours'?hzYoursOpts():id==='planing'?planingOpts():id==='pedal'?pedalOpts(segs):hzStyleOptions(id,segs,6);")
 rep('function voiceOption(opt,style){','function voiceOptionClassic(opt,style){')
 rep('/* ---------- compute + render ---------- */',patch+'\n/* ---------- compute + render ---------- */')
 rep('function hzTab(opt){const {K}=hzKey();const cols=[];','function hzTabClassic(opt){const {K}=hzKey();const cols=[];')

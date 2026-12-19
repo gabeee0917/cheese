@@ -614,3 +614,33 @@ comparisons and H4 completion open until their evidence exists.
   As in Greensleeves and check headroom in its fullest grips. Continue H1
   listening and H3 gospel/soulful comparisons.
   [Sources, results and reproduction](research/2026-12-19-bar-aligned-rhythm.md)
+
+### 20 December 2026 · Hold compatible chords through short beats
+
+- Started from main at `a626725` after PR 4 merged. **Another option** in
+  Diatonic can now keep the previous chord through a compatible short beat
+  in **2 beats within each bar**. The option retains the downbeat slots and
+  closing approach. Smart mix can sustain reachable accompaniment strings.
+- The Dunlop score keeps G in the bass through beat 5 in *Amazing Grace*.
+  Fontaine's lower voice holds F under beat 20 and carries E into the pickup
+  at 26 in *Greensleeves*. Both scores have their original melody, pickup
+  and phrase boundaries in the comparison. Chubb's *Ode* and 3–2–1 check
+  the earlier even-metre behavior.
+- Compared the score references, Diatonic and its longer alternative, Borrowed,
+  Chromatic, Jazz and Pedal at 80 BPM with clean guitar at shared programmed
+  levels. The engine audit matched 178 of 180 settings exactly, including both
+  Pedal options and the earlier 3–2–1 case. The two added settings cut Grace's
+  chord changes from 13 to 10 and Greensleeves' from 29 to 24. Grips stayed
+  within four frets. Grace had fewer accompaniment attacks. Greensleeves had
+  two additional attacks as the guitar revoiced its longer harmony.
+- The app rendered 44 generated phrases and three score settings. Both
+  layouts and restored Versions passed. Subjective listening remains open.
+  The fullest Greensleeves settings reached slightly above full scale in the
+  floating-point renders.
+  [Sources, evidence and reproduction](research/2026-12-20-longer-chord-holds.md)
+- Next, check how a carried grip handles a fresh phrase pickup that follows a
+  legato cadence. Include a source with a written breath and another metre.
+  Measure chord-melody balance and headroom at the same listening level.
+  Keep the listening and gospel/soulful comparisons open. Audition a blues
+  phrase with a fixed syncopated melody after checking the edition and reuse.
+  [Handy's St Louis Blues, candidate score](https://scholarsjunction.msstate.edu/cht-sheet-music/6590/)
