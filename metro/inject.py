@@ -24,6 +24,9 @@ function metroClick(at,kind='beat',vol){const ctx=C.getAudioCtx();if(!ctx)return
 '''
 s=s.replace(old,new)
 js=open(D+'/metro.js',encoding='utf-8').read();css=open(D+'/metro.css',encoding='utf-8').read()
+# sound on iPhone Safari (19 Dec 2026): the keeper runs first in the head, before anything makes an audio context
+keep=open(D+'/sound-keeper.js',encoding='utf-8').read()
+rep('<head><meta charset="utf-8">','<head><meta charset="utf-8"><script data-source="metro/sound-keeper.js">'+keep+'</script>')
 i=s.rfind('</body>');s=s[:i]+'<style data-source="metro/metro.css">'+css+'</style><script data-source="metro/metro.js">'+js+'</script>'+s[i:]
 open(p,'w',encoding='utf-8').write(s)
 print('metro ok')

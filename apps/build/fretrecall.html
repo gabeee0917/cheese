@@ -182,9 +182,20 @@
     if (typeof window.__glAppStop !== 'function') ctxs.forEach(function (c) { try { if (c.state === 'running') c.suspend(); } catch (e) { /* gone */ } });
   };
   // A context paused by Stop all wakes on the next tap inside the tool.
-  document.addEventListener('pointerdown', function () {
-    ctxs.forEach(function (c) { try { if (c.state === 'suspended') c.resume(); } catch (e) { /* gone */ } });
-  }, true);
+  // iPhone Safari (19 Dec 2026): a tap also wakes a context the phone paused after a call, Siri or the lock screen
+  // ('interrupted'), and asks for the media volume so the ring/silent switch does not mute the site. Not while a mic is open.
+  var micLive = function () {
+    try { if (mics.length) return true; } catch (e) { /* no mic tracking */ }
+    try { return !!(P && P.GuitarLabMic && P.GuitarLabMic.live() > 0); } catch (e) { return false; }
+  };
+  var wakeSound = function () {
+    try { var s = navigator.audioSession; if (s && !micLive() && s.type !== 'playback') s.type = 'playback'; } catch (e) { /* not an iPhone */ }
+    ctxs.forEach(function (c) {
+      try { if (c.state === 'suspended' || c.state === 'interrupted') { var r = c.resume(); if (r && r.catch) r.catch(function () {}); } } catch (e) { /* gone */ }
+    });
+    try { if (P && P.__glSoundKeeper) P.__glSoundKeeper.wake(); } catch (e) { /* site gone */ }
+  };
+  ['pointerdown', 'touchend', 'mousedown', 'keydown'].forEach(function (t) { document.addEventListener(t, wakeSound, true); });
 
   /* Practice ideas and links from the site: open a view, press a few buttons. */
   window.__glGo = function (o) {
