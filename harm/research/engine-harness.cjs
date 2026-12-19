@@ -37,7 +37,7 @@ vm.runInContext(script('assets/harmonic-grid.js'), context);
 vm.runInContext(script('assets/melody-arrange.js'), context);
 if (html.includes('data-source="assets/melody-context.js"')) vm.runInContext(script('assets/melody-context.js'), context);
 if (html.includes('data-source="assets/ending-policy.js"')) vm.runInContext(script('assets/ending-policy.js'), context);
-vm.runInContext('(function(){' + declarations.join('\n') + '\nwindow.audit={hz,hzSegments,kbest,pedalOpts,hzTiming,segWeight,hzFit,hzAppo,hzPos,hzCreation,hzPhraseEnds,hzKP,parseLine,hzFindSequence,hzEndingTier,hzAnticipations:typeof hzAnticipations===\'function\'?hzAnticipations:undefined,hzShapeDescription:typeof hzShapeDescription===\'function\'?hzShapeDescription:undefined};})();', context);
+vm.runInContext('(function(){' + declarations.join('\n') + '\nwindow.audit={hz,hzSegments,kbest,hzStyleOptions:typeof hzStyleOptions===\'function\'?hzStyleOptions:kbest,pedalOpts,hzTiming,segWeight,hzFit,hzAppo,hzPos,hzCreation,hzPhraseEnds,hzKP,parseLine,hzFindSequence,hzEndingTier,hzAnticipations:typeof hzAnticipations===\'function\'?hzAnticipations:undefined,hzShapeDescription:typeof hzShapeDescription===\'function\'?hzShapeDescription:undefined};})();', context);
 
 context.window.GuitarLabHzScale=context.window.audit.hzKP;
 return {api:context.window.audit, C:context.window.GuitarLabCore, context, fields, document};

@@ -21,10 +21,19 @@ ok(bk.dur===20&&bk.lane&&bk.ov,'recording loaded: waveform under the tab + overv
 // click the overview at 1.0 s
 const ovl=p.locator('#hzIdPane .hzBkOv');await ovl.scrollIntoViewIfNeeded();await p.waitForTimeout(400);const ov=await ovl.boundingBox();await ovl.click({position:{x:ov.width*(1.0/20),y:ov.height/2}});await p.waitForTimeout(150);
 const off1=await H(()=>GuitarLabHzDebug().hz.bk.offset);ok(Math.abs(off1-1.0)<.06,'click the overview: bar 1 at '+off1+' s');
-// tap along at 100 BPM
+// Tap along at 100 BPM on the recording's audible clock.
 await p.click('#hzIdPane >> text=Tap along…');await p.waitForFunction(()=>GuitarLabHzDebug().hz.bkSoloS,null,{timeout:5000});
-const s0=await H(()=>{const S=GuitarLabHzDebug().hz.bkSoloS;return {wait:S.when-S.ctx.currentTime,off:S.off}});
-const t0=Date.now()+(s0.wait+(1.0-s0.off))*1000;for(let k=0;k<6;k++){const w=t0+k*600-Date.now();if(w>0)await p.waitForTimeout(w);await p.keyboard.press('k')}
+await p.waitForFunction(()=>{
+ const {bkSoloS:source,bkTap:tap}=GuitarLabHzDebug().hz;
+ if(!source||!tap)return false;
+ if(tap.taps.length===6)return true;
+ const {ctx,off,when}=source;
+ const latency=(ctx.outputLatency||0)+(ctx.baseLatency||0);
+ if(off+ctx.currentTime-when-latency>=1+tap.taps.length*.6){
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'k',bubbles:true}));
+ }
+ return false;
+},null,{polling:8,timeout:10000});
 await p.click('#hzIdPane >> text=Done');await p.waitForTimeout(200);
 const tap=await H(()=>({off:GuitarLabHzDebug().hz.bk.offset,bpm:GuitarLabHzDebug().hz.bkTapBpm,st:document.getElementById('hzStatus').textContent}));
 ok(Math.abs(tap.off-1.0)<.09&&tap.bpm>=97&&tap.bpm<=103,'tap along: bar 1 at '+tap.off.toFixed(3)+' s, '+tap.bpm+' BPM');console.log('   ',tap.st);
