@@ -100,7 +100,9 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-19-ear-clear-notes',date:'19 Dec 2026',title:'Ear studio: the muddy notes cleaned up',items:[
+s=s.replace(a,a+""" {v:'2026-12-19-fills-gospel-walkups',date:'19 Dec 2026',title:'Gospel walk-ups in fills',items:[
+  ['Gospel walk-ups','Gospel fills can now walk up into the next chord by half steps, the way a gospel player climbs into a chord: 6 to flat 7 to 7 to 1 into a major chord, 2 to flat 3 to 3 onto its 3rd, flat 6 to flat 7 to 7 to 1 into a minor chord, and 3 to 4 to sharp 4 to 5 to start a fill. The story names the walk-up when a fill uses one.']]},
+ {v:'2026-12-19-ear-clear-notes',date:'19 Dec 2026',title:'Ear studio: the muddy notes cleaned up',items:[
   ['Clearer notes','Every guitar note in the Ear studio was measured. The notes from E3 to B3, right where a run usually sits, and a few low ones were far darker and boomier than the rest. With Clear sound on (the default) each of them now gets its own correction so it matches its clear neighbours at the same loudness, and the four worst recordings (D sharp 2, F sharp 2, A2, which also wobbled and sat flat, and G sharp 3) are played from the next recording a semitone away. Clear sound off still plays the raw recordings.']]},
  {v:'2026-12-19-fills-ghosts',date:'19 Dec 2026',title:'Ghost notes in funk fills',items:[
   ['Ghost notes','Funk fills now scratch a muted note a 16th before some of their notes, on the same string and fret, so the 16ths keep moving the way Nile Rodgers or Cory Wong play. They show as x in the tab and in the degree row, sound as a short click, and the story says how many there are. About half the funk fills have one to three; other genres have none.']]},
