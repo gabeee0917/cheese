@@ -5189,7 +5189,7 @@ function prepare(raw){
  if(!A||!B||!Array.isArray(A.frets)||!Array.isArray(B.frets)||!A.frets.some(f=>f!==null)||!B.frets.some(f=>f!==null))return{error:'Give both A and B at least one sounding note. A single note is a valid endpoint.'};
  if(c.minFret>c.maxFret)return{error:'The first fret must be at or below the last fret.'};
  c.tuning=c.tuning||[40,45,50,55,59,64];c.key=Number(c.key)||0;c.keyMode=c.keyMode||'major';
- const motif=parseMotif(c.motif,c.key,c.keyMode,c.seedOpen?5:4);if(motif.error)return{error:motif.error};c.seedNotes=motif.notes;if(c.seedNotes.length&&c.count<c.seedNotes.length+2)return{error:'Use at least '+(c.seedNotes.length+2)+' melody attacks so the seed has room to resolve.'};
+ const motif=parseMotif(c.motif,c.key,c.keyMode,c.seedOpen?(c.seedRepeat?8:5):4);/* a pop hook played twice is up to 8 seed notes (21 Dec 2026) */if(motif.error)return{error:motif.error};c.seedNotes=motif.notes;if(c.seedNotes.length&&c.count<c.seedNotes.length+2)return{error:'Use at least '+(c.seedNotes.length+2)+' melody attacks so the seed has room to resolve.'};
  const mood=moods.find(m=>m.id===c.mood)||moods[0],profile=profiles.find(p=>p.id===c.artist)||profiles[0];
  const palette=c.palette==='auto'?(profile.palette||(c.tech==='bl'?'blues':c.tech==='pentseq'?(c.keyMode==='minor'?'minorPent':'majorPent'):c.keyMode)):c.palette;
  /* 2 Dec 2026: a scale you pick yourself is the line's whole note set (built on the key, or on chord A or B); the line lands on a note of B inside it */
@@ -5230,6 +5230,12 @@ function compose(raw){
  let lastError='These targets and fretboard choices do not make a playable phrase. Try clearing the interior target or seed, choosing more time, or widening the fret window.';
  for(let v=0;v<attempts*2&&variants.length<Math.min(attempts,48);v++){
   const random=rngFor(seed+v*7919),form=formsUsed[v%formsUsed.length],R=timing(c,profile,mood,random,form);if(R.error){lastError=R.error;continue}
+  /* a hook played twice keeps its rhythm the second time (21 Dec 2026): the gaps between its notes repeat, or this rhythm is passed over */
+  if(c.seedRepeat&&c.seedNotes?.length>=4){const L=c.seedNotes.length/2,b=R.beats||[],d=R.durs||[],q=x=>Math.round(x*4)/4;
+   /* copy the first statement's rhythm onto the second, from the beat (or half beat) it starts on, if it fits before the next note */
+   if(b.length>=2*L+1){const st=Math.max(q(b[L]),b[L-1]+Math.min(.5,b[1]-b[0])),sh=st-b[0],fits=b[L-1]+sh<b[2*L]-.24&&st>=b[L-1]+.24;
+    if(fits){for(let i=0;i<L;i++){b[L+i]=b[i]+sh;d[L+i]=i<L-1?d[i]:Math.min(d[i],b[2*L]-b[L+i]-.02)}}}
+   if(b.length<2*L+1||[...Array(L-1).keys()].some(i=>Math.abs((b[i+1]-b[i])-(b[L+i+1]-b[L+i]))>.02)||b[L]-b[L-1]<.24){lastError='The hook does not fit twice in this rhythm.';continue}}
   const phrase=candidateLine({...c,palette},A,B,pool,scale,profile,mood,form,R,random,v);if(!phrase)continue;
   const pos=finger(c,phrase.line,pool,A,B,profile);if(!pos)continue;
   const result=enrich(c,A,B,pos.pos,R,form,profile,scale,supportPool,random);
@@ -7002,14 +7008,19 @@ async function sfMake(play){
    // most fills open with a lick from the genre's vocabulary (not with My chords, where your own notes start it); the rest roam freely
    // a lick from the genre's vocabulary: opening over chord A, or (15 Dec 2026) closing into chord B, about half and half where both fit
    const usr=SF.scale!=='genre',cnt=+config.count||8,want=!mine&&a<30&&Math.random()<.7,sr=cand.settings.scaleRoot==='A'?cand.from.r:cand.settings.scaleRoot==='B'?cand.to.r:cand.key,vo=want?sfVocab(genre.id,config.from,cand.key,cand.keyMode,cand.settings.palette,usr,cnt,sr):null,vc=want?sfClose(genre.id,config.to,cand.key,cand.keyMode,cand.settings.palette,usr,cnt,sr,config.from):null;
-   let voc=vo&&vc?(Math.random()<.5?vo:vc):vo||vc;const tgt0=config.target;
+   let voc=vo&&vc?(Math.random()<(genre.id==='pop'?.7:.5)?vo:vc):vo||vc;/* pop leans to its opening hook (21 Dec 2026) */const tgt0=config.target;
    // nor the lick it just used
    if(voc&&sfPrev&&sfPrev.genre===genre.id&&voc.v.n===sfPrev.voc){const alt=[vo,vc].filter(x=>x&&x.v.n!==sfPrev.voc);voc=alt.length?alt[0]:null}
    if(voc&&voc.close){config.closeNotes=voc.cells;config.target=voc.target;config.vocab={name:voc.v.n,out:voc.out,over:config.to.label||'',kind:'close'}}
    else if(voc){config.motif=voc.words;config.seedOpen=true;config.vocab={name:voc.v.n,out:voc.out,over:voc.v.on==='key'?'':config.from.label||''}}
+   /* the pop hook, twice (21 Dec 2026, fills plan S3): a 2- to 4-note pop hook is stated and then played again, the way a vocal hook
+      repeats before it resolves, when the fill has room for both and a landing after; if that will not compose it is tried once */
+   if(voc&&!voc.close&&genre.id==='pop'&&voc.v.c.length<=4&&2*voc.v.c.length+2<=10&&Math.random()<.8){config.cnt0=config.count;config.count=String(Math.max(+config.count||8,2*voc.v.c.length+2));config.motif=voc.words+' '+voc.words;config.seedRepeat=true;config.vocab.twice=true}
    // a lick never pulls the fill outside the scale: if it only fits by opening the scale, the fill goes without it
    let composed=MC.compose({...config,...(voc?{keepScale:true}:{}),target:String(config.target).replace('col:','iv:')});
-   if(voc&&!composed.variants?.length){delete config.motif;delete config.seedOpen;delete config.vocab;delete config.closeNotes;config.target=tgt0;composed=MC.compose({...config,target:String(config.target).replace('col:','iv:')})}
+   if(voc&&config.seedRepeat&&!composed.variants?.length){config.motif=voc.words;delete config.seedRepeat;delete config.vocab.twice;config.count=config.cnt0;composed=MC.compose({...config,keepScale:true,target:String(config.target).replace('col:','iv:')})}
+   delete config.cnt0;
+   if(voc&&!composed.variants?.length){delete config.motif;delete config.seedRepeat;delete config.seedOpen;delete config.vocab;delete config.closeNotes;config.target=tgt0;composed=MC.compose({...config,target:String(config.target).replace('col:','iv:')})}
    if(composed.variants.length){chosen=cand;result=composed;sfPrev={genre:genre.id,move:cand.story.move,key:cand.story.key,voc:config.vocab?.name||''};break}
   }
   if(!chosen&&SF.open&&kp!=null&&!(km==='minor'?[9,4,2]:[0,7,2,9,4]).includes(+kp)){sfLast=null;sfStoryEmpty();sfSay('Open position needs a key with open chords: C, G, D, A or E major, or A, E or D minor.');return}
@@ -7125,7 +7136,7 @@ function sfStory(){
   if(out.length){const sp=pc=>{try{return MR.spellIn(pc,cf.key,cf.keyMode)}catch(e){return roots[pc]}};outside=', with chromatic passing note'+(out.length>1?'s ':' ')+out.map(sp).join(' ')}}}catch(e){}
  const head=sfEl('p','sfStoryHead');head.append(sfEl('b',null,(sfLast.surprise?'Surprise · ':'')+genre.name+' in '+story.key+': '+story.from+' → '+story.to));
  /* the rhythm cell that comes back, in plain words (13 Dec 2026, S2): long-short-short, and the breath before the answer */
- let vocTxt='';try{const vb=mfCurrent&&mfCurrent.config&&mfCurrent.config.vocab;if(vb&&vb.name)vocTxt=vb.kind==='close'?'lands '+(vb.over?'on '+vb.over+' ':'')+'with '+vb.name:'opens '+(vb.over?'over '+vb.over+' ':'')+'with '+vb.name}catch(e){}
+ let vocTxt='';try{const vb=mfCurrent&&mfCurrent.config&&mfCurrent.config.vocab;if(vb&&vb.name)vocTxt=vb.kind==='close'?'lands '+(vb.over?'on '+vb.over+' ':'')+'with '+vb.name:'opens '+(vb.over?'over '+vb.over+' ':'')+'with '+vb.name+(vb.twice?', played twice like a sung hook before the line lands':'')}catch(e){}
  let cellTxt='';try{const cl=mfCurrent&&mfCurrent.cell;if(cl&&cl.length){const mx=Math.max(...cl),mn=Math.min(...cl);cellTxt='a '+cl.map(v=>v===mx?'long':v===mn?'short':'medium').join('-')+' rhythm that comes back'+(mfCurrent.cellBreath?', with a breath before the answer':'')}}catch(e){}
  /* the pedal-steel arrival, named (20 Dec 2026) */
  try{const ps=(ts.events||[]).find(e=>e.pedalSteel);if(ps){const h=ps.notes.find(n=>/^b/.test(n.g||''));cellTxt=[cellTxt,'with a pedal-steel bend ('+(h?h.f+'b'+(h.f+(+h.g.slice(1)||1)):'a bend')+' in the tab: '+(typeof ps.pedalSteel==='string'?ps.pedalSteel:'one string bends into a chord note')+' on the next string, the steel-guitar sound)'].filter(Boolean).join(', ')}}catch(e){}
@@ -18208,6 +18219,8 @@ scan();
 <script data-source="assets/whats-new.js">
 /* What's new — the daily upgrade log. Newest entry first. */
 window.GL_UPDATES=[
+ {v:'2026-12-21-pop-hook-twice',date:'21 Dec 2026',title:'Pop hooks, twice',items:[
+  ['Pop hooks, twice','Pop fills now open with their hook more often, and often play it twice, the way a sung hook comes round again before the line resolves: the same notes in the same rhythm, then the fill goes on and lands on the next chord. The story says when the hook is played twice. Only pop fills do this.']]},
  {v:'2026-12-21-random-melody',date:'21 Dec 2026',title:'Random melodies on the Ear studio Soundboard',items:[
   ['Random melody','The Soundboard has a new Random button next to Echo. It plays a melody of 2 to 8 notes in the key without saying what it is: hum it back, find it on the pads, then tap Reveal to see each degree and the move from the note before (up a minor 3rd, down a 5th and so on). Hear the 1 gives you home, Start on the 1 makes every melody begin there, and with All 12 on the in-between notes join in.'],
   ['Moves you have not heard','So you stop falling back on the same few intervals, every new melody leans toward the moves between degrees you have heard least, from any degree to any other, up or down. The counter shows how many of them you have heard so far (84 in a major or minor key), and it is kept with your other Soundboard settings.']]},
