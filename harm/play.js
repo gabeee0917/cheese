@@ -28,7 +28,7 @@ async function hzPlayFrom(mode,from,opt,o={}){if(mode==='prog'&&!hz.prog)mode='f
  if(!o.range&&!loop&&!o.whole){if(a>=end-1e-6)a=0;const under=tm.filter(q=>q.t<=a+1e-6&&q.t+q.n.len>a).map(q=>q.t);if(under.length)a=Math.min(a,...under)}
  if(o.resume!=null&&o.resume>a&&o.resume<b)start=o.resume;
  const tok=(hz.playTok=(hz.playTok||0)+1);hz.playing={mode,opt,a,b,loop,token:tok};hz.playK=-2;hzEdSync();
- const ok=await V.playExt(c,{from:a,to:b,start,loop,speed:v.speed,click:v.click,countIn:o.noCount?false:v.count,onPos:q=>hzOnPos(q,tok),onStart:i=>{if(hz.playing&&hz.playing.token===tok)hzBkStart(i)},onLoop:b=>{if(hz.playing&&hz.playing.token===tok)hzBkLoop(b)},onEnd:()=>{if(hz.playing&&hz.playing.token===tok)hzPlayEnded()},onError:m=>hzSay(m)});
+ const ok=await V.playExt(c,{from:a,to:b,start,loop,speed:v.speed,chordGain:v.chordGain,click:v.click,countIn:o.noCount?false:v.count,onPos:q=>hzOnPos(q,tok),onStart:i=>{if(hz.playing&&hz.playing.token===tok)hzBkStart(i)},onLoop:b=>{if(hz.playing&&hz.playing.token===tok)hzBkLoop(b)},onEnd:()=>{if(hz.playing&&hz.playing.token===tok)hzPlayEnded()},onError:m=>hzSay(m)});
  if(!ok&&hz.playing&&hz.playing.token===tok)hzPlayEnded()}
 function hzOnPos(q,tok){if(!hz.playing||hz.playing.token!==tok)return;hz.lastQ=q;const ph=$('hzPH'),ppb=hz.ppbNow||40,x=HZT.L+q*ppb;if(ph){ph.style.display='';ph.setAttribute('transform',`translate(${x} 0)`)}
  const sc=$('hzTLScroll');if(sc&&hzView().follow&&!$('hzTLSvg').classList.contains('dragging')){const vx=x-sc.scrollLeft;if(vx>sc.clientWidth-50||vx<HZT.L-10)sc.scrollLeft=Math.max(0,x-HZT.L-40)}

@@ -5,9 +5,11 @@
 const HZT={L:46,R:28,RUL:18,CHL:22,FX:16,SG:22};
 const hzEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const HZ_STD=[40,45,50,55,59,64];
+const HZ_CHORD_GAIN=[.7,.85,1];
 function hzSay(t){const s=$('hzStatus');if(s)s.textContent=t}
-function hzView(){if(!hz.view){let v={};try{v=JSON.parse(localStorage.getItem('guitarlab-hz-view')||'{}')||{}}catch(e){}
- hz.view={dyn:!!v.dyn,line:v.line!==false,labels:['deg','note','chord'].includes(v.labels)?v.labels:'deg',tone:['clean','bright','warm','nylon','crunch'].includes(v.tone)?v.tone:'clean',
+function hzView(){if(!hz.view){let v={};try{const saved=JSON.parse(localStorage.getItem('guitarlab-hz-view')||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))v=saved}catch(e){}
+ hz.view={...v,dyn:!!v.dyn,line:v.line!==false,labels:['deg','note','chord'].includes(v.labels)?v.labels:'deg',tone:['clean','bright','warm','nylon','crunch'].includes(v.tone)?v.tone:'clean',
+  chordGain:HZ_CHORD_GAIN.includes(v.chordGain)?v.chordGain:HZ_CHORD_GAIN[0],
   strum:['down','up','arpU','arpD','pluck'].includes(v.strum)?v.strum:'down',click:!!v.click,count:!!v.count,speed:[.5,.6,.7,.75,.8,.9,1].includes(+v.speed)?+v.speed:1,follow:v.follow!==false,
   snap:['auto','autot','1','0.5','0.25','0.125','0.0625','t4','t8','t16','off'].includes(v.snap)?v.snap:'auto',mode:v.mode==='full'?'full':'mel',loop:!!v.loop,tg:v.tg||'common',ringAll:v.ringAll!==false,ivl:v.ivl!==false,qs:[1,.75,.5,.25].includes(+v.qs)?+v.qs:1}}return hz.view}
 function hzSaveView(){try{localStorage.setItem('guitarlab-hz-view',JSON.stringify(hz.view))}catch(e){}}
@@ -99,6 +101,7 @@ function hzBuildEditor(){const box=$('hzMelody');if($('hzTL'))return;box.replace
    hzSel('hzToneSel',[['clean','Acoustic steel'],['bright','Clean electric'],['warm','Jazz electric'],['nylon','Nylon'],['crunch','Crunch electric']],v.tone,val=>{v.tone=val;hzSaveView();hzSay('Guitar sound changed.')},'Guitar sound')),
   sec('Playback',hzSel('hzSpeedSel',[[.5,'50% speed'],[.6,'60%'],[.7,'70%'],[.75,'75%'],[.8,'80%'],[.9,'90%'],[1,'100% speed']],v.speed,val=>{v.speed=+val;hzSaveView()},'Practise slower'),
    hzSel('hzStrumSel',[['down','Chords: strum down'],['up','Chords: strum up'],['arpU','Chords: roll up'],['arpD','Chords: roll down'],['pluck','Chords: pluck together']],v.strum,val=>{v.strum=val;hzSaveView()},'How the chord shapes are played under your line'),
+   hzSel('hzChordGain',HZ_CHORD_GAIN.map(gain=>[gain,`Chord level ${Math.round(gain*100)}%`]),v.chordGain,val=>{v.chordGain=+val;hzSaveView()},'Chord level under the melody, shared by both takes in Hear A/B'),
    hzChk('hzClickChk','Click',v.click,c=>{v.click=c;hzSaveView()}),hzChk('hzCountChk','Count-in',v.count,c=>{v.count=c;hzSaveView()}),hzChk('hzFollowChk','Follow',v.follow,c=>{v.follow=c;hzSaveView()})),
   sec('View',hzChk('hzDynChk','Volume lane',v.dyn,c=>{v.dyn=c;hzSaveView();hzRenderTL()}),hzChk('hzIvlChk','Interval labels (↑3rd, ↓step)',v.ivl,c=>{v.ivl=c;hzSaveView();hzRenderTL()})),
   sec('Riff Vault',btn('Open in Riff Vault','btn small',()=>hzOpenInVault(),'Copy this line (and the chord shapes, if you’ve harmonized it) into a new Riff Vault tab'),hzVaultImportSel()),
