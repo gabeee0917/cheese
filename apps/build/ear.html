@@ -1329,6 +1329,18 @@ select, input, textarea { accent-color: var(--accent); }
 .echo-btns { flex-wrap: wrap; row-gap: 6px; }
 .btn.echo-back { min-width: 40px; font-size: 17px; }
 
+/* Random melody on the Soundboard (21 Dec 2026) */
+.pad-rand .rand-slots { flex-wrap: wrap; }
+.pad-rand .rand-slots .echo-slot { flex: 1 1 36px; min-width: 36px; }
+.pad-rand .echo-dot { font-family: var(--font-round); font-weight: 700; }
+.rand-iv { font-size: 10px; color: var(--ink-3); white-space: nowrap; }
+.rand-btns { flex-wrap: wrap; }
+.rand-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.rand-opts .echo-len { margin-top: 0; }
+.rand-len button { padding: 5px 10px; }
+.rand-note { font-size: 11.5px; color: var(--ink-2); margin-top: 7px; line-height: 1.35; }
+.rand-heard { font-size: 13px; }
+
 </style>
 </head>
 <body>
@@ -1726,11 +1738,13 @@ select, input, textarea { accent-color: var(--accent); }
           <button type="button" class="tool-toggle" id="padDrone" aria-pressed="false">Drone</button>
           <button type="button" class="tool-toggle" id="padChords" aria-pressed="false">Chords</button>
           <button type="button" class="tool-toggle" id="padEcho" aria-pressed="false">Echo</button>
+          <button type="button" class="tool-toggle" id="padRand" aria-pressed="false">Random</button>
           <button type="button" class="tool-toggle" id="padChrom" aria-pressed="false">All 12</button>
           <button type="button" class="tool-toggle" id="padSing" aria-pressed="false">Sing</button>
         </div>
         <div class="pad-sing" id="padSingBox" hidden></div>
         <div class="pad-echo" id="padEchoBox" hidden></div>
+        <div class="pad-echo pad-rand" id="padRandBox" hidden></div>
         <div class="pad-board" id="padBoard" aria-label="Notes of the key, one octave per row, highest at the top"></div>
         <div class="pad-chords" id="padChordRow" hidden></div>
         <p class="pad-voicing" id="padVoicing" hidden></p>
@@ -9851,6 +9865,8 @@ if (typeof module !== 'undefined') module.exports = { Voice };
   function sndLoad() {
     const d = { pane: 'iv', dir: 'up', root: '0', kmode: 'scale', pmode: 'major', ppc: 0, ring: true, ringPick: false,
       binst: 'guitar', drone: false, chords: false, echoLen: 4,
+      // Random melody: notes each, start on the 1, and how often each move between degrees has been heard.
+      rLen: 4, rFrom1: false, rCov: {},
       // All 12 on the board, and the Sing panel's choices.
       chrom: false, sPool: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], sLen: 1, sFrom1: true, sAuto: false, sWait: 4,
       // Hold a pad and drag: off, or how fast the note slides.
@@ -9873,6 +9889,12 @@ if (typeof module !== 'undefined') module.exports = { Voice };
         if (typeof v.drone === 'boolean') d.drone = v.drone;
         if (typeof v.chords === 'boolean') d.chords = v.chords;
         if ([3, 4, 5, 6].includes(v.echoLen)) d.echoLen = v.echoLen;
+        if ([2, 3, 4, 5, 6, 7, 8].includes(v.rLen)) d.rLen = v.rLen;
+        if (typeof v.rFrom1 === 'boolean') d.rFrom1 = v.rFrom1;
+        if (v.rCov && typeof v.rCov === 'object') Object.keys(v.rCov).slice(0, 600).forEach(k => {
+          const n = v.rCov[k];
+          if (typeof k === 'string' && k.length <= 8 && Number.isInteger(n) && n > 0) d.rCov[k] = Math.min(n, 1e6);
+        });
         if (['up', 'down', 'together'].includes(v.dir)) d.dir = v.dir;
         if (v.root === 'any' || (/^\d{1,2}$/.test(v.root) && +v.root < 12)) d.root = v.root;
         if (['scale', 'chord', 'cadence'].includes(v.kmode)) d.kmode = v.kmode;
@@ -9892,13 +9914,13 @@ if (typeof module !== 'undefined') module.exports = { Voice };
         if (typeof v.susSecs === 'number' && v.susSecs >= 1 && v.susSecs <= 30) d.susSecs = Math.round(v.susSecs * 2) / 2;
       }
     } catch (e) { /* no storage here: defaults */ }
-    return Object.assign(d, { lit: null, litTimer: 0, last: null, tune: [], playing: null, echo: null, sing: null });
+    return Object.assign(d, { lit: null, litTimer: 0, last: null, tune: [], playing: null, echo: null, sing: null, rand: null });
   }
   function sndSave() {
-    const { pane, dir, root, kmode, pmode, ppc, ring, ringPick, binst, drone, chords, echoLen, chrom, sPool, sLen, sFrom1, sAuto, sWait, slide, space, borrow, sustain, susSecs } = S.snd;
+    const { pane, dir, root, kmode, pmode, ppc, ring, ringPick, binst, drone, chords, echoLen, chrom, sPool, sLen, sFrom1, sAuto, sWait, slide, space, borrow, sustain, susSecs, rLen, rFrom1, rCov } = S.snd;
     try {
       localStorage.setItem(SND_STORE, JSON.stringify({ pane, dir, root, kmode, pmode, ppc, ring, ringPick, binst, drone, chords, echoLen,
-        chrom, sPool, sLen, sFrom1, sAuto, sWait, slide, space, borrow, sustain, susSecs }));
+        chrom, sPool, sLen, sFrom1, sAuto, sWait, slide, space, borrow, sustain, susSecs, rLen, rFrom1, rCov }));
     } catch (e) { /* fine */ }
   }
 
@@ -13016,6 +13038,144 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     box.append(head, slots, btns, len);
   }
 
+  /* ---------- Random melody (21 Dec 2026, Maddie) ----------
+     The board makes a melody of 2 to 8 notes and plays it without saying what
+     it is: you work it out by ear (hum it, find it on the pads), then Reveal.
+     It is for getting out of habits, so every new melody leans toward the
+     moves you have heard least: each step from one degree to another, up or
+     down, is counted (kept with your Soundboard settings), and the rarer a
+     move, the likelier it comes next. Starts lean the same way. Notes stay
+     within a 9th of each other so the melody is easy to hum, and with All 12
+     on the in-between notes join in. */
+  const RAND_IV = ['unison', 'm2', 'M2', 'm3', 'M3', 'P4', 'tritone', 'P5', 'm6', 'M6', 'm7', 'M7', 'octave'];
+  function randNotes() {
+    const P = S.snd;
+    const all = P.chrom
+      ? chromRows(P.padKey, P.binst).flatMap(r => r.up.concat(r.down)).filter(Boolean)
+      : padRows(P.padKey, P.binst).flat().filter(Boolean);
+    return all.map(n => ({ midi: n.midi, label: n.label, name: n.name, oct: n.oct })).sort((a, b) => a.midi - b.midi);
+  }
+  const randMove = (a, b) => a.label + (b.midi > a.midi ? '↑' : '↓') + b.label;
+  function randPick(list, weight) {
+    const w = list.map(weight), tot = w.reduce((s, x) => s + x, 0);
+    let r = Math.random() * tot;
+    for (let i = 0; i < list.length; i++) { r -= w[i]; if (r <= 0) return list[i]; }
+    return list[list.length - 1];
+  }
+  function randMake(all, len) {
+    const P = S.snd, cov = P.rCov;
+    const mid = (all[0].midi + all[all.length - 1].midi) / 2;
+    let starts = P.rFrom1 ? all.filter(n => n.label === '1') : all;
+    const near = starts.filter(n => Math.abs(n.midi - mid) <= 9);
+    if (near.length) starts = near;
+    const out = [randPick(starts, n => 1 / (1 + (cov['@' + n.label] || 0)))];
+    while (out.length < len) {
+      const prev = out[out.length - 1], lo = Math.min(...out.map(n => n.midi)), hi = Math.max(...out.map(n => n.midi));
+      // another degree, at most an octave away, and the whole melody inside a 9th (14 semitones)
+      const cand = all.filter(n => n.label !== prev.label && Math.abs(n.midi - prev.midi) <= 12
+        && Math.max(hi, n.midi) - Math.min(lo, n.midi) <= 14);
+      if (!cand.length) break;
+      out.push(randPick(cand, n => {
+        const leap = Math.abs(n.midi - prev.midi);
+        return (1 / (1 + (cov[randMove(prev, n)] || 0)) ** 1.5) * (leap > 9 ? 0.6 : 1);
+      }));
+    }
+    return out;
+  }
+  function newRand() {
+    const P = S.snd;
+    const all = randNotes();
+    if (all.length < 4) return;
+    if (!P.rCov || typeof P.rCov !== 'object') P.rCov = {};
+    const was = P.rand && P.rand.notes ? P.rand.notes.map(n => n.midi).join() : '';
+    let notes = randMake(all, P.rLen);
+    for (let t = 0; t < 6 && notes.map(n => n.midi).join() === was; t++) notes = randMake(all, P.rLen);
+    // count what you are about to hear: the start and every move
+    P.rCov['@' + notes[0].label] = (P.rCov['@' + notes[0].label] || 0) + 1;
+    for (let k = 1; k < notes.length; k++) { const m = randMove(notes[k - 1], notes[k]); P.rCov[m] = (P.rCov[m] || 0) + 1; }
+    P.rand = { key: P.pmode + P.ppc + P.binst + (P.chrom ? 'c' : ''), notes, shown: false, n: ((P.rand && P.rand.n) || 0) + 1 };
+    sndSave();
+    renderRand();
+    playRand(false);
+  }
+  function playRand(show) {
+    const P = S.snd, r = P.rand;
+    if (!r) return;
+    if (P.playing) padStopBack();
+    Sound.hush();
+    const gap = 0.62, lead = 0.12;
+    playSpec({ parts: r.notes.map(n => [n.midi]), gap, mono: true, inst: P.binst }, { lead, tag: 'note' });
+    if (show) r.notes.forEach((n, k) => setTimeout(() => padLight(n.midi, 340), (lead + k * gap) * 1000));
+  }
+  function playRandOne() {
+    // the 1 of the key nearest the melody, as a reference
+    const P = S.snd, r = P.rand;
+    if (!r) return;
+    const ones = randNotes().filter(n => n.label === '1');
+    if (!ones.length) return;
+    const c = r.notes.reduce((s, n) => s + n.midi, 0) / r.notes.length;
+    const one = ones.reduce((b, n) => (Math.abs(n.midi - c) < Math.abs(b.midi - c) ? n : b));
+    if (P.playing) padStopBack();
+    Sound.hush();
+    playSpec({ parts: [[one.midi]], gap: 0.6, mono: true, inst: P.binst }, { lead: 0.08, tag: 'note' });
+    padLight(one.midi, 600);
+  }
+  function randHeard() {
+    // moves heard out of every move between two different degrees on the board, up or down
+    const P = S.snd, labels = [...new Set(randNotes().map(n => n.label))], cov = P.rCov || {};
+    let n = 0;
+    labels.forEach(a => labels.forEach(b => { if (a !== b) { if (cov[a + '↑' + b]) n++; if (cov[a + '↓' + b]) n++; } }));
+    return { n, of: labels.length * (labels.length - 1) * 2 };
+  }
+  function renderRand() {
+    const P = S.snd, box = $('#padRandBox'), r = P.rand;
+    $('#padRand').setAttribute('aria-pressed', String(!!r));
+    box.hidden = !r;
+    box.innerHTML = '';
+    if (!r) return;
+    const head = el('div', 'echo-head');
+    const main = el('div', 'echo-main');
+    main.append(el('p', 'echo-title', r.shown ? 'Random melody' : 'What did you hear?'),
+      el('p', 'echo-sub', r.shown
+        ? 'Each note with its degree, and the move from the note before.'
+        : `${r.notes.length} notes. Hum them back, find them on the pads, then Reveal.`));
+    const h = randHeard();
+    const score = el('span', 'echo-score rand-heard', `${h.n}/${h.of}`);
+    score.title = 'Moves heard: each step from one degree to another, up or down';
+    const close = button('btn text echo-close', '✕', () => { P.rand = null; renderRand(); });
+    close.setAttribute('aria-label', 'Close Random melody');
+    head.append(main, score, close);
+    const slots = el('div', 'echo-slots rand-slots');
+    r.notes.forEach((n, k) => {
+      const s = el('div', 'echo-slot' + (r.shown ? ' rand-shown' : ''));
+      if (r.shown) {
+        const iv = k ? Math.abs(n.midi - r.notes[k - 1].midi) : -1;
+        s.append(el('span', 'echo-deg', n.label), el('span', 'echo-name', n.name + n.oct),
+          el('span', 'rand-iv', k ? (n.midi > r.notes[k - 1].midi ? '↑ ' : '↓ ') + RAND_IV[iv] : 'start'));
+      } else s.append(el('span', 'echo-dot', '?'));
+      slots.append(s);
+    });
+    const btns = el('div', 'echo-btns rand-btns');
+    btns.append(button('btn text', '► Again', () => playRand(r.shown)));
+    btns.append(button('btn text', 'Hear the 1', playRandOne));
+    btns.append(button('btn text', r.shown ? 'Hide' : 'Reveal', () => { r.shown = !r.shown; renderRand(); if (r.shown) playRand(true); }));
+    btns.append(button('btn primary echo-next', 'Next', newRand));
+    const opts = el('div', 'rand-opts');
+    const len = el('div', 'seg echo-len rand-len');
+    len.setAttribute('role', 'group');
+    len.setAttribute('aria-label', 'Notes in each melody');
+    [2, 3, 4, 5, 6, 7, 8].forEach(k => {
+      const b = button(null, String(k), () => { P.rLen = k; sndSave(); newRand(); });
+      b.setAttribute('aria-pressed', String(P.rLen === k));
+      len.append(b);
+    });
+    const from1 = button('tool-toggle rand-from1', 'Start on the 1', () => { P.rFrom1 = !P.rFrom1; sndSave(); newRand(); });
+    from1.setAttribute('aria-pressed', String(!!P.rFrom1));
+    opts.append(len, from1);
+    const note = el('p', 'rand-note', `Moves you have heard least come up most: ${h.n} of the ${h.of} moves between degrees heard so far${P.chrom ? ' (All 12 is on)' : ''}.`);
+    box.append(head, slots, btns, opts, note);
+  }
+
   /* ---------- Sing over the drone ----------
      The method: a drone holds the 1, and you sing degrees against it, one at
      a time or strung together, holding each long enough to hear how it sits.
@@ -13629,6 +13789,8 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     $('#padChords').setAttribute('aria-pressed', String(!!P.chords));
     if (P.echo && P.echo.key !== P.pmode + P.ppc + P.binst) P.echo = null;
     renderEcho();
+    if (P.rand && P.rand.key !== P.pmode + P.ppc + P.binst + (P.chrom ? 'c' : '')) P.rand = null;
+    renderRand();
     const row = $('#padChordRow');
     row.hidden = !P.chords;
     row.innerHTML = '';
@@ -13678,7 +13840,8 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     });
     $('#padDrone').addEventListener('click', () => { P.drone = !P.drone; sndSave(); renderBoardExtras(); });
     $('#padChords').addEventListener('click', () => { P.chords = !P.chords; sndSave(); renderBoardExtras(); });
-    $('#padEcho').addEventListener('click', () => { if (P.echo) { P.echo = null; renderEcho(); } else newEcho(); });
+    $('#padEcho').addEventListener('click', () => { if (P.echo) { P.echo = null; renderEcho(); } else { if (P.rand) { P.rand = null; renderRand(); } newEcho(); } });
+    $('#padRand').addEventListener('click', () => { if (P.rand) { P.rand = null; renderRand(); } else { if (P.echo) { P.echo = null; renderEcho(); } newRand(); } });
     $('#padChrom').addEventListener('click', () => { P.chrom = !P.chrom; sndSave(); renderBoard(); });
     $('#padSing').addEventListener('click', () => (P.sing ? singClose() : singOpen()));
     const row = $('#padChordRow');
@@ -14622,6 +14785,8 @@ if (typeof module !== 'undefined') module.exports = { Voice };
         tune: S.snd.tune.map(n => (n.kind === 'chord' ? { kind: 'chord', label: n.label, name: n.name, notes: n.notes.slice() }
           : { label: n.label, name: n.name, midi: n.midi, oct: n.oct, slide: !!n.slide, glide: n.glide || 0 })),
         inst: S.snd.binst, drone: S.snd.drone, chords: S.snd.chords,
+        rand: S.snd.rand ? { notes: S.snd.rand.notes.map(n => ({ midi: n.midi, label: n.label })), shown: S.snd.rand.shown } : null,
+        rLen: S.snd.rLen, rFrom1: S.snd.rFrom1, rCov: Object.assign({}, S.snd.rCov || {}), chrom: S.snd.chrom,
         echo: S.snd.echo ? { state: S.snd.echo.state, phrase: S.snd.echo.phrase.map(n => n.midi), got: S.snd.echo.got.slice(), marks: S.snd.echo.marks ? S.snd.echo.marks.slice() : null, score: Object.assign({}, S.snd.echo.score) } : null,
         saved: savedMelodies().map(m => ({ id: m.id, name: m.name, notes: m.notes.length })),
         chrom: !!S.snd.chrom,

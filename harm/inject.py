@@ -100,7 +100,10 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-20-pedal-steel',date:'20 Dec 2026',title:'Pedal-steel bends and 10 new licks',items:[
+s=s.replace(a,a+""" {v:'2026-12-21-random-melody',date:'21 Dec 2026',title:'Random melodies on the Ear studio Soundboard',items:[
+  ['Random melody','The Soundboard has a new Random button next to Echo. It plays a melody of 2 to 8 notes in the key without saying what it is: hum it back, find it on the pads, then tap Reveal to see each degree and the move from the note before (up a minor 3rd, down a 5th and so on). Hear the 1 gives you home, Start on the 1 makes every melody begin there, and with All 12 on the in-between notes join in.'],
+  ['Moves you have not heard','So you stop falling back on the same few intervals, every new melody leans toward the moves between degrees you have heard least, from any degree to any other, up or down. The counter shows how many of them you have heard so far (84 in a major or minor key), and it is kept with your other Soundboard settings.']]},
+ {v:'2026-12-20-pedal-steel',date:'20 Dec 2026',title:'Pedal-steel bends and 10 new licks',items:[
   ['Pedal-steel bends','Country fills now borrow the steel guitar: on a held note, often the landing, a note on the G or B string bends up into a chord note while the string above keeps ringing. Under a held 5 the 2 bends up to the 3, under a held 3 the 7 bends up a half step to the 1, and under a held 1 the 4 bends up to the 5. It shows as a bend with the held note above it in the tab, and the story says which move it is. Only country fills do it.'],
   ['10 new licks','Tonight the Lick library gets 10 licks for chord moves that had none: minor 2 to minor 4, minor 2 to 4maj7, minor 2 to minor 6, minor 3 to flat 6, minor 3 to 4maj7, 4 to 1maj7, 4 to minor 6, 5 to minor 2, 5 to flat 6 with a bend, and minor 6 to flat 6. They show up in Licks over the changes when the Progression generator makes those moves.']]},
  {v:'2026-12-20-neosoul-flicks',date:'20 Dec 2026',title:'Neo-soul flicks',items:[

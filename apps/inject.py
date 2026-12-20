@@ -248,7 +248,35 @@ rep("""    const trim = buf && chain.clear ? (TRIM[m] || 1) : 1;
     head.connect(g).connect(buf ? chain.acoustic : chain.model);""")
 rep("    const rec = { src, g, tag: tag || 'note', inst: 'guitar', midi: m, take: m, from: m, off, holdKey: hold && st ? hold : null };",
     "    const rec = { src, g, tag: tag || 'note', inst: 'guitar', midi: m, take: tk, from: m, off, holdKey: hold && st ? hold : null };")
-EAR = wrap('ear', box['s'], rd('ear-melody.css') + '\n' + rd('ear-embed.css'))
+# Random melody on the Soundboard (21 Dec 2026, Maddie): a melody of 2 to 8 notes, played without saying what it is; work it out
+# by ear, then Reveal. Leans toward the moves between degrees heard least (counted with the Soundboard settings, ear.sounds.v1).
+rep('<button type="button" class="tool-toggle" id="padEcho" aria-pressed="false">Echo</button>',
+    '<button type="button" class="tool-toggle" id="padEcho" aria-pressed="false">Echo</button>\n          <button type="button" class="tool-toggle" id="padRand" aria-pressed="false">Random</button>')
+rep('<div class="pad-echo" id="padEchoBox" hidden></div>',
+    '<div class="pad-echo" id="padEchoBox" hidden></div>\n        <div class="pad-echo pad-rand" id="padRandBox" hidden></div>')
+rep("binst: 'guitar', drone: false, chords: false, echoLen: 4,",
+    "binst: 'guitar', drone: false, chords: false, echoLen: 4,\n      // Random melody: notes each, start on the 1, and how often each move between degrees has been heard.\n      rLen: 4, rFrom1: false, rCov: {},")
+rep("if ([3, 4, 5, 6].includes(v.echoLen)) d.echoLen = v.echoLen;",
+    """if ([3, 4, 5, 6].includes(v.echoLen)) d.echoLen = v.echoLen;
+        if ([2, 3, 4, 5, 6, 7, 8].includes(v.rLen)) d.rLen = v.rLen;
+        if (typeof v.rFrom1 === 'boolean') d.rFrom1 = v.rFrom1;
+        if (v.rCov && typeof v.rCov === 'object') Object.keys(v.rCov).slice(0, 600).forEach(k => {
+          const n = v.rCov[k];
+          if (typeof k === 'string' && k.length <= 8 && Number.isInteger(n) && n > 0) d.rCov[k] = Math.min(n, 1e6);
+        });""")
+rep("return Object.assign(d, { lit: null, litTimer: 0, last: null, tune: [], playing: null, echo: null, sing: null });",
+    "return Object.assign(d, { lit: null, litTimer: 0, last: null, tune: [], playing: null, echo: null, sing: null, rand: null });")
+rep("sustain, susSecs } = S.snd;", "sustain, susSecs, rLen, rFrom1, rCov } = S.snd;")
+rep("sustain, susSecs }));", "sustain, susSecs, rLen, rFrom1, rCov }));")
+rep("  /* ---------- Sing over the drone ----------", rd('ear-random.js') + "  /* ---------- Sing over the drone ----------")
+rep("$('#padEcho').addEventListener('click', () => { if (P.echo) { P.echo = null; renderEcho(); } else newEcho(); });",
+    """$('#padEcho').addEventListener('click', () => { if (P.echo) { P.echo = null; renderEcho(); } else { if (P.rand) { P.rand = null; renderRand(); } newEcho(); } });
+    $('#padRand').addEventListener('click', () => { if (P.rand) { P.rand = null; renderRand(); } else { if (P.echo) { P.echo = null; renderEcho(); } newRand(); } });""")
+rep("    if (P.echo && P.echo.key !== P.pmode + P.ppc + P.binst) P.echo = null;\n    renderEcho();",
+    "    if (P.echo && P.echo.key !== P.pmode + P.ppc + P.binst) P.echo = null;\n    renderEcho();\n    if (P.rand && P.rand.key !== P.pmode + P.ppc + P.binst + (P.chrom ? 'c' : '')) P.rand = null;\n    renderRand();")
+rep("        echo: S.snd.echo ? { state: S.snd.echo.state,",
+    "        rand: S.snd.rand ? { notes: S.snd.rand.notes.map(n => ({ midi: n.midi, label: n.label })), shown: S.snd.rand.shown } : null,\n        rLen: S.snd.rLen, rFrom1: S.snd.rFrom1, rCov: Object.assign({}, S.snd.rCov || {}), chrom: S.snd.chrom,\n        echo: S.snd.echo ? { state: S.snd.echo.state,")
+EAR = wrap('ear', box['s'], rd('ear-melody.css') + '\n' + rd('ear-embed.css') + '\n' + rd('ear-random.css'))
 
 # ---------- Theory Quizzer (was Gooby Goober) ----------
 box, rep = patcher(rd('src/quiz.orig.html'))
