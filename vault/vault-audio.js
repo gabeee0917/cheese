@@ -25,11 +25,11 @@ function voice(c,when,midi,vel,o={}){const ctx=AU.ctx,grp=TONES[c.tone].grp,nat=
  const fl=(type,f,q=.7,gain)=>{const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;if(gain!=null)b.gain.value=gain;head.connect(b);head=b};
  if(o.lp)fl('lowpass',o.lp,o.lpq||.7);if(o.hp)fl('highpass',o.hp,o.hpq||.7);if(o.bp)fl('bandpass',o.bp,o.bpq||4);if(o.bright)fl('highshelf',2500,.7,o.bright);
  head.connect(leg).connect(amp).connect(o.bus||busFor(c));
- const t=Math.max(when,ctx.currentTime+.003),lvl=clamp(vel,0,1.6)*.5*smp.g*(o.level||1),dur=Math.max(.02,o.dur||.5),end=t+dur;
+ const t=Math.max(when,ctx.currentTime+.003),lvl=clamp(vel,0,1.6)*.5*smp.g*(o.level||1)*(c.playbackGain??1),dur=Math.max(.02,o.dur||.5),end=t+dur;
  const atk=o.attack||.003;amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(lvl,t+atk);amp.gain.setTargetAtTime(lvl*(o.floor??.32),t+Math.max(atk,.04),o.tau||1.1);amp.gain.setTargetAtTime(0,end,o.rel||.035);
  const playable=(smp.buf.duration-smp.off)/smp.rate;try{src.start(t,smp.off);src.stop(Math.min(end+.45,t+playable+.05))}catch(e){}
  track(amp,end+.5);return {src,amp,leg,t,end,lvl,D:src.detune}}
-function noiseHit(c,when,{f=1800,q=.9,type='bandpass',dur=.03,level=.35,bus}={}){const ctx=AU.ctx,s=ctx.createBufferSource();s.buffer=AU.noise;const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=ctx.createGain(),t=Math.max(when,ctx.currentTime+.003);
+function noiseHit(c,when,{f=1800,q=.9,type='bandpass',dur=.03,level=.35,bus}={}){const ctx=AU.ctx,s=ctx.createBufferSource();s.buffer=AU.noise;const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=ctx.createGain(),t=Math.max(when,ctx.currentTime+.003);level*=c.playbackGain??1;
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level,t+.002);g.gain.setTargetAtTime(0,t+.004,dur/3);s.connect(b).connect(g).connect(bus||busFor(c));s.start(t);s.stop(t+dur+.15);track(g,t+dur+.2)}
 function sineChime(when,freq,level,dur){const ctx=AU.ctx,o=ctx.createOscillator(),g=ctx.createGain(),t=Math.max(when,ctx.currentTime+.003);o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level,t+.004);g.gain.setTargetAtTime(0,t+.01,dur/3.2);o.connect(g).connect(AU.clean);o.start(t);o.stop(t+dur+.3);track(g,t+dur+.4)}
 const mtof=m=>440*Math.pow(2,(m-69)/12);
@@ -57,6 +57,7 @@ function clickEvents(c,from,to){const out=[],bt=beatQ(c),bq=barQ(c);for(let q=Ma
 function vClick(at,accent){return W.GuitarLabMetroClick?W.GuitarLabMetroClick(at,accent?'accent':'beat'):C.tick(at,accent)}
 function playEvent(c,ev,T,cap,spq){if(ev.click){vClick(T(ev.t),ev.accent);return}if(ev.perc){percHit(c,T(ev.t),ev.perc);return}
  const n0=ev.chain[0],x0=n0.x||{},tune=c.tuning[ev.s]+c.capo,P=n=>tune+n.f,off=ev.off;let st=T(n0.t)+off;
+ if(n0.playbackGain!=null)c={...c,playbackGain:n0.playbackGain};
  const accMul=x0.acc===2?1.6:x0.acc?1.32:1,vel0=clamp(n0.v*(x0.ghost?.35:1)*accMul*(x0.pick==='u'?.92:1)*(x0.tap||x0.hfn?.8:1)*(x0.slap?1.15:1)*(x0.pop?1.25:1)*(x0.brush?.82:1),.03,1.6);
  if(x0.brush)noiseHit(c,st,{type:'highpass',f:3600,q:.7,dur:.014,level:.07*vel0});/* the fingernail on the string */
  const lastN=ev.chain[ev.chain.length-1],lx=lastN.x||{};let endQ=lastN.t+(lx.stac?lastN.d*.45:lastN.d);let end=lx.lr?Math.min(T(ev.choke===Infinity?endQ+8:ev.choke),T(endQ)+6):T(endQ);
@@ -67,7 +68,7 @@ function playEvent(c,ev,T,cap,spq){if(ev.click){vClick(T(ev.t),ev.accent);return
  if(x0.dead){noiseHit(c,st,{f:1900,q:1,dur:.028,level:.32*vel0});voice(c,st,P(n0),vel0*.55,{dur:.045,lp:800,rel:.012,floor:.1,tau:.02});return}
  if(x0.harm){const p=x0.harm==='N'?tune+(NH_PITCH[n0.f]??n0.f+12):x0.harm==='P'?P(n0)+19:P(n0)+12,d=Math.max(.25,Math.min(end-st,3.2));
   if(x0.harm==='P'){const v=voice(c,st,p,vel0*.95,{dur:d,hp:700,bp:mtof(p),bpq:2.2,level:1.1,tau:.9});if(v&&x0.vib)vibrato(v.D,st+.08,st+d,x0.vib===2?55:25)}
-  else{voice(c,st,p,vel0*.8,{dur:d,hp:900,tau:.8,floor:.25,level:.9});sineChime(st,mtof(p),.13*vel0,Math.min(d,2.4))}return}
+  else{voice(c,st,p,vel0*.8,{dur:d,hp:900,tau:.8,floor:.25,level:.9});sineChime(st,mtof(p),.13*vel0*(c.playbackGain??1),Math.min(d,2.4))}return}
  if(x0.trem){const r=(4/(x0.trem||16))*spq,last=Math.min(T(n0.t+n0.d),cap);let k=0;for(let q=st;q<last-.005;q+=r,k++)voice(c,q,P(n0),vel0*(k%2?.78:.9),{dur:Math.min(r*.95,last-q),lp:x0.pm?900:null,rel:.012});return}
  if(x0.slap)noiseHit(c,st,{type:'highpass',f:2600,dur:.02,level:.25*vel0});if(x0.pop)noiseHit(c,st,{type:'highpass',f:3400,dur:.02,level:.3*vel0});
  /* grace note */

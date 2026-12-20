@@ -92,12 +92,12 @@ function hzVerComparison(){const pair=hzVerPair();if(!pair){hzSay('Save two harm
  if(takes.some(c=>!c.notes.length||c.notes.some(n=>!Number.isInteger(n.s)||n.s<0||n.s>5||!Number.isFinite(n.f)||n.f<0||!Number.isFinite(n.t)||!Number.isFinite(n.d)))){hzSay('One saved version has an incomplete guitar position. Load and check it before comparing.');return null}
  const writtenEnd=o=>(o.lead||0)+o.notes.reduce((t,n)=>t+n.len+(n.gap||0),0),bar=states[0].ts[0]*4/states[0].ts[1],endA=Math.max(writtenEnd(states[0]),...takes[0].notes.map(n=>n.t+n.d)),offset=(Math.ceil((endA-1e-6)/bar)+1)*bar,
   notes=takes.flatMap((c,i)=>c.notes.map(n=>({...n,id:`${i}-${n.id}`,t:n.t+(i?offset:0)}))),end=Math.max(offset+writtenEnd(states[1]),...notes.map(n=>n.t+n.d)),names=ids.map(i=>`${hzVerName(i)} · ${V[i].name}`);
- return {creation:{...takes[0],name:names.join(' then '),notes,bars:Math.max(1,Math.ceil((end+.01)/bar))},offset,end,names,speed:view.speed||1}}
+ return {creation:{...takes[0],name:names.join(' then '),notes,bars:Math.max(1,Math.ceil((end+.01)/bar))},offset,end,names,speed:view.speed||1,chordGain:view.chordGain}}
 function hzVerPreviewUI(){hzIdeasRender();hzEdSync()}
 function hzVerStop(){if(!hz.verPreview)return;hz.verPreview=null;hzVerPreviewUI();hzSay('Comparison stopped. Your working line is kept.')}
 function hzVerHearBtn(){const b=btn(hz.verPreview?'■ Stop comparison':'▶ Hear A/B','btn small',hzVerHear,'Hear two complete saved harmonizations at the same tempo and sound. Your working line stays in place.');b.id='hzVerHear';return b}
 async function hzVerHear(){if(hz.verPreview){stopAll();return false}const pair=hzVerComparison(),V=hzVApi();if(!pair)return false;if(!V){hzSay('Guitar playback is unavailable.');return false}stopAll();const run={pair,phase:0};hz.verPreview=run;hzVerPreviewUI();hzSay(`Hearing ${pair.names[0]}, then ${pair.names[1]}. Your working line is kept.`);
  const current=()=>hz.verPreview===run,finish=()=>{if(!current())return;hz.verPreview=null;hzVerPreviewUI();hzSay(`Compared ${pair.names[0]} then ${pair.names[1]}. Your working line is kept.`)};
- try{const ok=await V.playExt(pair.creation,{from:0,to:pair.end+.05,loop:false,speed:pair.speed,click:false,countIn:false,shouldStart:current,
+ try{const ok=await V.playExt(pair.creation,{from:0,to:pair.end+.05,loop:false,speed:pair.speed,chordGain:pair.chordGain,click:false,countIn:false,shouldStart:current,
   onPos:q=>{if(current()&&q>=pair.offset&&!run.phase){run.phase=1;hzSay(`Hearing ${pair.names[1]}. Your working line is kept.`)}},onEnd:finish,
   onError:m=>{if(current()){hz.verPreview=null;hzVerPreviewUI();hzSay(m)}}});if(!ok&&current()){hz.verPreview=null;hzVerPreviewUI();hzSay('Comparison could not start. Your working line and saved versions are kept.')}return !!ok}catch(e){if(current()){hz.verPreview=null;hzVerPreviewUI();hzSay('Comparison could not start. Your working line and saved versions are kept.')}return false}}

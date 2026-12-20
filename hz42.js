@@ -15,10 +15,11 @@ const sourceFile = process.env.HZ42_SCORE_REFERENCE;
 const references = sourceFile ? JSON.parse(fs.readFileSync(sourceFile, 'utf8')).referenceVoices : {};
 const compareGrids = process.argv.includes('--compare-grids');
 const compareHolds = process.argv.includes('--compare-holds');
-const rhythms = compareGrids ? ['beat2', 'beat2bar'] : compareHolds ? ['beat2bar'] : ['beat2'];
-const styles = sourceFile || compareGrids || compareHolds ? ['diatonic', 'borrowed', 'chromatic', 'jazz', 'pedal'] : ['diatonic', 'jazz', 'pedal'];
+const compareLevels = process.argv.includes('--compare-levels');
+const rhythms = compareGrids ? ['beat2', 'beat2bar'] : compareHolds || compareLevels ? ['beat2bar'] : ['beat2'];
+const styles = sourceFile || compareGrids || compareHolds || compareLevels ? ['diatonic', 'borrowed', 'chromatic', 'jazz', 'pedal'] : ['diatonic', 'jazz', 'pedal'];
 const greensleeves = bank.find(m => m.id.startsWith('greensleeves'));
-const melodies = [...bank.slice(0, 2), ...(compareGrids || compareHolds ? [greensleeves] : []), regression];
+const melodies = [...bank.slice(0, 2), ...(compareGrids || compareHolds || compareLevels ? [greensleeves] : []), regression];
 const seed = JSON.parse(fs.readFileSync('ds-seed.json', 'utf8'));
 
 async function loadMelody(page, melody) {
@@ -100,38 +101,73 @@ function phraseJoins(creation, ends) {
   }));
 }
 
-async function renderPhrase(page, creation) {
-  return page.evaluate(async piece => {
+async function renderPhrase(page, creation, options = {}) {
+  return page.evaluate(async ({piece, options}) => {
     const vault = GuitarLabVault;
     const core = GuitarLabCore;
     if (!await vault.readyExt(piece.tone)) throw Error('Guitar samples unavailable');
-    const rate = 22050;
+    const rate = options.sampleRate || 22050;
     const end = Math.max(...piece.notes.map(note => note.t + note.d));
     const seconds = .05 + end * 60 / piece.bpm + 2;
     const audio = new OfflineAudioContext(2, Math.ceil(seconds * rate), rate);
     const prepareAudio = core.prepareAudio;
     const getAudioContext = core.getAudioCtx;
+    const random = Math.random;
+    let seed = 20261221;
     core.prepareAudio = async () => {};
     core.getAudioCtx = () => audio;
     audio.resume = async () => {};
+    if (options.deterministic) Math.random = () => ((seed = (1664525 * seed + 1013904223) >>> 0) / 2 ** 32);
     let buffer;
     try {
-      if (!await vault.schedExt(piece, .05, {spq: 60 / piece.bpm})) throw Error('Scheduling failed');
+      if (!await vault.schedExt(piece, .05, {spq: 60 / piece.bpm, chordGain: options.chordGain})) throw Error('Scheduling failed');
       buffer = await audio.startRendering();
     } finally {
       core.prepareAudio = prepareAudio;
       core.getAudioCtx = getAudioContext;
+      Math.random = random;
     }
     let peak = 0;
     let nonfinite = 0;
+    let energy = 0;
+    let aboveFullScale = 0;
     for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
       for (const sample of buffer.getChannelData(channel)) {
         if (!Number.isFinite(sample)) nonfinite++;
+        if (Math.abs(sample) > 1) aboveFullScale++;
+        energy += sample * sample;
         peak = Math.max(peak, Math.abs(sample));
       }
     }
-    return {seconds: buffer.duration, peak, nonfinite};
-  }, creation);
+    return {seconds: buffer.duration, peak, rms: Math.sqrt(energy / (buffer.length * buffer.numberOfChannels)), nonfinite, aboveFullScale};
+  }, {piece: creation, options});
+}
+
+async function renderSetting(page, creation) {
+  if (!compareLevels) return renderPhrase(page, creation);
+  const chordGain = await page.evaluate(() => GuitarLabHzDebug().hz.view.chordGain);
+  assert.ok(chordGain > 0 && chordGain < 1);
+  const options = {sampleRate: 44100, deterministic: true};
+  const full = await renderPhrase(page, creation, {...options, chordGain: 1});
+  const balanced = await renderPhrase(page, creation, {...options, chordGain});
+  assert.equal(full.nonfinite, 0);
+  assert.ok(full.peak > 1e-5);
+  assert.ok(balanced.peak < 1, `Chord level ${chordGain} leaves headroom (peak ${balanced.peak})`);
+  return {...balanced, chordGain, full};
+}
+
+async function checkUnmixedParts(page) {
+  await loadMelody(page, regression);
+  const creation = await page.evaluate(() => GuitarLabSongflow.creation('full'));
+  const options = {sampleRate: 44100, deterministic: true};
+  for (const chord of [false, true]) {
+    const part = {...creation, notes: creation.notes.filter(note => !!note.chord === chord)};
+    const original = await renderPhrase(page, part, {...options, chordGain: 1});
+    const quieter = await renderPhrase(page, part, {...options, chordGain: .7});
+    assert.ok(original.peak > 1e-5);
+    assert.ok(Math.abs(original.peak - quieter.peak) < 1e-6);
+    assert.ok(Math.abs(original.rms - quieter.rms) < 1e-6);
+  }
 }
 
 async function compareLongerHolds(page, melody, width) {
@@ -166,7 +202,7 @@ async function compareLongerHolds(page, melody, width) {
     !attacks(held).some(n => n.t === beat) && attacks(held).some(n => n.t < beat && n.t + n.d > beat));
   const ringsAt = held.heldAt.filter(beat => attacks(held).some(n => n.t < beat && n.t + n.d > beat));
   assert.deepEqual(await stores(), stored);
-  const audio = await renderPhrase(page, held.creation);
+  const audio = await renderSetting(page, held.creation);
   assert.ok(audio.peak > 1e-5 && audio.nonfinite === 0);
   assert.ok(!await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1));
 
@@ -257,14 +293,14 @@ async function compareLongerHolds(page, melody, width) {
             assert.ok(creation.notes.some(note => note.chord), 'The full phrase has accompaniment');
             assert.ok(creation.notes.filter(note => note.chord).every(note => note.v === .5 && !note.x.strum));
 
-            const audio = await renderPhrase(page, creation);
+            const audio = await renderSetting(page, creation);
             assert.equal(audio.nonfinite, 0);
             assert.ok(audio.peak > 1e-5);
             const ends = melody.phraseEnds || [onset];
             const joins = phraseJoins(creation, ends);
             if (width === 1440 && style === 'diatonic' && rhythm === rhythms[0] && references[melody.id]) {
               const reference = scoreReference(creation, references[melody.id]);
-              const rendered = await renderPhrase(page, reference);
+              const rendered = await renderSetting(page, reference);
               assert.equal(rendered.nonfinite, 0);
               assert.ok(rendered.peak > 1e-5);
               referenceRenders.push({melody: melody.id, audio: rendered, joins: phraseJoins(reference, ends)});
@@ -275,10 +311,11 @@ async function compareLongerHolds(page, melody, width) {
           }
         }
       }
-      if(compareHolds) {
+      if(compareHolds || compareLevels) {
         for (const melody of [bank[1], greensleeves]) heldComparisons.push(await compareLongerHolds(page, melody, width));
         assert.ok(heldComparisons.some(take => take.width===width&&take.quietAt.length), 'A quieter grip sustains through a short weak slot');
       }
+      if (compareLevels) await checkUnmixedParts(page);
       assert.deepEqual(errors, []);
       console.log('PASS anticipations, fixed phrase events, saved bytes, app renders and layout at ' + width);
       await context.close();

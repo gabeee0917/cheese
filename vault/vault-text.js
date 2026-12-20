@@ -41,7 +41,22 @@ function xTick(P){if(!P.on)return;const ctx=AU.ctx,now=ctx.currentTime,horizon=n
  for(;;){if(P.idx>=P.ev.length){if(P.loop&&P.base+P.len<horizon){P.prev={base:P.base};P.base+=P.len;P.idx=0;P.ev=xComp(P,P.from,P.to);if(P.onLoop)try{P.onLoop(P.base)}catch(e){console.warn(e)}if(!P.ev.length)break;continue}break}
   const e=P.ev[P.idx],when=P.base+(e.t-P.from)*P.spq;if(when>horizon)break;const base=P.base,T=q=>base+(q-P.from)*P.spq;try{playEvent(P.c,e,T,P.loop?base+P.len:Infinity,P.spq)}catch(err){console.warn('Guitar playback',err)}P.idx++}
  if(!P.loop&&P.idx>=P.ev.length&&now>P.base+P.len+.4)xStop();pruneVoices()}
+// Only the player copy receives gain. Authored notes and chord-only loops keep their level.
+function xChordGain(creation, source, gain) {
+ if(!Number.isFinite(gain)||gain>=1)return;
+ const ids=new Set();
+ let hasMelody=false;
+ for(const note of source.notes){
+  if(!note||typeof note!=='object')continue;
+  if(note.chord!==true)hasMelody=true;
+  else if(typeof note.id==='string')ids.add(note.id.slice(0,80));
+ }
+ if(!hasMelody||!ids.size)return;
+ const level=clamp(gain,0,1);
+ for(const note of creation.notes)if(ids.has(note.id))note.playbackGain=level;
+}
 async function playExt(c0,o={}){xStop();try{stopPlay()}catch(e){}const c=sanitize(c0);if(!c||!c.notes.length)return false;
+ if(o.chordGain!=null)xChordGain(c,c0,o.chordGain);
  try{await audioReady();await loadGroup(TONES[c.tone].grp)}catch(e){if(o.onError)o.onError(e.message||'Audio could not start.');return false}
  if(o.shouldStart&&!o.shouldStart())return false;
  xStop();const ctx=AU.ctx,speed=clamp(+o.speed||1,.25,2),spq=60/(c.bpm*speed),end=Math.max(songEndQ(c),EPS),from=Math.max(0,+o.from||0),to=o.to!=null?Math.max(from+.05,+o.to):end+.05,loop=!!o.loop&&to-from>.05;
@@ -52,7 +67,9 @@ async function hearExt(c0,ns){const c=sanitize({...c0,notes:ns});if(!c||!c.notes
  const from=Math.min(...c.notes.map(n=>n.t)),spq=60/c.bpm,base=AU.ctx.currentTime+.03,T=q=>base+(q-from)*spq;compile(c,from,Infinity).forEach(ev=>{try{playEvent(c,ev,T,Infinity,spq)}catch(e){}});return true}
 /* the picking engine (22 Nov): get the guitar ready, schedule a creation under another player, or hush everything */
 async function readyExt(tone){try{await audioReady();await loadGroup(TONES[TONES[tone]?tone:'clean'].grp);return true}catch(e){return false}}
-async function schedExt(c0,base,o={}){const c=sanitize(c0);if(!c||!c.notes.length)return false;try{await audioReady();await loadGroup(TONES[c.tone].grp)}catch(e){return false}
+async function schedExt(c0,base,o={}){const c=sanitize(c0);if(!c||!c.notes.length)return false;
+ if(o.chordGain!=null)xChordGain(c,c0,o.chordGain);
+ try{await audioReady();await loadGroup(TONES[c.tone].grp)}catch(e){return false}
  const spq=+o.spq>0?+o.spq:60/c.bpm,T=q=>base+q*spq;compile(c,0,Infinity).forEach(ev=>{try{playEvent(c,ev,T,Infinity,spq)}catch(e){}});return true}
 function hushExt(){if(!AU.ctx)return;const now=AU.ctx.currentTime;AU.voices.forEach(v=>{try{v.node.gain.cancelScheduledValues(now);v.node.gain.setTargetAtTime(0,now,.015)}catch(e){}});AU.voices=[]}
 function importCreation(c0){const clean=sanitize(c0);if(!clean)return null;const c={...JSON.parse(JSON.stringify(c0)),...clean};c.id='rv'+uid();c.created=c.updated=Date.now();store.items.unshift(c);if(!persistNow()){store.items.shift();return null}return c.id}

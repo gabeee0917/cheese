@@ -644,3 +644,29 @@ comparisons and H4 completion open until their evidence exists.
   Keep the listening and gospel/soulful comparisons open. Audition a blues
   phrase with a fixed syncopated melody after checking the edition and reuse.
   [Handy's St Louis Blues, candidate score](https://scholarsjunction.msstate.edu/cht-sheet-music/6590/)
+
+### 21 December 2026 · Put the chord level under the melody
+
+- Started from main at `1205eb8` after PR 5 shipped. **More → Playback →
+  Chord level** sets the generated backing gain for ordinary playback and
+  both sides of **Hear A/B**. The default is 70%, with 85% and 100% available.
+  The player applies the gain after choosing the sample from the original note
+  velocity. The preference uses the existing playback settings and stays out
+  of the saved take, chord shapes and generated tab.
+- Reverified Fontaine's *Greensleeves*, Dunlop's *Amazing Grace* and Chubb's
+  *Ode to Joy*. At 80 BPM the app rendered 47 matched pairs across five
+  harmonic settings, the two longer-hold alternatives, three score
+  references and the 3–2–1 control. The peak of the fullest Greensleeves
+  take fell from 1.029 to 0.863. The 70% renders stayed below full scale.
+  The separate rolled comparison follows the plucked comparison.
+- All 180 built-engine settings matched main, including note timing, chord
+  choices, voices at the joins and fret shapes. The browser checks covered
+  old saves, backups, layout, ordinary playback and A/B. The render measures
+  sample peaks. The listening and gospel/soulful comparisons remain open.
+  [Sources, evidence and reproduction](research/2026-12-21-chord-level.md)
+- A separate compound-metre comparison checked 37 attacks, a written
+  eighth-note pickup and an eighth-note breath in Dunlop's *Greensleeves*.
+  The Diatonic verse peak fell from 0.909 to 0.813 at the new level.
+  Next, extend through the refrain and check what the bass and inner voices
+  do across the breath. Compare with a setting that leaves space at the join.
+  [Dunlop's 6/8 hymn setting](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1247)
