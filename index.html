@@ -5067,6 +5067,7 @@ function keepTech(events,c,art,pool){const mel=events.map(e=>({e,n:e.notes.find(
   else{n.s=best.s2;n.f=best.f2;if(kind==='slide'){n.g=d>0?'/':'\\';n.from=best.from.n.m;best.b.e.purpose+=' · slid into from fret '+best.from.n.f}else{n.g=d>0?'h':'p';best.b.e.purpose+=d>0?' · hammered on':' · pulled off'}}}}
 function enrich(c,A,B,main,R,form,profile,scale,pool,random){
  const openF=openFeature(c),texture=textureFor(c,profile,form),Apcs=chordPcs(A),Bpcs=chordPcs(B),events=[],mood=moods.find(m=>m.id===c.mood)||moods[0],art=c.art==='auto'?(c.tech==='ornate'?'ornate':c.tech==='oblique'?'bends':c.tech==='dyadslides'?'slides':c.tech==='legato'?'legato':c.tech==='slides'?'slides':c.tech==='bends'||c.tech==='bl'?'bends':profile.art||'mixed'):c.art;
+ let flicks=0;/* neo-soul flicks in this fill (20 Dec 2026) */
  for(let i=0;i<main.length;i++){
   const original=main[i],n={...original,role:'melody'},last=i===main.length-1,context=last?Bpcs:(c.harmony==='anticipate'&&i>main.length*.65?Bpcs:Apcs),r=last?B.r:A.r;
   const prev=main[i-1],orn=c.ornament/100;
@@ -5082,6 +5083,11 @@ function enrich(c,A,B,main,R,form,profile,scale,pool,random){
   if(art==='ornate'&&!n.harmonic&&!n.g){const up=pool.filter(p=>p.s===n.s&&p.m>n.m&&p.m<=n.m+2&&(scale.has(mod(p.m))||(!c.strictScale&&context.has(mod(p.m))))).sort((a,b)=>a.m-b.m)[0],down=pool.filter(p=>p.s===n.s&&p.m<n.m&&p.m>=n.m-2&&p.f>0&&(scale.has(mod(p.m))||(!c.strictScale&&context.has(mod(p.m))))).sort((a,b)=>b.m-a.m)[0];
    if(R.durs[i]>=.55&&up&&!last&&random()<.35+orn*.5){n.g='tr';n.tm=up.m;n.tf=up.f}
    else if(down&&random()<.2+orn*.45){n.g='gr';n.gm=down.m;n.gf=down.f}}
+  /* neo-soul flick (20 Dec 2026, fills plan S3): on a held note in the middle of the line, a quick hammer-on to the scale note
+     just above and a pull-off straight back (note-up-note, like a fast triplet), the D'Angelo / Isaiah Sharkey ornament.
+     The Simple view's neo-soul genre only, one a fill (two in a long fill), the upper note on the same string within 3 frets, a whole step or a minor 3rd (pentatonic) before a half step. */
+  if(c.cellRhythm==='neosoul'&&!c.exactEnds&&flicks<(main.length>=9?2:1)&&i>0&&!last&&!n.g&&!n.harmonic&&n.f>0&&R.durs[i]>=.5&&random()<.75){const up=pool.filter(p=>p.s===n.s&&!p.harmonic&&p.m>n.m&&p.m<=n.m+3&&p.f-n.f<=3&&scale.has(mod(p.m))).sort((a,b)=>({2:0,3:1,1:2})[a.m-n.m]-({2:0,3:1,1:2})[b.m-n.m])[0];/* a whole step or a minor 3rd up, the pentatonic flick, before a half step */
+   const fs=main.map(x=>x.f).filter(f=>f>0),wide=up?Math.max(up.f,...fs)-Math.min(...fs):99;if(up&&wide<=Math.max(5,Math.max(...fs)-Math.min(...fs))){n.g='fl';n.tm=up.m;n.tf=up.f;flicks++}}
   if(art==='vibrato'||(art==='bends'&&(last||R.durs[i]>.65)))n.vibrato=14;
   // Open strings: a hammer-on from the open string, or a pull-off back to it, is the most natural open-position ornament.
   let openNote='';
@@ -5116,6 +5122,7 @@ function enrich(c,A,B,main,R,form,profile,scale,pool,random){
   if(openF&&n.f===0&&!openNote&&!last)purpose='Open '+OPEN_STR[n.s]+' string · '+(isChord?'chord tone '+relation:'scale note '+relation)+', left to ring';
   if(openNote)purpose=openNote+' · '+(isChord?'chord tone '+relation:'scale note '+relation)+(last?' · arrival on '+(B.label||'B'):'');
   if(ringNote)purpose+=' · '+ringNote;
+  if(n.g==='fl')purpose+=' · flicked: hammered on to fret '+n.tf+' and pulled straight back';
   const event={notes,purpose,beat:R.beats[i],duration:texture==='ringing'?Math.min(2,gap*1.65):R.durs[i],velocity,playOffset:last?0:(random()-.5)*Math.min(.045,c.touch/1500),v2:true,composer:true,land:R.land,melodyIndex:i,section:last?'arrival':i<main.length/2?'idea':'answer'};
   events.push(event);
  }
@@ -6036,7 +6043,7 @@ function mutateMusicalPhrase(kind){if(!ts.events.length)return;if(ts.events[0].c
  }
  mfEditIndex=-1;finishMusicalEdit(kind==='rhythm'?'Kept the exact melody; changed only its rhythm.':'Kept the opening; wrote a different answer and arrival.');
 }
-function validMusicalPhrase(p){return p&&validFillEndpoint(p.from)&&validFillEndpoint(p.to)&&typeof p.caption==='string'&&Array.isArray(p.events)&&p.events.length>0&&p.events.length<=640&&p.events.every(e=>Number.isFinite(e.beat)&&e.beat>=0&&e.beat<=320&&Number.isFinite(e.duration)&&e.duration>.01&&e.duration<=16&&Array.isArray(e.notes)&&e.notes.length<=6&&e.notes.every(n=>Number.isFinite(n.m)&&n.m>=28&&n.m<=112&&Number.isInteger(n.s)&&n.s>=0&&n.s<6&&Number.isInteger(n.f)&&n.f>=0&&n.f<=24&&(!n.g||['h','p','/','\\','b1','b2','r1','r2','tr','gr'].includes(n.g))))}
+function validMusicalPhrase(p){return p&&validFillEndpoint(p.from)&&validFillEndpoint(p.to)&&typeof p.caption==='string'&&Array.isArray(p.events)&&p.events.length>0&&p.events.length<=640&&p.events.every(e=>Number.isFinite(e.beat)&&e.beat>=0&&e.beat<=320&&Number.isFinite(e.duration)&&e.duration>.01&&e.duration<=16&&Array.isArray(e.notes)&&e.notes.length<=6&&e.notes.every(n=>Number.isFinite(n.m)&&n.m>=28&&n.m<=112&&Number.isInteger(n.s)&&n.s>=0&&n.s<6&&Number.isInteger(n.f)&&n.f>=0&&n.f<=24&&(!n.g||['h','p','/','\\','b1','b2','r1','r2','tr','gr','fl'].includes(n.g))))}
 async function importMusicalBackup(event){const file=event.target.files?.[0];if(!file)return;try{
  if(file.size>8e6)throw Error('Use a backup smaller than 8 MB.');const data=JSON.parse(await file.text()),single=data.app==='Guitar Lab'&&Array.isArray(data.events);
  if(!single&&(data.app!=='Guitar Lab Musical Studio'||data.version!==2))throw Error('Choose a Guitar Lab studio backup or exported phrase.');
@@ -6066,6 +6073,7 @@ function scheduleMusicalNote(n,at,dur,gain){
  const r0=source.playbackRate.value,finalRate=r0*Math.pow(2,(bend||-release)/12),ramp=Math.min(.18,Math.max(.05,dur*.22));
  if(bend||release){source.playbackRate.setValueAtTime(r0,at+.025);source.playbackRate.linearRampToValueAtTime(finalRate,at+ramp)}
  else if(g==='gr'&&Number.isFinite(n.gm)){source.playbackRate.setValueAtTime(r0*Math.pow(2,(n.m-n.gm)/12),at+Math.min(.07,dur*.3))}
+ else if(g==='fl'&&Number.isFinite(n.tm)){/* flick: hammer up and pull straight back, fast (20 Dec 2026) */const up=r0*Math.pow(2,(n.tm-n.m)/12),q=Math.min(.075,Math.max(.045,dur*.16));source.playbackRate.setValueAtTime(up,at+q);source.playbackRate.setValueAtTime(r0,at+2*q)}
  else if(g==='tr'&&Number.isFinite(n.tm)){const up=r0*Math.pow(2,(n.tm-n.m)/12),end=at+dur*.62;let k=0;for(let x=at+.09;x<end;x+=.065,k++)source.playbackRate.setValueAtTime(k%2?r0:up,x);source.playbackRate.setValueAtTime(r0,Math.max(at+.09,end))}
  else if((g==='/'||g==='\\')&&Number.isFinite(n.from)){source.playbackRate.setValueAtTime(r0*Math.pow(2,(n.from-n.m)/12),at);source.playbackRate.linearRampToValueAtTime(r0,at+Math.min(.1,dur*.25))}
  if(n.vibrato&&dur>.3){const rate=bend||release?finalRate:r0,begin=at+Math.min(.22,dur*.3);for(let t=begin;t<at+dur;t+=.035){const cents=Math.sin((t-begin)*Math.PI*10)*clamp(Number(n.vibrato)||12,0,40);source.playbackRate.setValueAtTime(rate*Math.pow(2,cents/1200),t)}}
@@ -6497,7 +6505,7 @@ function generateLegacyPhrase(dir=1){stopPlayback();let a=getTsChord('From'),b=g
   const last=ev[ev.length-1],tones=last.notes.filter(n=>!n.hold).map(n=>chordDeg(n.m,b.r,b.q)).filter(Boolean);
   $('tsGenerateStatus').textContent=`Fill ${FV.idx+1} of ${FV.list.length} · ${FV.list.length>=85?'the most musical of every unique':'every unique musical'} ${count}-attack fill for this pair, best first · lands on the ${[...new Set(tones)].join(' + ')} of ${chord(b.r,b.q)}.`;
   const pb=$('tsPrev');if(pb)pb.disabled=FV.list.length<2;renderPhrase()}
-function gtxt(n,ev){if(n.ghost)return 'x';if(n.harmonic)return '<'+n.f+'>';const g=n.g||'';if(n.hold)return'('+n.f+')';if(!g)return String(n.f)+(n.vibrato?'~':'')+(ev&&ev.gesture&&ev.notes.length===1?ev.gesture:'');if(g==='h'||g==='p')return g+n.f;if(g==='gr'&&Number.isFinite(n.gf))return n.gf+'h'+n.f;if(g==='/'||g==='\\')return g+n.f;if(g[0]==='b')return n.f+'b'+(n.f+(+g.slice(1)||1));if(g[0]==='r')return'('+(n.f+(+g.slice(1)||1))+')r'+n.f;return n.f+g}
+function gtxt(n,ev){if(n.ghost)return 'x';if(n.harmonic)return '<'+n.f+'>';const g=n.g||'';if(n.hold)return'('+n.f+')';if(!g)return String(n.f)+(n.vibrato?'~':'')+(ev&&ev.gesture&&ev.notes.length===1?ev.gesture:'');if(g==='h'||g==='p')return g+n.f;if(g==='gr'&&Number.isFinite(n.gf))return n.gf+'h'+n.f;if(g==='fl'&&Number.isFinite(n.tf))return n.f+'h'+n.tf+'p'+n.f;if(g==='/'||g==='\\')return g+n.f;if(g[0]==='b')return n.f+'b'+(n.f+(+g.slice(1)||1));if(g[0]==='r')return'('+(n.f+(+g.slice(1)||1))+')r'+n.f;return n.f+g}
 async function playFillV2(){stopPlayback();const gen=ts.generation;ts.playing=true;$('tsNowPlaying').textContent='Loading acoustic guitar recordings…';
   try{await C.prepareAudio();if(!ts.playing||ts.generation!==gen)return;const a=getTsChord('From'),b=getTsChord('To'),ctx=C.getAudioCtx(),bpm=+$('tsBpm').value*Number($('tsSpeed').value),bs=60/bpm,t=ctx.currentTime+.1,ev=ts.events,land=ev[ev.length-1].land??ev[ev.length-1].beat,src=[];
     const first=ev[0].beat;for(const n of notesIn(a.frets)){const s=C.pluck(n.m,t+n.s*.022,Math.max(.5,(first-.05)*bs),.17);if(s)src.push(s)}
@@ -7098,8 +7106,10 @@ function sfStory(){
  /* the rhythm cell that comes back, in plain words (13 Dec 2026, S2): long-short-short, and the breath before the answer */
  let vocTxt='';try{const vb=mfCurrent&&mfCurrent.config&&mfCurrent.config.vocab;if(vb&&vb.name)vocTxt=vb.kind==='close'?'lands '+(vb.over?'on '+vb.over+' ':'')+'with '+vb.name:'opens '+(vb.over?'over '+vb.over+' ':'')+'with '+vb.name}catch(e){}
  let cellTxt='';try{const cl=mfCurrent&&mfCurrent.cell;if(cl&&cl.length){const mx=Math.max(...cl),mn=Math.min(...cl);cellTxt='a '+cl.map(v=>v===mx?'long':v===mn?'short':'medium').join('-')+' rhythm that comes back'+(mfCurrent.cellBreath?', with a breath before the answer':'')}}catch(e){}
- /* the push, in plain words (18 Dec 2026) */
+ /* neo-soul flicks, named (20 Dec 2026) */
+ try{const fl=(ts.events||[]).flatMap(e=>e.notes||[]).filter(n=>n.g==='fl');if(fl.length)cellTxt=[cellTxt,'with '+(fl.length===1?'a hammer-on pull-off flick':fl.length+' hammer-on pull-off flicks')+' ('+fl.map(n=>n.f+'h'+n.tf+'p'+n.f).join(', ')+' in the tab: a quick hammer up to the next scale note and straight back, the neo-soul way of decorating a held note)'].filter(Boolean).join(', ')}catch(e){}
  try{const gh=(ts.events||[]).filter(e=>e.section==='ghost').length;if(gh)cellTxt=[cellTxt,'with '+(gh===1?'a ghost note':gh+' ghost notes')+' (x in the tab: a muted scratch a 16th before a note, so the 16ths keep moving)'].filter(Boolean).join(', ')}catch(e){}
+ /* the push, in plain words (18 Dec 2026) */
  try{const pu=mfCurrent&&mfCurrent.pushed;if(pu)cellTxt=[cellTxt,'landing '+(pu<.3?'a 16th':'an 8th')+' early, pushed into the next chord'].filter(Boolean).join(', ')}catch(e){}
  const line=sfEl('p','sfStoryLine',[story.move+', '+story.why,'Scale: '+sc+outside,[vocTxt,tech,rh,cellTxt].filter(Boolean).join(', '),chosen.bpm+' BPM'+(story.artist&&!/own/i.test(story.artist)?', after '+story.artist:'')].filter(Boolean).join(' · '));
  const why=sfEl('p','sfStoryWhy',genre.name+': '+genre.why+'.');
@@ -18154,6 +18164,8 @@ scan();
 <script data-source="assets/whats-new.js">
 /* What's new — the daily upgrade log. Newest entry first. */
 window.GL_UPDATES=[
+ {v:'2026-12-20-neosoul-flicks',date:'20 Dec 2026',title:'Neo-soul flicks',items:[
+  ['Neo-soul flicks','Neo-soul fills now decorate a held note in the middle of the line with a flick: a quick hammer-on up to the scale note just above (usually a whole step or a minor 3rd) and a pull-off straight back, the way D Angelo era players dress up a note. It shows as 7h9p7 in the tab, plays as one picked note, and the story names it. About half of the neo-soul fills have one; no other genre does.']]},
  {v:'2026-12-20-economical-shapes',date:'20 Dec 2026',title:'Economical shapes',items:[
   ['Economical shapes','New at the bottom of Chord shapes (My chord library): a box for every chord type. Tap one, say maj7 or 13, and you get its most economical shape with the root on each string: low E, A, D, G, B and high E. On the higher strings that means inversions, and each card says which note is in the bass. The 1 is gold and every other dot shows its degree. The shapes are movable, or pick a root to see the real frets, tap a shape to hear it, and Another shape shows the next best one.']]},
  {v:'2026-12-20-opening-licks',date:'20 Dec 2026',title:'Opening licks play far more often',items:[
