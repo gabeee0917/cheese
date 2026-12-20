@@ -45,6 +45,14 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
   const ghY=gh.filter(x=>x.n),ghOk=ghY.filter(x=>!x.bad&&x.n<=3&&x.x>=x.n&&/ghost note/.test(x.story)).length;
   const ghOther=[];for(const g of ['soul','bossa','blues']){await make(g);ghOther.push(await H(()=>window.GuitarLabSimpleFills.events().filter(e=>e.section==='ghost').length))}
   ok(ghY.length>=3&&ghOk===ghY.length&&ghOther.every(n=>n===0),`Funk: ${ghY.length}/14 fills have ghost notes (${gh.reduce((a,x)=>a+x.n,0)} in all), each a 16th before a note on its string and fret, on an e or a, x in the tab, named in the story (${ghOk}/${ghY.length}); soul, bossa and blues have none (${ghOther.join(', ')})`);
+  // neo-soul flicks (20 Dec 2026, S3): a held middle note gets a quick hammer-on to the scale note just above (1–3 semitones, same
+  // string, within 3 frets) and a pull-off straight back, shown as 7h9p7 in the tab and named in the story; other genres have none
+  const fk=[];for(let i=0;i<12;i++){await make('neosoul');fk.push(await H(()=>{const S=window.GuitarLabSimpleFills,ev=S.events(),F=ev.flatMap(e=>(e.notes||[]).filter(n=>n.g==='fl').map(n=>({n,e})));
+   const bad=F.filter(({n,e})=>!(n.tm-n.m>=1&&n.tm-n.m<=3&&n.tf-n.f===n.tm-n.m&&n.tf-n.f<=3&&e.duration>=.45&&e.section!=='arrival'));const tab=(document.getElementById('tsTab')||{}).textContent||'';
+   return {n:F.length,bad:bad.length,tab:F.every(({n})=>tab.includes(n.f+'h'+n.tf+'p'+n.f)),story:(document.querySelector('.sfStoryLine')||{}).textContent||''}}))}
+  const fkY=fk.filter(x=>x.n),fkOk=fkY.filter(x=>!x.bad&&x.n<=2&&x.tab&&/flick/.test(x.story)).length;
+  const fkOther=[];for(const g of ['soul','jazz','funk']){await make(g);fkOther.push(await H(()=>window.GuitarLabSimpleFills.events().flatMap(e=>e.notes||[]).filter(n=>n.g==='fl').length))}
+  ok(fkY.length>=2&&fkOk===fkY.length&&fkOther.every(n=>n===0),`Neo-soul: ${fkY.length}/12 fills flick a held note (hammer up 1–3 frets and pull back), in the tab and the story (${fkOk}/${fkY.length}); soul, jazz and funk have none (${fkOther.join(', ')})`);
   // Dark & cinematic (16 Dec 2026): the same scale fit ('auto' = the key's own scale)
   const cn=[];for(let i=0;i<8;i++){await make('cinematic');cn.push(await H(()=>{const S=window.GuitarLabSimpleFills,L=S.last(),E=S.ends(),c=S.current(),cf=c.config||{},SS=window.GuitarLabComposer.scaleSteps,st=SS[cf.palette]||SS[/minor/.test(L.story.key)?'minor':'major'],m=x=>((x%12)+12)%12;
    const sc=new Set(st.map(d=>m((cf.scaleRootPc??cf.key)+d)));return {move:L.story.from+' → '+L.story.to,scale:c.scaleName,holds:[...E.from.pcs,...E.to.pcs].every(x=>sc.has(m(x)))}}))}

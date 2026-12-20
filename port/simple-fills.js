@@ -324,8 +324,10 @@ function sfStory(){
  /* the rhythm cell that comes back, in plain words (13 Dec 2026, S2): long-short-short, and the breath before the answer */
  let vocTxt='';try{const vb=mfCurrent&&mfCurrent.config&&mfCurrent.config.vocab;if(vb&&vb.name)vocTxt=vb.kind==='close'?'lands '+(vb.over?'on '+vb.over+' ':'')+'with '+vb.name:'opens '+(vb.over?'over '+vb.over+' ':'')+'with '+vb.name}catch(e){}
  let cellTxt='';try{const cl=mfCurrent&&mfCurrent.cell;if(cl&&cl.length){const mx=Math.max(...cl),mn=Math.min(...cl);cellTxt='a '+cl.map(v=>v===mx?'long':v===mn?'short':'medium').join('-')+' rhythm that comes back'+(mfCurrent.cellBreath?', with a breath before the answer':'')}}catch(e){}
- /* the push, in plain words (18 Dec 2026) */
+ /* neo-soul flicks, named (20 Dec 2026) */
+ try{const fl=(ts.events||[]).flatMap(e=>e.notes||[]).filter(n=>n.g==='fl');if(fl.length)cellTxt=[cellTxt,'with '+(fl.length===1?'a hammer-on pull-off flick':fl.length+' hammer-on pull-off flicks')+' ('+fl.map(n=>n.f+'h'+n.tf+'p'+n.f).join(', ')+' in the tab: a quick hammer up to the next scale note and straight back, the neo-soul way of decorating a held note)'].filter(Boolean).join(', ')}catch(e){}
  try{const gh=(ts.events||[]).filter(e=>e.section==='ghost').length;if(gh)cellTxt=[cellTxt,'with '+(gh===1?'a ghost note':gh+' ghost notes')+' (x in the tab: a muted scratch a 16th before a note, so the 16ths keep moving)'].filter(Boolean).join(', ')}catch(e){}
+ /* the push, in plain words (18 Dec 2026) */
  try{const pu=mfCurrent&&mfCurrent.pushed;if(pu)cellTxt=[cellTxt,'landing '+(pu<.3?'a 16th':'an 8th')+' early, pushed into the next chord'].filter(Boolean).join(', ')}catch(e){}
  const line=sfEl('p','sfStoryLine',[story.move+', '+story.why,'Scale: '+sc+outside,[vocTxt,tech,rh,cellTxt].filter(Boolean).join(', '),chosen.bpm+' BPM'+(story.artist&&!/own/i.test(story.artist)?', after '+story.artist:'')].filter(Boolean).join(' · '));
  const why=sfEl('p','sfStoryWhy',genre.name+': '+genre.why+'.');

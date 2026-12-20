@@ -499,6 +499,7 @@ function keepTech(events,c,art,pool){const mel=events.map(e=>({e,n:e.notes.find(
   else{n.s=best.s2;n.f=best.f2;if(kind==='slide'){n.g=d>0?'/':'\\';n.from=best.from.n.m;best.b.e.purpose+=' · slid into from fret '+best.from.n.f}else{n.g=d>0?'h':'p';best.b.e.purpose+=d>0?' · hammered on':' · pulled off'}}}}
 function enrich(c,A,B,main,R,form,profile,scale,pool,random){
  const openF=openFeature(c),texture=textureFor(c,profile,form),Apcs=chordPcs(A),Bpcs=chordPcs(B),events=[],mood=moods.find(m=>m.id===c.mood)||moods[0],art=c.art==='auto'?(c.tech==='ornate'?'ornate':c.tech==='oblique'?'bends':c.tech==='dyadslides'?'slides':c.tech==='legato'?'legato':c.tech==='slides'?'slides':c.tech==='bends'||c.tech==='bl'?'bends':profile.art||'mixed'):c.art;
+ let flicks=0;/* neo-soul flicks in this fill (20 Dec 2026) */
  for(let i=0;i<main.length;i++){
   const original=main[i],n={...original,role:'melody'},last=i===main.length-1,context=last?Bpcs:(c.harmony==='anticipate'&&i>main.length*.65?Bpcs:Apcs),r=last?B.r:A.r;
   const prev=main[i-1],orn=c.ornament/100;
@@ -514,6 +515,11 @@ function enrich(c,A,B,main,R,form,profile,scale,pool,random){
   if(art==='ornate'&&!n.harmonic&&!n.g){const up=pool.filter(p=>p.s===n.s&&p.m>n.m&&p.m<=n.m+2&&(scale.has(mod(p.m))||(!c.strictScale&&context.has(mod(p.m))))).sort((a,b)=>a.m-b.m)[0],down=pool.filter(p=>p.s===n.s&&p.m<n.m&&p.m>=n.m-2&&p.f>0&&(scale.has(mod(p.m))||(!c.strictScale&&context.has(mod(p.m))))).sort((a,b)=>b.m-a.m)[0];
    if(R.durs[i]>=.55&&up&&!last&&random()<.35+orn*.5){n.g='tr';n.tm=up.m;n.tf=up.f}
    else if(down&&random()<.2+orn*.45){n.g='gr';n.gm=down.m;n.gf=down.f}}
+  /* neo-soul flick (20 Dec 2026, fills plan S3): on a held note in the middle of the line, a quick hammer-on to the scale note
+     just above and a pull-off straight back (note-up-note, like a fast triplet), the D'Angelo / Isaiah Sharkey ornament.
+     The Simple view's neo-soul genre only, one a fill (two in a long fill), the upper note on the same string within 3 frets, a whole step or a minor 3rd (pentatonic) before a half step. */
+  if(c.cellRhythm==='neosoul'&&!c.exactEnds&&flicks<(main.length>=9?2:1)&&i>0&&!last&&!n.g&&!n.harmonic&&n.f>0&&R.durs[i]>=.5&&random()<.75){const up=pool.filter(p=>p.s===n.s&&!p.harmonic&&p.m>n.m&&p.m<=n.m+3&&p.f-n.f<=3&&scale.has(mod(p.m))).sort((a,b)=>({2:0,3:1,1:2})[a.m-n.m]-({2:0,3:1,1:2})[b.m-n.m])[0];/* a whole step or a minor 3rd up, the pentatonic flick, before a half step */
+   const fs=main.map(x=>x.f).filter(f=>f>0),wide=up?Math.max(up.f,...fs)-Math.min(...fs):99;if(up&&wide<=Math.max(5,Math.max(...fs)-Math.min(...fs))){n.g='fl';n.tm=up.m;n.tf=up.f;flicks++}}
   if(art==='vibrato'||(art==='bends'&&(last||R.durs[i]>.65)))n.vibrato=14;
   // Open strings: a hammer-on from the open string, or a pull-off back to it, is the most natural open-position ornament.
   let openNote='';
@@ -548,6 +554,7 @@ function enrich(c,A,B,main,R,form,profile,scale,pool,random){
   if(openF&&n.f===0&&!openNote&&!last)purpose='Open '+OPEN_STR[n.s]+' string · '+(isChord?'chord tone '+relation:'scale note '+relation)+', left to ring';
   if(openNote)purpose=openNote+' · '+(isChord?'chord tone '+relation:'scale note '+relation)+(last?' · arrival on '+(B.label||'B'):'');
   if(ringNote)purpose+=' · '+ringNote;
+  if(n.g==='fl')purpose+=' · flicked: hammered on to fret '+n.tf+' and pulled straight back';
   const event={notes,purpose,beat:R.beats[i],duration:texture==='ringing'?Math.min(2,gap*1.65):R.durs[i],velocity,playOffset:last?0:(random()-.5)*Math.min(.045,c.touch/1500),v2:true,composer:true,land:R.land,melodyIndex:i,section:last?'arrival':i<main.length/2?'idea':'answer'};
   events.push(event);
  }
