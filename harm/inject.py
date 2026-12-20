@@ -100,7 +100,9 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-21-random-melody',date:'21 Dec 2026',title:'Random melodies on the Ear studio Soundboard',items:[
+s=s.replace(a,a+""" {v:'2026-12-21-pop-hook-twice',date:'21 Dec 2026',title:'Pop hooks, twice',items:[
+  ['Pop hooks, twice','Pop fills now open with their hook more often, and often play it twice, the way a sung hook comes round again before the line resolves: the same notes in the same rhythm, then the fill goes on and lands on the next chord. The story says when the hook is played twice. Only pop fills do this.']]},
+ {v:'2026-12-21-random-melody',date:'21 Dec 2026',title:'Random melodies on the Ear studio Soundboard',items:[
   ['Random melody','The Soundboard has a new Random button next to Echo. It plays a melody of 2 to 8 notes in the key without saying what it is: hum it back, find it on the pads, then tap Reveal to see each degree and the move from the note before (up a minor 3rd, down a 5th and so on). Hear the 1 gives you home, Start on the 1 makes every melody begin there, and with All 12 on the in-between notes join in.'],
   ['Moves you have not heard','So you stop falling back on the same few intervals, every new melody leans toward the moves between degrees you have heard least, from any degree to any other, up or down. The counter shows how many of them you have heard so far (84 in a major or minor key), and it is kept with your other Soundboard settings.']]},
  {v:'2026-12-20-pedal-steel',date:'20 Dec 2026',title:'Pedal-steel bends and 10 new licks',items:[

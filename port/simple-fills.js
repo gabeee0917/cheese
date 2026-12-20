@@ -199,14 +199,19 @@ async function sfMake(play){
    // most fills open with a lick from the genre's vocabulary (not with My chords, where your own notes start it); the rest roam freely
    // a lick from the genre's vocabulary: opening over chord A, or (15 Dec 2026) closing into chord B, about half and half where both fit
    const usr=SF.scale!=='genre',cnt=+config.count||8,want=!mine&&a<30&&Math.random()<.7,sr=cand.settings.scaleRoot==='A'?cand.from.r:cand.settings.scaleRoot==='B'?cand.to.r:cand.key,vo=want?sfVocab(genre.id,config.from,cand.key,cand.keyMode,cand.settings.palette,usr,cnt,sr):null,vc=want?sfClose(genre.id,config.to,cand.key,cand.keyMode,cand.settings.palette,usr,cnt,sr,config.from):null;
-   let voc=vo&&vc?(Math.random()<.5?vo:vc):vo||vc;const tgt0=config.target;
+   let voc=vo&&vc?(Math.random()<(genre.id==='pop'?.7:.5)?vo:vc):vo||vc;/* pop leans to its opening hook (21 Dec 2026) */const tgt0=config.target;
    // nor the lick it just used
    if(voc&&sfPrev&&sfPrev.genre===genre.id&&voc.v.n===sfPrev.voc){const alt=[vo,vc].filter(x=>x&&x.v.n!==sfPrev.voc);voc=alt.length?alt[0]:null}
    if(voc&&voc.close){config.closeNotes=voc.cells;config.target=voc.target;config.vocab={name:voc.v.n,out:voc.out,over:config.to.label||'',kind:'close'}}
    else if(voc){config.motif=voc.words;config.seedOpen=true;config.vocab={name:voc.v.n,out:voc.out,over:voc.v.on==='key'?'':config.from.label||''}}
+   /* the pop hook, twice (21 Dec 2026, fills plan S3): a 2- to 4-note pop hook is stated and then played again, the way a vocal hook
+      repeats before it resolves, when the fill has room for both and a landing after; if that will not compose it is tried once */
+   if(voc&&!voc.close&&genre.id==='pop'&&voc.v.c.length<=4&&2*voc.v.c.length+2<=10&&Math.random()<.8){config.cnt0=config.count;config.count=String(Math.max(+config.count||8,2*voc.v.c.length+2));config.motif=voc.words+' '+voc.words;config.seedRepeat=true;config.vocab.twice=true}
    // a lick never pulls the fill outside the scale: if it only fits by opening the scale, the fill goes without it
    let composed=MC.compose({...config,...(voc?{keepScale:true}:{}),target:String(config.target).replace('col:','iv:')});
-   if(voc&&!composed.variants?.length){delete config.motif;delete config.seedOpen;delete config.vocab;delete config.closeNotes;config.target=tgt0;composed=MC.compose({...config,target:String(config.target).replace('col:','iv:')})}
+   if(voc&&config.seedRepeat&&!composed.variants?.length){config.motif=voc.words;delete config.seedRepeat;delete config.vocab.twice;config.count=config.cnt0;composed=MC.compose({...config,keepScale:true,target:String(config.target).replace('col:','iv:')})}
+   delete config.cnt0;
+   if(voc&&!composed.variants?.length){delete config.motif;delete config.seedRepeat;delete config.seedOpen;delete config.vocab;delete config.closeNotes;config.target=tgt0;composed=MC.compose({...config,target:String(config.target).replace('col:','iv:')})}
    if(composed.variants.length){chosen=cand;result=composed;sfPrev={genre:genre.id,move:cand.story.move,key:cand.story.key,voc:config.vocab?.name||''};break}
   }
   if(!chosen&&SF.open&&kp!=null&&!(km==='minor'?[9,4,2]:[0,7,2,9,4]).includes(+kp)){sfLast=null;sfStoryEmpty();sfSay('Open position needs a key with open chords: C, G, D, A or E major, or A, E or D minor.');return}
@@ -322,7 +327,7 @@ function sfStory(){
   if(out.length){const sp=pc=>{try{return MR.spellIn(pc,cf.key,cf.keyMode)}catch(e){return roots[pc]}};outside=', with chromatic passing note'+(out.length>1?'s ':' ')+out.map(sp).join(' ')}}}catch(e){}
  const head=sfEl('p','sfStoryHead');head.append(sfEl('b',null,(sfLast.surprise?'Surprise · ':'')+genre.name+' in '+story.key+': '+story.from+' → '+story.to));
  /* the rhythm cell that comes back, in plain words (13 Dec 2026, S2): long-short-short, and the breath before the answer */
- let vocTxt='';try{const vb=mfCurrent&&mfCurrent.config&&mfCurrent.config.vocab;if(vb&&vb.name)vocTxt=vb.kind==='close'?'lands '+(vb.over?'on '+vb.over+' ':'')+'with '+vb.name:'opens '+(vb.over?'over '+vb.over+' ':'')+'with '+vb.name}catch(e){}
+ let vocTxt='';try{const vb=mfCurrent&&mfCurrent.config&&mfCurrent.config.vocab;if(vb&&vb.name)vocTxt=vb.kind==='close'?'lands '+(vb.over?'on '+vb.over+' ':'')+'with '+vb.name:'opens '+(vb.over?'over '+vb.over+' ':'')+'with '+vb.name+(vb.twice?', played twice like a sung hook before the line lands':'')}catch(e){}
  let cellTxt='';try{const cl=mfCurrent&&mfCurrent.cell;if(cl&&cl.length){const mx=Math.max(...cl),mn=Math.min(...cl);cellTxt='a '+cl.map(v=>v===mx?'long':v===mn?'short':'medium').join('-')+' rhythm that comes back'+(mfCurrent.cellBreath?', with a breath before the answer':'')}}catch(e){}
  /* the pedal-steel arrival, named (20 Dec 2026) */
  try{const ps=(ts.events||[]).find(e=>e.pedalSteel);if(ps){const h=ps.notes.find(n=>/^b/.test(n.g||''));cellTxt=[cellTxt,'with a pedal-steel bend ('+(h?h.f+'b'+(h.f+(+h.g.slice(1)||1)):'a bend')+' in the tab: '+(typeof ps.pedalSteel==='string'?ps.pedalSteel:'one string bends into a chord note')+' on the next string, the steel-guitar sound)'].filter(Boolean).join(', ')}}catch(e){}

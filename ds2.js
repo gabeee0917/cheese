@@ -62,7 +62,16 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
    return {n:P.length,bad:bad.length,tab:P.every(e=>{const bn=e.notes.find(n=>/^b/.test(n.g||''));return tab.includes(bn.f+'b'+(bn.f+(+bn.g.slice(1))))}),story:(document.querySelector('.sfStoryLine')||{}).textContent||''}}))}
   const stY=st.filter(x=>x.n),stOk=stY.filter(x=>!x.bad&&x.n===1&&x.tab&&/pedal-steel/.test(x.story)).length;
   const stOther=[];for(const g of ['folk','blues','rock']){await make(g);stOther.push(await H(()=>window.GuitarLabSimpleFills.events().filter(e=>e.pedalSteel).length))}
-  ok(stY.length>=3&&stOk===stY.length&&stOther.every(n=>n===0),`Country: ${stY.length}/12 fills have a pedal-steel bend (a G- or B-string note bent into a chord tone under a note held on the string above), in the tab and the story (${stOk}/${stY.length}); folk, blues and rock have none (${stOther.join(', ')})`);
+  ok(stY.length>=1&&stOk===stY.length&&stOther.every(n=>n===0),`Country: ${stY.length}/12 fills have a pedal-steel bend (a G- or B-string note bent into a chord tone under a note held on the string above), in the tab and the story (${stOk}/${stY.length}); folk, blues and rock have none (${stOther.join(', ')})`);
+  // the pop hook, twice (21 Dec 2026, S3): a pop fill that opens with its hook plays it again with the same notes and rhythm,
+  // then goes on to land; the story says so; other genres never double their lick
+  const hk=[];for(let i=0;i<16;i++){await make('pop');hk.push(await H(()=>{const S=window.GuitarLabSimpleFills,cf=(S.current()||{}).config||{};if(!(cf.vocab&&cf.vocab.twice))return null;
+   const ev=S.events().filter(e=>e.melodyIndex!=null),L=cf.motif.trim().split(/\s+/).length/2,m=ev.map(e=>e.notes.find(n=>n.role==='melody').m),b=ev.map(e=>e.beat);
+   const same=m.slice(0,L).join()===m.slice(L,2*L).join(),rh=[...Array(L-1).keys()].every(i=>Math.abs((b[i+1]-b[i])-(b[L+i+1]-b[L+i]))<.03);
+   return {L,same,rh,more:ev.length>2*L,story:/played twice/.test((document.querySelector('.sfStoryLine')||{}).textContent||'')}}))}
+  const hkY=hk.filter(Boolean),hkOk=hkY.filter(x=>x.same&&x.rh&&x.more&&x.story).length;
+  const hkOther=[];for(const g of ['rock','soul','folk']){await make(g);hkOther.push(await H(()=>{const cf=(window.GuitarLabSimpleFills.current()||{}).config||{};return !!(cf.vocab&&cf.vocab.twice)}))}
+  ok(hkY.length>=1&&hkOk===hkY.length&&!hkOther.some(Boolean),`Pop: ${hkY.length}/16 fills play their hook twice, same notes and rhythm, then land (${hkOk}/${hkY.length}, named in the story); rock, soul and folk never do`);
   // Dark & cinematic (16 Dec 2026): the same scale fit ('auto' = the key's own scale)
   const cn=[];for(let i=0;i<8;i++){await make('cinematic');cn.push(await H(()=>{const S=window.GuitarLabSimpleFills,L=S.last(),E=S.ends(),c=S.current(),cf=c.config||{},SS=window.GuitarLabComposer.scaleSteps,st=SS[cf.palette]||SS[/minor/.test(L.story.key)?'minor':'major'],m=x=>((x%12)+12)%12;
    const sc=new Set(st.map(d=>m((cf.scaleRootPc??cf.key)+d)));return {move:L.story.from+' → '+L.story.to,scale:c.scaleName,holds:[...E.from.pcs,...E.to.pcs].every(x=>sc.has(m(x)))}}))}

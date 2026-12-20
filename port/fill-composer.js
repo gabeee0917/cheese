@@ -621,7 +621,7 @@ function prepare(raw){
  if(!A||!B||!Array.isArray(A.frets)||!Array.isArray(B.frets)||!A.frets.some(f=>f!==null)||!B.frets.some(f=>f!==null))return{error:'Give both A and B at least one sounding note. A single note is a valid endpoint.'};
  if(c.minFret>c.maxFret)return{error:'The first fret must be at or below the last fret.'};
  c.tuning=c.tuning||[40,45,50,55,59,64];c.key=Number(c.key)||0;c.keyMode=c.keyMode||'major';
- const motif=parseMotif(c.motif,c.key,c.keyMode,c.seedOpen?5:4);if(motif.error)return{error:motif.error};c.seedNotes=motif.notes;if(c.seedNotes.length&&c.count<c.seedNotes.length+2)return{error:'Use at least '+(c.seedNotes.length+2)+' melody attacks so the seed has room to resolve.'};
+ const motif=parseMotif(c.motif,c.key,c.keyMode,c.seedOpen?(c.seedRepeat?8:5):4);/* a pop hook played twice is up to 8 seed notes (21 Dec 2026) */if(motif.error)return{error:motif.error};c.seedNotes=motif.notes;if(c.seedNotes.length&&c.count<c.seedNotes.length+2)return{error:'Use at least '+(c.seedNotes.length+2)+' melody attacks so the seed has room to resolve.'};
  const mood=moods.find(m=>m.id===c.mood)||moods[0],profile=profiles.find(p=>p.id===c.artist)||profiles[0];
  const palette=c.palette==='auto'?(profile.palette||(c.tech==='bl'?'blues':c.tech==='pentseq'?(c.keyMode==='minor'?'minorPent':'majorPent'):c.keyMode)):c.palette;
  /* 2 Dec 2026: a scale you pick yourself is the line's whole note set (built on the key, or on chord A or B); the line lands on a note of B inside it */
@@ -662,6 +662,12 @@ function compose(raw){
  let lastError='These targets and fretboard choices do not make a playable phrase. Try clearing the interior target or seed, choosing more time, or widening the fret window.';
  for(let v=0;v<attempts*2&&variants.length<Math.min(attempts,48);v++){
   const random=rngFor(seed+v*7919),form=formsUsed[v%formsUsed.length],R=timing(c,profile,mood,random,form);if(R.error){lastError=R.error;continue}
+  /* a hook played twice keeps its rhythm the second time (21 Dec 2026): the gaps between its notes repeat, or this rhythm is passed over */
+  if(c.seedRepeat&&c.seedNotes?.length>=4){const L=c.seedNotes.length/2,b=R.beats||[],d=R.durs||[],q=x=>Math.round(x*4)/4;
+   /* copy the first statement's rhythm onto the second, from the beat (or half beat) it starts on, if it fits before the next note */
+   if(b.length>=2*L+1){const st=Math.max(q(b[L]),b[L-1]+Math.min(.5,b[1]-b[0])),sh=st-b[0],fits=b[L-1]+sh<b[2*L]-.24&&st>=b[L-1]+.24;
+    if(fits){for(let i=0;i<L;i++){b[L+i]=b[i]+sh;d[L+i]=i<L-1?d[i]:Math.min(d[i],b[2*L]-b[L+i]-.02)}}}
+   if(b.length<2*L+1||[...Array(L-1).keys()].some(i=>Math.abs((b[i+1]-b[i])-(b[L+i+1]-b[L+i]))>.02)||b[L]-b[L-1]<.24){lastError='The hook does not fit twice in this rhythm.';continue}}
   const phrase=candidateLine({...c,palette},A,B,pool,scale,profile,mood,form,R,random,v);if(!phrase)continue;
   const pos=finger(c,phrase.line,pool,A,B,profile);if(!pos)continue;
   const result=enrich(c,A,B,pos.pos,R,form,profile,scale,supportPool,random);
