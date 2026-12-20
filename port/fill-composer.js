@@ -578,6 +578,27 @@ function enrich(c,A,B,main,R,form,profile,scale,pool,random){
    if(near){near.notes.unshift(note);near.purpose+=' · supporting bass'}else events.push({notes:[note],purpose:'Independent bass '+midiName(bass.m),beat,duration:step*.72,velocity:.65*c.bassLevel/60,v2:true,composer:true,land:R.land,section:'bass'});
   }
  }
+ /* pedal-steel bends (20 Dec 2026, fills plan S3): in the Simple view's country genre one held note becomes a steel-guitar
+    move: a note on the G or B string bends up into a chord tone while the string above holds another one. Under a held 5 the 2
+    bends up to the 3; under a held 3 the 7 bends up a half step to the 1; under a held 1 the 4 bends up to the 5. A 3 played on
+    the G or B string is bent up into from the 2 with the 5 added above. The landing is tried first, then the longest held notes
+    over the first chord. Only a single note, never one already bent, slid or hammered, and the shape stays in one hand position. */
+ if(c.cellRhythm==='country'&&!c.exactEnds&&random()<.85){
+  const tun=c.tuning||[40,45,50,55,59,64],mel=main.map(x=>x.f).filter(f=>f>0),hand=f=>mel.length?Math.max(...mel,...f)-Math.min(...mel,...f)<=Math.max(5,Math.max(...mel)-Math.min(...mel)):true;
+  const cand=events.filter(e=>e.melodyIndex!=null&&(e.melodyIndex===main.length-1||(e.duration>=.5&&e.melodyIndex>0))).sort((a,b)=>(b.melodyIndex===main.length-1)-(a.melodyIndex===main.length-1)||b.duration-a.duration);
+  for(const le of cand){
+   const n=le.notes.find(x=>x.role==='melody'),ch=le.melodyIndex===main.length-1?B:A,pcs=chordPcs(ch);
+   const third=pcs.has(mod(ch.r+4))?4:pcs.has(mod(ch.r+3))?3:0,t3=third===4?'3':'♭3';
+   if(!n||!third||!pcs.has(mod(ch.r+7))||n.g||n.harmonic||le.notes.filter(x=>x.role!=='bass').length!==1)continue;
+   const iv=mod(n.m-ch.r);let done='';
+   /* held note on top: [its interval, the bent note's target below it, bend amount, words] */
+   const under=iv===7?[7-third,third-2,'the 2 bent up to the '+t3+' under the 5']:iv===third?[third,1,'the 7 bent up a half step to the 1 under the '+t3]:iv===0?[5,2,'the 4 bent up to the 5 under the 1']:null;
+   if(under&&(n.s===4||n.s===5)){const st=n.s-1,m=n.m-under[0],f=m-under[1]-tun[st];
+    if(f>=2&&f<=(c.maxFret||15)&&Math.abs(f-n.f)<=3&&hand([f,n.f])){le.notes.unshift({s:st,f,m,g:'b'+under[1],role:'harmony',vibrato:0});done=under[2]}}
+   if(!done&&iv===third&&(n.s===3||n.s===4)){const amt=third-2,st=n.s+1,m=n.m+(7-third),f=m-tun[st],fb=n.f-amt;
+    if(fb>=2&&f>=1&&f<=(c.maxFret||15)&&Math.abs(f-fb)<=3&&hand([f,fb])&&!le.notes.some(x=>x.s===st)){n.f=fb;n.g='b'+amt;delete n.vibrato;le.notes.push({s:st,f,m,role:'harmony',vibrato:0});done='the 2 bent up to the '+t3+' with the 5 ringing above'}}
+   if(done){le.pedalSteel=done;le.purpose+=' · pedal-steel bend: '+done;break}}
+ }
  /* ghost notes (19 Dec 2026, fills plan S4): in a funk 16th groove the picking hand never stops; a muted scratch on the string
     of the next note, a 16th before it, makes the 16ths felt (Nile Rodgers, Cory Wong). Only on the e or a of a beat, only
     where nothing is sounding, never before a hammer, pull, slide or bend; at most three. Played as a short click, x in the tab.

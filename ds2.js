@@ -53,6 +53,16 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
   const fkY=fk.filter(x=>x.n),fkOk=fkY.filter(x=>!x.bad&&x.n<=2&&x.tab&&/flick/.test(x.story)).length;
   const fkOther=[];for(const g of ['soul','jazz','funk']){await make(g);fkOther.push(await H(()=>window.GuitarLabSimpleFills.events().flatMap(e=>e.notes||[]).filter(n=>n.g==='fl').length))}
   ok(fkY.length>=2&&fkOk===fkY.length&&fkOther.every(n=>n===0),`Neo-soul: ${fkY.length}/12 fills flick a held note (hammer up 1–3 frets and pull back), in the tab and the story (${fkOk}/${fkY.length}); soul, jazz and funk have none (${fkOther.join(', ')})`);
+  // pedal-steel bends (20 Dec 2026, S3): country fills bend a G- or B-string note up into a chord tone (2 to 3, 7 to 1, 4 to 5)
+  // under a note held on the string above, in the tab and the story; other genres never do
+  const st=[];for(let i=0;i<12;i++){await make('country');st.push(await H(()=>{const S=window.GuitarLabSimpleFills,ev=S.events(),P=ev.filter(e=>e.pedalSteel);
+   const T=[40,45,50,55,59,64],bad=P.filter(e=>{const hn=e.notes.filter(n=>n.role!=='bass'),bn=hn.find(n=>/^b[12]$/.test(n.g||'')),up=hn.find(n=>n!==bn);
+    return hn.length!==2||!bn||!up||!(bn.s===3||bn.s===4)||up.s!==bn.s+1||bn.f<2||T[bn.s]+bn.f+(+bn.g.slice(1))!==bn.m||up.g});
+   const tab=(document.getElementById('tsTab')||{}).textContent||'';
+   return {n:P.length,bad:bad.length,tab:P.every(e=>{const bn=e.notes.find(n=>/^b/.test(n.g||''));return tab.includes(bn.f+'b'+(bn.f+(+bn.g.slice(1))))}),story:(document.querySelector('.sfStoryLine')||{}).textContent||''}}))}
+  const stY=st.filter(x=>x.n),stOk=stY.filter(x=>!x.bad&&x.n===1&&x.tab&&/pedal-steel/.test(x.story)).length;
+  const stOther=[];for(const g of ['folk','blues','rock']){await make(g);stOther.push(await H(()=>window.GuitarLabSimpleFills.events().filter(e=>e.pedalSteel).length))}
+  ok(stY.length>=3&&stOk===stY.length&&stOther.every(n=>n===0),`Country: ${stY.length}/12 fills have a pedal-steel bend (a G- or B-string note bent into a chord tone under a note held on the string above), in the tab and the story (${stOk}/${stY.length}); folk, blues and rock have none (${stOther.join(', ')})`);
   // Dark & cinematic (16 Dec 2026): the same scale fit ('auto' = the key's own scale)
   const cn=[];for(let i=0;i<8;i++){await make('cinematic');cn.push(await H(()=>{const S=window.GuitarLabSimpleFills,L=S.last(),E=S.ends(),c=S.current(),cf=c.config||{},SS=window.GuitarLabComposer.scaleSteps,st=SS[cf.palette]||SS[/minor/.test(L.story.key)?'minor':'major'],m=x=>((x%12)+12)%12;
    const sc=new Set(st.map(d=>m((cf.scaleRootPc??cf.key)+d)));return {move:L.story.from+' → '+L.story.to,scale:c.scaleName,holds:[...E.from.pcs,...E.to.pcs].every(x=>sc.has(m(x)))}}))}
