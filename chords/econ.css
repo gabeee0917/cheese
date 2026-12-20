@@ -1,0 +1,41 @@
+/* Economical shapes (20 Dec 2026): chord-type boxes and six movable diagrams, root on each string */
+#econShapes{margin-top:22px}
+#econShapes .econTop{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end;margin:10px 0 6px}
+#econShapes .econRootF{width:220px;max-width:100%;margin:0}
+#econShapes .econRootF select{width:100%}
+#econShapes .econTypes{display:flex;flex-direction:column;gap:10px;margin:12px 0 18px}
+#econShapes .econGroup>b{display:block;font-size:12px;font-weight:700;color:var(--ink-2);margin:0 0 5px;letter-spacing:.01em}
+#econShapes .econChips{display:flex;flex-wrap:wrap;gap:6px}
+#econShapes .econChip{font:inherit;font-size:13px;line-height:1;padding:8px 11px;border-radius:10px;border:1px solid var(--hair);background:var(--surface);color:var(--ink);cursor:pointer;min-width:44px;min-height:34px}
+#econShapes .econChip:hover{border-color:var(--ink-3)}
+#econShapes .econChip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+#econShapes .econHead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:4px 0 12px}
+#econShapes .econHead h3{margin:0}
+#econShapes .econFormula{color:var(--ink-2);font-size:14px}
+#econShapes .econGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+#econShapes .econCard{border:1px solid var(--hair);border-radius:14px;padding:12px 10px 12px;background:var(--surface);display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;min-width:0;text-align:center}
+#econShapes .econCard:hover{border-color:var(--ink-3)}
+#econShapes .econCard:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#econShapes .econCard.none{cursor:default}
+#econShapes .econStrName{font-size:13px;color:var(--ink-2)}
+#econShapes .econStrName b{color:var(--ink);font-size:15px}
+#econShapes .econStrName small{display:block;font-size:11px;color:var(--ink-3)}
+#econShapes .econDia{width:100%;max-width:150px}
+#econShapes .econBox{width:100%;height:auto;display:block;overflow:visible}
+#econShapes .econFret{stroke:var(--ink-3);stroke-width:1}
+#econShapes .econStr{stroke:var(--ink-2)}
+#econShapes .econStrRoot{stroke:var(--gold,var(--accent));opacity:.8}
+#econShapes .econX{font-size:11px;fill:var(--ink-3)}
+#econShapes .econFr{font-size:10px;fill:var(--ink-2)}
+#econShapes .econDot{fill:var(--ink)}
+#econShapes .econRootDot{fill:var(--gold,var(--accent))}
+#econShapes .econLab{font-size:8.5px;font-weight:800;fill:var(--surface)}
+#econShapes .econRootLab{fill:var(--surface)}
+#econShapes .econDeg{font-size:13px;font-weight:600;color:var(--ink)}
+#econShapes .econNote{font-size:11.5px;color:var(--ink-2);line-height:1.35}
+#econShapes .econAlt{margin-top:2px;font-size:12px}
+@media (max-width:1180px){#econShapes .econGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:620px){#econShapes .econGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#econShapes .econChip{font-size:12.5px;padding:8px 9px}}
+#econShapes .econKey{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2);margin:0 0 10px;flex:1 1 260px}
+#econShapes .econKey i{flex:none}
+#econShapes .econKey i{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--gold,var(--accent))}

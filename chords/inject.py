@@ -46,6 +46,10 @@ rep("['min','m6','m7','m9','m11','m13','m7b5','dim7','madd9']","['min','m6','m7'
 rep("['min','m6','m7','m9','m11','m13','madd9','m7b5','dim7','mmaj7']","['min','m6','m7','m9','m11','m13','madd9','m7b5','dim7','mmaj7'"+NEWMIN.replace(",'mmaj7'","")+"]",2)
 rep("DOMQ=new Set(['7','9','11','13','7b9','7#9','7sus4','7#5'])",
     "DOMQ=new Set(['7','9','11','13','7b9','7#9','7sus4','7#5','7b5','7sus2','9sus4','13sus4','7add11','7/6','9#5','9b5','9#11','13#11','13b9','13#9','7#11','7b13','7b9#9','7b5b9','7#5b9','7b5#9','7#5#9','7b9#11','7#9b13','7alt'])",2)
+# Economical shapes (20 Dec 2026): chord-type boxes and the most economical movable shape with the root on each string
+econ_js=open(D+'/econ.js',encoding='utf-8').read();econ_css=open(D+'/econ.css',encoding='utf-8').read()
+rep("</head>","<style data-source=\"chords/econ.css\">"+econ_css+"</style>\n</head>")
+rep("</body>","<script data-source=\"chords/econ.js\">"+econ_js+"</script>\n</body>")
 # group every full chord-type menu (Chord shapes, Find chord shapes, Fills, What chord next, voice leading)
 rep("</body>","<script data-source=\"chords/group.js\">(()=>{const run=()=>{const C=window.GuitarLabCore;if(!C||!C.groupQualitySelect)return;document.querySelectorAll('select').forEach(el=>{try{C.groupQualitySelect(el)}catch(e){}})};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();setTimeout(run,1500)})();</script>\n</body>")
 open(p,'w',encoding='utf-8').write(s)
