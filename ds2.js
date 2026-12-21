@@ -72,6 +72,11 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
   const hkY=hk.filter(Boolean),hkOk=hkY.filter(x=>x.same&&x.rh&&x.more&&x.story).length;
   const hkOther=[];for(const g of ['rock','soul','folk']){await make(g);hkOther.push(await H(()=>{const cf=(window.GuitarLabSimpleFills.current()||{}).config||{};return !!(cf.vocab&&cf.vocab.twice)}))}
   ok(hkY.length>=1&&hkOk===hkY.length&&!hkOther.some(Boolean),`Pop: ${hkY.length}/16 fills play their hook twice, same notes and rhythm, then land (${hkOk}/${hkY.length}, named in the story); rock, soul and folk never do`);
+  // notes that speak (21 Dec 2026, fills audit): swing never leaves a 1/12-beat flam after an off-beat 8th, and the gate never cuts a
+  // note below min(.85 of its slot, .19 beat) — funk 16ths were ~65 ms
+  const spk=[];for(const g of ['jazz','jazz','jazz','jazz','jazz','jazz','funk','funk','funk','funk','funk','funk']){await make(g);spk.push(await H(()=>{const ev=window.GuitarLabSimpleFills.events().filter(e=>e.melodyIndex!=null&&e.section!=='ghost').sort((a,b)=>a.beat-b.beat);
+   let io=9,cut=0;for(let i=0;i+1<ev.length;i++){const d=ev[i+1].beat-ev[i].beat;io=Math.min(io,d);if(ev[i].duration<Math.min(d*.85,.19)-.01)cut++}return {io:+io.toFixed(3),cut}}))}
+  ok(spk.every(x=>x.io>=.2&&!x.cut),'Jazz and funk: no flams after a swung 8th and no note cut too short to speak (shortest gaps '+[...new Set(spk.map(x=>x.io))].join(', ')+'; cut '+spk.reduce((t,x)=>t+x.cut,0)+')');
   // Dark & cinematic (16 Dec 2026): the same scale fit ('auto' = the key's own scale)
   const cn=[];for(let i=0;i<8;i++){await make('cinematic');cn.push(await H(()=>{const S=window.GuitarLabSimpleFills,L=S.last(),E=S.ends(),c=S.current(),cf=c.config||{},SS=window.GuitarLabComposer.scaleSteps,st=SS[cf.palette]||SS[/minor/.test(L.story.key)?'minor':'major'],m=x=>((x%12)+12)%12;
    const sc=new Set(st.map(d=>m((cf.scaleRootPc??cf.key)+d)));return {move:L.story.from+' → '+L.story.to,scale:c.scaleName,holds:[...E.from.pcs,...E.to.pcs].every(x=>sc.has(m(x)))}}))}

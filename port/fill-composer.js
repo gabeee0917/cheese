@@ -304,7 +304,8 @@ function timing(c,profile,mood,random,form){
   if(best.length){const pick=best[Math.floor(random()*best.length)];cell=pick.cl;breathAt=pick.b;pick.g.forEach((v,i)=>gaps[i]=v);first=slots-pick.sum}
  }
  let pos=first,beats=[pos/sub];for(const g of gaps){pos+=g;beats.push(pos/sub)}
- if(feel==='swing')beats=beats.map((b,i)=>i===N-1?b:Math.abs(mod(b,1)-.5)<.02?b+1/6:b);
+ /* swing moves an off-beat 8th late, but not when a 16th follows it inside the same beat: that left a 1/12-beat flam (21 Dec 2026, fills audit) */
+ if(feel==='swing'){const b0=beats.slice();beats=b0.map((b,i)=>i===N-1?b:Math.abs(mod(b,1)-.5)<.02&&!(b0[i+1]!=null&&b0[i+1]<Math.floor(b+.02)+1-.02)?b+1/6:b)}
  if(!cell&&['syncopated','bossa','funk','displaced','pocket'].includes(feel))for(let i=1;i<N-1;i++){
   const shift=feel==='bossa'?[0,.25,0,-.25][i%4]:i%3===1?.25:0;
   beats[i]=clamp(beats[i]+shift,beats[i-1]+1/sub,beats[i+1]-1/sub);
