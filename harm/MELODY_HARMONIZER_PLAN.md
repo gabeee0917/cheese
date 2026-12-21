@@ -670,3 +670,31 @@ comparisons and H4 completion open until their evidence exists.
   Next, extend through the refrain and check what the bass and inner voices
   do across the breath. Compare with a setting that leaves space at the join.
   [Dunlop's 6/8 hymn setting](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1247)
+
+### 22 December 2026 · Release the chord at a written breath
+
+- **More → Playback → Release chords at rests** gives the bass and inner
+  strings a place to let go, then the same chord or the next chord can
+  enter with the melody. **With chords** and **Hear A/B** share the choice.
+  Existing saved lines use the carry setting until the player chooses
+  release. The melody, ties, authored accents, chord choices and grips
+  are preserved.
+- Reverified the full verse and first refrain phrase in Dunlop’s 6/8
+  *Greensleeves* and the 2/4 opening verse of Pierpont’s *Jingle Bells*.
+  Dunlop writes a rest in every part before the refrain. Pierpont’s bass
+  continues through the vocal rest. In the five style comparisons and
+  an alternative per tune the accompaniment released at the written
+  position and returned on time. The Diatonic late-gap level was 15 dB
+  lower in Greensleeves and 19 dB lower in Jingle Bells. The full score
+  comparisons were rendered with the same melody timing, tempo and tone.
+  [Scores, measured joins and reproduction](research/2026-12-22-written-breaths.md)
+- The default playback and harmonization matched main across 210 settings.
+  The 3–2–1 regression kept its tie and accent. Chromium checked native
+  playback and 390/1440 px menus, saved data, legacy restores and the full
+  backup. Subjective listening remains open.
+- Next, verify the first blues strain of Handy’s *St Louis Blues* against
+  the printed vocal rhythm. Check whether repeated syncopated pickups
+  benefit from holding the bass, releasing it, or walking into the next
+  chord. Use the same voice and tempo when comparing the score harmony
+  with a soulful or jazz setting. Reuse the hymn and carol as controls.
+  [Handy score, Mississippi State University Libraries](https://scholarsjunction.msstate.edu/cht-sheet-music/6590/)

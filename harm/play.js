@@ -14,11 +14,18 @@ function hzCreation(mode,opt,source){const tu=source?source.tune:hzTuning(),v=so
   (n.with||[]).forEach(e=>notes.push({id:nid(),s:e.s,f:e.f,t,d:Math.max(.02,e.len||n.len),v:clamp((n.vel??.82)*.85,.05,1),x:x.pm?{pm:true}:{},ni:k}))}
  if(mode==='prog'&&hz.prog){notes.push(...hzProgChordNotes(0,Math.max(hzEndBeat(),hzProgLen()),notes.slice()))}
  else if(mode==='full'&&opt&&opt.slots&&opt.slots.length&&opt.slots.every(s=>s.shapes)){const shapes=opt.slots.flatMap(s=>s.shapes),act=Array(6).fill(null),endT=end,own0=notes.slice();
-  const ringAt=(s,t)=>own0.some(q=>q.s===s&&q.t<t-1e-6&&q.t+q.d>t+1e-6);const close=(s,t)=>{const a=act[s];if(a){a.d=Math.max(.05,+(t-a.t).toFixed(4));act[s]=null}};
-  tm.forEach(({n,t},k)=>{const sh=shapes[k];if(!sh)return;const own=new Set([n.s,...(n.with||[]).map(e=>e.s)]),held=new Set(sh.held||[]),isHeld=sh.kind==='held';
+  const ringAt=(s,t)=>own0.some(q=>q.s===s&&q.t<t-1e-6&&q.t+q.d>t+1e-6);
+  const close=(s,t,rest=false)=>{const a=act[s];if(a){a.d=Math.max(rest ? .01 : .05,+(t-a.t).toFixed(4));if(rest)a.x.cutAtRest=true;act[s]=null}};
+  tm.forEach(({n,t},k)=>{
+   const previous=tm[k-1];
+   if(v.chordRests&&previous?.n.gap>1e-6&&j0(k-1)===k){
+    // Release even a carried grip before the written gap. The next shape can pick it up again.
+    for(let s=0;s<6;s++)close(s,previous.t+previous.n.len,true);
+   }
+   const sh=shapes[k];if(!sh)return;const own=new Set([n.s,...(n.with||[]).map(e=>e.s)]),held=new Set(sh.held||[]),isHeld=sh.kind==='held';
    for(let s=0;s<6;s++){const f=sh.frets[s];if(own.has(s)||f==null||ringAt(s,t)){close(s,t);continue}if(held.has(s)&&!isHeld){close(s,t);continue}
     if(isHeld&&act[s]&&act[s].f===f)continue;close(s,t);const c={id:nid(),s,f,t,d:1,v:.5,x:v.strum==='pluck'?{}:{strum:v.strum},chord:true};act[s]=c;notes.push(c)}});
-  for(let s=0;s<6;s++)close(s,endT)}
+  for(let s=0;s<6;s++)close(s,endT,v.chordRests&&last?.n.gap>1e-6)}
  return {name:'Melody harmonizer',bpm:source?source.bpm:hzBpmNow(),ts:ts.slice(),tuning:tu.n.slice(),tuningName:tu.name,capo:tu.capo,tone:v.tone,bars:Math.max(1,Math.ceil((Math.max(end,mode==='prog'&&hz.prog?hzProgEnd():0)+.01)/bar)),notes}}
 async function hzPlayFrom(mode,from,opt,o={}){if(mode==='prog'&&!hz.prog)mode='full';if(!hz.notes.length){if(mode==='prog'&&hz.prog)return hzProgPlay({loop:hzView().loop});hzSay('Add some notes first.');return}const V=hzVApi(),v=hzView();stopAll();
  if(mode==='full'){opt=opt||curOpt();if(!opt){hzCompute();opt=curOpt()}if(opt)hzEnsure(opt);else mode='mel'}
