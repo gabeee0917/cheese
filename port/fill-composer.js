@@ -312,7 +312,8 @@ function timing(c,profile,mood,random,form){
  if(feel==='push'&&!cell)for(let i=1;i<N-1;i++){const b=beats[i];if(Math.abs(b-Math.round(b))<.01&&b-.5>beats[i-1]+.2)beats[i]=b-.5}
  if(beats.some((b,i)=>i>0&&b<=beats[i-1]+.001))return{error:'This rhythm needs more space. Increase the phrase length or reduce melody attacks.'};
  const space=c.space/100,gate=clamp(mood.gate-space*.3+(feel==='halftime'?.15:0),.36,1.3);
- const durs=beats.map((b,i)=>i===N-1?Math.max(.75,pulse/3):Math.max(.08,(beats[i+1]-b)*(feel==='funk'?.48:gate)));
+ /* a short note still speaks (21 Dec 2026, fills audit): the gate never cuts a note below about a fifth of a beat (95–125 ms at funk tempos) unless the next note comes sooner */
+ const durs=beats.map((b,i)=>{if(i===N-1)return Math.max(.75,pulse/3);const io=beats[i+1]-b;return Math.max(.08,io*(feel==='funk'?.48:gate),Math.min(io*.85,.19))});
  // the breath: the note before it lets go at least half a beat before the answer starts
  if(breathAt>=0)durs[breathAt]=Math.min(durs[breathAt],Math.max(.08,beats[breathAt+1]-beats[breathAt]-.5));
  /* the push (18 Dec 2026, fills plan S4): where the genre anticipates the change (bossa, pop, soul, gospel; funk and neo-soul by a 16th), the landing note

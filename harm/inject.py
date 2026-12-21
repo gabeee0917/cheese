@@ -100,7 +100,10 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-21-pop-hook-twice',date:'21 Dec 2026',title:'Pop hooks, twice',items:[
+s=s.replace(a,a+""" {v:'2026-12-21-fills-recheck',date:'21 Dec 2026',title:'Fills: short notes speak, new first notes',items:[
+  ['Short notes speak','A check of all 14 genres found that almost every funk fill, and some blues, rock and country fills, had 16th notes cut to about 65 thousandths of a second, too short to sound like a played note. Short notes now last at least about a fifth of a beat, so funk 16ths are still tight but every one of them speaks.'],
+  ['A new first note','Each new fill now avoids starting on the very note the last one started on, along with the chord move, key, lick and rhythm it already avoided, so back-to-back fills sound less alike.']]},
+ {v:'2026-12-21-pop-hook-twice',date:'21 Dec 2026',title:'Pop hooks, twice',items:[
   ['Pop hooks, twice','Pop fills now open with their hook more often, and often play it twice, the way a sung hook comes round again before the line resolves: the same notes in the same rhythm, then the fill goes on and lands on the next chord. The story says when the hook is played twice. Only pop fills do this.']]},
  {v:'2026-12-21-random-melody',date:'21 Dec 2026',title:'Random melodies on the Ear studio Soundboard',items:[
   ['Random melody','The Soundboard has a new Random button next to Echo. It plays a melody of 2 to 8 notes in the key without saying what it is: hum it back, find it on the pads, then tap Reveal to see each degree and the move from the note before (up a minor 3rd, down a 5th and so on). Hear the 1 gives you home, Start on the 1 makes every melody begin there, and with All 12 on the in-between notes join in.'],
