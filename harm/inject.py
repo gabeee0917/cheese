@@ -100,7 +100,9 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-22-harmonizer-rests',date:'22 Dec 2026',title:'Let a melody breathe',items:[
+s=s.replace(a,a+""" {v:'2026-12-22-more-moves',date:'22 Dec 2026',title:'More chord moves in blues and bossa',items:[
+  ['More chord moves','Blues fills only ever connected three chord moves (1 to 4, 5 to 4 and 5 to 1). They now also use 4 to 1, the move back home halfway through a 12-bar, and 1 to 5, the turnaround at the end. Bossa nova adds 1 to 6 and 4 to minor 4, both everywhere in Jobim. New fills in those genres change chords more from one to the next.']]},
+ {v:'2026-12-22-harmonizer-rests',date:'22 Dec 2026',title:'Let a melody breathe',items:[
   ['Melody harmonizer','Try the Jingle Bells verse with With chords. Open More → Playback and toggle Release chords at rests to compare carrying the shape through a rest with releasing it. Hear A/B uses the same choice for both versions.']]},
  {v:'2026-12-21-swing-flams',date:'21 Dec 2026',title:'Clean swing and 10 new licks',items:[
   ['Clean swing','Some jazz fills had a flam: swing pushed an off-beat 8th late even when a 16th came right after it in the same beat, so the two notes landed almost together. Swing now leaves that 8th where it is when a 16th follows, so every note in a swung line has room.'],
