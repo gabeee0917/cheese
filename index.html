@@ -8116,6 +8116,7 @@ window.GuitarLabHarmonicMap={focusSus,openCycle,neonChord:()=>{const n=state.neo
 @media(max-width:620px){#lab .hzEdPos{margin-left:0;flex-basis:100%}#lab .hzTechTab{padding:6px 8px;font-size:12px}#lab .hzPopBody{right:auto;left:0}}
 #lab .hzEdBar select,#lab .hzPopRow select{width:auto!important;min-width:0!important;height:32px!important;min-height:0!important;padding:0 28px 0 10px!important;font-size:12.5px!important;line-height:30px!important;border-radius:10px!important;flex:none!important}
 #lab .hzEdBar{position:relative}
+@media(min-width:621px){#lab #hzEdMore{position:static}#lab #hzEdMore>.hzPopBody{left:auto;right:0}}
 @media(max-width:620px){#lab .hzEdBar .hzPop{position:static}#lab .hzEdBar .hzPopBody{left:0!important;right:0;width:auto;top:100%;max-height:62vh;z-index:60}}
 /* harmony line */
 #lab .hzHL{margin-top:12px;border:1px solid var(--hair);border-radius:14px;background:var(--surface)}
@@ -9233,7 +9234,7 @@ const HZ_CHORD_GAIN=[.7,.85,1];
 function hzSay(t){const s=$('hzStatus');if(s)s.textContent=t}
 function hzView(){if(!hz.view){let v={};try{const saved=JSON.parse(localStorage.getItem('guitarlab-hz-view')||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))v=saved}catch(e){}
  hz.view={...v,dyn:!!v.dyn,line:v.line!==false,labels:['deg','note','chord'].includes(v.labels)?v.labels:'deg',tone:['clean','bright','warm','nylon','crunch'].includes(v.tone)?v.tone:'clean',
-  chordGain:HZ_CHORD_GAIN.includes(v.chordGain)?v.chordGain:HZ_CHORD_GAIN[0],
+  chordGain:HZ_CHORD_GAIN.includes(v.chordGain)?v.chordGain:HZ_CHORD_GAIN[0],chordRests:v.chordRests===true,
   strum:['down','up','arpU','arpD','pluck'].includes(v.strum)?v.strum:'down',click:!!v.click,count:!!v.count,speed:[.5,.6,.7,.75,.8,.9,1].includes(+v.speed)?+v.speed:1,follow:v.follow!==false,
   snap:['auto','autot','1','0.5','0.25','0.125','0.0625','t4','t8','t16','off'].includes(v.snap)?v.snap:'auto',mode:v.mode==='full'?'full':'mel',loop:!!v.loop,tg:v.tg||'common',ringAll:v.ringAll!==false,ivl:v.ivl!==false,qs:[1,.75,.5,.25].includes(+v.qs)?+v.qs:1}}return hz.view}
 function hzSaveView(){try{localStorage.setItem('guitarlab-hz-view',JSON.stringify(hz.view))}catch(e){}}
@@ -9326,6 +9327,7 @@ function hzBuildEditor(){const box=$('hzMelody');if($('hzTL'))return;box.replace
   sec('Playback',hzSel('hzSpeedSel',[[.5,'50% speed'],[.6,'60%'],[.7,'70%'],[.75,'75%'],[.8,'80%'],[.9,'90%'],[1,'100% speed']],v.speed,val=>{v.speed=+val;hzSaveView()},'Practise slower'),
    hzSel('hzStrumSel',[['down','Chords: strum down'],['up','Chords: strum up'],['arpU','Chords: roll up'],['arpD','Chords: roll down'],['pluck','Chords: pluck together']],v.strum,val=>{v.strum=val;hzSaveView()},'How the chord shapes are played under your line'),
    hzSel('hzChordGain',HZ_CHORD_GAIN.map(gain=>[gain,`Chord level ${Math.round(gain*100)}%`]),v.chordGain,val=>{v.chordGain=+val;hzSaveView()},'Chord level under the melody, shared by both takes in Hear A/B'),
+   hzChk('hzChordRests','Release chords at rests',v.chordRests,c=>{v.chordRests=c;hzSaveView()}),
    hzChk('hzClickChk','Click',v.click,c=>{v.click=c;hzSaveView()}),hzChk('hzCountChk','Count-in',v.count,c=>{v.count=c;hzSaveView()}),hzChk('hzFollowChk','Follow',v.follow,c=>{v.follow=c;hzSaveView()})),
   sec('View',hzChk('hzDynChk','Volume lane',v.dyn,c=>{v.dyn=c;hzSaveView();hzRenderTL()}),hzChk('hzIvlChk','Interval labels (↑3rd, ↓step)',v.ivl,c=>{v.ivl=c;hzSaveView();hzRenderTL()})),
   sec('Riff Vault',btn('Open in Riff Vault','btn small',()=>hzOpenInVault(),'Copy this line (and the chord shapes, if you’ve harmonized it) into a new Riff Vault tab'),hzVaultImportSel()),
@@ -9723,11 +9725,18 @@ function hzCreation(mode,opt,source){const tu=source?source.tune:hzTuning(),v=so
   (n.with||[]).forEach(e=>notes.push({id:nid(),s:e.s,f:e.f,t,d:Math.max(.02,e.len||n.len),v:clamp((n.vel??.82)*.85,.05,1),x:x.pm?{pm:true}:{},ni:k}))}
  if(mode==='prog'&&hz.prog){notes.push(...hzProgChordNotes(0,Math.max(hzEndBeat(),hzProgLen()),notes.slice()))}
  else if(mode==='full'&&opt&&opt.slots&&opt.slots.length&&opt.slots.every(s=>s.shapes)){const shapes=opt.slots.flatMap(s=>s.shapes),act=Array(6).fill(null),endT=end,own0=notes.slice();
-  const ringAt=(s,t)=>own0.some(q=>q.s===s&&q.t<t-1e-6&&q.t+q.d>t+1e-6);const close=(s,t)=>{const a=act[s];if(a){a.d=Math.max(.05,+(t-a.t).toFixed(4));act[s]=null}};
-  tm.forEach(({n,t},k)=>{const sh=shapes[k];if(!sh)return;const own=new Set([n.s,...(n.with||[]).map(e=>e.s)]),held=new Set(sh.held||[]),isHeld=sh.kind==='held';
+  const ringAt=(s,t)=>own0.some(q=>q.s===s&&q.t<t-1e-6&&q.t+q.d>t+1e-6);
+  const close=(s,t,rest=false)=>{const a=act[s];if(a){a.d=Math.max(rest ? .01 : .05,+(t-a.t).toFixed(4));if(rest)a.x.cutAtRest=true;act[s]=null}};
+  tm.forEach(({n,t},k)=>{
+   const previous=tm[k-1];
+   if(v.chordRests&&previous?.n.gap>1e-6&&j0(k-1)===k){
+    // Release even a carried grip before the written gap. The next shape can pick it up again.
+    for(let s=0;s<6;s++)close(s,previous.t+previous.n.len,true);
+   }
+   const sh=shapes[k];if(!sh)return;const own=new Set([n.s,...(n.with||[]).map(e=>e.s)]),held=new Set(sh.held||[]),isHeld=sh.kind==='held';
    for(let s=0;s<6;s++){const f=sh.frets[s];if(own.has(s)||f==null||ringAt(s,t)){close(s,t);continue}if(held.has(s)&&!isHeld){close(s,t);continue}
     if(isHeld&&act[s]&&act[s].f===f)continue;close(s,t);const c={id:nid(),s,f,t,d:1,v:.5,x:v.strum==='pluck'?{}:{strum:v.strum},chord:true};act[s]=c;notes.push(c)}});
-  for(let s=0;s<6;s++)close(s,endT)}
+  for(let s=0;s<6;s++)close(s,endT,v.chordRests&&last?.n.gap>1e-6)}
  return {name:'Melody harmonizer',bpm:source?source.bpm:hzBpmNow(),ts:ts.slice(),tuning:tu.n.slice(),tuningName:tu.name,capo:tu.capo,tone:v.tone,bars:Math.max(1,Math.ceil((Math.max(end,mode==='prog'&&hz.prog?hzProgEnd():0)+.01)/bar)),notes}}
 async function hzPlayFrom(mode,from,opt,o={}){if(mode==='prog'&&!hz.prog)mode='full';if(!hz.notes.length){if(mode==='prog'&&hz.prog)return hzProgPlay({loop:hzView().loop});hzSay('Add some notes first.');return}const V=hzVApi(),v=hzView();stopAll();
  if(mode==='full'){opt=opt||curOpt();if(!opt){hzCompute();opt=curOpt()}if(opt)hzEnsure(opt);else mode='mel'}
@@ -17973,8 +17982,12 @@ function voice(c,when,midi,vel,o={}){const ctx=AU.ctx,grp=TONES[c.tone].grp,nat=
  const fl=(type,f,q=.7,gain)=>{const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;if(gain!=null)b.gain.value=gain;head.connect(b);head=b};
  if(o.lp)fl('lowpass',o.lp,o.lpq||.7);if(o.hp)fl('highpass',o.hp,o.hpq||.7);if(o.bp)fl('bandpass',o.bp,o.bpq||4);if(o.bright)fl('highshelf',2500,.7,o.bright);
  head.connect(leg).connect(amp).connect(o.bus||busFor(c));
- const t=Math.max(when,ctx.currentTime+.003),lvl=clamp(vel,0,1.6)*.5*smp.g*(o.level||1)*(c.playbackGain??1),dur=Math.max(.02,o.dur||.5),end=t+dur;
- const atk=o.attack||.003;amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(lvl,t+atk);amp.gain.setTargetAtTime(lvl*(o.floor??.32),t+Math.max(atk,.04),o.tau||1.1);amp.gain.setTargetAtTime(0,end,o.rel||.035);
+ const t=Math.max(when,ctx.currentTime+.003),lvl=clamp(vel,0,1.6)*.5*smp.g*(o.level||1)*(c.playbackGain??1),dur=o.cutAtRest?o.dur:Math.max(.02,o.dur||.5),end=t+dur;
+ const atk=o.cutAtRest?Math.min(o.attack||.003,dur/2):o.attack||.003,settle=Math.max(atk,.04);
+ amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(lvl,t+atk);
+ // A short pre-rest note must not return to its sustaining level after release.
+ if(!o.cutAtRest||settle<dur)amp.gain.setTargetAtTime(lvl*(o.floor??.32),t+settle,o.tau||1.1);
+ amp.gain.setTargetAtTime(0,end,o.rel||.035);
  const playable=(smp.buf.duration-smp.off)/smp.rate;try{src.start(t,smp.off);src.stop(Math.min(end+.45,t+playable+.05))}catch(e){}
  track(amp,end+.5);return {src,amp,leg,t,end,lvl,D:src.detune}}
 function noiseHit(c,when,{f=1800,q=.9,type='bandpass',dur=.03,level=.35,bus}={}){const ctx=AU.ctx,s=ctx.createBufferSource();s.buffer=AU.noise;const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=ctx.createGain(),t=Math.max(when,ctx.currentTime+.003);level*=c.playbackGain??1;
@@ -18004,7 +18017,9 @@ function clickEvents(c,from,to){const out=[],bt=beatQ(c),bq=barQ(c);for(let q=Ma
 /* schedule one compiled event. T(q) maps song quarter-notes to audio time; cap = latest end (loop edge). */
 function vClick(at,accent){return W.GuitarLabMetroClick?W.GuitarLabMetroClick(at,accent?'accent':'beat'):C.tick(at,accent)}
 function playEvent(c,ev,T,cap,spq){if(ev.click){vClick(T(ev.t),ev.accent);return}if(ev.perc){percHit(c,T(ev.t),ev.perc);return}
- const n0=ev.chain[0],x0=n0.x||{},tune=c.tuning[ev.s]+c.capo,P=n=>tune+n.f,off=ev.off;let st=T(n0.t)+off;
+ const n0=ev.chain[0],x0=n0.x||{},cutAtRest=x0.cutAtRest,tune=c.tuning[ev.s]+c.capo,P=n=>tune+n.f,off=ev.off;let st=T(n0.t)+off;
+ // A slow arpeggio can put a string's attack after the intended release.
+ if(cutAtRest&&Math.max(st,AU.ctx.currentTime+.003)>=Math.min(cap,T(n0.t+n0.d)))return;
  if(n0.playbackGain!=null)c={...c,playbackGain:n0.playbackGain};
  const accMul=x0.acc===2?1.6:x0.acc?1.32:1,vel0=clamp(n0.v*(x0.ghost?.35:1)*accMul*(x0.pick==='u'?.92:1)*(x0.tap||x0.hfn?.8:1)*(x0.slap?1.15:1)*(x0.pop?1.25:1)*(x0.brush?.82:1),.03,1.6);
  if(x0.brush)noiseHit(c,st,{type:'highpass',f:3600,q:.7,dur:.014,level:.07*vel0});/* the fingernail on the string */
@@ -18025,7 +18040,8 @@ function playEvent(c,ev,T,cap,spq){if(ev.click){vClick(T(ev.t),ev.accent);return
  let preCents=0;if(x0.slin)preCents=(x0.slin==='below'?-1:1)*100*clamp(+x0.sid||5,1,12);
  const sw=x0.swell?Math.max(.08,(end-st)*.6):null;
  const lp=x0.pm?750:(x0.ghost?2400:(x0.pick==='u'?4800:null));
- const sit=x0.slin?clamp(+x0.sit||.07,.02,.4):0;const v=voice(c,st-sit,base,vel0,{dur:end-st+sit,attack:sw||(x0.tap||x0.hfn?.012:.003),lp,lpq:x0.pm?.9:.7,tau:x0.pm?.06:(TONES[c.tone].natural?3:1.1),floor:x0.pm?.05:(TONES[c.tone].natural?1:.32),bright:x0.pop?6:x0.slap?4:null});if(!v)return;
+ const sit=x0.slin?clamp(+x0.sit||.07,.02,.4):0,dur=end-(cutAtRest?Math.max(st,AU.ctx.currentTime+.003):st-sit);if(cutAtRest&&dur<=0)return;
+ const v=voice(c,st-sit,base,vel0,{dur,cutAtRest,attack:sw||(x0.tap||x0.hfn?.012:.003),lp,lpq:x0.pm?.9:.7,tau:x0.pm?.06:(TONES[c.tone].natural?3:1.1),floor:x0.pm?.05:(TONES[c.tone].natural?1:.32),bright:x0.pop?6:x0.slap?4:null});if(!v)return;
  const D=v.D;let curC=0;const set=(val,t)=>{D.setValueAtTime(val,Math.max(t,v.t));curC=val},ramp=(val,t)=>{D.linearRampToValueAtTime(val,Math.max(t,v.t+.001));curC=val};
  set(0,v.t);
  if(x0.slin){set(preCents+(P(n0)-base)*100,v.t);ramp((P(n0)-base)*100,st+(sit?0:.07))}
@@ -18223,6 +18239,8 @@ scan();
 <script data-source="assets/whats-new.js">
 /* What's new — the daily upgrade log. Newest entry first. */
 window.GL_UPDATES=[
+ {v:'2026-12-22-harmonizer-rests',date:'22 Dec 2026',title:'Let a melody breathe',items:[
+  ['Melody harmonizer','Try the Jingle Bells verse with With chords. Open More → Playback and toggle Release chords at rests to compare carrying the shape through a rest with releasing it. Hear A/B uses the same choice for both versions.']]},
  {v:'2026-12-21-swing-flams',date:'21 Dec 2026',title:'Clean swing and 10 new licks',items:[
   ['Clean swing','Some jazz fills had a flam: swing pushed an off-beat 8th late even when a 16th came right after it in the same beat, so the two notes landed almost together. Swing now leaves that 8th where it is when a 16th follows, so every note in a swung line has room.'],
   ['10 new licks','Tonight the Lick library gets 10 licks for chord moves that had none, mostly from the 5 chord: 5 to minor 2, minor 3, 4, minor 6 (the deceptive cadence), 3 (with the 5 climbing to sharp 5), 4maj7, minor 4 and minor 2 with a 7th, plus minor 3 to minor 2 with a 7th and minor 6 to minor 4. They show up in Licks over the changes when the Progression generator makes those moves.']]},
