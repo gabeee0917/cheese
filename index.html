@@ -4880,7 +4880,8 @@ function timing(c,profile,mood,random,form){
  if(feel==='push'&&!cell)for(let i=1;i<N-1;i++){const b=beats[i];if(Math.abs(b-Math.round(b))<.01&&b-.5>beats[i-1]+.2)beats[i]=b-.5}
  if(beats.some((b,i)=>i>0&&b<=beats[i-1]+.001))return{error:'This rhythm needs more space. Increase the phrase length or reduce melody attacks.'};
  const space=c.space/100,gate=clamp(mood.gate-space*.3+(feel==='halftime'?.15:0),.36,1.3);
- const durs=beats.map((b,i)=>i===N-1?Math.max(.75,pulse/3):Math.max(.08,(beats[i+1]-b)*(feel==='funk'?.48:gate)));
+ /* a short note still speaks (21 Dec 2026, fills audit): the gate never cuts a note below about a fifth of a beat (95–125 ms at funk tempos) unless the next note comes sooner */
+ const durs=beats.map((b,i)=>{if(i===N-1)return Math.max(.75,pulse/3);const io=beats[i+1]-b;return Math.max(.08,io*(feel==='funk'?.48:gate),Math.min(io*.85,.19))});
  // the breath: the note before it lets go at least half a beat before the answer starts
  if(breathAt>=0)durs[breathAt]=Math.min(durs[breathAt],Math.max(.08,beats[breathAt+1]-beats[breathAt]-.5));
  /* the push (18 Dec 2026, fills plan S4): where the genre anticipates the change (bossa, pop, soul, gospel; funk and neo-soul by a 16th), the landing note
@@ -7033,7 +7034,9 @@ async function sfMake(play){
   {const c0=chosen,dia=c0.keyMode==='minor'?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],sig=v=>sfSignature(genre.id,v.events,c0.key,c0.keyMode,dia);result.variants.forEach((v,i)=>{v._sig=sig(v);v._i=i});
    /* nor the exact rhythm just heard (17 Dec 2026): a line with the last fill's rhythm goes behind the others */
    const rhOf=v=>{const b=(v.events||[]).filter(e=>(e.notes||[]).some(n=>n.role!=='bass'&&n.role!=='ghost')).map(e=>e.beat).sort((x,y)=>x-y);return b.slice(1).map((x,i)=>+(x-b[i]).toFixed(2)).join(' ')},same=v=>prev0&&prev0.genre===genre.id&&prev0.rh&&rhOf(v)===prev0.rh?1:0;
-   result.variants.sort((a,b)=>same(a)-same(b)||b._sig-a._sig||a._i-b._i);if(sfPrev)sfPrev.rh=rhOf(result.variants[0])}
+   /* nor the same first note (21 Dec 2026, fills plan S5): a line that starts on the very note the last fill started on goes behind the others too */
+   const first=v=>{const e=(v.events||[]).filter(e=>(e.notes||[]).some(n=>n.role==='melody')).sort((x,y)=>x.beat-y.beat)[0];const n=e&&e.notes.find(n=>n.role==='melody');return n?n.m:null},sameF=v=>prev0&&prev0.genre===genre.id&&prev0.first!=null&&first(v)===prev0.first?1:0;
+   result.variants.sort((a,b)=>same(a)+sameF(a)-same(b)-sameF(b)||b._sig-a._sig||a._i-b._i);if(sfPrev){sfPrev.rh=rhOf(result.variants[0]);sfPrev.first=first(result.variants[0])}}
   result.variants.forEach(v=>{v.summary.randomLevel=level;v.summary.genreTag=genre.name+' · '+SF_LEVELS[level][0]});generateMusicalPhrase(1,result,true);
   sfLast={genre,chosen,surprise:SF.genre==='surprise'};sfStory();
   sfSay(mine?'Another idea → under the tab gives more. ✦ New fill writes a new one between your chords.':'Another idea → under the tab gives more over these chords. ✦ New fill starts somewhere new.');
@@ -18219,6 +18222,9 @@ scan();
 <script data-source="assets/whats-new.js">
 /* What's new — the daily upgrade log. Newest entry first. */
 window.GL_UPDATES=[
+ {v:'2026-12-21-fills-recheck',date:'21 Dec 2026',title:'Fills: short notes speak, new first notes',items:[
+  ['Short notes speak','A check of all 14 genres found that almost every funk fill, and some blues, rock and country fills, had 16th notes cut to about 65 thousandths of a second, too short to sound like a played note. Short notes now last at least about a fifth of a beat, so funk 16ths are still tight but every one of them speaks.'],
+  ['A new first note','Each new fill now avoids starting on the very note the last one started on, along with the chord move, key, lick and rhythm it already avoided, so back-to-back fills sound less alike.']]},
  {v:'2026-12-21-pop-hook-twice',date:'21 Dec 2026',title:'Pop hooks, twice',items:[
   ['Pop hooks, twice','Pop fills now open with their hook more often, and often play it twice, the way a sung hook comes round again before the line resolves: the same notes in the same rhythm, then the fill goes on and lands on the next chord. The story says when the hook is played twice. Only pop fills do this.']]},
  {v:'2026-12-21-random-melody',date:'21 Dec 2026',title:'Random melodies on the Ear studio Soundboard',items:[
