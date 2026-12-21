@@ -21,6 +21,7 @@ const viewAt=page=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),view
  for(const [key,value] of Object.entries(JSON.parse(seed[viewKey])))assert.deepEqual(view[key],value);
  assert.equal(view.chordGain,.85);
  await page.reload();await openHarmonizer();await more.click();
+ await page.waitForFunction(()=>document.getElementById('hzChordGain')?.value==='0.85');
  assert.equal(await gain.inputValue(),'0.85');
  assert.deepEqual(await viewAt(page),view);
  await more.click();

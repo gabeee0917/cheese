@@ -100,7 +100,9 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-21-swing-flams',date:'21 Dec 2026',title:'Clean swing and 10 new licks',items:[
+s=s.replace(a,a+""" {v:'2026-12-22-harmonizer-rests',date:'22 Dec 2026',title:'Let a melody breathe',items:[
+  ['Melody harmonizer','Try the Jingle Bells verse with With chords. Open More → Playback and toggle Release chords at rests to compare carrying the shape through a rest with releasing it. Hear A/B uses the same choice for both versions.']]},
+ {v:'2026-12-21-swing-flams',date:'21 Dec 2026',title:'Clean swing and 10 new licks',items:[
   ['Clean swing','Some jazz fills had a flam: swing pushed an off-beat 8th late even when a 16th came right after it in the same beat, so the two notes landed almost together. Swing now leaves that 8th where it is when a 16th follows, so every note in a swung line has room.'],
   ['10 new licks','Tonight the Lick library gets 10 licks for chord moves that had none, mostly from the 5 chord: 5 to minor 2, minor 3, 4, minor 6 (the deceptive cadence), 3 (with the 5 climbing to sharp 5), 4maj7, minor 4 and minor 2 with a 7th, plus minor 3 to minor 2 with a 7th and minor 6 to minor 4. They show up in Licks over the changes when the Progression generator makes those moves.']]},
  {v:'2026-12-21-fills-recheck',date:'21 Dec 2026',title:'Fills: short notes speak, new first notes',items:[

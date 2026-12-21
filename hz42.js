@@ -110,6 +110,16 @@ async function renderPhrase(page, creation, options = {}) {
     const end = Math.max(...piece.notes.map(note => note.t + note.d));
     const seconds = .05 + end * 60 / piece.bpm + 2;
     const audio = new OfflineAudioContext(2, Math.ceil(seconds * rate), rate);
+    const attacks = [];
+    if (options.captureAttacks) {
+      const bufferSource = audio.createBufferSource.bind(audio);
+      audio.createBufferSource = () => {
+        const node = bufferSource();
+        const start = node.start.bind(node);
+        node.start = (...args) => { attacks.push(args[0]); start(...args); };
+        return node;
+      };
+    }
     const prepareAudio = core.prepareAudio;
     const getAudioContext = core.getAudioCtx;
     const random = Math.random;
@@ -131,15 +141,25 @@ async function renderPhrase(page, creation, options = {}) {
     let nonfinite = 0;
     let energy = 0;
     let aboveFullScale = 0;
+    const windows = (options.windows || []).map(([from, to]) => ({
+      first: Math.ceil((.05 + from * 60 / piece.bpm) * rate),
+      last: Math.min(buffer.length, Math.ceil((.05 + to * 60 / piece.bpm) * rate)),
+      energy: 0
+    }));
     for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
-      for (const sample of buffer.getChannelData(channel)) {
+      const samples = buffer.getChannelData(channel);
+      for (const sample of samples) {
         if (!Number.isFinite(sample)) nonfinite++;
         if (Math.abs(sample) > 1) aboveFullScale++;
         energy += sample * sample;
         peak = Math.max(peak, Math.abs(sample));
       }
+      for (const w of windows) {
+        for (let i = w.first; i < w.last; i++) w.energy += samples[i] ** 2;
+      }
     }
-    return {seconds: buffer.duration, peak, rms: Math.sqrt(energy / (buffer.length * buffer.numberOfChannels)), nonfinite, aboveFullScale};
+    return {seconds: buffer.duration, peak, rms: Math.sqrt(energy / (buffer.length * buffer.numberOfChannels)), nonfinite, aboveFullScale,
+      windows: windows.map(w => Math.sqrt(w.energy / ((w.last - w.first) * buffer.numberOfChannels))), attacks};
   }, {piece: creation, options});
 }
 
@@ -224,7 +244,7 @@ async function compareLongerHolds(page, melody, width) {
     ordinaryAttacks:attacks(ordinary).length,alternateAttacks:attacks(held).length,audio};
 }
 
-(async () => {
+if (require.main === module) (async () => {
   const browser = await chromium.launch({args: ['--autoplay-policy=no-user-gesture-required']});
   const report = [];
   const referenceRenders = [];
@@ -334,3 +354,5 @@ async function compareLongerHolds(page, melody, width) {
   console.error(error);
   process.exitCode = 1;
 });
+
+module.exports = {renderPhrase, scoreReference, phraseJoins};

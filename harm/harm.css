@@ -249,6 +249,7 @@
 @media(max-width:620px){#lab .hzEdPos{margin-left:0;flex-basis:100%}#lab .hzTechTab{padding:6px 8px;font-size:12px}#lab .hzPopBody{right:auto;left:0}}
 #lab .hzEdBar select,#lab .hzPopRow select{width:auto!important;min-width:0!important;height:32px!important;min-height:0!important;padding:0 28px 0 10px!important;font-size:12.5px!important;line-height:30px!important;border-radius:10px!important;flex:none!important}
 #lab .hzEdBar{position:relative}
+@media(min-width:621px){#lab #hzEdMore{position:static}#lab #hzEdMore>.hzPopBody{left:auto;right:0}}
 @media(max-width:620px){#lab .hzEdBar .hzPop{position:static}#lab .hzEdBar .hzPopBody{left:0!important;right:0;width:auto;top:100%;max-height:62vh;z-index:60}}
 /* harmony line */
 #lab .hzHL{margin-top:12px;border:1px solid var(--hair);border-radius:14px;background:var(--surface)}

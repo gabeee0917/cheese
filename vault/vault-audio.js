@@ -25,8 +25,12 @@ function voice(c,when,midi,vel,o={}){const ctx=AU.ctx,grp=TONES[c.tone].grp,nat=
  const fl=(type,f,q=.7,gain)=>{const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;if(gain!=null)b.gain.value=gain;head.connect(b);head=b};
  if(o.lp)fl('lowpass',o.lp,o.lpq||.7);if(o.hp)fl('highpass',o.hp,o.hpq||.7);if(o.bp)fl('bandpass',o.bp,o.bpq||4);if(o.bright)fl('highshelf',2500,.7,o.bright);
  head.connect(leg).connect(amp).connect(o.bus||busFor(c));
- const t=Math.max(when,ctx.currentTime+.003),lvl=clamp(vel,0,1.6)*.5*smp.g*(o.level||1)*(c.playbackGain??1),dur=Math.max(.02,o.dur||.5),end=t+dur;
- const atk=o.attack||.003;amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(lvl,t+atk);amp.gain.setTargetAtTime(lvl*(o.floor??.32),t+Math.max(atk,.04),o.tau||1.1);amp.gain.setTargetAtTime(0,end,o.rel||.035);
+ const t=Math.max(when,ctx.currentTime+.003),lvl=clamp(vel,0,1.6)*.5*smp.g*(o.level||1)*(c.playbackGain??1),dur=o.cutAtRest?o.dur:Math.max(.02,o.dur||.5),end=t+dur;
+ const atk=o.cutAtRest?Math.min(o.attack||.003,dur/2):o.attack||.003,settle=Math.max(atk,.04);
+ amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(lvl,t+atk);
+ // A short pre-rest note must not return to its sustaining level after release.
+ if(!o.cutAtRest||settle<dur)amp.gain.setTargetAtTime(lvl*(o.floor??.32),t+settle,o.tau||1.1);
+ amp.gain.setTargetAtTime(0,end,o.rel||.035);
  const playable=(smp.buf.duration-smp.off)/smp.rate;try{src.start(t,smp.off);src.stop(Math.min(end+.45,t+playable+.05))}catch(e){}
  track(amp,end+.5);return {src,amp,leg,t,end,lvl,D:src.detune}}
 function noiseHit(c,when,{f=1800,q=.9,type='bandpass',dur=.03,level=.35,bus}={}){const ctx=AU.ctx,s=ctx.createBufferSource();s.buffer=AU.noise;const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=ctx.createGain(),t=Math.max(when,ctx.currentTime+.003);level*=c.playbackGain??1;
@@ -56,7 +60,9 @@ function clickEvents(c,from,to){const out=[],bt=beatQ(c),bq=barQ(c);for(let q=Ma
 /* schedule one compiled event. T(q) maps song quarter-notes to audio time; cap = latest end (loop edge). */
 function vClick(at,accent){return W.GuitarLabMetroClick?W.GuitarLabMetroClick(at,accent?'accent':'beat'):C.tick(at,accent)}
 function playEvent(c,ev,T,cap,spq){if(ev.click){vClick(T(ev.t),ev.accent);return}if(ev.perc){percHit(c,T(ev.t),ev.perc);return}
- const n0=ev.chain[0],x0=n0.x||{},tune=c.tuning[ev.s]+c.capo,P=n=>tune+n.f,off=ev.off;let st=T(n0.t)+off;
+ const n0=ev.chain[0],x0=n0.x||{},cutAtRest=x0.cutAtRest,tune=c.tuning[ev.s]+c.capo,P=n=>tune+n.f,off=ev.off;let st=T(n0.t)+off;
+ // A slow arpeggio can put a string's attack after the intended release.
+ if(cutAtRest&&Math.max(st,AU.ctx.currentTime+.003)>=Math.min(cap,T(n0.t+n0.d)))return;
  if(n0.playbackGain!=null)c={...c,playbackGain:n0.playbackGain};
  const accMul=x0.acc===2?1.6:x0.acc?1.32:1,vel0=clamp(n0.v*(x0.ghost?.35:1)*accMul*(x0.pick==='u'?.92:1)*(x0.tap||x0.hfn?.8:1)*(x0.slap?1.15:1)*(x0.pop?1.25:1)*(x0.brush?.82:1),.03,1.6);
  if(x0.brush)noiseHit(c,st,{type:'highpass',f:3600,q:.7,dur:.014,level:.07*vel0});/* the fingernail on the string */
@@ -77,7 +83,8 @@ function playEvent(c,ev,T,cap,spq){if(ev.click){vClick(T(ev.t),ev.accent);return
  let preCents=0;if(x0.slin)preCents=(x0.slin==='below'?-1:1)*100*clamp(+x0.sid||5,1,12);
  const sw=x0.swell?Math.max(.08,(end-st)*.6):null;
  const lp=x0.pm?750:(x0.ghost?2400:(x0.pick==='u'?4800:null));
- const sit=x0.slin?clamp(+x0.sit||.07,.02,.4):0;const v=voice(c,st-sit,base,vel0,{dur:end-st+sit,attack:sw||(x0.tap||x0.hfn?.012:.003),lp,lpq:x0.pm?.9:.7,tau:x0.pm?.06:(TONES[c.tone].natural?3:1.1),floor:x0.pm?.05:(TONES[c.tone].natural?1:.32),bright:x0.pop?6:x0.slap?4:null});if(!v)return;
+ const sit=x0.slin?clamp(+x0.sit||.07,.02,.4):0,dur=end-(cutAtRest?Math.max(st,AU.ctx.currentTime+.003):st-sit);if(cutAtRest&&dur<=0)return;
+ const v=voice(c,st-sit,base,vel0,{dur,cutAtRest,attack:sw||(x0.tap||x0.hfn?.012:.003),lp,lpq:x0.pm?.9:.7,tau:x0.pm?.06:(TONES[c.tone].natural?3:1.1),floor:x0.pm?.05:(TONES[c.tone].natural?1:.32),bright:x0.pop?6:x0.slap?4:null});if(!v)return;
  const D=v.D;let curC=0;const set=(val,t)=>{D.setValueAtTime(val,Math.max(t,v.t));curC=val},ramp=(val,t)=>{D.linearRampToValueAtTime(val,Math.max(t,v.t+.001));curC=val};
  set(0,v.t);
  if(x0.slin){set(preCents+(P(n0)-base)*100,v.t);ramp((P(n0)-base)*100,st+(sit?0:.07))}
