@@ -1028,12 +1028,22 @@ fillShapeOptions('From');fillShapeOptions('To');renderTransitionControls();makeE
 const MG=window.GuitarLabGrips;
 let mfSeen=new Set(),mfBump=0;
 const mfKeyOf=v=>(v.summary.pitchLine||[]).join(',')+'|'+(v.summary.rhythmLine||[]).map(b=>(+b).toFixed(3)).join(',');
+/* Another idea gives a clearly different idea (23 Dec 2026, fills plan S5): ideas are put in the order where each one differs most from the one
+   before it (another first note, shape, rhythm, height and form, and few notes in the same places); the order they came in breaks near-ties. */
+const mfFeatMemo=new WeakMap();
+function mfIdeaFeat(v){if(mfFeatMemo.has(v))return mfFeatMemo.get(v);const mel=(v.events||[]).filter(e=>e.melodyIndex!=null||(e.notes||[]).some(n=>n.role==='melody')).sort((a,b)=>a.beat-b.beat).map(e=>({b:e.beat,m:((e.notes||[]).find(n=>n.role==='melody')||(e.notes||[]).at(-1)||{}).m})).filter(x=>x.m!=null),m=mel.map(x=>x.m);
+ const f={m,first:m[0],ct:m.slice(1).map((x,i)=>Math.sign(x-m[i])).join(''),rh:mel.slice(1).map((x,i)=>+(x.b-mel[i].b).toFixed(2)).join(' '),mid:m.length?(Math.min(...m)+Math.max(...m))/2:0,form:v.summary?.form||''};mfFeatMemo.set(v,f);return f}
+function mfIdeaDist(a,b){a=mfIdeaFeat(a);b=mfIdeaFeat(b);let same=0;for(let i=0;i<Math.min(a.m.length,b.m.length);i++)if(a.m[i]===b.m[i])same++;
+ return (a.first!==b.first?2:0)+(a.ct!==b.ct?1.5:0)+(a.rh!==b.rh?1.5:0)+Math.min(2,Math.abs(a.mid-b.mid)/3)+(a.form!==b.form?1:0)-3*same/Math.max(1,a.m.length,b.m.length)}
+function mfSpreadIdeas(list,shown=[]){const out=[],rest=list.slice();while(rest.length){const seq=shown.concat(out),near=seq.slice(-3).reverse(),W=[1,.6,.4];let bi=0,bs=-1e9;
+  /* the last three ideas count (most the one just heard), and a line almost the same as any idea already heard goes to the back */
+  rest.forEach((v,i)=>{let sc=-i*.12;near.forEach((u,k)=>sc+=W[k]*mfIdeaDist(v,u));if(seq.some(u=>mfIdeaDist(v,u)<1))sc-=3;if(sc>bs){bs=sc;bi=i}});out.push(rest.splice(bi,1)[0])}return out}
 /* "Another idea" never runs out: when the current batch is used up, write a new batch with a new seed and keep only lines not heard yet. */
 function mfMoreIdeas(config){
  for(let k=0;k<8;k++){mfBump++;
   const res=MC.compose({...config,target:String(config.target).replace('col:','iv:'),seed:(Number(config.seed)||1)+mfBump*104729,variants:48});
   const fresh=res.variants.filter(v=>{const key=mfKeyOf(v);if(mfSeen.has(key))return false;mfSeen.add(key);return true});
-  if(fresh.length){mfVariants.push(...fresh);return fresh.length}}
+  if(fresh.length){mfVariants.push(...mfSpreadIdeas(fresh,mfVariants.slice(-2)));return fresh.length}}
  return 0}
 function mfResetSeen(){mfSeen=new Set(mfVariants.map(mfKeyOf));mfBump=0}
 function mfMelody(events=ts.events){return events.filter(e=>e.melodyIndex!=null).sort((a,b)=>a.beat-b.beat).map(e=>({e,n:e.notes.find(n=>n.role==='melody')||e.notes.at(-1)})).filter(x=>x.n)}

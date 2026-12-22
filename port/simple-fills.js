@@ -226,7 +226,9 @@ async function sfMake(play){
    const rhOf=v=>{const b=(v.events||[]).filter(e=>(e.notes||[]).some(n=>n.role!=='bass'&&n.role!=='ghost')).map(e=>e.beat).sort((x,y)=>x-y);return b.slice(1).map((x,i)=>+(x-b[i]).toFixed(2)).join(' ')},same=v=>prev0&&prev0.genre===genre.id&&prev0.rh&&rhOf(v)===prev0.rh?1:0;
    /* nor the same first note (21 Dec 2026, fills plan S5): a line that starts on the very note the last fill started on goes behind the others too */
    const first=v=>{const e=(v.events||[]).filter(e=>(e.notes||[]).some(n=>n.role==='melody')).sort((x,y)=>x.beat-y.beat)[0];const n=e&&e.notes.find(n=>n.role==='melody');return n?n.m:null},sameF=v=>prev0&&prev0.genre===genre.id&&prev0.first!=null&&first(v)===prev0.first?1:0;
-   result.variants.sort((a,b)=>same(a)+sameF(a)-same(b)-sameF(b)||b._sig-a._sig||a._i-b._i);if(sfPrev){sfPrev.rh=rhOf(result.variants[0]);sfPrev.first=first(result.variants[0])}}
+   result.variants.sort((a,b)=>same(a)+sameF(a)-same(b)-sameF(b)||b._sig-a._sig||a._i-b._i);
+   /* Another idea → then steps to the most different line each time, not the next one with a similar score (23 Dec 2026, fills plan S5) */
+   result.variants=mfSpreadIdeas(result.variants);if(sfPrev){sfPrev.rh=rhOf(result.variants[0]);sfPrev.first=first(result.variants[0])}}
   result.variants.forEach(v=>{v.summary.randomLevel=level;v.summary.genreTag=genre.name+' · '+SF_LEVELS[level][0]});generateMusicalPhrase(1,result,true);
   sfLast={genre,chosen,surprise:SF.genre==='surprise'};sfStory();
   sfSay(mine?'Another idea → under the tab gives more. ✦ New fill writes a new one between your chords.':'Another idea → under the tab gives more over these chords. ✦ New fill starts somewhere new.');

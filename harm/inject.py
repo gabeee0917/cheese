@@ -100,7 +100,9 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-23-harmonizer-blues-return',date:'23 Dec 2026',title:'A blues return to home',items:[
+s=s.replace(a,a+""" {v:'2026-12-23-another-idea',date:'23 Dec 2026',title:'Another idea now sounds like another idea',items:[
+  ['Another idea','After a fill, Another idea used to step to the next line in the list, which was often nearly the same line again: the same first note, the same shape, the same height. Now each idea is the one that differs most from the last few you heard: another first note, another shape and rhythm, higher or lower, and few notes in the same places. In 108 presses across six genres, ideas with the same shape as the one before went from 33 to 4, and ideas starting on the same note from 72 to 32. Previous still steps back through them in order.']]},
+ {v:'2026-12-23-harmonizer-blues-return',date:'23 Dec 2026',title:'A blues return to home',items:[
   ['Melody harmonizer','Try Borrowed → Another option on a major-key line with a blue ♭3 before a held 1. Blues return puts the ♭3 over the 4 chord as its ♭7, then comes home with the melody as written.']]},
  {v:'2026-12-22-cleaner-openings',date:'22 Dec 2026',title:'Cleaner fill openings, more keys, ten new licks',items:[
   ['Cleaner openings','When a fill opens with a lick that walks through notes outside the chord, like the country walk 2 to ♭3 to 3 or the blues walk 4 to ♭5 to 5, the first of those notes now comes just before the beat, so the beat itself lands on a note of the chord. In 25 new country fills the clashing beats dropped from 9 to 2, and in 25 blues fills from 9 to 3.'],
