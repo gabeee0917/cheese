@@ -4,11 +4,16 @@ const viewKey='guitarlab-hz-view';
 const seed=JSON.parse(fs.readFileSync('ds-seed.json','utf8'));
 seed[viewKey]=JSON.stringify({tone:'nylon',strum:'up',speed:.75,legacyView:{keep:true}});
 const viewAt=page=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),viewKey);
+const origin='http://127.0.0.1', site=origin+'/current.html', setup=origin+'/seed';
 (async()=>{const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});try{for(const width of [390,1440]){
  const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await context.addInitScript(seed=>{if(window!==window.top||window.name==='hz40Seeded')return;for(const [k,v]of Object.entries(seed))localStorage.setItem(k,v);window.name='hz40Seeded'},seed);// window.name survives page.reload(); sessionStorage does not for file:// in a second browser context
+ // Seed from a separate document on the app's test origin, so reload cannot reseed it.
+ await context.route(setup,r=>r.fulfill({contentType:'text/html',body:'<!doctype html><title>Set up test storage</title>'}));
+ await context.route(site,r=>r.fulfill({contentType:'text/html; charset=utf-8',path:'current.html'}));
+ await page.goto(setup);
+ await page.evaluate(seed=>{for(const [k,v]of Object.entries(seed))localStorage.setItem(k,v)},seed);
  const openHarmonizer=async()=>{await page.waitForFunction(()=>window.GuitarLabHzExamples);await page.evaluate(()=>document.querySelector('[data-tab=harmonizer]').click())};
- await page.goto('file://'+process.cwd()+'/current.html');await openHarmonizer();
+ await page.goto(site);await openHarmonizer();
  const more=page.locator('#hzEdMore > summary');
  const gain=page.locator('#hzChordGain');
  assert.deepEqual(await viewAt(page),JSON.parse(seed[viewKey]));
