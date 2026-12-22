@@ -188,9 +188,10 @@ async function checkComparison(page) {
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
       await context.addInitScript(seed => {
-        if (sessionStorage.getItem('breathSeeded')) return;
+        // window.name survives page.reload(); sessionStorage does not for file:// in a second browser context
+        if (window !== window.top || window.name === 'breathSeeded') return;
         for (const [key, value] of Object.entries(seed)) localStorage.setItem(key, value);
-        sessionStorage.setItem('breathSeeded', '1');
+        window.name = 'breathSeeded';
       }, seed);
       const open = async () => {
         await page.waitForFunction(() => window.GuitarLabHzExamples);

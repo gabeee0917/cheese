@@ -100,7 +100,9 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-22-more-moves',date:'22 Dec 2026',title:'More chord moves in blues and bossa',items:[
+s=s.replace(a,a+""" {v:'2026-12-22-moves-four-genres',date:'22 Dec 2026',title:'More chord moves in four more genres',items:[
+  ['More chord moves','Country fills also go 1 to 6 and 5 to 6, the turns of a country ballad. Neo-soul adds 1 to 6 and 4 to 1. Dreamy adds 4 to minor 4, where one note falls and it aches. Dark and cinematic adds 1 to ♭3 and 1 to ♭6, the film-score sigh. Every genre in the Simple view now has at least six chord moves to pick from.']]},
+ {v:'2026-12-22-more-moves',date:'22 Dec 2026',title:'More chord moves in blues and bossa',items:[
   ['More chord moves','Blues fills only ever connected three chord moves (1 to 4, 5 to 4 and 5 to 1). They now also use 4 to 1, the move back home halfway through a 12-bar, and 1 to 5, the turnaround at the end. Bossa nova adds 1 to 6 and 4 to minor 4, both everywhere in Jobim. New fills in those genres change chords more from one to the next.']]},
  {v:'2026-12-22-harmonizer-rests',date:'22 Dec 2026',title:'Let a melody breathe',items:[
   ['Melody harmonizer','Try the Jingle Bells verse with With chords. Open More → Playback and toggle Release chords at rests to compare carrying the shape through a rest with releasing it. Hear A/B uses the same choice for both versions.']]},

@@ -5,7 +5,7 @@ const {chromium}=require('playwright');let fails=0;const ok=(c,m)=>{console.log(
 for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newContext({viewport:{width:w,height:h}});const p=await ctx.newPage();
  p.on('pageerror',e=>errs.push(nm+' PAGEERR '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/file:|net::/.test(m.text()))errs.push(nm+' console '+m.text().slice(0,160))});
  // his Detailed setup: e7shell → e7shell (Build my own), E minor
- await p.addInitScript(()=>{if(sessionStorage.getItem('fc1'))return;sessionStorage.setItem('fc1','1');const e={r:4,q:'7',frets:[null,7,0,7,9,null],custom:true,label:'e7shell'};
+ await p.addInitScript(()=>{if(window!==window.top||window.name==='fc1')return;window.name='fc1';/* window.name survives reload; file:// sessionStorage does not in a second context */const e={r:4,q:'7',frets:[null,7,0,7,9,null],custom:true,label:'e7shell'};
   localStorage.setItem('guitarlab-composer-state-v2',JSON.stringify({endpoints:{From:e,To:e},key:'4|minor',settings:{palette:'minorPent'}}))});
  await p.goto('file://'+__dirname+'/current.html');await p.waitForTimeout(1500);const H=(f,a)=>p.evaluate(f,a);
  await H(()=>document.querySelector('#lab nav button[data-tab=transLab]').click());await p.waitForTimeout(1200);

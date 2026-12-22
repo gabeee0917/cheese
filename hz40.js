@@ -6,7 +6,7 @@ seed[viewKey]=JSON.stringify({tone:'nylon',strum:'up',speed:.75,legacyView:{keep
 const viewAt=page=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),viewKey);
 (async()=>{const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});try{for(const width of [390,1440]){
  const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await context.addInitScript(seed=>{if(sessionStorage.getItem('hz40Seeded'))return;for(const [k,v]of Object.entries(seed))localStorage.setItem(k,v);sessionStorage.setItem('hz40Seeded','1')},seed);
+ await context.addInitScript(seed=>{if(window!==window.top||window.name==='hz40Seeded')return;for(const [k,v]of Object.entries(seed))localStorage.setItem(k,v);window.name='hz40Seeded'},seed);// window.name survives page.reload(); sessionStorage does not for file:// in a second browser context
  const openHarmonizer=async()=>{await page.waitForFunction(()=>window.GuitarLabHzExamples);await page.evaluate(()=>document.querySelector('[data-tab=harmonizer]').click())};
  await page.goto('file://'+process.cwd()+'/current.html');await openHarmonizer();
  const more=page.locator('#hzEdMore > summary');
