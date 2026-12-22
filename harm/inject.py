@@ -100,7 +100,11 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-22-moves-four-genres',date:'22 Dec 2026',title:'More chord moves in four more genres',items:[
+s=s.replace(a,a+""" {v:'2026-12-22-cleaner-openings',date:'22 Dec 2026',title:'Cleaner fill openings, more keys, ten new licks',items:[
+  ['Cleaner openings','When a fill opens with a lick that walks through notes outside the chord, like the country walk 2 to ♭3 to 3 or the blues walk 4 to ♭5 to 5, the first of those notes now comes just before the beat, so the beat itself lands on a note of the chord. In 25 new country fills the clashing beats dropped from 9 to 2, and in 25 blues fills from 9 to 3.'],
+  ['More keys','Country fills also play in F and B♭, the western swing keys, and bossa nova fills in E♭ and A.'],
+  ['Ten new licks','In the Lick library and in Licks over the changes: two each for ♭6 to 1, ♭6 to 5, ♭7 to 1maj7 and 5(7) to 4maj7, and one each for ♭7 to 6m7 and 5(7) to minor 4. Those moves had no licks before.']]},
+ {v:'2026-12-22-moves-four-genres',date:'22 Dec 2026',title:'More chord moves in four more genres',items:[
   ['More chord moves','Country fills also go 1 to 6 and 5 to 6, the turns of a country ballad. Neo-soul adds 1 to 6 and 4 to 1. Dreamy adds 4 to minor 4, where one note falls and it aches. Dark and cinematic adds 1 to ♭3 and 1 to ♭6, the film-score sigh. Every genre in the Simple view now has at least six chord moves to pick from.']]},
  {v:'2026-12-22-more-moves',date:'22 Dec 2026',title:'More chord moves in blues and bossa',items:[
   ['More chord moves','Blues fills only ever connected three chord moves (1 to 4, 5 to 4 and 5 to 1). They now also use 4 to 1, the move back home halfway through a 12-bar, and 1 to 5, the turnaround at the end. Bossa nova adds 1 to 6 and 4 to minor 4, both everywhere in Jobim. New fills in those genres change chords more from one to the next.']]},
