@@ -698,3 +698,29 @@ comparisons and H4 completion open until their evidence exists.
   chord. Use the same voice and tempo when comparing the score harmony
   with a soulful or jazz setting. Reuse the hymn and carol as controls.
   [Handy score, Mississippi State University Libraries](https://scholarsjunction.msstate.edu/cht-sheet-music/6590/)
+
+### 23 December 2026 · Give a blue note a plagal return
+
+- Added **blues return** under **Borrowed → Another option** when a major
+  melody supports the 4 as a dominant seventh and arrives on a held 1.
+  It takes the melody’s ♭3 as the 4 chord’s ♭7 and can keep the tonic
+  through its tie. It respects the chosen chord grid, written rests and
+  accents, other authored notes, triad vocabulary and open endings.
+- Verified the 12-bar first vocal strain in Handy’s 1914 Pace & Handy
+  score. The option suggested C7 → G at both matches in the first two
+  phrases. In the guitar shapes, B♭3 stepped up to B3 at both returns.
+  In the breath before the second line, the score changes bass before the
+  singer re-enters. The app compared carrying and releasing its G harmony
+  at this join. All settings kept the tune and the written ties fixed.
+- Compared the familiar *New Britain* and *Jingle Bells* editions as
+  contrasting controls, with the earlier 3–2–1 case and a transposed blues
+  strain. Native audio rendered 21 full phrases at matched levels plus
+  the separate breath comparison. The 180 earlier engine settings matched
+  main. Saved A/B, 390/1440 px layouts, data safety and older restores
+  passed. Subjective listening remains open.
+  [Scores, phrase comparisons and reproduction](research/2026-12-23-blues-returns.md)
+- Next, see how a 5 chord can carry the repeated blue note in Handy’s third
+  line and return home. Compare that resolution with the two 4-chord
+  returns and use a second archival blues edition as a control. Check bass
+  register and guide-tone motion on the actual guitar shapes before
+  adding another colour option.

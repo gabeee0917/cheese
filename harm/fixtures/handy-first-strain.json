@@ -1,0 +1,28 @@
+{
+  "id": "st-louis-blues-pace-handy-1914",
+  "title": "St. Louis Blues",
+  "edition": "W. C. Handy, Pace & Handy Music Co., 1914, printed page 2 beneath Slowly through the first two bars of printed page 3",
+  "source": "https://commons.wikimedia.org/wiki/File:W._C._Handy_-_St._Louis_Blues_(1914,_Pace_and_Handy).pdf",
+  "sourceSha256": "807e41fd812858cebf5193144833d18fa94b8ce72375e747354ff28575dfb4a1",
+  "license": "Public-domain US composition and score",
+  "verifiedOn": "2026-12-23",
+  "key": 7,
+  "mode": "major",
+  "ts": [2, 4],
+  "lead": 2,
+  "phraseEnds": [10, 18, 26],
+  "bars": [
+    [[71, 0.25, 70], [74, 0.25], [71, 0.25], [67, 0.25, "tie"], [67, 1]],
+    [[null, 0.25], [63, 0.25], [64, 0.25], [67, 0.25], [70, 0.25], [69, 0.75]],
+    [[67, 2, "tie"]],
+    [[67, 1.5], [null, 0.5]],
+    [[null, 0.25], [64, 0.25], [67, 0.25], [69, 0.25, "tie"], [69, 1]],
+    [[null, 0.25], [64, 0.25], [67, 0.25], [69, 0.25], [70, 0.25], [69, 0.75]],
+    [[67, 2, "tie"]],
+    [[67, 1.5], [null, 0.5]],
+    [[66, 0.25, "slur"], [69, 0.25], [66, 0.25], [62, 0.25], [62, 1]],
+    [[null, 0.5], [70, 0.25], [70, 0.25], [70, 0.25], [69, 0.75]],
+    [[67, 2, "tie"]],
+    [[67, 1.5], [null, 0.5]]
+  ]
+}
