@@ -100,7 +100,9 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-23-one-hand',date:'23 Dec 2026',title:'Fills you can play in one hand position, ten new licks',items:[
+s=s.replace(a,a+""" {v:'2026-12-24-harmonizer-altered-return',date:'24 Dec 2026',title:'A blue note can lead home through 5',items:[
+  ['Melody harmonizer','Borrowed → Another option now offers a 5-chord return when a blue ♭3 falls through 2 into a held 1. The same melody becomes the ♭13 of the 5 chord, then resolves home. A compatible preceding chord window can establish the 5 first; the tonic can continue through a written tie.']]},
+ {v:'2026-12-23-one-hand',date:'23 Dec 2026',title:'Fills you can play in one hand position, ten new licks',items:[
   ['One hand position','Fills by genre now stay inside one hand position, four frets with a stretch, unless a slide moves your hand on purpose. Before, about one fill in eight needed a shift somewhere in the middle, and a few needed two. In 210 new fills across all 14 genres, fills needing a shift went from 28 to 5, and none needed two.'],
   ['Ten new licks','In the Lick library and in Licks over the changes: 1maj7 to 6m7, 1maj7 to 2m7, 6m7 to 4maj7, 6m7 to 2m7, 4 to 3m, 1 to minor 4, 3m to 2m and 2m to 3m, common moves that had one lick or none.']]},
  {v:'2026-12-23-ear-both-modes',date:'23 Dec 2026',title:'Ear studio: practise one key in major and minor',items:[
