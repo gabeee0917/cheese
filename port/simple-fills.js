@@ -212,6 +212,13 @@ async function sfMake(play){
    if(voc&&config.seedRepeat&&!composed.variants?.length){config.motif=voc.words;delete config.seedRepeat;delete config.vocab.twice;config.count=config.cnt0;composed=MC.compose({...config,keepScale:true,target:String(config.target).replace('col:','iv:')})}
    delete config.cnt0;
    if(voc&&!composed.variants?.length){delete config.motif;delete config.seedRepeat;delete config.seedOpen;delete config.vocab;delete config.closeNotes;config.target=tgt0;composed=MC.compose({...config,target:String(config.target).replace('col:','iv:')})}
+   /* Another idea → is not stuck on the lick (23 Dec 2026, fills plan S5): the first idea opens (or lands) with the lick; more ideas over the
+      same chords are written without it, and with the genre's other kind of lick (opening or closing) where one fits, for Another idea to mix in */
+   if(composed.variants.length&&config.vocab){const base={...config};for(const k of ['motif','seedRepeat','seedOpen','vocab','closeNotes'])delete base[k];base.target=tgt0;
+    const other=voc&&voc.close?vo:vc,extra=[];try{extra.push(MC.compose({...base,variants:8,seed:(+config.seed||1)+7919,target:String(base.target).replace('col:','iv:')}))}catch(e){}
+    if(other&&other.v.n!==config.vocab.name){const oc={...base};if(other.close){oc.closeNotes=other.cells;oc.target=other.target;oc.vocab={name:other.v.n,out:other.out,over:config.to.label||'',kind:'close'}}else{oc.motif=other.words;oc.seedOpen=true;oc.vocab={name:other.v.n,out:other.out,over:other.v.on==='key'?'':config.from.label||''}}
+     try{extra.push(MC.compose({...oc,keepScale:true,variants:8,seed:(+config.seed||1)+15887,target:String(oc.target).replace('col:','iv:')}))}catch(e){}}
+    for(const r of extra)for(const v of (r&&r.variants)||[]){v._alt=1;composed.variants.push(v)}}
    if(composed.variants.length){chosen=cand;result=composed;sfPrev={genre:genre.id,move:cand.story.move,key:cand.story.key,voc:config.vocab?.name||''};break}
   }
   if(!chosen&&SF.open&&kp!=null&&!(km==='minor'?[9,4,2]:[0,7,2,9,4]).includes(+kp)){sfLast=null;sfStoryEmpty();sfSay('Open position needs a key with open chords: C, G, D, A or E major, or A, E or D minor.');return}
@@ -226,11 +233,11 @@ async function sfMake(play){
    const rhOf=v=>{const b=(v.events||[]).filter(e=>(e.notes||[]).some(n=>n.role!=='bass'&&n.role!=='ghost')).map(e=>e.beat).sort((x,y)=>x-y);return b.slice(1).map((x,i)=>+(x-b[i]).toFixed(2)).join(' ')},same=v=>prev0&&prev0.genre===genre.id&&prev0.rh&&rhOf(v)===prev0.rh?1:0;
    /* nor the same first note (21 Dec 2026, fills plan S5): a line that starts on the very note the last fill started on goes behind the others too */
    const first=v=>{const e=(v.events||[]).filter(e=>(e.notes||[]).some(n=>n.role==='melody')).sort((x,y)=>x.beat-y.beat)[0];const n=e&&e.notes.find(n=>n.role==='melody');return n?n.m:null},sameF=v=>prev0&&prev0.genre===genre.id&&prev0.first!=null&&first(v)===prev0.first?1:0;
-   result.variants.sort((a,b)=>same(a)+sameF(a)-same(b)-sameF(b)||b._sig-a._sig||a._i-b._i);
+   result.variants.sort((a,b)=>(a._alt||0)-(b._alt||0)||same(a)+sameF(a)-same(b)-sameF(b)||b._sig-a._sig||a._i-b._i);
    /* Another idea → then steps to the most different line each time, not the next one with a similar score (23 Dec 2026, fills plan S5) */
    result.variants=mfSpreadIdeas(result.variants);if(sfPrev){sfPrev.rh=rhOf(result.variants[0]);sfPrev.first=first(result.variants[0])}}
   result.variants.forEach(v=>{v.summary.randomLevel=level;v.summary.genreTag=genre.name+' · '+SF_LEVELS[level][0]});generateMusicalPhrase(1,result,true);
-  sfLast={genre,chosen,surprise:SF.genre==='surprise'};sfStory();
+  sfLast={genre,chosen,surprise:SF.genre==='surprise'};sfStory();sfMadeSig=mfSig;
   sfSay(mine?'Another idea → under the tab gives more. ✦ New fill writes a new one between your chords.':'Another idea → under the tab gives more over these chords. ✦ New fill starts somewhere new.');
   if(play)setTimeout(()=>$('tsPlay')?.click(),60);
  }catch(e){console.error('Simple fill:',e);sfSay('That fill could not be finished. Press ✦ New fill to try again.')}
@@ -322,6 +329,10 @@ function sfSignature(g,events,key,mode,dia){const mel=events.map(e=>(e.notes||[]
 function sfKeep(){if(!ts.events||!ts.events.length){sfSay('Make a fill first, then ☆ Keep it.');return}const nm=$('mfPhraseName'),btn=$('tsSavePhrase');if(!btn){sfSay('The phrase notebook is not available here.');return}
  const L=sfLast&&sfLast.chosen.story,name=L?(sfLast.genre.name+' in '+L.key+': '+L.from+' → '+L.to):'';const had=nm?nm.value:'';if(nm&&!had.trim()&&name)nm.value=name;btn.click();if(nm&&!had.trim())nm.value='';
  sfSay('Kept in your phrase notebook below'+(name?' as “'+name+'”':'')+'. It stays in this browser and in your backups.')}
+/* the story follows the idea on screen (23 Dec 2026): after Another idea → or ← Previous over the same chords and settings, it is written again
+   for that idea (its lick or none, its rhythm, bends and flicks, its notes outside the scale) */
+let sfMadeSig=null;
+document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#mfResultNext,#mfResultPrev,#tsPrev,#tsGenerate'))return;setTimeout(()=>{try{if(sfLast&&sfMadeSig&&mfSig===sfMadeSig)sfStory()}catch(err){}},0)});
 function sfStory(){
  const st=$('sfStory');if(!st||!sfLast)return;st.replaceChildren();const {genre,chosen}=sfLast,s=chosen.settings,story=chosen.story||{};
  const tech=(MC.techniques.find(t=>t.id===s.tech)||{}).name||'',rh=((MC.rhythms.find(r=>r[0]===s.rhythm)||[,''])[1]).split(' · ')[0];
