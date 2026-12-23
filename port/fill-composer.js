@@ -453,7 +453,8 @@ function finger(c,line,pool,A,B,profile){
  let beam=options[0].map(n=>({pos:[n],lo:n.f>0?n.f:99,hi:n.f>0?n.f:-99,spanC:0,cost:Math.abs((n.f||startF)-startF)*.2+(n.s<2&&c.register!=='low'?1.5:0)+(c.open==='feature'&&n.f===0?-1.2:0)}));
  /* one hand position (14 Dec 2026, genre fills, S6): a third of the genre fills crept over 6-9 frets one step at a time.
     Stretching the whole fill beyond 4 frets now costs, so the line stays where one hand can play it (open strings are free). */
- const over=(lo,hi)=>Math.max(0,hi-lo-4),spanW=c.cellRhythm?1.6:0;
+ /* 23 Dec 2026 (S6): one fret past that (a 5-fret span, a shift of the hand) cost so little that 1 genre fill in 8 still needed one; it costs twice as much now */
+ const over=(lo,hi)=>Math.max(0,hi-lo-4),spanW=c.cellRhythm?3.4:0;
  const legato=c.art==='legato'||c.tech==='legato'||profile.art==='legato',ring=c.tech==='campanella'||c.tech==='crosspick'||c.texture==='ringing'||c.texture==='crosspick';
  for(let i=1;i<line.length;i++){
   const next=[];for(const p of beam)for(const n of options[i]){const q=p.pos.at(-1),df=n.f&&q.f?Math.abs(n.f-q.f):0,ds=Math.abs(n.s-q.s);
@@ -487,7 +488,7 @@ function keepTech(events,c,art,pool){const mel=events.map(e=>({e,n:e.notes.find(
  const main=tech==='slides'?'slide':tech==='legato'?'leg':['bends','bl','oblique'].includes(tech)?'bend':null;if(main&&wants.includes(main)){wants.splice(wants.indexOf(main),1);wants.unshift(main)}
  const other=(g,kind)=>!!g&&/^(b\d|h|p|\/|\\)$/.test(g)&&!has[kind](g);
  /* one hand position (16 Dec 2026 recheck): a bend or hammer-on put in here never stretches the fill past 5 frets (or past what it already spans); a slide may move the hand */
- const spanWith=(b,f2)=>{const fs=mel.map(x=>x===b?f2:x.n.f).filter(f=>f>0);return fs.length?Math.max(...fs)-Math.min(...fs):0},span0=spanWith(null,0),reach=(kind,b,f2)=>kind==='slide'||spanWith(b,f2)<=Math.max(5,span0);
+ const spanWith=(b,f2)=>{const fs=mel.map(x=>x===b?f2:x.n.f).filter(f=>f>0);return fs.length?Math.max(...fs)-Math.min(...fs):0},span0=spanWith(null,0),reach=(kind,b,f2)=>kind==='slide'||spanWith(b,f2)<=Math.max(c.cellRhythm?4:5,span0);/* genre fills: 4 frets, one hand (23 Dec 2026, S6) */
  for(const kind of wants){if(mel.some(x=>has[kind](x.n.g||'')))continue;let best=null;
   const scan=relax=>{for(let i=1;i<mel.length;i++){const a=mel[i-1],b=mel[i],nx=mel[i+1];if(b.e.notes.length!==1||a.e.notes.length!==1||(b.n.g&&!(relax&&other(b.n.g,kind)))||b.n.harmonic||a.n.harmonic)continue;const d=b.n.m-a.n.m,ad=Math.abs(d),last=i===mel.length-1,long=(b.e.duration||0)>=.5;let s2,f2,sc=0;
    if(kind==='bend'){if(!(d>=1&&d<=2)||b.n.s<2||b.n.f-d<Math.max(1,c.minFret))continue;s2=b.n.s;f2=b.n.f-d;sc=(last?3:0)+(long?2:0)+(d===2?.5:0)}
@@ -517,7 +518,7 @@ function enrich(c,A,B,main,R,form,profile,scale,pool,random){
   // Bends (3 Dec 2026): a note a half or whole step above the one before, held or landing, is bent up into from there; the
   // middle and the last note may be bent up a half step. Before, a bend needed the ornament roll as well and came in about 1 fill in 10.
   if(art==='bends'&&texture!=='octaves'&&prev&&!n.harmonic&&!n.g&&n.s>=2&&n.f>=2&&!(c.exactEnds&&last)){/* a landing note you tapped is played where you tapped it (16 Dec 2026) */const up=n.m-prev.m,step=up>=1&&up<=2,spot=last||i===Math.floor(main.length/2)||(step&&R.durs[i]>=.55);
-   if(spot&&random()<(step?.7:.4)+orn*.3){const amount=step?up:1;/* one hand position (16 Dec 2026): fretting it lower for the bend never stretches the fill past 5 frets */const fs=main.map((x,j)=>j===i?n.f-amount:x.f).filter(f=>f>0),f0=main.map(x=>x.f).filter(f=>f>0),sp=a=>a.length?Math.max(...a)-Math.min(...a):0;if(n.f-amount>=Math.max(1,c.minFret)&&sp(fs)<=Math.max(5,sp(f0))){n.f-=amount;n.g='b'+amount;}}}
+   if(spot&&random()<(step?.7:.4)+orn*.3){const amount=step?up:1;/* one hand position (16 Dec 2026): fretting it lower for the bend never stretches the fill past 5 frets */const fs=main.map((x,j)=>j===i?n.f-amount:x.f).filter(f=>f>0),f0=main.map(x=>x.f).filter(f=>f>0),sp=a=>a.length?Math.max(...a)-Math.min(...a):0;if(n.f-amount>=Math.max(1,c.minFret)&&sp(fs)<=Math.max(c.cellRhythm?4:5,sp(f0))){n.f-=amount;n.g='b'+amount;}}}
   if(art==='ornate'&&!n.harmonic&&!n.g){const up=pool.filter(p=>p.s===n.s&&p.m>n.m&&p.m<=n.m+2&&(scale.has(mod(p.m))||(!c.strictScale&&context.has(mod(p.m))))).sort((a,b)=>a.m-b.m)[0],down=pool.filter(p=>p.s===n.s&&p.m<n.m&&p.m>=n.m-2&&p.f>0&&(scale.has(mod(p.m))||(!c.strictScale&&context.has(mod(p.m))))).sort((a,b)=>b.m-a.m)[0];
    if(R.durs[i]>=.55&&up&&!last&&random()<.35+orn*.5){n.g='tr';n.tm=up.m;n.tf=up.f}
    else if(down&&random()<.2+orn*.45){n.g='gr';n.gm=down.m;n.gf=down.f}}
