@@ -106,30 +106,36 @@ function kbest(style,segs,max=6){const out=kbestCore(style,segs,max);try{const w
 function kbestCore(style,segs,max=6){const out=[],seen=new Set(),penal=new Map();for(let t=0;t<max*3&&out.length<max;t++){const slots=dpRun(style,segs,penal,style==='jazz'&&out.length<2);if(!slots)break;const sig=slots.map(s=>s.ch.r+s.ch.q+'/'+(s.ch.b??'')).join(',');slots.forEach((s,i)=>{const k=i+'|'+s.ch.r+'|'+s.ch.q+'|'+(s.ch.b??'');penal.set(k,(penal.get(k)||0)+1)});if(seen.has(sig))continue;seen.add(sig);out.push({segs,slots})}return out}
 
 // A blues ♭3 can be the ♭7 of the 4 chord and lead into a held 1.
-// Handy's score and the eligibility cases are in research/2026-12-23-blues-returns.md.
+// The falling ♭3–2–1 can also colour a 5 chord as ♭13 before it comes home.
+// See research/2026-12-24-altered-returns.md for the score and scope checks.
 function hzBluesReturn(base) {
  if(hzModal()!=='major'||$('hzVocab').value==='triads')return null;
  const {K}=hzKey(), beat=hzBeatLen(), {segs}=base, holdStarts=[];
  // Each take gets its own grips and chord edits after the search.
  const slots=base.slots.map(s=>({...s,ch:{...s.ch}}));
  const four={r:mod(K+5),q:'7',cat:'borrowed',deg:'4',label:'Blues 4 with its ♭7 in the melody'};
+ const five={r:mod(K+7),q:'7',cat:'diatonic',deg:'5',target:K,label:'5 with the melody’s ♭13 falling home'};
  const home={r:K,q:'maj',cat:'diatonic',deg:'1'};
- const fourthPcs=pcsOf(four.r,four.q), homePcs=pcsOf(home.r,home.q);
+ const fourthPcs=pcsOf(four.r,four.q), fifthPcs=pcsOf(five.r,five.q), homePcs=pcsOf(home.r,home.q);
  const bluesPc=mod(K+3), fourthColour=[mod(four.r+2),mod(four.r+9)];
  const pitched=n=>!!n&&Number.isFinite(n.m)&&!n.ph&&!n.x?.dead&&!n.x?.perc&&!n.x?.harm;
  const writtenFit=(n,pcs)=>(n.with||[]).every(v=>v.gen||pcs.includes(mod(v.m)));
  const homeFits=seg=>seg.notes.every(n=>pitched(n)&&homePcs.includes(mod(n.m))&&writtenFit(n,homePcs));
  const maxSlot=segs.length-(hzOpenEnd()?1:0);
- const choice=(ch,i)=>{
-  const fit=segWeight(ch,segs[i],i,segs.length,'borrowed',K);
+ const choice=(ch,i,style='borrowed')=>{
+  const fit=segWeight(ch,segs[i],i,segs.length,style,K);
   return fit&&{ch:{...ch},d:fit.d,ext:fit.ext,clash:false};
  };
  let returns=0;
  for(let i=0;i+1<maxSlot;i++){
   const {notes}=segs[i], firstHome=segs[i+1].notes[0];
   if(mod(firstHome.m)!==K||firstHome.len<beat||notes.at(-1).gap||!homeFits(segs[i+1]))continue;
-  if(!notes.some(n=>mod(n.m)===bluesPc)||!notes.some(n=>fourthPcs.includes(mod(n.m))&&mod(n.m)!==bluesPc))continue;
-  const fits=notes.every((n,k)=>{
+  const blue=notes.findLastIndex(n=>mod(n.m)===bluesPc), tail=notes.at(-1);
+  if(blue<0)continue;
+  const dominant=blue<notes.length-1&&notes[blue].m-tail.m===1&&tail.m-firstHome.m===2&&
+   notes.slice(blue+1).every(n=>n.m===tail.m)&&notes.every(n=>pitched(n)&&!n.gap&&
+    writtenFit(n,fifthPcs)&&(fifthPcs.includes(mod(n.m))||mod(n.m)===bluesPc));
+  const plagal=notes.some(n=>fourthPcs.includes(mod(n.m))&&mod(n.m)!==bluesPc)&&notes.every((n,k)=>{
    if(!pitched(n)||!writtenFit(n,fourthPcs))return false;
    const pitch=mod(n.m);
    if(fourthPcs.includes(pitch)||fourthColour.includes(pitch))return true;
@@ -137,10 +143,15 @@ function hzBluesReturn(base) {
    return n.len<=beat/2&&!n.acc&&!n.gap&&hzConn(n)==='pick'&&pitched(next)&&
     Math.abs(n.m-next.m)===1&&fourthPcs.includes(mod(next.m));
   });
-  if(!fits)continue;
-  const out=choice(four,i), inHome=choice(home,i+1);
+  if(!dominant&&!plagal)continue;
+  const out=choice(dominant?five:four,i,dominant?'jazz':'borrowed'), inHome=choice(home,i+1);
   if(!out||!inHome)continue;
   slots[i]=out;
+  // A compatible preceding window can establish the 5 before its blue note.
+  if(dominant&&i>0&&segs[i-1].notes.every(n=>pitched(n)&&fifthPcs.includes(mod(n.m))&&writtenFit(n,fifthPcs))){
+   const approach=choice(five,i-1);
+   if(approach)slots[i-1]=approach;
+  }
   slots[i+1]=inHome;
   returns++;
   // Keep the same harmony through a tied tonic in the next occupied window.
@@ -333,7 +344,12 @@ function hzShapeDescription(shape, anticipation) {
 function hzWhyExtras(){try{hzCardsClarity()}catch(e){console.warn(e)}const opt=curOpt(),ul=document.querySelector('#hzResults .hzWhy ul');if(!opt||!ul||ul.dataset.dev)return;ul.dataset.dev='1';const {K,mode}=hzKey();const lis=[...ul.children];
  try{const sm=hzOptSummary(opt,K,mode);if(sm){const pEl=document.createElement('p');pEl.className='hzWhySum';const b=document.createElement('b');b.textContent='In short: ';pEl.append(b,document.createTextNode(sm));ul.before(pEl)}}catch(e){console.warn(e)}
  opt.slots.forEach((s,i)=>{if(i===0)return;const notes=hzDeviceNote(opt.slots[i-1],s,K,mode);if(!notes.length)return;const li=lis[i-1];if(li)li.append(document.createTextNode(` Into ${slotName(s,opt)}: ${notes.join('; ')}.`))});
- if(!opt.edited&&opt.tag==='blues return')ul.append(el('li','', `The melody’s ♭3 gives the 4 chord its ♭7 before returning to the 1 chord.${opt.holdStarts?.length?' The tonic harmony stays in place through the tie.':''}`));
+ if(!opt.edited&&opt.tag==='blues return'){
+  const returns=opt.slots.filter((s,i)=>opt.slots[i+1]?.ch.r===K&&opt.segs[i].notes.some(n=>mod(n.m-K)===3));
+  if(returns.some(s=>mod(s.ch.r-K)===5))ul.append(el('li','', 'The melody’s ♭3 gives the 4 chord its ♭7 before returning to the 1 chord.'));
+  if(returns.some(s=>mod(s.ch.r-K)===7))ul.append(el('li','', 'The melody’s ♭3 becomes the 5 chord’s ♭13, falls to 2, then reaches 1 as the harmony comes home.'));
+  if(opt.holdStarts?.length)ul.append(el('li','', 'The tonic harmony stays in place through the tie.'));
+ }
  else if(!opt.edited&&Array.isArray(opt.holdStarts)&&opt.holdStarts.length)ul.append(el('li','', 'The previous chord covers more of the melody on short weak beats. The closing chords stay in place.'));
  const early = hzAnticipations(opt);
  for (const anticipation of early.slice(0, 3)) {

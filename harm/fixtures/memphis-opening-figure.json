@@ -1,0 +1,23 @@
+{
+  "id": "memphis-blues-bennett-1912-opening-figure",
+  "title": "The Memphis Blues (Mister Crump)",
+  "edition": "W. C. Handy, copyright transferred 1912 to Theron C. Bennett Co., UCLA scan, printed page 5, first bar after the change to B-flat major",
+  "source": "https://commons.wikimedia.org/wiki/File:Memphis_Blues.pdf",
+  "sourceSha256": "5c7c1e85285dd7067b4309b7eecdba78587a56bc2a90f5e9dda56693a6bc548e",
+  "license": "Public-domain US composition and score",
+  "verifiedOn": "2026-12-24",
+  "excerpt": "One-bar upper-voice counterexample, not the complete strain. The written C-sharp rises to D; it does not fall through C into B-flat. No pickup, rests, ties or accents in this bar. Lower piano voices omitted.",
+  "key": 10,
+  "mode": "major",
+  "ts": [2, 4],
+  "lead": 2,
+  "phraseEnds": [],
+  "notes": [
+    {"m": 77, "len": 0.75},
+    {"m": 73, "len": 0.25},
+    {"m": 74, "len": 0.25},
+    {"m": 70, "len": 0.25},
+    {"m": 67, "len": 0.25},
+    {"m": 65, "len": 0.25}
+  ]
+}

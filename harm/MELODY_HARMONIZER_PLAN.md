@@ -724,3 +724,28 @@ comparisons and H4 completion open until their evidence exists.
   returns and use a second archival blues edition as a control. Check bass
   register and guide-tone motion on the actual guitar shapes before
   adding another colour option.
+
+### 24 December 2026 · The falling blue note can lead through 5
+
+- Deepened **Borrowed → Another option → blues return** with a compatible
+  5-chord return for ♭3–2–1. A preceding chord window can establish the
+  dominant and a written tonic tie can keep the home harmony. The melody,
+  authored second voices, chosen grid and open final slot are preserved.
+  This is an alternative for a directed tension-and-release comparison.
+- Rechecked Handy’s 1914 closing vocal line against the piano. The new
+  D7 → D7 → G → G route sits alongside the existing two C7 → G returns.
+  Its guitar bass falls D3 → G2; C4 can resolve to B3. Corrected the bar-10
+  score reduction to its written D/B♭ above F♯, then D bass. The new D7
+  adds a seventh as our interpretation, not as a claim about that score.
+- Verified the first upper-voice bar after the change to B♭ in the 1912
+  Bennett/UCLA *Memphis Blues*. Its C♯ rises to D, so it is a one-bar
+  counterexample to the falling gesture. It is not a full-strain audition.
+  The full-phrase comparisons retain *New Britain*, *Jingle Bells* and
+  the earlier accented 3–2–1 regression. All 12 transpositions, guards,
+  saved A/B, exact melody events and 390/1440 px layouts passed. Native
+  playback rendered 21 matched full phrases. Subjective listening is open.
+  [Scores, rationale and verification](research/2026-12-24-altered-returns.md)
+- Next, verify and compare the complete B♭ strain in the 1912 Memphis
+  edition, including its phrasing/articulation. Compare rising blue thirds
+  with tonic support, the falling dominant gesture and actual guitar
+  voice entries. Retain the existing daily task and data-safety rules.
