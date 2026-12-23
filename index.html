@@ -5265,7 +5265,7 @@ root.GuitarLabComposer={compose,realize,world,timing:(raw,form)=>{const P=prepar
 'use strict';
 const MC=root.GuitarLabComposer,mod=n=>((n%12)+12)%12;
 const levels={
- easy:{name:'Easy',count:[3,6],bars:[1,2],bpm:[55,90],position:7,stretch:[2,3],reach:[3],space:[40,85],tension:[0,15],ornament:[0,20],touch:[0,30],seedMax:2,qualities:['maj','min','5','sus2','sus4'],tech:['voice','arpeggio','embellish','legato','slides','pedal','guidetone','walkup'],texture:['single'],rhythm:['song','straight','lilt','spacious','halftime'],art:['picked','legato'],palette:['auto','majorPent','minorPent','chord'],motion:['smooth']},
+ easy:{name:'Easy',count:[3,6],bars:[1,2],bpm:[55,86],position:7,stretch:[2,3],reach:[3],space:[40,85],tension:[0,15],ornament:[0,20],touch:[0,30],seedMax:2,qualities:['maj','min','5','sus2','sus4'],tech:['voice','arpeggio','embellish','legato','slides','pedal','guidetone','walkup'],texture:['single'],rhythm:['song','straight','lilt','spacious','halftime'],art:['picked','legato'],palette:['auto','majorPent','minorPent','chord'],motion:['smooth']},
  medium:{name:'Medium',count:[6,10],bars:[1,2],bpm:[65,115],position:12,stretch:[3,4],reach:[3,5],space:[25,70],tension:[5,40],ornament:[15,55],touch:[0,50],seedMax:3,qualities:['maj','min','5','sus2','sus4','6','m6','maj7','m7','7','add9','madd9','maj9','m9'],texture:['single','thirds','sixths','octaves','moving','shells','pedal','tenths','spread'],rhythm:['song','straight','lilt','spacious','syncopated','pocket','swing','triplet','dotted','shuffle','halftime','gallop','push'],art:['auto','picked','legato','slides','vibrato'],motion:['smooth','balanced']},
  hard:{name:'Hard',count:[10,16],bars:[2,3],bpm:[80,145],position:19,stretch:[4,5],reach:[5,8],space:[10,60],tension:[20,75],ornament:[35,85],touch:[10,75],seedMax:4,motion:['balanced','bold']},
  complex:{name:'Complex',count:[14,24],bars:[2,4],bpm:[90,175],position:24,stretch:[5,7],reach:[8],space:[0,50],tension:[40,100],ornament:[60,100],touch:[15,100],seedMax:4,texture:['thirds','sixths','fourths','moving','triads','shells','fingerstyle','alternating','pedal','counterpoint','crosspick','ringing','tenths','spread','chordmelody','roll','oblique'],motion:['balanced','bold']}
@@ -5429,7 +5429,7 @@ function drawMusical(options={}){
  const bars=pick(Array.from({length:level.bars[1]-level.bars[0]+1},(_,i)=>i+level.bars[0]).filter(b=>b*Number(meter)*sub>=level.count[0]-1));
  const count=integer(level.count[0],Math.min(level.count[1],bars*Number(meter)*sub+1));
  const used0=[...from.frets,...to.frets].filter(f=>f!==null),used=ends&&used0.some(f=>f>0)?used0.filter(f=>f>0):used0,bottom=Math.min(...used),top=Math.max(...used),minFret=Math.max(0,bottom-(style.open==='prefer'?bottom:2)),maxFret=Math.min(24,Math.max(top+4,minFret+5,style.open==='prefer'?5:0));
- const lo=(a,b)=>[Math.max(a[0],b[0]),Math.max(Math.max(a[0],b[0]),Math.min(a[1],b[1]))],bpmR=lo(style.bpm,level.bpm),tension=style.tension?lo(style.tension,level.tension):level.tension,space=lo(style.space,level.space);
+ const lo=(a,b)=>[Math.max(a[0],b[0]),Math.max(Math.max(a[0],b[0]),Math.min(a[1],b[1]))],bpmR=lo(options.level==='easy'?style.bpm.map(x=>Math.round(x*.75)):options.level==='hard'?[Math.round((style.bpm[0]+style.bpm[1])/2),style.bpm[1]]:style.bpm,level.bpm),/* tempo per level (24 Dec 2026, fills plan S6): Easy is slower than the genre's usual floor (bossa sat at 110 and rock at 96 on Easy, a 16th note quicker than 0.17 s; now the genre's range at three quarters, at most 86 BPM); Hard takes the faster half of the genre's range (it was no faster than Medium) */tension=style.tension?lo(style.tension,level.tension):level.tension,space=lo(style.space,level.space);
  const toPcs=new Set(to.pcs),targets0=move.target.filter(t=>toPcs.has(mod(to.r+(+t.slice(3)))));
  /* the scale a fill is named for holds the note it lands on (7 Dec 2026, accuracy: a D minor pentatonic fill landing on B over G).
     Another of the style's scales that holds it (D Dorian there), else a landing note of B the scale holds. */
@@ -18350,6 +18350,8 @@ scan();
 <script data-source="assets/whats-new.js">
 /* What's new — the daily upgrade log. Newest entry first. */
 window.GL_UPDATES=[
+ {v:'2026-12-24-speed-per-level',date:'24 Dec 2026',title:'Easy fills are slower, Hard fills are faster',items:[
+  ['Speed per level','On Easy, the fast genres used to stay at their usual tempo: bossa nova at 110 BPM and rock at 96, so their quickest notes came faster than a sixth of a second. Easy now plays every genre at three quarters of its usual tempo, never above 86 BPM, and in 112 Easy fills no note came that fast (there were 92 before). Hard now takes the faster half of each genre tempo, so it really is faster than Medium.']]},
  {v:'2026-12-24-harmonizer-altered-return',date:'24 Dec 2026',title:'A blue note can lead home through 5',items:[
   ['Melody harmonizer','Borrowed → Another option now offers a 5-chord return when a blue ♭3 falls through 2 into a held 1. The same melody becomes the ♭13 of the 5 chord, then resolves home. A compatible preceding chord window can establish the 5 first; the tonic can continue through a written tie.']]},
  {v:'2026-12-23-one-hand',date:'23 Dec 2026',title:'Fills you can play in one hand position, ten new licks',items:[
