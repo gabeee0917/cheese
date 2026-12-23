@@ -100,7 +100,9 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-23-ideas-past-the-lick',date:'23 Dec 2026',title:'Another idea goes past the lick',items:[
+s=s.replace(a,a+""" {v:'2026-12-23-ear-both-modes',date:'23 Dec 2026',title:'Ear studio: practise one key in major and minor',items:[
+  ['Major and minor in one key','In the Ear studio Train view, Practice, Practise in now lists every key three ways: major, minor, and major plus minor on the same 1, like C major + C minor. The pair mixes runs in both, so you hear the same 1 with a major 3 and 6 and then with a minor 3, 6 and 7. All selected keys and the single keys work as before, and your saved choice is kept.']]},
+ {v:'2026-12-23-ideas-past-the-lick',date:'23 Dec 2026',title:'Another idea goes past the lick',items:[
   ['Past the lick','When a fill opens or lands with one of the genre licks, every Another idea used to keep that same lick, so they all started or ended alike. Now the first idea has the lick, and the ideas after it mix in lines without it and with the genre other kind of lick, opening or closing, where one fits.'],
   ['The story follows the idea','The words under the fill are written again for each idea you step to with Another idea or Previous: which lick it uses or none, its rhythm, its bends and flicks, and any notes outside the scale. Before, they kept describing the first idea.']]},
  {v:'2026-12-23-another-idea',date:'23 Dec 2026',title:'Another idea now sounds like another idea',items:[

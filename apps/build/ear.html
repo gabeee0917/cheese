@@ -7414,8 +7414,19 @@ if (typeof module !== 'undefined') module.exports = { Voice };
   };
 
   /* ---------- Even coverage across the keys ---------- */
+  /* One key in both major and minor: 'both:<major slot>' is that major key and the minor key on the same 1. */
+  const parallelMinorSlot = s => (s + 9) % 12;
+  function studyKeyIds(k) {
+    const [m, sl] = String(k).split(':');
+    return m === 'both' ? ['major:' + sl, 'minor:' + parallelMinorSlot(+sl)] : [k];
+  }
+  function studyKeyLabel(k, full) {
+    const [m, sl] = String(k).split(':');
+    if (m === 'both') return T.slotLabel('major', +sl) + ' major + ' + T.slotLabel('minor', parallelMinorSlot(+sl)) + ' minor';
+    return T.slotLabel(m, +sl) + (full ? ' ' + m : '');
+  }
   function allKeyIds() {
-    if (growth.studyKey !== 'all') return [growth.studyKey];
+    if (growth.studyKey !== 'all') return studyKeyIds(growth.studyKey);
     const modes = S.settings.mode === 'both' ? ['major', 'minor'] : [S.settings.mode];
     return modes.flatMap(m => Array.from({ length: 12 }, (_, i) => m + ':' + i));
   }
@@ -14132,7 +14143,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     const out = freshGrowth(), x = raw && typeof raw === 'object' ? raw : {};
     const arr = (a,max) => Array.isArray(a) ? [...new Set(a.filter(n=>Number.isInteger(n)&&n>=0&&n<=max))].sort((a,b)=>a-b) : null;
     if (['custom','foundations','melody','chords','mixed'].includes(x.preset)) out.preset=x.preset;
-    if (x.studyKey === 'all' || /^(major|minor):([0-9]|1[01])$/.test(x.studyKey)) out.studyKey=x.studyKey;
+    if (x.studyKey === 'all' || /^(major|minor|both):([0-9]|1[01])$/.test(x.studyKey)) out.studyKey=x.studyKey;
     out.focus = arr(x.focus,6) || [];
     if ([.7,.85,1,1.2].includes(x.speed)) out.speed=x.speed;
     if (['degree','interval'].includes(x.pane)) out.pane=x.pane;
@@ -14194,7 +14205,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
     const wrap=$('#practiceSetup');if(!wrap)return;
     const summary=wrap.querySelector('summary');
     const name=growthPresets().find(p=>p[0]===growth.preset)?.[1]||'Your settings';
-    summary.textContent='Practice · '+name+(growth.studyKey==='all'?'': ' · '+T.slotLabel(...[growth.studyKey.split(':')[0],+growth.studyKey.split(':')[1]]));
+    summary.textContent='Practice · '+name+(growth.studyKey==='all'?'': ' · '+studyKeyLabel(growth.studyKey));
     wrap.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.preset===growth.preset)));
     const kp=$('#practiceKey');if(kp)kp.value=growth.studyKey;
     const speed=$('#practiceSpeed');if(speed)speed.value=String(growth.speed);
@@ -14225,7 +14236,7 @@ if (typeof module !== 'undefined') module.exports = { Voice };
   function buildGrowth() {
     const setup=el('details','practice-setup');setup.id='practiceSetup';setup.append(el('summary'));
     const presets=el('div','practice-presets');growthPresets().forEach(([id,label,sub])=>{const b=button('preset',null,()=>applyPracticePreset(id));b.dataset.preset=id;b.append(el('b','',label),el('span','',sub));presets.append(b);});setup.append(presets);
-    const keys=[['all','All selected keys']];for(const m of ['major','minor'])for(let i=0;i<12;i++)keys.push([m+':'+i,T.slotLabel(m,i)+' '+m]);
+    const keys=[['all','All selected keys']];for(const m of ['major','minor'])for(let i=0;i<12;i++)keys.push([m+':'+i,T.slotLabel(m,i)+' '+m]);for(let i=0;i<12;i++)keys.push(['both:'+i,studyKeyLabel('both:'+i)]);
     setup.append(field('Practise in',keys,growth.studyKey,v=>{growth.studyKey=v;if(v!=='all')S.settings.mode=v.split(':')[0];touched();saveGrowth();buildBags();S.upcoming=null;startRun();refreshPracticePanel();},'practiceKey'));
     setup.append(field('Playback pace',[[.7,'Slower · 70%'],[.85,'Relaxed · 85%'],[1,'Normal'],[1.2,'Faster · 120%']],growth.speed,v=>{growth.speed=+v;saveGrowth();},'practiceSpeed'));
     const note=el('p','hint-text');note.id='practiceStatus';setup.append(note);

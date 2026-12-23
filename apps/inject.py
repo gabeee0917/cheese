@@ -276,6 +276,29 @@ rep("    if (P.echo && P.echo.key !== P.pmode + P.ppc + P.binst) P.echo = null;\
     "    if (P.echo && P.echo.key !== P.pmode + P.ppc + P.binst) P.echo = null;\n    renderEcho();\n    if (P.rand && P.rand.key !== P.pmode + P.ppc + P.binst + (P.chrom ? 'c' : '')) P.rand = null;\n    renderRand();")
 rep("        echo: S.snd.echo ? { state: S.snd.echo.state,",
     "        rand: S.snd.rand ? { notes: S.snd.rand.notes.map(n => ({ midi: n.midi, label: n.label })), shown: S.snd.rand.shown } : null,\n        rLen: S.snd.rLen, rFrom1: S.snd.rFrom1, rCov: Object.assign({}, S.snd.rCov || {}), chrom: S.snd.chrom,\n        echo: S.snd.echo ? { state: S.snd.echo.state,")
+# Practise one key in both major and minor (23 Dec 2026, Maddie): 'both:<major slot>' practises that major key and the minor key on the
+# same 1 (C major and C minor). The minor slot with the same tonic is the major slot + 9. Old saved choices (all, major:N, minor:N) read as before.
+rep("""  function allKeyIds() {
+    if (growth.studyKey !== 'all') return [growth.studyKey];""",
+    """  /* One key in both major and minor: 'both:<major slot>' is that major key and the minor key on the same 1. */
+  const parallelMinorSlot = s => (s + 9) % 12;
+  function studyKeyIds(k) {
+    const [m, sl] = String(k).split(':');
+    return m === 'both' ? ['major:' + sl, 'minor:' + parallelMinorSlot(+sl)] : [k];
+  }
+  function studyKeyLabel(k, full) {
+    const [m, sl] = String(k).split(':');
+    if (m === 'both') return T.slotLabel('major', +sl) + ' major + ' + T.slotLabel('minor', parallelMinorSlot(+sl)) + ' minor';
+    return T.slotLabel(m, +sl) + (full ? ' ' + m : '');
+  }
+  function allKeyIds() {
+    if (growth.studyKey !== 'all') return studyKeyIds(growth.studyKey);""")
+rep("if (x.studyKey === 'all' || /^(major|minor):([0-9]|1[01])$/.test(x.studyKey)) out.studyKey=x.studyKey;",
+    "if (x.studyKey === 'all' || /^(major|minor|both):([0-9]|1[01])$/.test(x.studyKey)) out.studyKey=x.studyKey;")
+rep("summary.textContent='Practice · '+name+(growth.studyKey==='all'?'': ' · '+T.slotLabel(...[growth.studyKey.split(':')[0],+growth.studyKey.split(':')[1]]));",
+    "summary.textContent='Practice · '+name+(growth.studyKey==='all'?'': ' · '+studyKeyLabel(growth.studyKey));")
+rep("const keys=[['all','All selected keys']];for(const m of ['major','minor'])for(let i=0;i<12;i++)keys.push([m+':'+i,T.slotLabel(m,i)+' '+m]);",
+    "const keys=[['all','All selected keys']];for(const m of ['major','minor'])for(let i=0;i<12;i++)keys.push([m+':'+i,T.slotLabel(m,i)+' '+m]);for(let i=0;i<12;i++)keys.push(['both:'+i,studyKeyLabel('both:'+i)]);")
 EAR = wrap('ear', box['s'], rd('ear-melody.css') + '\n' + rd('ear-embed.css') + '\n' + rd('ear-random.css'))
 
 # ---------- Theory Quizzer (was Gooby Goober) ----------
