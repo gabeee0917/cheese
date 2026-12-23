@@ -745,6 +745,14 @@ comparisons and H4 completion open until their evidence exists.
   saved A/B, exact melody events and 390/1440 px layouts passed. Native
   playback rendered 21 matched full phrases. Subjective listening is open.
   [Scores, rationale and verification](research/2026-12-24-altered-returns.md)
+- Build, 173 focused checks, 113 writing checks and 57 script parses pass.
+  The earlier 180 settings/4,110 grips match main. The broader 86-script
+  native run was resumed after interruption; the two Linux font assertions
+  reproduce on public main, with a file-origin warning in the full font
+  scan. Final review removed the blanket passing-note wording from blues
+  options, then reran data safety, exact phrase playback, saved A/B and
+  390/1440 px explanations on the final build. Old JSON and ZIP/recording
+  restore pass. [Source review and release](https://github.com/gabeee0917/cheese/pull/9)
 - Next, verify and compare the complete B♭ strain in the 1912 Memphis
   edition, including its phrasing/articulation. Compare rising blue thirds
   with tonic support, the falling dominant gesture and actual guitar

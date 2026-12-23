@@ -345,6 +345,9 @@ function hzWhyExtras(){try{hzCardsClarity()}catch(e){console.warn(e)}const opt=c
  try{const sm=hzOptSummary(opt,K,mode);if(sm){const pEl=document.createElement('p');pEl.className='hzWhySum';const b=document.createElement('b');b.textContent='In short: ';pEl.append(b,document.createTextNode(sm));ul.before(pEl)}}catch(e){console.warn(e)}
  opt.slots.forEach((s,i)=>{if(i===0)return;const notes=hzDeviceNote(opt.slots[i-1],s,K,mode);if(!notes.length)return;const li=lis[i-1];if(li)li.append(document.createTextNode(` Into ${slotName(s,opt)}: ${notes.join('; ')}.`))});
  if(!opt.edited&&opt.tag==='blues return'){
+  for(const line of lis)for(const node of line.childNodes){
+   if(node.nodeType===Node.TEXT_NODE)node.textContent=node.textContent.replace(' The other melody notes in this chord are passing notes over it.','');
+  }
   const returns=opt.slots.filter((s,i)=>opt.slots[i+1]?.ch.r===K&&opt.segs[i].notes.some(n=>mod(n.m-K)===3));
   if(returns.some(s=>mod(s.ch.r-K)===5))ul.append(el('li','', 'The melody’s ♭3 gives the 4 chord its ♭7 before returning to the 1 chord.'));
   if(returns.some(s=>mod(s.ch.r-K)===7))ul.append(el('li','', 'The melody’s ♭3 becomes the 5 chord’s ♭13, falls to 2, then reaches 1 as the harmony comes home.'));

@@ -38,6 +38,9 @@ rules or require a minor version of the melody.
 - The alternative owns its chord/slot objects. Existing saved versions,
   locks, rests, ties, accents and playback settings use the same formats.
   The normal first suggestions and all other styles keep their search.
+- Why names the ♭13–5–tonic relationship. It omits the inherited blanket
+  claim that the other notes are passing tones: A is a D7 chord tone,
+  and the C7 windows also contain chord tones and colours.
 
 ## Rechecked scores and a counterexample
 
@@ -101,7 +104,7 @@ The two earlier C7 → G returns and all melody attacks/ties stay intact.
 The score voices are mapped independently into guitar register; the
 generated alternatives use the four-fret grip limit.
 
-The native player rendered **21 full phrases**: the three tunes, five
+The final native phrase run rendered **21 full phrases**: the three tunes, five
 ordinary settings, an alternative and a score reference each. The
 largest floating-buffer peak was 0.875; no nonfinite or over-full-scale
 samples appeared. The same player also checked carrying versus releasing
@@ -122,8 +125,28 @@ checks passed. All 180 earlier settings and 4,110 grips matched main
 `afc7765`, including their playback events (five familiar tunes and the
 earlier 3–2–1 case across three chord grids). The comparison serializes
 objects from separate VM realms before checking equality. The integrated
-repository suite is being checked before publication; record its final
-result below.
+checks also passed all 113 writing tests. The Grace/Ode source verifier
+and Jingle Bells note/pickup/rest verifier were rerun on the identified
+score files on 24 December.
+
+The broader shared suite exercised 86 native scripts on the frozen public
+build `af1d8c57dce3a5f88f12b9ef007177b80e79e6d140843361b33c56e189346fee`.
+The long session ended at `pg4`; the 46 unfinished scripts were resumed
+with separate recorded exit codes and full logs. All 46 exited normally.
+`fontui.js` still reports two Helvetica assertions, exactly matching
+public main `afc7765` under Linux system fonts. The complete font scan
+also reports a file-origin console warning once per viewport. This is
+not an all-green or uninterrupted full-suite claim.
+
+Final review removed the blues option’s blanket passing-note sentence.
+The final public build
+`ff5b3556f61eb54f59ea19e28e3fb82d30e4cc9f6052395ff0201c91f8f783a7`
+then passed all 173 focused unit checks, 57 script parses, `ds1.js` and
+the complete `hz44.js` check again, including the corrected score render,
+actual saved A/B playback and expanded explanations at both widths.
+Legacy JSON and ZIP/recording restores passed in the broader run. No
+personal stores or data formats were changed. Subjective listening stays
+open. [Source review and release history](https://github.com/gabeee0917/cheese/pull/9)
 
 For an original player exercise, choose G major, 4/4, 7ths and **2 beats
 within each bar**. Open **Type it instead** and apply

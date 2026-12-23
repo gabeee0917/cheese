@@ -161,6 +161,7 @@ async function checkAlternate(page, baseline, alt) {
   await nav.filter({hasText:'blues return'}).waitFor();
   assert.ok((await page.locator('#hzResults .hzWhy').textContent()).includes('gives the 4 chord its ♭7'));
   assert.ok((await page.locator('#hzResults .hzWhy').textContent()).includes('5 chord’s ♭13, falls to 2'));
+  assert.ok(!(await page.locator('#hzResults .hzWhy').textContent()).includes('The other melody notes in this chord are passing notes over it.'));
   const dominant=accompaniment(alt.creation,20.5), home=accompaniment(alt.creation,22);
   assert.deepEqual(dominant,[50,60,66]);
   assert.ok(home.includes(59),'C4 can resolve down to B3 at home');
