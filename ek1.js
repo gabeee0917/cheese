@@ -15,7 +15,9 @@ for(const [w,h] of [[1440,1000],[390,844]]){const ctx=await b.newContext({viewpo
  if(w===1440){
   await pick(f,'both:0');await p.waitForTimeout(200);const seen={};
   for(let i=0;i<16;i++){await pick(f,'both:0');await p.waitForTimeout(60);const k=await f.evaluate(()=>window.EarTest.key());seen[k]=(seen[k]||0)+1}
-  ok(Object.keys(seen).sort().join()==='major:0,minor:9'&&seen['major:0']>=4&&seen['minor:9']>=4,'C major + C minor practises only C major and C minor, both often: '+JSON.stringify(seen));
+  // what the app holds, printed if this ever fails again (it drew only major:0 once in a suite run, 24 Dec; not seen in 6 reruns alone or busy)
+  const diag=Object.keys(seen).length<2?' | selects '+await f.evaluate(()=>document.querySelectorAll('#practiceKey').length)+', value '+await f.evaluate(()=>document.getElementById('practiceKey').value)+', heading “'+await f.evaluate(()=>document.querySelector('#practiceSetup summary').textContent)+'”':'';
+  ok(Object.keys(seen).sort().join()==='major:0,minor:9'&&seen['major:0']>=4&&seen['minor:9']>=4,'C major + C minor practises only C major and C minor, both often: '+JSON.stringify(seen)+diag);
   const sum=await f.evaluate(()=>document.querySelector('#practiceSetup summary').textContent);
   ok(/C major \+ C minor$/.test(sum),'the Practice heading names the pair: “'+sum+'”');
   await p.reload();await p.waitForTimeout(1200);f=await open(p);

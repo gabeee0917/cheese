@@ -100,7 +100,9 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-24-harmonizer-altered-return',date:'24 Dec 2026',title:'A blue note can lead home through 5',items:[
+s=s.replace(a,a+""" {v:'2026-12-24-speed-per-level',date:'24 Dec 2026',title:'Easy fills are slower, Hard fills are faster',items:[
+  ['Speed per level','On Easy, the fast genres used to stay at their usual tempo: bossa nova at 110 BPM and rock at 96, so their quickest notes came faster than a sixth of a second. Easy now plays every genre at three quarters of its usual tempo, never above 86 BPM, and in 112 Easy fills no note came that fast (there were 92 before). Hard now takes the faster half of each genre tempo, so it really is faster than Medium.']]},
+ {v:'2026-12-24-harmonizer-altered-return',date:'24 Dec 2026',title:'A blue note can lead home through 5',items:[
   ['Melody harmonizer','Borrowed → Another option now offers a 5-chord return when a blue ♭3 falls through 2 into a held 1. The same melody becomes the ♭13 of the 5 chord, then resolves home. A compatible preceding chord window can establish the 5 first; the tonic can continue through a written tie.']]},
  {v:'2026-12-23-one-hand',date:'23 Dec 2026',title:'Fills you can play in one hand position, ten new licks',items:[
   ['One hand position','Fills by genre now stay inside one hand position, four frets with a stretch, unless a slide moves your hand on purpose. Before, about one fill in eight needed a shift somewhere in the middle, and a few needed two. In 210 new fills across all 14 genres, fills needing a shift went from 28 to 5, and none needed two.'],

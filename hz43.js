@@ -187,18 +187,18 @@ async function checkComparison(page) {
       const page = await context.newPage();
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
-      await context.addInitScript(seed => {
-        // window.name survives page.reload(); sessionStorage does not for file:// in a second browser context
-        if (window !== window.top || window.name === 'breathSeeded') return;
-        for (const [key, value] of Object.entries(seed)) localStorage.setItem(key, value);
-        window.name = 'breathSeeded';
-      }, seed);
+      // Seed from a separate document on the app's test origin (as hz40 does), so a reload can never reseed it.
+      const origin = 'http://127.0.0.1', site = origin + '/current.html', setup = origin + '/seed';
+      await context.route(setup, r => r.fulfill({contentType: 'text/html', body: '<!doctype html><title>Set up test storage</title>'}));
+      await context.route(site, r => r.fulfill({contentType: 'text/html; charset=utf-8', path: path.resolve('current.html')}));
+      await page.goto(setup);
+      await page.evaluate(seed => { for (const [key, value] of Object.entries(seed)) localStorage.setItem(key, value); }, seed);
       const open = async () => {
         await page.waitForFunction(() => window.GuitarLabHzExamples);
         await page.evaluate(() => document.querySelector('[data-tab=harmonizer]').click());
         await page.locator('#hzEdMore > summary').click();
       };
-      await page.goto(pathToFileURL(path.resolve('current.html')).href);
+      await page.goto(site);
       await open();
       const control = page.getByRole('checkbox', {name: 'Release chords at rests'});
       assert.equal(await control.isChecked(), false);
