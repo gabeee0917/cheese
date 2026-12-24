@@ -8663,7 +8663,7 @@ W.GuitarLabArrange={TEX,TEXN,VOICES,arrange,shapesFor,chordPcs,voiceOf};
  const tied=n=>n&&(n.conn==='tie'||(!n.conn&&n.tie));
  const pitched=n=>n&&Number.isFinite(n.m)&&!n.ph&&!(n.x&&(n.x.dead||n.x.perc));
  function analyse(notes,index,options={}){
-  const n=notes[index],a=notes[index-1],b=notes[index+1],beat=options.beatLength||1;
+  const n=notes[index],a=notes[index-1],b=notes[index+1],beat=options.beatLength??1;
   const pcs=new Set((options.chordPcs||[]).map(pc)),ct=x=>pitched(x)&&pcs.has(pc(x.m));
   let onset=options.startBeat||0;for(let k=0;k<index;k++)onset+=notes[k].len+(notes[k].gap||0);
   const pulse=onset/beat,explicit=!!(n&&n.acc),accented=explicit||Math.abs(pulse-Math.round(pulse))<1e-6;
@@ -8674,7 +8674,16 @@ W.GuitarLabArrange={TEX,TEXN,VOICES,arrange,shapesFor,chordPcs,voiceOf};
   if((a.gap||0)>1e-6||(n.gap||0)>1e-6)return {...result,reason:'rest'};
   if(tied(a)||tied(n))return {...result,reason:'tie'};
   if(!ct(a)||!ct(b))return {...result,reason:'anchors'};
-  const incoming=n.m-a.m,outgoing=b.m-n.m;if(!step(incoming)||!step(outgoing))return {...result,reason:'motion'};
+  const incoming=n.m-a.m,outgoing=b.m-n.m;
+  // A short, weak incomplete neighbor can leap in and resolve by semitone
+  // onto the next pulse. Keep it distinct from a two-sided passing tone.
+  // Source and scope: research/2026-12-25-chromatic-approaches.md.
+  const resolveAt=onset+n.len;
+  if(!accented&&Number.isFinite(beat)&&beat>0&&n.len>0&&n.len<=beat*.5&&b.len>=n.len&&
+   Math.abs(a.gap||0)<1e-6&&Math.abs(n.gap||0)<1e-6&&Math.abs(incoming)>2&&Math.abs(outgoing)===1&&
+   Math.abs(resolveAt/beat-Math.round(resolveAt/beat))<1e-6)
+   return {...result,kind:'approach',reason:'resolved',resolution:index+1,onset,resolveAt};
+  if(!step(incoming)||!step(outgoing))return {...result,reason:'motion'};
   const kind=Math.sign(incoming)===Math.sign(outgoing)?'passing':a.m===b.m?'neighbor':'unconfirmed';
   return {...result,kind,reason:kind==='unconfirmed'?'motion':'resolved',resolution:index+1,
    relativeLength:n.len/Math.max(1e-6,Math.min(a.len,b.len))};
@@ -8685,6 +8694,7 @@ W.GuitarLabArrange={TEX,TEXN,VOICES,arrange,shapesFor,chordPcs,voiceOf};
   // Preserve the older treatment of unpitched events; this change concerns pitched melody only.
   if(a.reason==='unpitched')return index&&Math.abs(notes[index].m-notes[index-1].m)<=2?0:-2.5;
   if(a.kind==='chord')return 0;
+  if(a.kind==='approach')return -.5;
   if(a.kind==='passing'||a.kind==='neighbor'){const cost=Math.min(4,
    .5*Math.max(0,a.beats-1)+.35*Math.max(0,a.relativeLength-1)+(a.accented?.35:0)+(a.explicit?.4:0));return cost?-cost:0}
   // Keep deliberate dissonance available, but stop giving an unconfirmed step a free pass.
@@ -9086,7 +9096,8 @@ function hzArrRow(){const A=window.GuitarLabArrange,w=el('div','hzArr');if(!A)re
  A.TEX.forEach(t=>{const b=btn(t.name,'hzArrChip'+(t.id===cur?' on':''),()=>{if(hz.arr===t.id)return;hz.arr=t.id;try{localStorage.setItem('guitarlab-hz-arr',t.id)}catch(e){}for(const st of HZSTYLES)(hz.opts[st.id]||[]).forEach(o=>{o.locks={};if(!o.arrDirty)hzArrange(o)});hzRender();$('hzStatus').textContent=`${t.name}: ${t.desc}`},t.desc);b.setAttribute('role','radio');b.setAttribute('aria-checked',String(t.id===cur));chips.append(b)});w.append(chips,hzVoiceRow());return w}
 function hzShapeStrip(opt,s,i){const {K}=hzKey(),seg=opt.segs[i],w=el('div','hzStrip'),row=el('div','hzShapes'+(s.shapes.length===1?' one':''));
  const early = hzSlotAnticipation(opt, i);
- const description = (shape, index) => hzShapeDescription(shape, index === seg.notes.length - 1 ? early : null);
+ const approaches=new Map(hzChromaticApproaches(opt,i).map(a=>[a.index,a]));
+ const description = (shape, index) => hzShapeDescription(shape, approaches.get(seg.start+index)||(index === seg.notes.length - 1 ? early : null));
  s.shapes.forEach((sh,k)=>{const n=seg.notes[k];const b=btn('','hzShape'+(k===s.sel?' on':'')+(sh.kind==='held'?' held':'')+(sh.kind==='single'?' single':''),()=>{s.sel=k;hz.selSlot=i;hzRender();hzPlayShape(sh,n)},`Melody ${DN(n.m-K)}: ${description(sh,k)}`);b.dataset.ni=sh.ni;
   b.append(window.glChordBox(sh.frets,{top:sh.mel,titles:hzDotTitles(sh.frets,sh.mel,sh.ch||s.ch)}),el('small','',`${hzNoteLetter(n.m)} · ${DN(n.m-K)}`+(sh.chName?` · ${sh.chName}`:'')));row.append(b)});w.append(row);
  const cur=s.shapes[s.sel]||s.shapes[0];w.append(el('small','hzDesc',description(cur,s.shapes.indexOf(cur))));
@@ -10769,9 +10780,26 @@ function hzAnticipations(opt) {
  return opt?.segs?.map((_, slot) => hzSlotAnticipation(opt, slot)).filter(Boolean) || [];
 }
 
-function hzShapeDescription(shape, anticipation) {
- if (anticipation && shape?.kind === 'held') return anticipation.text;
+function hzShapeDescription(shape, figure) {
+ if (figure && shape?.kind === 'held') return figure.text;
  return typeof shape?.desc === 'string' ? shape.desc : '';
+}
+
+function hzChromaticApproaches(opt,onlySlot) {
+ if(!opt||!Array.isArray(opt.segs)||!Array.isArray(opt.slots))return [];
+ const out=[];
+ opt.segs.forEach((seg,slot)=>{
+  if(onlySlot!=null&&slot!==onlySlot)return;
+  const ch=opt.slots[slot]?.ch;if(!ch)return;
+  const context={chordPcs:pcsOf(ch.r,ch.q),startBeat:seg.beat,beatLength:hzBeatLen()};
+  for(let k=1;k<seg.notes.length-1;k++){
+   const role=window.GuitarLabMelodyContext.analyse(seg.notes,k,context);
+   if(role.kind!=='approach')continue;
+   out.push({slot,index:seg.start+k,onset:role.onset,
+    text:`${hzNoteLetter(seg.notes[k].m)} approaches ${hzNoteLetter(seg.notes[k+1].m)} by a semitone, reaching a chord note on the beat over ${slotName(opt.slots[slot],opt)}.`});
+  }
+ });
+ return out;
 }
 function hzWhyExtras(){try{hzCardsClarity()}catch(e){console.warn(e)}const opt=curOpt(),ul=document.querySelector('#hzResults .hzWhy ul');if(!opt||!ul||ul.dataset.dev)return;ul.dataset.dev='1';const {K,mode}=hzKey();const lis=[...ul.children];
  try{const sm=hzOptSummary(opt,K,mode);if(sm){const pEl=document.createElement('p');pEl.className='hzWhySum';const b=document.createElement('b');b.textContent='In short: ';pEl.append(b,document.createTextNode(sm));ul.before(pEl)}}catch(e){console.warn(e)}
@@ -10800,6 +10828,14 @@ function hzWhyExtras(){try{hzCardsClarity()}catch(e){console.warn(e)}const opt=c
   line.classList.add('hzAnticipation');
  }
  if (early.length > 3) ul.append(el('li', 'hzAnticipation', `${early.length - 3} more early melody arrivals occur later in the phrase.`));
+ const approaches=hzChromaticApproaches(opt);
+ for(const [i,approach]of approaches.entries()){
+  const line=lis[approach.slot];if(!line)continue;
+  for(const node of line.childNodes)if(node.nodeType===Node.TEXT_NODE)
+   node.textContent=node.textContent.replace(' The other melody notes in this chord are passing notes over it.','');
+  if(i<3){line.append(document.createTextNode(' '+approach.text));line.classList.add('hzApproach')}
+ }
+ if(approaches.length>3)ul.append(el('li','hzApproach',`${approaches.length-3} more short semitone approaches resolve on the beat later in the phrase.`));
 }
 
 function pedalOpts(segs){const o=pedalOptsOld(segs);o.forEach(x=>x.slots.forEach(s=>{delete s.ch.b;delete s.ch.inv}));return o}
@@ -18356,6 +18392,8 @@ scan();
 <script data-source="assets/whats-new.js">
 /* What's new — the daily upgrade log. Newest entry first. */
 window.GL_UPDATES=[
+ {v:'2026-12-25-harmonizer-approaches',date:'25 Dec 2026',title:'Hear where a short semitone approach lands',items:[
+  ['A short approach into the chord','A brief, weak melody note can lead by a semitone into a chord note on the beat. The harmonizer now recognises that leap-and-resolution figure. Why this works and held-shape hints name the arrival, with your written melody and rhythm kept fixed. Longer, accented or interrupted notes keep their existing treatment.']]},
  {v:'2026-12-24-licks',date:'24 Dec 2026',title:'Ten more licks for everyday chord changes',items:[
   ['Ten new licks','In the Lick library and in Licks over the changes: two for 1 to 3(7), and one each for 1 to ♭6, 2m to 4, 4maj7 to 5(7), 3m7 to 6m7, 6(7) to 2m7, minor 1 to ♭3, 1maj7 to 4maj7 and minor 4 to 1. Each one shows which notes move and which stay when the chord changes. 289 licks now.'],
   ['Fills checked again','Fills in all 14 genres were checked again: every fill made, on time and landing on a note of the next chord.']]},
