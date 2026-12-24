@@ -12,8 +12,11 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
  // tap the Perc. row at beat 2 → a thumb slap, selected, with its panel
  await H(()=>document.querySelector('#rvSvg .rv-perclane').scrollIntoView({block:'center'}));await p.waitForTimeout(200);
  // where beat q sits on screen: scroll the tab sideways if needed (phone), then read the Perc. row and string positions
- const at=(q,s)=>H(([q,s,id])=>{const sc=document.getElementById('rvScroll'),z=window.GuitarLabVault.get(id).view.zoom,want=80+q*z,r=sc.getBoundingClientRect();
+ // ...and wait until the page has stopped scrolling before reading positions (a smooth scroll still moving under the suite's load made the tap miss on the phone, 24 Dec 2026)
+ const at=(q,s)=>H(async([q,s,id])=>{const sc=document.getElementById('rvScroll'),z=window.GuitarLabVault.get(id).view.zoom,want=80+q*z,r=sc.getBoundingClientRect();
   if(want-sc.scrollLeft<70||want-sc.scrollLeft>r.width-30)sc.scrollLeft=Math.max(0,want-r.width/2);
+  const frame=()=>new Promise(res=>requestAnimationFrame(()=>res()));let last=null;
+  for(let k=0;k<40;k++){await frame();const t=document.querySelector('#rvSvg .rv-perclane').getBoundingClientRect().top+'|'+sc.scrollLeft+'|'+scrollY;if(t===last)break;last=t}
   const svg=document.getElementById('rvSvg').getBoundingClientRect(),lane=document.querySelector('#rvSvg .rv-perclane').getBoundingClientRect();
   return {x:svg.left+want-sc.scrollLeft,y:s==null?lane.top+lane.height/2:svg.top+194+(5-s)*26}},[q,s,id]);
  let P=await at(1);await p.mouse.click(P.x,P.y);await p.waitForTimeout(250);
