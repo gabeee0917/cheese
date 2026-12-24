@@ -100,7 +100,9 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-25-genre-licks',date:'25 Dec 2026',title:'One more opening lick in six genres',items:[
+s=s.replace(a,a+""" {v:'2026-12-25-explorer-no-root',date:'25 Dec 2026',title:'Fretboard Explorer: explore with no root',items:[
+  ['No root','In the Fretboard Explorer, Root now has None, just the notes. The neck then shows note names only: no root ring and no degrees, so you can explore the fretboard without counting from anything. It is kept when you come back and in a saved discovery. Choosing a root, a scale overlay or one of the harmonies brings a root back.']]},
+ {v:'2026-12-25-genre-licks',date:'25 Dec 2026',title:'One more opening lick in six genres',items:[
   ['New genre licks','Soul, neo-soul, folk, country, pop and dreamy each had only three licks to open a fill with. Each gets one more, the way players of that style start a fill: soul a Stax slide-up, ♭3 to 3 to 5; neo-soul a 7 to 9 rise onto the 5; folk a 3 to 2 to 1 walk-down; country a banjo roll, 5 to 1 to 3; pop a rising hook, 1 to 2 to 3 to 5; dreamy a 7 to 9 to 3 shimmer over major 7 chords.']]},
  {v:'2026-12-25-harmonizer-approaches',date:'25 Dec 2026',title:'Hear where a short semitone approach lands',items:[
   ['A short approach into the chord','A brief, weak melody note can lead by a semitone into a chord note on the beat. The harmonizer now recognises that leap-and-resolution figure. Why this works and held-shape hints name the arrival, with your written melody and rhythm kept fixed. Longer, accented or interrupted notes keep their existing treatment.']]},
