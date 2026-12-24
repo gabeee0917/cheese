@@ -757,3 +757,42 @@ comparisons and H4 completion open until their evidence exists.
   edition, including its phrasing/articulation. Compare rising blue thirds
   with tonic support, the falling dominant gesture and actual guitar
   voice entries. Retain the existing daily task and data-safety rules.
+
+### 25 December 2026 · Recognise a short semitone approach
+
+- A short, unaccented incomplete neighbor can leap from a chord tone and
+  resolve by semitone to another chord tone on the next pulse. The scorer
+  now recognises this limited figure separately from passing/neighbor
+  motion, with a small nonzero cost. Rests, overlaps, ties, stronger or
+  longer attacks and unsupported anchors keep the earlier treatment.
+  Why and the held-shape hint describe the actual arrival; saved grip
+  descriptions, melody events and chord grids stay intact.
+- Verified the whole twelve-bar B♭ upper voice in the 1912 Bennett/UCLA
+  *Memphis Blues*: 72 noteheads, five ties, three graces, five marked
+  attacks and the short/long slurs. The fixture records the guitar
+  articulation interpretation separately from the source notation.
+  Compared all five ordinary styles and an alternative before/after
+  at the same tempo, clean tone, plucked texture and level. These selected
+  routes remain the same; the new support and explanation do not imply
+  a heard mood improvement. The earlier 180 settings/4,110 grips also
+  match main. Rechecked *Ode to Joy*, *New Britain* and *Jingle Bells*;
+  retain the 1914 Handy and accented 3–2–1 regressions.
+- The 178 focused checks, 113 writing checks and 57 script parses pass.
+  Native data safety, backups, playback, old-save compatibility and
+  390/1440 explanations pass. All 87 wider native scripts completed on
+  the same public build. The two strict Helvetica assertions and the
+  font scan's file-origin warning per viewport reproduce on public
+  Linux main with system fallback fonts. No native checks were skipped.
+  [Source review and release](https://github.com/gabeee0917/cheese/pull/10)
+  [Sources, exact comparisons and reproduction](research/2026-12-25-chromatic-approaches.md)
+- Next, investigate the peaks exposed by the complete Memphis strain:
+  marked attacks and grace/legato overlaps exceed full scale at 70%
+  accompaniment on both main and this branch (maximum 1.0612). Compare
+  the voice sum and gain staging: the separate lead (0.85685) and unity
+  harmony (0.55383) are below full scale, while the mix has six over-range
+  samples. Keep the chosen balance, written accents, note lengths,
+  graces and saved choices. Subjective listening and gospel/soulful
+  comparisons remain open. Also complete the 1912 piano-reference
+  reduction: this round's Memphis baseline is the app on main, while
+  the separate score-reference renders use the 1914 strain, hymn and
+  carol. Continue the existing daily task.

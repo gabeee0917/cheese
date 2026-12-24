@@ -21,7 +21,7 @@ function strain({bars, ...metadata}) {
   let measureEnd = metadata.lead;
   for (const bar of bars) {
     assert.equal(bar.reduce((t, [, len]) => t + len, 0), 2);
-    for (const [m, len, connection] of bar) {
+    for (const [m, len, connection, accent] of bar) {
       if (m == null) {
         notes.at(-1).gap = (notes.at(-1).gap || 0) + len;
         continue;
@@ -30,6 +30,7 @@ function strain({bars, ...metadata}) {
       if (connection === 'tie') note.conn = 'tie';
       if (connection === 'slur') note.conn = 'h';
       if (Number.isFinite(connection)) note.graceMidi = connection;
+      if (accent) note.acc = accent;
       notes.push(note);
     }
     measureEnd += 2;
@@ -334,7 +335,7 @@ async function checkDominantScope(page) {
   assert.deepEqual(fresh.choices.slice(1),[[2,2,'7',null],[4,2,'7',null],[6,7,'maj',null]]);
 }
 
-(async () => {
+if(require.main===module)(async () => {
   const browser = await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
   const renders = [];
   try {
@@ -403,3 +404,5 @@ async function checkDominantScope(page) {
     await browser.close();
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });
+
+module.exports={strain,load,take,chooseStyle,another,reportTake,expectedMelody,melodyEvents,snapshot};
