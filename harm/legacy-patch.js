@@ -32,7 +32,8 @@ function hzArrRow(){const A=window.GuitarLabArrange,w=el('div','hzArr');if(!A)re
  A.TEX.forEach(t=>{const b=btn(t.name,'hzArrChip'+(t.id===cur?' on':''),()=>{if(hz.arr===t.id)return;hz.arr=t.id;try{localStorage.setItem('guitarlab-hz-arr',t.id)}catch(e){}for(const st of HZSTYLES)(hz.opts[st.id]||[]).forEach(o=>{o.locks={};if(!o.arrDirty)hzArrange(o)});hzRender();$('hzStatus').textContent=`${t.name}: ${t.desc}`},t.desc);b.setAttribute('role','radio');b.setAttribute('aria-checked',String(t.id===cur));chips.append(b)});w.append(chips,hzVoiceRow());return w}
 function hzShapeStrip(opt,s,i){const {K}=hzKey(),seg=opt.segs[i],w=el('div','hzStrip'),row=el('div','hzShapes'+(s.shapes.length===1?' one':''));
  const early = hzSlotAnticipation(opt, i);
- const description = (shape, index) => hzShapeDescription(shape, index === seg.notes.length - 1 ? early : null);
+ const approaches=new Map(hzChromaticApproaches(opt,i).map(a=>[a.index,a]));
+ const description = (shape, index) => hzShapeDescription(shape, approaches.get(seg.start+index)||(index === seg.notes.length - 1 ? early : null));
  s.shapes.forEach((sh,k)=>{const n=seg.notes[k];const b=btn('','hzShape'+(k===s.sel?' on':'')+(sh.kind==='held'?' held':'')+(sh.kind==='single'?' single':''),()=>{s.sel=k;hz.selSlot=i;hzRender();hzPlayShape(sh,n)},`Melody ${DN(n.m-K)}: ${description(sh,k)}`);b.dataset.ni=sh.ni;
   b.append(window.glChordBox(sh.frets,{top:sh.mel,titles:hzDotTitles(sh.frets,sh.mel,sh.ch||s.ch)}),el('small','',`${hzNoteLetter(n.m)} · ${DN(n.m-K)}`+(sh.chName?` · ${sh.chName}`:'')));row.append(b)});w.append(row);
  const cur=s.shapes[s.sel]||s.shapes[0];w.append(el('small','hzDesc',description(cur,s.shapes.indexOf(cur))));

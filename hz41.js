@@ -155,6 +155,24 @@ function chosenOde() {
   return {api, option, early};
 }
 
+test('A held chromatic approach describes its own resolution without changing a stored grip',()=>{
+ const {api}=chosenOde(),melody=require('./harm/fixtures/memphis-opening-figure.json');
+ const notes=copy(melody.notes),shape={kind:'held',desc:'Hold the other notes (passing note)'};
+ const option={segs:[{notes,start:0,beat:2}],slots:[{ch:{r:10,q:'maj7'},shapes:[]} ]};
+ const before=JSON.stringify(option),saved=JSON.stringify(shape);
+ const approaches=api.hzChromaticApproaches(option);
+ assert.equal(approaches.length,1);
+ assert.equal(approaches[0].index,1);
+ assert.match(api.hzShapeDescription(shape,approaches[0]),/by a semitone/);
+ assert.doesNotMatch(api.hzShapeDescription(shape,approaches[0]),/passing note/);
+ assert.equal(api.hzChromaticApproaches(option,1).length,0);
+ option.slots[0].ch.r=2;
+ assert.equal(api.hzChromaticApproaches(option).length,0,'Edited harmony is assessed again');
+ option.slots[0].ch.r=10;
+ assert.equal(JSON.stringify(option),before);
+ assert.equal(JSON.stringify(shape),saved);
+});
+
 test('The actual Ode grip has a contextual description and retains its stored description', () => {
   const {api, option, early} = chosenOde();
   const before = JSON.stringify(option);

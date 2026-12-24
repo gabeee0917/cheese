@@ -1,0 +1,38 @@
+{
+  "id": "memphis-blues-bennett-1912-first-b-flat-strain",
+  "title": "The Memphis Blues (Mister Crump)",
+  "edition": "W. C. Handy, Theron C. Bennett Co., 1912, UCLA scan, printed page 5, first twelve bars after the change to B-flat major; upper voice, once through",
+  "source": "https://commons.wikimedia.org/wiki/File:Memphis_Blues.pdf",
+  "sourceSha256": "5c7c1e85285dd7067b4309b7eecdba78587a56bc2a90f5e9dda56693a6bc548e",
+  "license": "Public-domain US composition and 1912 score",
+  "verifiedOn": "2026-12-25",
+  "key": 10,
+  "mode": "major",
+  "ts": [2, 4],
+  "lead": 2,
+  "phraseEnds": [10, 18, 26],
+  "reading": "No written pickup or upper-voice rests. Two beats of silent preparation are for comparison only. Bar entries are [MIDI pitch, quarter-note length, outgoing tie or short slur or incoming grace MIDI, accent]. Lower piano voices are omitted. The printed V marks below the staff are retained as strong attacks (acc=2), without shortening the written note. Long phrase slurs are recorded below; they are not guitar hammer-ons. Short paired slurs are represented by the app's legato connection. Each small slashed G5 before the last three F5s is an incoming grace, with the same 75 ms interpretation as the Handy control. Dynamics stay at the matched comparison level.",
+  "phraseSlurs": [
+    {"from": [2, 1], "to": [2, 4]},
+    {"from": [2, 6], "to": [3, 1]},
+    {"from": [7, 1], "to": [7, 4]},
+    {"from": [7, 5], "to": [7, 8]},
+    {"from": [8, 1], "to": [8, 4]},
+    {"from": [8, 5], "to": [8, 8]},
+    {"from": [11, 8], "to": [12, 1]}
+  ],
+  "bars": [
+    [[77, 0.75], [73, 0.25], [74, 0.25], [70, 0.25], [67, 0.25], [65, 0.25]],
+    [[62, 0.25], [65, 0.25], [67, 0.25], [70, 0.25, "tie"], [70, 0.25], [72, 0.25], [73, 0.25], [74, 0.25]],
+    [[77, 0.75], [73, 0.25, "tie"], [73, 0.25], [70, 0.5, null, 2], [68, 0.25, "tie"]],
+    [[68, 0.75], [73, 0.25], [74, 0.25], [77, 0.5], [74, 0.25]],
+    [[77, 0.25], [76, 0.5], [75, 0.25, "tie"], [75, 1]],
+    [[73, 0.25, "slur"], [74, 0.25], [73, 0.25, "slur"], [74, 0.25], [70, 0.25], [67, 0.75]],
+    [[70, 0.25, null, 2], [61, 0.25], [62, 0.25], [70, 0.25], [61, 0.25, null, 2], [62, 0.25], [70, 0.25], [61, 0.25]],
+    [[62, 0.25, null, 2], [70, 0.25], [61, 0.25], [62, 0.25], [70, 0.25, null, 2], [61, 0.25], [62, 0.25], [70, 0.25]],
+    [[77, 0.25], [76, 0.5], [75, 0.25, "tie"], [75, 1]],
+    [[73, 0.25, "slur"], [74, 0.25], [73, 0.25, "slur"], [74, 0.25], [70, 0.25], [67, 0.75]],
+    [[70, 0.375], [73, 0.125, "slur"], [74, 0.375], [77, 0.125, "slur"], [74, 0.375], [70, 0.125, "slur"], [67, 0.375], [65, 0.125]],
+    [[70, 0.5], [77, 0.5, 79], [77, 0.5, 79], [77, 0.5, 79]]
+  ]
+}

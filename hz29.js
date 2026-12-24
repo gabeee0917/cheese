@@ -1,4 +1,4 @@
-// Non-chord tones need a supported approach AND departure; a step alone is insufficient.
+// Distinguish supported passing/neighbor figures from short directed approaches.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const context=require('./harm/melody-context.js');
 const melodies=require('./harm/fixtures/familiar-melodies.json').melodies;
@@ -34,8 +34,11 @@ test('A step in followed by a leap out does not receive passing-tone relief',()=
  const line=notes([60,62,67]);assert.equal(context.analyse(line,1,options).kind,'unconfirmed');
  assert.equal(context.penalty(line,1,options),-2.5);
 });
-test('A leap in followed by a step out is not automatically a passing or neighbor tone',()=>{
- assert.equal(context.analyse(notes([60,65,64]),1,options).kind,'unconfirmed');
+test('A short weak leap in and semitone out is an approach, not a passing or neighbor tone',()=>{
+ assert.equal(context.analyse(notes([60,65,64]),1,options).kind,'approach');
+ assert.equal(context.penalty(notes([60,65,64]),1,options),-.5);
+ const strong=notes([60,65,64]);strong[0].len=1;
+ assert.equal(context.analyse(strong,1,options).kind,'unconfirmed');
 });
 test('Both anchors must belong to this chord, not merely move by step',()=>{
  assert.equal(context.analyse(notes([61,62,64]),1,options).kind,'unconfirmed');
@@ -98,4 +101,52 @@ test('The built engine uses the contextual score and cache key after loading the
  assert.ok(html.includes("+'|'+hzScoreContextKey(segs)"));
  const start=html.indexOf('<script data-source="assets/legacy-6.js">'),end=html.indexOf('</script>',start);
  assert.ok(!html.slice(start,end).includes('Math.abs(seg.notes[k].m-seg.notes[k-1].m)<=2?0:-2.5'));
+});
+
+test('Handy’s 1912 Memphis opening keeps F–C♯–D fixed over B♭',()=>{
+ const m=require('./harm/fixtures/memphis-opening-figure.json'),before=JSON.stringify(m);
+ const o={chordPcs:[10,2,5],startBeat:m.lead,beatLength:1};
+ const role=context.analyse(m.notes,1,o);
+ assert.deepEqual({kind:role.kind,onset:role.onset,resolveAt:role.resolveAt},
+  {kind:'approach',onset:2.75,resolveAt:3});
+ assert.equal(context.penalty(m.notes,1,o),-.5);
+ assert.equal(JSON.stringify(m),before);
+});
+
+test('Directed approaches need the actual two chord anchors and a next-pulse resolution',()=>{
+ const source=require('./harm/fixtures/memphis-opening-figure.json');
+ const o={chordPcs:[10,2,5],startBeat:2,beatLength:1};
+ const changes=[
+  line=>line[0].m=76,line=>line[2].m=75,line=>line[2].m=86,
+  line=>line[1].acc=2,line=>line[1].len=.75,line=>line[2].len=.125,
+  line=>line[0].len=.5,line=>line[1].gap=.125,line=>line[0].gap=.125,
+  line=>line[1].gap=-.125,line=>line[0].gap=-.125,
+  line=>line[0].conn='tie',line=>line[1].tie=true,
+  line=>line[2].ph=true,line=>line[0].x={dead:true},line=>line[2].x={perc:'slap'}
+ ];
+ for(const change of changes){const line=JSON.parse(JSON.stringify(source.notes));change(line);
+  assert.notEqual(context.analyse(line,1,o).kind,'approach');
+ }
+ for(const beatLength of [0,-1,NaN,Infinity])
+  assert.notEqual(context.analyse(source.notes,1,{...o,beatLength}).kind,'approach');
+ assert.equal(context.analyse(source.notes,0,o).kind,'chord');
+ assert.equal(context.analyse(source.notes.slice(0,2),1,o).reason,'edge');
+});
+
+test('Semitone approaches transpose without melody or style identifiers',()=>{
+ const source=require('./harm/fixtures/memphis-opening-figure.json');
+ for(let shift=-6;shift<6;shift++){
+  const line=source.notes.slice(0,3).map(n=>({...n,m:n.m+shift}));
+  const o={chordPcs:[10,2,5].map(p=>p+shift),startBeat:2,beatLength:1};
+  assert.equal(context.analyse(line,1,o).kind,'approach');
+  assert.equal(context.penalty(line,1,o),-.5);
+ }
+});
+
+test('Compound-metre approach length and arrival use the actual pulse',()=>{
+ const source=require('./harm/fixtures/memphis-opening-figure.json');
+ const line=source.notes.slice(0,3).map(n=>({...n,len:n.len*1.5}));
+ const o={chordPcs:[10,2,5],startBeat:3,beatLength:1.5};
+ assert.equal(context.analyse(line,1,o).kind,'approach');
+ assert.equal(context.analyse(line,1,o).resolveAt,4.5);
 });

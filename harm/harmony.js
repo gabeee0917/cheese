@@ -337,9 +337,26 @@ function hzAnticipations(opt) {
  return opt?.segs?.map((_, slot) => hzSlotAnticipation(opt, slot)).filter(Boolean) || [];
 }
 
-function hzShapeDescription(shape, anticipation) {
- if (anticipation && shape?.kind === 'held') return anticipation.text;
+function hzShapeDescription(shape, figure) {
+ if (figure && shape?.kind === 'held') return figure.text;
  return typeof shape?.desc === 'string' ? shape.desc : '';
+}
+
+function hzChromaticApproaches(opt,onlySlot) {
+ if(!opt||!Array.isArray(opt.segs)||!Array.isArray(opt.slots))return [];
+ const out=[];
+ opt.segs.forEach((seg,slot)=>{
+  if(onlySlot!=null&&slot!==onlySlot)return;
+  const ch=opt.slots[slot]?.ch;if(!ch)return;
+  const context={chordPcs:pcsOf(ch.r,ch.q),startBeat:seg.beat,beatLength:hzBeatLen()};
+  for(let k=1;k<seg.notes.length-1;k++){
+   const role=window.GuitarLabMelodyContext.analyse(seg.notes,k,context);
+   if(role.kind!=='approach')continue;
+   out.push({slot,index:seg.start+k,onset:role.onset,
+    text:`${hzNoteLetter(seg.notes[k].m)} approaches ${hzNoteLetter(seg.notes[k+1].m)} by a semitone, reaching a chord note on the beat over ${slotName(opt.slots[slot],opt)}.`});
+  }
+ });
+ return out;
 }
 function hzWhyExtras(){try{hzCardsClarity()}catch(e){console.warn(e)}const opt=curOpt(),ul=document.querySelector('#hzResults .hzWhy ul');if(!opt||!ul||ul.dataset.dev)return;ul.dataset.dev='1';const {K,mode}=hzKey();const lis=[...ul.children];
  try{const sm=hzOptSummary(opt,K,mode);if(sm){const pEl=document.createElement('p');pEl.className='hzWhySum';const b=document.createElement('b');b.textContent='In short: ';pEl.append(b,document.createTextNode(sm));ul.before(pEl)}}catch(e){console.warn(e)}
@@ -368,6 +385,14 @@ function hzWhyExtras(){try{hzCardsClarity()}catch(e){console.warn(e)}const opt=c
   line.classList.add('hzAnticipation');
  }
  if (early.length > 3) ul.append(el('li', 'hzAnticipation', `${early.length - 3} more early melody arrivals occur later in the phrase.`));
+ const approaches=hzChromaticApproaches(opt);
+ for(const [i,approach]of approaches.entries()){
+  const line=lis[approach.slot];if(!line)continue;
+  for(const node of line.childNodes)if(node.nodeType===Node.TEXT_NODE)
+   node.textContent=node.textContent.replace(' The other melody notes in this chord are passing notes over it.','');
+  if(i<3){line.append(document.createTextNode(' '+approach.text));line.classList.add('hzApproach')}
+ }
+ if(approaches.length>3)ul.append(el('li','hzApproach',`${approaches.length-3} more short semitone approaches resolve on the beat later in the phrase.`));
 }
 
 function pedalOpts(segs){const o=pedalOptsOld(segs);o.forEach(x=>x.slots.forEach(s=>{delete s.ch.b;delete s.ch.inv}));return o}
