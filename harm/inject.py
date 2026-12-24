@@ -100,7 +100,9 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-24-speed-per-level',date:'24 Dec 2026',title:'Easy fills are slower, Hard fills are faster',items:[
+s=s.replace(a,a+""" {v:'2026-12-24-the-idea',date:'24 Dec 2026',title:'Each fill says its idea first',items:[
+  ['The idea','The words under a fill in the Simple view now start with the idea in plain words: the shape of the line, like Call and answer or Zigzag climb, what that shape does, and the rhythm that repeats, like long-short-short with a breath before the answer. It changes with every Another idea. Where a description used to say B for the chord the fill goes to, it now says the next chord, so it is never mixed up with a B chord.']]},
+ {v:'2026-12-24-speed-per-level',date:'24 Dec 2026',title:'Easy fills are slower, Hard fills are faster',items:[
   ['Speed per level','On Easy, the fast genres used to stay at their usual tempo: bossa nova at 110 BPM and rock at 96, so their quickest notes came faster than a sixth of a second. Easy now plays every genre at three quarters of its usual tempo, never above 86 BPM, and in 112 Easy fills no note came that fast (there were 92 before). Hard now takes the faster half of each genre tempo, so it really is faster than Medium.']]},
  {v:'2026-12-24-harmonizer-altered-return',date:'24 Dec 2026',title:'A blue note can lead home through 5',items:[
   ['Melody harmonizer','Borrowed → Another option now offers a 5-chord return when a blue ♭3 falls through 2 into a held 1. The same melody becomes the ♭13 of the 5 chord, then resolves home. A compatible preceding chord window can establish the 5 first; the tonic can continue through a written tie.']]},

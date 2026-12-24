@@ -432,6 +432,7 @@
 #lab .sfStory p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink)}
 #lab .sfStory .sfStoryHead b{font-size:14px}
 #lab .sfStory .sfStoryLine{margin-top:3px}
+#lab .sfStory .sfStoryIdea{margin-top:3px}
 #lab .sfStory .sfStoryWhy,#lab .sfStory .sfHint{color:var(--ink-2)}
 #lab .sfStory .sfStoryWhy{margin-top:3px}
 #lab .sfStatus{margin:8px 0 0;min-height:18px}

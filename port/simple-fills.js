@@ -343,7 +343,7 @@ function sfStory(){
  const head=sfEl('p','sfStoryHead');head.append(sfEl('b',null,(sfLast.surprise?'Surprise · ':'')+genre.name+' in '+story.key+': '+story.from+' → '+story.to));
  /* the rhythm cell that comes back, in plain words (13 Dec 2026, S2): long-short-short, and the breath before the answer */
  let vocTxt='';try{const vb=mfCurrent&&mfCurrent.config&&mfCurrent.config.vocab;if(vb&&vb.name)vocTxt=vb.kind==='close'?'lands '+(vb.over?'on '+vb.over+' ':'')+'with '+vb.name:'opens '+(vb.over?'over '+vb.over+' ':'')+'with '+vb.name+(vb.twice?', played twice like a sung hook before the line lands':'')}catch(e){}
- let cellTxt='';try{const cl=mfCurrent&&mfCurrent.cell;if(cl&&cl.length){const mx=Math.max(...cl),mn=Math.min(...cl);cellTxt='a '+cl.map(v=>v===mx?'long':v===mn?'short':'medium').join('-')+' rhythm that comes back'+(mfCurrent.cellBreath?', with a breath before the answer':'')}}catch(e){}
+ let cellTxt='',cellBase='';try{const cl=mfCurrent&&mfCurrent.cell;if(cl&&cl.length){const mx=Math.max(...cl),mn=Math.min(...cl);cellBase=cl.map(v=>v===mx?'long':v===mn?'short':'medium').join('-')+', repeated'+(mfCurrent.cellBreath?', with a breath before the answer':'')}}catch(e){}
  /* the pedal-steel arrival, named (20 Dec 2026) */
  try{const ps=(ts.events||[]).find(e=>e.pedalSteel);if(ps){const h=ps.notes.find(n=>/^b/.test(n.g||''));cellTxt=[cellTxt,'with a pedal-steel bend ('+(h?h.f+'b'+(h.f+(+h.g.slice(1)||1)):'a bend')+' in the tab: '+(typeof ps.pedalSteel==='string'?ps.pedalSteel:'one string bends into a chord note')+' on the next string, the steel-guitar sound)'].filter(Boolean).join(', ')}}catch(e){}
  /* neo-soul flicks, named (20 Dec 2026) */
@@ -351,9 +351,14 @@ function sfStory(){
  try{const gh=(ts.events||[]).filter(e=>e.section==='ghost').length;if(gh)cellTxt=[cellTxt,'with '+(gh===1?'a ghost note':gh+' ghost notes')+' (x in the tab: a muted scratch a 16th before a note, so the 16ths keep moving)'].filter(Boolean).join(', ')}catch(e){}
  /* the push, in plain words (18 Dec 2026) */
  try{const pu=mfCurrent&&mfCurrent.pushed;if(pu)cellTxt=[cellTxt,'landing '+(pu<.3?'a 16th':'an 8th')+' early, pushed into the next chord'].filter(Boolean).join(', ')}catch(e){}
- const line=sfEl('p','sfStoryLine',[story.move+', '+story.why,'Scale: '+sc+outside,[vocTxt,tech,rh,cellTxt].filter(Boolean).join(', '),chosen.bpm+' BPM'+(story.artist&&!/own/i.test(story.artist)?', after '+story.artist:'')].filter(Boolean).join(' · '));
+ /* the idea, named first in plain words (24 Dec 2026, fills plan S7): the shape of the line and the rhythm that repeats; "B" in a shape's
+    description means the chord the fill goes to, so it is said that way here (a chord can be called B) */
+ let ideaTxt='';try{const cf=(mfCurrent&&mfCurrent.config)||{},fm=MC.forms.find(f=>f.name===(mfCurrent&&mfCurrent.form))||MC.forms.find(f=>f.id===cf.form&&f.id!=='auto');
+  const toB=t=>String(t||'').replace(/\bB\b/g,'the next chord');if(fm&&fm.id!=='auto')ideaTxt='The idea: '+toB(fm.name)+'. '+toB(fm.description).replace(/\.?$/,'.')+(cellBase?' Rhythm: '+cellBase+'.':'')}catch(e){}
+ const idea=ideaTxt?sfEl('p','sfStoryIdea',ideaTxt):null;
+ const line=sfEl('p','sfStoryLine',[story.move+', '+story.why,'Scale: '+sc+outside,[vocTxt,String(tech).replace(/\bB\b/g,'the next chord'),rh,cellTxt].filter(Boolean).join(', '),chosen.bpm+' BPM'+(story.artist&&!/own/i.test(story.artist)?', after '+story.artist:'')].filter(Boolean).join(' · '));
  const why=sfEl('p','sfStoryWhy',genre.name+': '+genre.why+'.');
- st.append(head,line,why)}
+ st.append(...[head,idea,line,why].filter(Boolean))}
 // ↺ Reset also puts the Simple choices back (the view you are in stays)
 {const R=window.GuitarLabResets&&window.GuitarLabResets.transLab;if(R&&typeof R.fn==='function'){const f0=R.fn;R.fn=function(){const out=f0.apply(this,arguments);SF={...SF_DEF};sfSave();sfLast=null;sfRender();return out}}}
 sfBuild();
