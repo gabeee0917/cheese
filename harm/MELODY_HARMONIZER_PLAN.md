@@ -779,9 +779,11 @@ comparisons and H4 completion open until their evidence exists.
   retain the 1914 Handy and accented 3–2–1 regressions.
 - The 178 focused checks, 113 writing checks and 57 script parses pass.
   Native data safety, backups, playback, old-save compatibility and
-  390/1440 explanations pass. The wider native site suite is being
-  completed on this final build before release. The two strict Helvetica
-  assertions reproduce on public Linux main with system fallback fonts.
+  390/1440 explanations pass. All 87 wider native scripts completed on
+  the same public build. The two strict Helvetica assertions and the
+  font scan's file-origin warning per viewport reproduce on public
+  Linux main with system fallback fonts. No native checks were skipped.
+  [Source review and release](https://github.com/gabeee0917/cheese/pull/10)
   [Sources, exact comparisons and reproduction](research/2026-12-25-chromatic-approaches.md)
 - Next, investigate the peaks exposed by the complete Memphis strain:
   marked attacks and grace/legato overlaps exceed full scale at 70%
@@ -790,4 +792,7 @@ comparisons and H4 completion open until their evidence exists.
   harmony (0.55383) are below full scale, while the mix has six over-range
   samples. Keep the chosen balance, written accents, note lengths,
   graces and saved choices. Subjective listening and gospel/soulful
-  comparisons remain open. Continue the existing daily task.
+  comparisons remain open. Also complete the 1912 piano-reference
+  reduction: this round's Memphis baseline is the app on main, while
+  the separate score-reference renders use the 1914 strain, hymn and
+  carol. Continue the existing daily task.

@@ -101,11 +101,15 @@ main, including their exact playback events and guitar joins. The rule
 supports a valid candidate and corrects its explanation; it does not
 claim a new audible progression for these already selected settings.
 The earlier 180-setting / 4,110-grip comparison also matched main.
-Generated shapes stayed within the four-fret reach limit.
+Generated shapes stayed within the four-fret reach limit. The Memphis
+before/after baseline is the app on main, not a transcription of all the
+original piano accompaniment. The separate source-derived references
+this round are the 1914 Handy strain, hymn and carol. Complete the 1912
+piano reduction before calling a Memphis setting its original harmony.
 
 The sounding accompaniment at the two internal joins was also compared
 on both sides of each barline, in all five styles and the alternative.
-All twelve before/after pitch-and-string snapshots match main. For
+All twelve paired pitch-and-string join comparisons match main. For
 example, at beat 18 (the start of bar 9):
 
 | Setting | Accompaniment just before | At the new phrase |
@@ -153,10 +157,19 @@ the familiar-reference comparisons. `runall.sh` includes `hz45.js`.
 
 The 178 focused checks, all 113 writing checks and 57 script parses pass.
 Native `ds1`, old JSON/ZIP/recording restore, the focused playback/A/B
-checks and 390/1440 px layouts pass on the final public build. The wider
-native site suite is being completed before release. Two strict
-Helvetica assertions reproduce on public Linux main, which uses system
-fallback fonts and excludes the private licensed font files.
+checks and 390/1440 px layouts pass on the final public build. All 87
+native scripts in the broader site run completed on the same unchanged
+HTML artifact. Their music, data, playback and layout assertions pass.
+Two strict Helvetica assertions in `fontui.js` fail identically on public
+Linux main, which uses system fallback fonts and excludes the private
+licensed fonts. The full font scan's file-origin console warning also
+reproduces on main at both viewports. These baseline limits remain
+reported; no browser or native test was skipped.
+
+The tested public HTML SHA-256 is
+`0922bad452ffee366e111394f36c17d2738845a877983452a07f2b66fd94a5ea`.
+[Source review and release](https://github.com/gabeee0917/cheese/pull/10)
+records the tested head and subsequent workflow/public-page verification.
 
 To inspect the small source figure in an empty disposable line: choose
 B♭ major, then Type it: `5':.75 #2:.25 3:.25 1:.25 6:.25 5:.25`.
