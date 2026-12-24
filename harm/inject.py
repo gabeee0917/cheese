@@ -100,7 +100,9 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-25-harmonizer-approaches',date:'25 Dec 2026',title:'Hear where a short semitone approach lands',items:[
+s=s.replace(a,a+""" {v:'2026-12-25-genre-licks',date:'25 Dec 2026',title:'One more opening lick in six genres',items:[
+  ['New genre licks','Soul, neo-soul, folk, country, pop and dreamy each had only three licks to open a fill with. Each gets one more, the way players of that style start a fill: soul a Stax slide-up, ♭3 to 3 to 5; neo-soul a 7 to 9 rise onto the 5; folk a 3 to 2 to 1 walk-down; country a banjo roll, 5 to 1 to 3; pop a rising hook, 1 to 2 to 3 to 5; dreamy a 7 to 9 to 3 shimmer over major 7 chords.']]},
+ {v:'2026-12-25-harmonizer-approaches',date:'25 Dec 2026',title:'Hear where a short semitone approach lands',items:[
   ['A short approach into the chord','A brief, weak melody note can lead by a semitone into a chord note on the beat. The harmonizer now recognises that leap-and-resolution figure. Why this works and held-shape hints name the arrival, with your written melody and rhythm kept fixed. Longer, accented or interrupted notes keep their existing treatment.']]},
  {v:'2026-12-24-licks',date:'24 Dec 2026',title:'Ten more licks for everyday chord changes',items:[
   ['Ten new licks','In the Lick library and in Licks over the changes: two for 1 to 3(7), and one each for 1 to ♭6, 2m to 4, 4maj7 to 5(7), 3m7 to 6m7, 6(7) to 2m7, minor 1 to ♭3, 1maj7 to 4maj7 and minor 4 to 1. Each one shows which notes move and which stay when the chord changes. 289 licks now.'],

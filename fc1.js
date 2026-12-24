@@ -44,7 +44,10 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
   await H(()=>document.querySelector('#sfChords [data-v="mine"]').click());await p.waitForTimeout(1500);const back=await look();
   ok(back.story==='e7shell → e7shell · E minor'&&back.state.From.label==='e7shell'&&back.key==='4|minor',`My chords again: your e7shell grips and E minor come back (${back.story})`);
   await p.reload();await p.waitForTimeout(1500);await H(()=>document.querySelector('#lab nav button[data-tab=transLab]').click());await p.waitForTimeout(800);
-  ok(await H(()=>document.querySelector('#sfChords [aria-pressed="true"]').textContent)==='My chords',`the choice is remembered after reloading`);
+  /* wait for the Simple panel to be drawn and idle before reading it: under the suite's load 800 ms was not always enough (25 Dec 2026) */
+  for(let k=0;k<40;k++){if(await H(()=>!!document.querySelector('#sfChords [aria-pressed="true"]')&&!document.querySelector('#sfPanel .sfBusy')))break;await p.waitForTimeout(100)}
+  { const r=await H(()=>({pressed:document.querySelector('#sfChords [aria-pressed="true"]').textContent,stored:(JSON.parse(localStorage.getItem('guitarlab-fill-simple-v1')||'{}')).chords,busy:!!document.querySelector('#sfPanel .sfBusy')}));
+    ok(r.pressed==='My chords',`the choice is remembered after reloading`+(r.pressed==='My chords'?'':` (shows ${r.pressed}, stored ${r.stored}, busy ${r.busy})`)); }
   // tap where it starts and where it ends (6 Dec: like the live fretboard)
   const tap=async(side,s,f,clear=true)=>{await H(side=>document.querySelector(`#sfPick [data-side="${side}"]`).click(),side);if(clear)await H(()=>[...document.querySelectorAll('#sfPick .sfPickActs button')].find(b=>/^Clear/.test(b.textContent)).click());await H(([s,f])=>document.querySelector(`#sfPick .sfFret[data-s="${s}"][data-f="${f}"]`).click(),[s,f])};
   const ends=()=>H(()=>{const ev=window.GuitarLabSimpleFills.events(),mel=ev.map(e=>e.notes.find(n=>n.role==='melody')||e.notes[0]);return {n:ev.length,first:mel[0]&&mel[0].s+'/'+mel[0].f,last:mel.at(-1)&&mel.at(-1).s+'/'+mel.at(-1).f,
