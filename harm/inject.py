@@ -100,7 +100,10 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-25-closing-licks',date:'25 Dec 2026',title:'One more closing lick in eleven genres',items:[
+s=s.replace(a,a+""" {v:'2026-12-25-minor-licks',date:'25 Dec 2026',title:'Ten new licks for minor keys',items:[
+  ['Minor-key licks','The Lick library has ten new licks for the moves a minor key makes: 1m to 5(7), 4m to 5(7), 4m to 1m, the ♭6 chord sliding into the 5(7), 1m7 to 4m7, 1m to ♭7 and the 5(7) closing into 1m. Several show the leading note, the 7 a minor key borrows to pull home, and each says which notes move and why.'],
+  ['In the Progression generator','When the generator is in a minor key, these licks also show up under Licks over the changes.']]},
+ {v:'2026-12-25-closing-licks',date:'25 Dec 2026',title:'One more closing lick in eleven genres',items:[
   ['New closing licks','Eleven genres had only three ways to land a fill on the next chord. Each gets one more: blues a blues-scale fall, ♭5 to 4 to ♭3 to 1; rock a ♭3 to 4 to 5 climb; funk a ♭3 to 3 to 1 snap; soul a 5 to 6 to 1 climb home; neo-soul an enclosure of the 1; bossa nova a 9 to 7 to 6 to 5 fall; folk a 2 to 3 hammer-on; country a roll down home, 5 to 3 to 1; pop a 1 to 2 to 3 lift; dreamy the 9 settling onto the 3; cinematic a ♭6 to ♭7 to 1 rise.'],
   ['Cleaner landings','A closing lick no longer puts a note that clashes with the current chord right on the beat unless it steps straight into the next note. In 24 new blues fills the clashing beats went from 9 to 2.']]},
  {v:'2026-12-25-explorer-no-root',date:'25 Dec 2026',title:'Fretboard Explorer: explore with no root',items:[
