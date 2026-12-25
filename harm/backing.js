@@ -30,12 +30,12 @@ function hzBkSched(info,base){const B=hz.bk,ctx=info.ctx,spb=hzBkSpb(),rate=info
  const now=ctx.currentTime+.03;let q=info.from,when=base;if(when<now){q=info.from+(now-base)/info.spq;when=now}
  let a=B.offset+q*spb;if(a<0){const qa=-B.offset/spb;if(qa>=info.to)return;when=base+(qa-info.from)*info.spq;a=0}
  if(a>=B.dur)return;const endWhen=base+(info.to-info.from)*info.spq;if(endWhen<=when+.02)return;
- const src=ctx.createBufferSource();src.buffer=B.buf;src.playbackRate.value=rate;const g=ctx.createGain();src.connect(g);g.connect(ctx.destination);
+ const src=ctx.createBufferSource();src.buffer=B.buf;src.playbackRate.value=rate;const g=ctx.createGain();src.connect(g);g.connect(info.out||ctx.destination);
  g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(B.vol,when+.012);g.gain.setValueAtTime(B.vol,Math.max(when+.015,endWhen-.02));g.gain.linearRampToValueAtTime(0,endWhen);
  src.start(when,a);src.stop(endWhen+.02);(hz.bkSrc=hz.bkSrc||[]).push(src);src.onended=()=>{hz.bkSrc=(hz.bkSrc||[]).filter(x=>x!==src)}}
 /* ---- the recording on its own (to check and to tap along) ---- */
 async function hzBkSolo(fromSec){const B=hz.bk;if(!B)return;stopAll();const ctx=await ready($('hzStatus'));if(!ctx)return;hzBkSoloStop(true);
- const src=ctx.createBufferSource();src.buffer=B.buf;const g=ctx.createGain();g.gain.value=B.vol;src.connect(g);g.connect(ctx.destination);const when=ctx.currentTime+.05,off=clamp(fromSec,0,Math.max(0,B.dur-.05));src.start(when,off);
+ const src=ctx.createBufferSource();src.buffer=B.buf;const g=ctx.createGain();g.gain.value=B.vol;src.connect(g);g.connect(window.GuitarLabVault?.outputExt?.()||ctx.destination);const when=ctx.currentTime+.05,off=clamp(fromSec,0,Math.max(0,B.dur-.05));src.start(when,off);
  const S={ctx,src,when,off};hz.bkSoloS=S;src.onended=()=>{if(hz.bkSoloS===S){hzBkSoloStop()}};
  const frame=()=>{if(hz.bkSoloS!==S)return;const pos=S.off+(ctx.currentTime-S.when),q=(pos-B.offset)/hzBkSpb(),ph=$('hzPH'),ppb=hz.ppbNow||40;if(ph){if(q>=0){ph.style.display='';ph.setAttribute('transform',`translate(${HZT.L+q*ppb} 0)`);const sc=$('hzTLScroll');if(sc&&hzView().follow){const x=HZT.L+q*ppb,vx=x-sc.scrollLeft;if(vx>sc.clientWidth-50||vx<HZT.L-10)sc.scrollLeft=Math.max(0,x-HZT.L-40)}}else ph.style.display='none'}const mk=$('hzBkOvPh');if(mk)mk.setAttribute('x',(pos/B.dur*600).toFixed(1));requestAnimationFrame(frame)};requestAnimationFrame(frame);hzBkSoloUI()}
 function hzBkSoloStop(quiet){const S=hz.bkSoloS;hz.bkSoloS=null;if(S){try{S.src.stop()}catch(e){}const ph=$('hzPH');if(ph&&!hz.playing)ph.style.display='none'}if(hz.bkTap&&!quiet)hzBkTapDone();if(!quiet)hzBkSoloUI()}

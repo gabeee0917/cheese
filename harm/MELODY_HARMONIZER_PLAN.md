@@ -796,3 +796,51 @@ comparisons and H4 completion open until their evidence exists.
   reduction: this round's Memphis baseline is the app on main, while
   the separate score-reference renders use the 1914 strain, hymn and
   carol. Continue the existing daily task.
+
+### 26 December 2026 · Output room for the written attacks
+
+- The native guitar player now applies a fixed −3 dB trim after its existing
+  effects and compressor. It preserves the chosen chord level and the written
+  performance. Imported harmonizer backing recordings join that output after
+  the guitar effects, alone or with the line, retaining their own volume and
+  dynamics. No storage key, format, saved melody or grip changes.
+- Berklee's finger-balance exercise supports retaining the selected balance;
+  the Web Audio specification explains the compressor's makeup gain and a
+  gain node's linear scaling. The trim value is our implementation choice.
+  [Sources, matched measurements and reproduction](research/2026-12-26-mix-headroom.md)
+- The 78-case before/after sweep uses the five familiar bank tunes, complete
+  1912/1914 Handy strains and the earlier accented 3–2–1 case. It compares five
+  ordinary styles and alternatives at 80 BPM, then tone and texture separately.
+  Creation events match main exactly. Fourteen earlier renders exceed full
+  scale; none of the new ones do. The maximum peak falls from 1.1435 to 0.8095.
+  Warm, wistful, tense, open and jazz remain listening targets, not heard facts.
+- Chubb's Ode, Dunlop's New Britain and Maddock's carol match their pinned
+  source events again. The 1914 blues, hymn and carol retain all three score
+  reference settings and their complete phrase comparisons. The 1912 source
+  scan and upper voice were rechecked; its full piano-reference reduction is
+  still open.
+- New native checks tap both sides of the output gain in one render: nine
+  comparisons over 13,005,092 samples, with maximum error below 0.00000003.
+  The same checks also pass at 48 kHz, with maximum peak 0.8018.
+  All three chord levels and isolated parts behave correctly. Recording
+  routing, old-save byte retention and 390/1440 layout checks pass. The 178
+  focused tests, 113 writing tests, 11 bridge/recording tests and 57 script
+  parses pass. All 89 native scripts in the full checklist completed on the
+  same public build, including data safety and old JSON/ZIP/recording restores.
+  The two strict Helvetica assertions and one file-origin font-scan warning
+  per viewport reproduce on untouched public Linux main. The random Fills
+  Octave check failed once then passed unchanged; fixed-seed main/feature
+  settings and events match, while main also has a separate random Country
+  incidence failure. No Fills source or assertions were changed. Full limits
+  and the shared player's effect on picked backing are in the research note.
+- Integrated the late main `7e3a877` update, keeping both contributors' entries.
+  All six owned built modules are byte-identical to the first tested build.
+  Repeated the full 89-script checklist, all 302 focused/writing/bridge tests,
+  57 parses and 44.1/48 kHz checks on the combined result. Final Fills checks
+  pass; only the documented font assertions/warnings remain. The exact tested
+  public build and integration evidence are in the research note.
+- Next: complete the 1912 piano reference, then test source-led gospel/soulful
+  movement on contrasting familiar phrases and earlier regressions. Preserve
+  the listening setup. Subjective listening remains unavailable; the fixed
+  output trim is not a true-peak limiter for arbitrary music or recordings.
+  Continue the existing daily task without an end date.

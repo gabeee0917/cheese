@@ -100,7 +100,11 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-26-spanish-fit',date:'26 Dec 2026',title:'Spanish fills fit the chord they start on',items:[
+s=s.replace(a,a+""" {v:'2026-12-26-harmonizer-headroom',date:'26 Dec 2026',title:'More room for accented melody and chords',items:[
+  ['Keep the touch','Guitar playback leaves more room for strong attacks and overlapping notes. The melody, chord balance and written accents stay as set.'],
+  ['Compare whole phrases','Try the same melody in Diatonic, Borrowed, Jazz or Pedal, then Hear A/B. The shared output level also applies when you play along with your recording.']
+ ]},
+ {v:'2026-12-26-spanish-fit',date:'26 Dec 2026',title:'Spanish fills fit the chord they start on',items:[
   ['Spanish openings','The Andalusian line, 1 to ♭7 to ♭6 to 5, now only opens a fill over the minor 1 chord, where it belongs. Over other chords it could end on a note that clashed, like an A against E♭maj7 in D minor. Every lick counted from the key now has to end on a note of the first chord. Spanish fills put a chord note on 94 percent of strong beats, up from 80.'],
   ['Two new flamenco openings','A flamenco turn, 3 to 4 to 3 to ♭2 to 1, over a major chord, and the 5 to ♭6 to 5 lament over a minor chord. Both count from the chord the fill starts on.'],
   ['Dreamy suspensions','A suspension holds a note. It no longer strikes the same note four or five times in a row.']]},
