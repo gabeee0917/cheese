@@ -263,7 +263,7 @@ const SF_VOCAB={
  pop:[{n:'a singable hook, 5 → 6 → 5 → 3',c:[7,9,7,4],over:'maj'},{n:'a rising hook, 1 → 2 → 3 → 5',c:[0,2,4,7],over:'maj'},{n:'a 3 → 2 → 1 hook',c:[4,2,0],over:'maj'},{n:'a ♭3 → 4 → 5 hook',c:[3,5,7],over:'min'}],
  dreamy:[{n:'a falling 9 → 7 → 5',c:[14,11,7],over:'m7'},{n:'a falling 9 → 1 → 5',c:[14,12,7]},{n:'a 7 → 9 → 3 shimmer',c:[11,14,16],over:'m7'},{n:'a 5 → 9 → 3 ring',c:[7,14,16],over:'maj'}],
  cinematic:[{n:'the ♭6 → 5 sigh',c:[8,7,3],over:'min'},{n:'a minor swell, 1 → ♭3 → 5',c:[0,3,7],over:'min'},{n:'the key’s ♭6 → 5 sigh',c:[8,7],on:'key',mode:'minor'},{n:'a rising swell, 1 → 3 → 5',c:[0,4,7],over:'maj'},{n:'a 5 → 3 → 1 fall',c:[7,4,0],over:'maj'}],
- spanish:[{n:'the Phrygian ♭2 → 1',c:[1,0],on:'key'},{n:'a 4 → ♭3 → ♭2 → 1 descent',c:[5,3,1,0],on:'key'},{n:'the harmonic-minor 7 → 1',c:[11,12],on:'key',mode:'minor',chrom:1},{n:'the Andalusian line 1 → ♭7 → ♭6 → 5',c:[12,10,8,7],on:'key',mode:'minor'},{n:'the flamenco 3 → ♭2 → 1 fall, a step and a half',c:[4,1,0],over:'maj'}]
+ spanish:[{n:'the Phrygian ♭2 → 1',c:[1,0],on:'key'},{n:'a 4 → ♭3 → ♭2 → 1 descent',c:[5,3,1,0],on:'key'},{n:'the harmonic-minor 7 → 1',c:[11,12],on:'key',mode:'minor',chrom:1},{n:'the Andalusian line 1 → ♭7 → ♭6 → 5',c:[12,10,8,7],on:'key',mode:'minor'},{n:'the flamenco 3 → ♭2 → 1 fall, a step and a half',c:[4,1,0],over:'maj'},{n:'a flamenco turn, 3 → 4 → 3 → ♭2 → 1',c:[4,5,4,1,0],over:'maj'},{n:'the 5 → ♭6 → 5 lament',c:[7,8,7],over:'min'}]
 };
 /* Closing licks (15 Dec 2026, fills plan S3): how a player of the genre lands on the next chord. cell = semitones from chord B's root (or the key's 1
    for on:'key'), the last one the landing note (a note of B); over = chord B's quality; names use bare degrees of chord B. */
@@ -313,6 +313,8 @@ function sfVocab(gid,A,key,mode,palette,userScale,count,root){
  const steps=MC.scaleSteps,scale=new Set(((steps[palette]||steps[mode]||steps.major)).map(d=>mod((steps[palette]&&root!=null?root:key)+d)));
  const ok=list.filter(v=>fits(v)&&v.c.length+2<=count).map(v=>{const base=v.on==='key'?key:A.r,abs=v.c.map(x=>base+x);
    const out=abs.filter(p=>!scale.has(mod(p)));if(out.length&&(!v.chrom||userScale||sfRub(abs,scale,A)))return null;
+   /* a lick counted from the key still has to suit chord A (26 Dec 2026 recheck: the Andalusian line 1 → ♭7 → ♭6 → 5 opened over E♭maj7 in D minor and ended on A, a tritone from E♭): it ends on a note of A, and starts on one or a step above or below the next lick note */
+   if(v.on==='key'){const ap=new Set((A.pcs||[]).map(mod));if(!ap.has(mod(abs.at(-1)))||!ap.has(mod(abs[0]))&&Math.abs(abs[1]-abs[0])>2)return null}
    // words: a plain degree in the key's own scale, else ♭/♯ of the major scale's degree; then octave marks so every step keeps its size
    const mj=steps.major,md=steps[mode]||mj,word=off=>{for(let d=1;d<=7;d++)if(mod(md[d-1])===off)return{w:''+d,iv:md[d-1]};for(let d=1;d<=7;d++){if(mod(mj[d-1]-1)===off)return{w:'b'+d,iv:mj[d-1]-1};if(mod(mj[d-1]+1)===off)return{w:'#'+d,iv:mj[d-1]+1}}return null};
    const W=abs.map(p=>word(mod(p-key)));if(W.some(x=>!x))return null;

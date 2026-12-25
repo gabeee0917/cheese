@@ -431,7 +431,8 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
     if(!scale.has(mod(prev))&&!ap.has(mod(prev))&&!bp.has(mod(prev))&&abs!==1)cost+=5;
     if(m===before&&abs>0&&!['hook','pedal','neighbour','turn'].includes(form))cost+=.6;
     /* flow: no x y x y back-and-forth (a trill is the only place for it) */if(i>=3&&m===before&&prev===p.line[i-3]&&m!==prev&&form!=='trill'&&c.tech!=='trills')cost+=3;
-    if(i>=3&&m===prev&&prev===before)cost+=form==='suspension'?.3:4;
+    /* a suspension holds a note; in genre fills it is not struck a fourth time in a row (26 Dec 2026 recheck: dreamy B B B B B) */
+    if(i>=3&&m===prev&&prev===before)cost+=form==='suspension'&&!(c.cellRhythm&&p.line[i-3]===m)?.3:4;
    }
    const half=Math.floor(N/2);
    if(['hook','answer','question'].includes(form)&&i>=half&&i<N-2){const j=i-half;if(j>0){const old=p.line[j]-p.line[j-1];cost+=Math.abs(jump-old)*.7}}
