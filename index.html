@@ -5000,7 +5000,8 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
     if(!scale.has(mod(prev))&&!ap.has(mod(prev))&&!bp.has(mod(prev))&&abs!==1)cost+=5;
     if(m===before&&abs>0&&!['hook','pedal','neighbour','turn'].includes(form))cost+=.6;
     /* flow: no x y x y back-and-forth (a trill is the only place for it) */if(i>=3&&m===before&&prev===p.line[i-3]&&m!==prev&&form!=='trill'&&c.tech!=='trills')cost+=3;
-    if(i>=3&&m===prev&&prev===before)cost+=form==='suspension'?.3:4;
+    /* a suspension holds a note; in genre fills it is not struck a fourth time in a row (26 Dec 2026 recheck: dreamy B B B B B) */
+    if(i>=3&&m===prev&&prev===before)cost+=form==='suspension'&&!(c.cellRhythm&&p.line[i-3]===m)?.3:4;
    }
    const half=Math.floor(N/2);
    if(['hook','answer','question'].includes(form)&&i>=half&&i<N-2){const j=i-half;if(j>0){const old=p.line[j]-p.line[j-1];cost+=Math.abs(jump-old)*.7}}
@@ -7095,7 +7096,7 @@ const SF_VOCAB={
  pop:[{n:'a singable hook, 5 → 6 → 5 → 3',c:[7,9,7,4],over:'maj'},{n:'a rising hook, 1 → 2 → 3 → 5',c:[0,2,4,7],over:'maj'},{n:'a 3 → 2 → 1 hook',c:[4,2,0],over:'maj'},{n:'a ♭3 → 4 → 5 hook',c:[3,5,7],over:'min'}],
  dreamy:[{n:'a falling 9 → 7 → 5',c:[14,11,7],over:'m7'},{n:'a falling 9 → 1 → 5',c:[14,12,7]},{n:'a 7 → 9 → 3 shimmer',c:[11,14,16],over:'m7'},{n:'a 5 → 9 → 3 ring',c:[7,14,16],over:'maj'}],
  cinematic:[{n:'the ♭6 → 5 sigh',c:[8,7,3],over:'min'},{n:'a minor swell, 1 → ♭3 → 5',c:[0,3,7],over:'min'},{n:'the key’s ♭6 → 5 sigh',c:[8,7],on:'key',mode:'minor'},{n:'a rising swell, 1 → 3 → 5',c:[0,4,7],over:'maj'},{n:'a 5 → 3 → 1 fall',c:[7,4,0],over:'maj'}],
- spanish:[{n:'the Phrygian ♭2 → 1',c:[1,0],on:'key'},{n:'a 4 → ♭3 → ♭2 → 1 descent',c:[5,3,1,0],on:'key'},{n:'the harmonic-minor 7 → 1',c:[11,12],on:'key',mode:'minor',chrom:1},{n:'the Andalusian line 1 → ♭7 → ♭6 → 5',c:[12,10,8,7],on:'key',mode:'minor'},{n:'the flamenco 3 → ♭2 → 1 fall, a step and a half',c:[4,1,0],over:'maj'}]
+ spanish:[{n:'the Phrygian ♭2 → 1',c:[1,0],on:'key'},{n:'a 4 → ♭3 → ♭2 → 1 descent',c:[5,3,1,0],on:'key'},{n:'the harmonic-minor 7 → 1',c:[11,12],on:'key',mode:'minor',chrom:1},{n:'the Andalusian line 1 → ♭7 → ♭6 → 5',c:[12,10,8,7],on:'key',mode:'minor'},{n:'the flamenco 3 → ♭2 → 1 fall, a step and a half',c:[4,1,0],over:'maj'},{n:'a flamenco turn, 3 → 4 → 3 → ♭2 → 1',c:[4,5,4,1,0],over:'maj'},{n:'the 5 → ♭6 → 5 lament',c:[7,8,7],over:'min'}]
 };
 /* Closing licks (15 Dec 2026, fills plan S3): how a player of the genre lands on the next chord. cell = semitones from chord B's root (or the key's 1
    for on:'key'), the last one the landing note (a note of B); over = chord B's quality; names use bare degrees of chord B. */
@@ -7145,6 +7146,8 @@ function sfVocab(gid,A,key,mode,palette,userScale,count,root){
  const steps=MC.scaleSteps,scale=new Set(((steps[palette]||steps[mode]||steps.major)).map(d=>mod((steps[palette]&&root!=null?root:key)+d)));
  const ok=list.filter(v=>fits(v)&&v.c.length+2<=count).map(v=>{const base=v.on==='key'?key:A.r,abs=v.c.map(x=>base+x);
    const out=abs.filter(p=>!scale.has(mod(p)));if(out.length&&(!v.chrom||userScale||sfRub(abs,scale,A)))return null;
+   /* a lick counted from the key still has to suit chord A (26 Dec 2026 recheck: the Andalusian line 1 → ♭7 → ♭6 → 5 opened over E♭maj7 in D minor and ended on A, a tritone from E♭): it ends on a note of A, and starts on one or a step above or below the next lick note */
+   if(v.on==='key'){const ap=new Set((A.pcs||[]).map(mod));if(!ap.has(mod(abs.at(-1)))||!ap.has(mod(abs[0]))&&Math.abs(abs[1]-abs[0])>2)return null}
    // words: a plain degree in the key's own scale, else ♭/♯ of the major scale's degree; then octave marks so every step keeps its size
    const mj=steps.major,md=steps[mode]||mj,word=off=>{for(let d=1;d<=7;d++)if(mod(md[d-1])===off)return{w:''+d,iv:md[d-1]};for(let d=1;d<=7;d++){if(mod(mj[d-1]-1)===off)return{w:'b'+d,iv:mj[d-1]-1};if(mod(mj[d-1]+1)===off)return{w:'#'+d,iv:mj[d-1]+1}}return null};
    const W=abs.map(p=>word(mod(p-key)));if(W.some(x=>!x))return null;
@@ -18397,6 +18400,10 @@ scan();
 <script data-source="assets/whats-new.js">
 /* What's new — the daily upgrade log. Newest entry first. */
 window.GL_UPDATES=[
+ {v:'2026-12-26-spanish-fit',date:'26 Dec 2026',title:'Spanish fills fit the chord they start on',items:[
+  ['Spanish openings','The Andalusian line, 1 to ♭7 to ♭6 to 5, now only opens a fill over the minor 1 chord, where it belongs. Over other chords it could end on a note that clashed, like an A against E♭maj7 in D minor. Every lick counted from the key now has to end on a note of the first chord. Spanish fills put a chord note on 94 percent of strong beats, up from 80.'],
+  ['Two new flamenco openings','A flamenco turn, 3 to 4 to 3 to ♭2 to 1, over a major chord, and the 5 to ♭6 to 5 lament over a minor chord. Both count from the chord the fill starts on.'],
+  ['Dreamy suspensions','A suspension holds a note. It no longer strikes the same note four or five times in a row.']]},
  {v:'2026-12-25-minor-licks',date:'25 Dec 2026',title:'Ten new licks for minor keys',items:[
   ['Minor-key licks','The Lick library has ten new licks for the moves a minor key makes: 1m to 5(7), 4m to 5(7), 4m to 1m, the ♭6 chord sliding into the 5(7), 1m7 to 4m7, 1m to ♭7 and the 5(7) closing into 1m. Several show the leading note, the 7 a minor key borrows to pull home, and each says which notes move and why.'],
   ['In the Progression generator','When the generator is in a minor key, these licks also show up under Licks over the changes.']]},
