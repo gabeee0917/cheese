@@ -4978,6 +4978,9 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
   // a chosen scale holds for the inner notes too (tension colours, guide tones, walk-ups and approach chords included) whenever an in-scale choice exists
   if(c.strictScale&&i<N-1){const f=options.filter(inPal);if(f.length)options=f}
   if(closeAt(i))options=pitches.filter(m=>m===closeWant(i));
+  /* a closing-lick note outside chord A that falls on a beat must step into the next lick note, and that one must belong to chord A or be the landing; else
+     try another rhythm (25 Dec 2026, fills plan S8: the blues-scale fall and the ♭3 → 3 → 1 curl put a ♭6 or a ♭3 of chord A on the beat and then leapt) */
+  if(closeAt(i)&&!ap.has(mod(closeWant(i)))&&Math.abs(R.beats[i]-Math.round(R.beats[i]))<.04){const nx=i+1===N-1?target:closeWant(i+1);if(Math.abs(nx-closeWant(i))>2||!(i+1===N-1||ap.has(mod(nx))))return null}
   if(!options.length)return null;
   options=options.sort((a,b)=>Math.abs(a-desired)-Math.abs(b-desired)).slice(0,14);
   let next=[];
@@ -7098,20 +7101,21 @@ const SF_VOCAB={
    for on:'key'), the last one the landing note (a note of B); over = chord B's quality; names use bare degrees of chord B. */
 /* anticipations (18 Dec 2026, fills plan S4): [how early in beats, how often]; bossa lives on them, funk and neo-soul push by a 16th */
 const SF_PUSH={bossa:[.5,.6],pop:[.5,.35],soul:[.5,.35],gospel:[.5,.3],funk:[.25,.4],neosoul:[.25,.15],rock:[.5,.1],country:[.5,.08]};
+/* + one closing lick each for the genres that had three (25 Dec 2026, fills plan S8) */
 const SF_CLOSE={
- blues:[{n:'a ♭3 → 3 → 1 curl home',c:[3,4,0],over:'maj',chrom:1},{n:'the blues-scale fall, 4 → ♭3 → 1',c:[5,3,0],chrom:1},{n:'a 5 → ♭7 → 1 climb',c:[-5,-2,0],chrom:1}],
- rock:[{n:'a 5 → ♭7 → 1 climb',c:[-5,-2,0],chrom:1},{n:'a pentatonic fall, 4 → ♭3 → 1',c:[5,3,0],chrom:1},{n:'a 6 → 5 → 3 fall onto the 3',c:[9,7,4],over:'maj'}],
- funk:[{n:'a 6 → ♭7 → 1 hit',c:[-3,-2,0],over:'dom'},{n:'a 4 → ♭3 → 1 snap',c:[5,3,0],over:'min'},{n:'a 5 → ♭7 → 1 snap',c:[-5,-2,0],over:'dom'}],
- soul:[{n:'the 2 leaning up into the 3',c:[2,4],over:'maj'},{n:'the 6 → 5 → 3 sigh onto the 3',c:[9,7,4],over:'maj'},{n:'a 4 → ♭3 → 1 sigh home',c:[5,3,0],over:'min'}],
- neosoul:[{n:'the 9 settling onto the 1',c:[14,12]},{n:'a 4 → 3 lean onto the 3',c:[5,4],over:'maj'},{n:'a 6 → 5 → ♭3 fall',c:[9,7,3],over:'min'}],
+ blues:[{n:'a blues-scale fall home, ♭5 → 4 → ♭3 → 1',c:[6,5,3,0],chrom:1},{n:'a ♭3 → 3 → 1 curl home',c:[3,4,0],over:'maj',chrom:1},{n:'the blues-scale fall, 4 → ♭3 → 1',c:[5,3,0],chrom:1},{n:'a 5 → ♭7 → 1 climb',c:[-5,-2,0],chrom:1}],
+ rock:[{n:'a ♭3 → 4 → 5 climb onto the 5',c:[3,5,7],chrom:1},{n:'a 5 → ♭7 → 1 climb',c:[-5,-2,0],chrom:1},{n:'a pentatonic fall, 4 → ♭3 → 1',c:[5,3,0],chrom:1},{n:'a 6 → 5 → 3 fall onto the 3',c:[9,7,4],over:'maj'}],
+ funk:[{n:'a ♭3 → 3 → 1 snap',c:[3,4,0],over:'dom',chrom:1},{n:'a 6 → ♭7 → 1 hit',c:[-3,-2,0],over:'dom'},{n:'a 4 → ♭3 → 1 snap',c:[5,3,0],over:'min'},{n:'a 5 → ♭7 → 1 snap',c:[-5,-2,0],over:'dom'}],
+ soul:[{n:'a 5 → 6 → 1 climb home',c:[-5,-3,0],over:'maj'},{n:'the 2 leaning up into the 3',c:[2,4],over:'maj'},{n:'the 6 → 5 → 3 sigh onto the 3',c:[9,7,4],over:'maj'},{n:'a 4 → ♭3 → 1 sigh home',c:[5,3,0],over:'min'}],
+ neosoul:[{n:'an enclosure of the 1, 7 → 2 → 1',c:[-1,2,0]},{n:'the 9 settling onto the 1',c:[14,12]},{n:'a 4 → 3 lean onto the 3',c:[5,4],over:'maj'},{n:'a 6 → 5 → ♭3 fall',c:[9,7,3],over:'min'}],
  gospel:[{n:'the gospel run home, 6 → 5 → 3 → 1',c:[9,7,4,0],over:'maj'},{n:'the ♭3 → 3 → 1 crush home',c:[3,4,0],over:'maj',chrom:1},{n:'a 5 → 4 → ♭3 → 1 run home',c:[7,5,3,0],over:'min'},{n:'a walk-up by half steps into the 1, 6 → ♭7 → 7 → 1',c:[-3,-2,-1,0],over:'maj',chrom:1},{n:'a half-step walk-up into the 3, 2 → ♭3 → 3',c:[2,3,4],over:'maj',chrom:1},{n:'a walk-up into the 1, ♭6 → ♭7 → 7 → 1',c:[-4,-2,-1,0],over:'min',chrom:1}],
  jazz:[{n:'an enclosure of the 3, 4 → ♭3 → 3',c:[5,3,4],over:'maj',chrom:1},{n:'an enclosure of the 1, 2 → 7 → 1',c:[2,-1,0],chrom:1},{n:'an enclosure of the ♭3, 4 → 2 → ♭3',c:[5,2,3],over:'min'},{n:'a 5 → 4 → 3 fall onto the 3',c:[7,5,4],over:'maj'},{n:'a bebop slide into the 1, 2 → ♭2 → 1',c:[2,1,0],over:'maj',chrom:1},{n:'a bebop line down onto the 3, 6 → ♭6 → 5 → 4 → 3, the ♭6 passing between the 6 and the 5',c:[9,8,7,5,4],over:'maj',chrom:1}],
- bossa:[{n:'a 2 → ♯2 → 3 creep into the 3',c:[2,3,4],over:'maj',chrom:1},{n:'the 6 settling onto the 5',c:[9,7],over:'maj'},{n:'the 9 settling onto the 1',c:[14,12]}],
- folk:[{n:'a 3 → 2 → 1 walk home',c:[4,2,0],over:'maj'},{n:'a 5 → 6 → 7 → 1 walk up',c:[-5,-3,-1,0],over:'maj'},{n:'a ♭3 → 2 → 1 walk home',c:[3,2,0],over:'min'}],
- country:[{n:'a G-run ending, ♭3 → 3 → 5 → 1',c:[3,4,7,0],over:'maj',chrom:1},{n:'a 6 → 5 → 3 sigh onto the 3',c:[9,7,4],over:'maj'},{n:'a 5 → 6 → 1 climb home',c:[-5,-3,0],over:'maj'}],
- pop:[{n:'a 3 → 2 → 1 resolution',c:[4,2,0],over:'maj'},{n:'a 4 → 3 sigh onto the 3',c:[5,4],over:'maj'},{n:'a 4 → ♭3 → 1 resolution',c:[5,3,0],over:'min'}],
- dreamy:[{n:'a falling 9 → 7 → 5',c:[14,11,7],over:'m7'},{n:'the 6 settling onto the 5',c:[9,7],over:'maj'},{n:'the 9 settling onto the 1',c:[14,12]}],
- cinematic:[{n:'the ♭6 → 5 sigh onto the 5',c:[8,7],over:'min'},{n:'a ♭3 → 2 → 1 fall',c:[3,2,0],over:'min'},{n:'a 4 → 3 sigh onto the 3',c:[5,4],over:'maj'}],
+ bossa:[{n:'a 9 → 7 → 6 → 5 fall onto the 5',c:[14,11,9,7],over:'m7'},{n:'a 2 → ♯2 → 3 creep into the 3',c:[2,3,4],over:'maj',chrom:1},{n:'the 6 settling onto the 5',c:[9,7],over:'maj'},{n:'the 9 settling onto the 1',c:[14,12]}],
+ folk:[{n:'a 2 → 3 hammer onto the 3',c:[2,4],over:'maj'},{n:'a 3 → 2 → 1 walk home',c:[4,2,0],over:'maj'},{n:'a 5 → 6 → 7 → 1 walk up',c:[-5,-3,-1,0],over:'maj'},{n:'a ♭3 → 2 → 1 walk home',c:[3,2,0],over:'min'}],
+ country:[{n:'a roll down home, 5 → 3 → 1',c:[7,4,0],over:'maj'},{n:'a G-run ending, ♭3 → 3 → 5 → 1',c:[3,4,7,0],over:'maj',chrom:1},{n:'a 6 → 5 → 3 sigh onto the 3',c:[9,7,4],over:'maj'},{n:'a 5 → 6 → 1 climb home',c:[-5,-3,0],over:'maj'}],
+ pop:[{n:'a 1 → 2 → 3 lift onto the 3',c:[0,2,4],over:'maj'},{n:'a 3 → 2 → 1 resolution',c:[4,2,0],over:'maj'},{n:'a 4 → 3 sigh onto the 3',c:[5,4],over:'maj'},{n:'a 4 → ♭3 → 1 resolution',c:[5,3,0],over:'min'}],
+ dreamy:[{n:'the 9 settling onto the 3',c:[14,16],over:'maj'},{n:'a falling 9 → 7 → 5',c:[14,11,7],over:'m7'},{n:'the 6 settling onto the 5',c:[9,7],over:'maj'},{n:'the 9 settling onto the 1',c:[14,12]}],
+ cinematic:[{n:'a ♭6 → ♭7 → 1 rise home',c:[-4,-2,0],over:'min'},{n:'the ♭6 → 5 sigh onto the 5',c:[8,7],over:'min'},{n:'a ♭3 → 2 → 1 fall',c:[3,2,0],over:'min'},{n:'a 4 → 3 sigh onto the 3',c:[5,4],over:'maj'}],
  spanish:[{n:'the Phrygian ♭2 → 1 landing',c:[1,0]},{n:'a 4 → ♭3 → ♭2 → 1 descent',c:[5,3,1,0]},{n:'the harmonic-minor 7 → 1 into the key',c:[11,12],on:'key',mode:'minor',chrom:1},{n:'the Andalusian line 1 → ♭7 → ♭6 → 5',c:[12,10,8,7],on:'key',mode:'minor'},{n:'the flamenco 3 → ♭2 → 1 fall, a step and a half',c:[4,1,0],over:'maj'}]
 };
 /* a closing lick that fits chord B, the key and the scale: {close:true, v, cells (semitones from B's root, landing last), target ('iv:' from B's root), out} */
@@ -18393,6 +18397,9 @@ scan();
 <script data-source="assets/whats-new.js">
 /* What's new — the daily upgrade log. Newest entry first. */
 window.GL_UPDATES=[
+ {v:'2026-12-25-closing-licks',date:'25 Dec 2026',title:'One more closing lick in eleven genres',items:[
+  ['New closing licks','Eleven genres had only three ways to land a fill on the next chord. Each gets one more: blues a blues-scale fall, ♭5 to 4 to ♭3 to 1; rock a ♭3 to 4 to 5 climb; funk a ♭3 to 3 to 1 snap; soul a 5 to 6 to 1 climb home; neo-soul an enclosure of the 1; bossa nova a 9 to 7 to 6 to 5 fall; folk a 2 to 3 hammer-on; country a roll down home, 5 to 3 to 1; pop a 1 to 2 to 3 lift; dreamy the 9 settling onto the 3; cinematic a ♭6 to ♭7 to 1 rise.'],
+  ['Cleaner landings','A closing lick no longer puts a note that clashes with the current chord right on the beat unless it steps straight into the next note. In 24 new blues fills the clashing beats went from 9 to 2.']]},
  {v:'2026-12-25-explorer-no-root',date:'25 Dec 2026',title:'Fretboard Explorer: explore with no root',items:[
   ['No root','In the Fretboard Explorer, Root now has None, just the notes. The neck then shows note names only: no root ring and no degrees, so you can explore the fretboard without counting from anything. It is kept when you come back and in a saved discovery. Choosing a root, a scale overlay or one of the harmonies brings a root back.']]},
  {v:'2026-12-25-genre-licks',date:'25 Dec 2026',title:'One more opening lick in six genres',items:[
