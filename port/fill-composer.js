@@ -409,6 +409,9 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
   // a chosen scale holds for the inner notes too (tension colours, guide tones, walk-ups and approach chords included) whenever an in-scale choice exists
   if(c.strictScale&&i<N-1){const f=options.filter(inPal);if(f.length)options=f}
   if(closeAt(i))options=pitches.filter(m=>m===closeWant(i));
+  /* a closing-lick note outside chord A that falls on a beat must step into the next lick note, and that one must belong to chord A or be the landing; else
+     try another rhythm (25 Dec 2026, fills plan S8: the blues-scale fall and the ♭3 → 3 → 1 curl put a ♭6 or a ♭3 of chord A on the beat and then leapt) */
+  if(closeAt(i)&&!ap.has(mod(closeWant(i)))&&Math.abs(R.beats[i]-Math.round(R.beats[i]))<.04){const nx=i+1===N-1?target:closeWant(i+1);if(Math.abs(nx-closeWant(i))>2||!(i+1===N-1||ap.has(mod(nx))))return null}
   if(!options.length)return null;
   options=options.sort((a,b)=>Math.abs(a-desired)-Math.abs(b-desired)).slice(0,14);
   let next=[];
