@@ -673,14 +673,19 @@ function compose(raw){
  const formsUsed=c.form==='auto'?(c.seedNotes.length&&!c.seedOpen?['hook','answer','sequence']:TECH_FORMS[c.tech]||(c.cellRhythm&&profile.forms&&mood.forms?profile.forms.concat(mood.forms):profile.forms||mood.forms)).concat(openFeature(c)&&!c.seedNotes.length?['pedal','pedalhigh']:[]).filter((f,i,a)=>a.indexOf(f)===i):[c.form],variants=[],seen=new Set(),attempts=clamp(c.variants||48,8,96),seed=Number(c.seed)||1;
  let lastError='These targets and fretboard choices do not make a playable phrase. Try clearing the interior target or seed, choosing more time, or widening the fret window.';
  for(let v=0;v<attempts*2&&variants.length<Math.min(attempts,48);v++){
-  const random=rngFor(seed+v*7919),form=formsUsed[v%formsUsed.length],R=timing(c,profile,mood,random,form);if(R.error){lastError=R.error;continue}
+  const random=rngFor(seed+v*7919),form=formsUsed[v%formsUsed.length];let R=timing(c,profile,mood,random,form);if(R.error){lastError=R.error;continue}
   /* a hook played twice keeps its rhythm the second time (21 Dec 2026): the gaps between its notes repeat, or this rhythm is passed over */
   if(c.seedRepeat&&c.seedNotes?.length>=4){const L=c.seedNotes.length/2,b=R.beats||[],d=R.durs||[],q=x=>Math.round(x*4)/4;
    /* copy the first statement's rhythm onto the second, from the beat (or half beat) it starts on, if it fits before the next note */
    if(b.length>=2*L+1){const st=Math.max(q(b[L]),b[L-1]+Math.min(.5,b[1]-b[0])),sh=st-b[0],fits=b[L-1]+sh<b[2*L]-.24&&st>=b[L-1]+.24;
     if(fits){for(let i=0;i<L;i++){b[L+i]=b[i]+sh;d[L+i]=i<L-1?d[i]:Math.min(d[i],b[2*L]-b[L+i]-.02)}}}
    if(b.length<2*L+1||[...Array(L-1).keys()].some(i=>Math.abs((b[i+1]-b[i])-(b[L+i+1]-b[L+i]))>.02)||b[L]-b[L-1]<.24){lastError='The hook does not fit twice in this rhythm.';continue}}
-  const phrase=candidateLine({...c,palette},A,B,pool,scale,profile,mood,form,R,random,v);if(!phrase)continue;
+  let phrase=candidateLine({...c,palette},A,B,pool,scale,profile,mood,form,R,random,v);if(!phrase)continue;
+  /* a suspension holds its note (27 Dec 2026 recheck: neo-soul and dreamy restruck it, D E E A A A F♯ A B): in genre fills the same pitch
+     struck again straight after is tied into one longer note, so the line holds, then lets it fall; the landing is never tied */
+  if(c.cellRhythm&&form==='suspension'&&R.beats&&R.durs&&phrase.line.length===R.beats.length){const L=phrase.line,b=R.beats,d=R.durs,keep=[0],dd=d.slice();
+   for(let i=1;i<L.length;i++){const k=keep[keep.length-1];if(i<L.length-1&&L[i]===L[k])dd[k]=Math.max(dd[k],b[i]+d[i]-b[k]);else keep.push(i)}
+   if(keep.length<L.length&&keep.length>=3){phrase={...phrase,line:keep.map(i=>L[i])};R={...R,beats:keep.map(i=>b[i]),durs:keep.map(i=>dd[i]),tied:L.length-keep.length}}}
   const pos=finger(c,phrase.line,pool,A,B,profile);if(!pos)continue;
   const result=enrich(c,A,B,pos.pos,R,form,profile,scale,supportPool,random);
   const key=JSON.stringify(result.events.map(e=>[e.beat,...e.notes.map(n=>[n.m,n.s,n.f,n.g||''])]));if(seen.has(key))continue;seen.add(key);
