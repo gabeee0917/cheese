@@ -100,7 +100,11 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-26-more-shapes',date:'26 Dec 2026',title:'More shapes in every genre',items:[
+s=s.replace(a,a+""" {v:'2026-12-26-minor-251-licks',date:'26 Dec 2026',title:'Licks for the minor 2-5-1',items:[
+  ['Half-diminished chords','The Lick library now knows the m7♭5 chord, the half-diminished 2 of a minor key, so the minor 2-5-1 (2m7♭5 to 5(7) to 1m) finally has licks.'],
+  ['Nine new licks','Four for 2m7♭5 to 5(7): the 7th falling to the leading note in double stops, the ♭5 leaning on the next root, down the half-diminished chord and the same shape a fret lower, and the ♭9 on the 5 chord. Three for 1m to 2m7♭5, where the minor chord leans forward. One for 5(7) to 1m, the ♭9 sighing onto the 5, and one for 1m to ♭3, where only the 1 moves.'],
+  ['In the Progression generator','When a minor progression has a 2m7♭5 chord, these licks show up under Licks over the changes.']]},
+ {v:'2026-12-26-more-shapes',date:'26 Dec 2026',title:'More shapes in every genre',items:[
   ['More shapes','A fill takes its shape from the player it is modelled on and from its mood. Until now only the player counted, so folk fills were mostly one shape, an answer, because three of its four players use it. Now the mood adds its own shapes too: in folk a sigh, a rise, a small idea said twice, an echo, a suspension. In 20 folk fills the answer came up 2 times instead of 10, with 11 different shapes, and every genre still lands every fill on time on a chord note.'],
   ['Where to see it','Fills and connections, Simple view. The first line under a fill names its shape.']]},
  {v:'2026-12-26-spanish-fit',date:'26 Dec 2026',title:'Spanish fills fit the chord they start on',items:[
