@@ -139,3 +139,38 @@ arbitrary dense music or a loud added recording. Audio was rendered and playback
 was exercised; subjective listening remains unavailable. The next musical work
 is the complete 1912 reference reduction and a source-led gospel/soulful
 comparison across contrasting familiar phrases, keeping the chosen balance.
+
+## Resumed integration · 27 December 2026
+
+PR 11 remained a draft after interruption. Main advanced to `e70ac8f` with
+Claude's mood-shape and minor 2-5-1 library updates. The feature branch merges
+that history, retaining all source and both authors' changelog/update entries.
+Only this PR's ten source, test and documentation files differ from main;
+generated root `index.html` matches main. The six Harmonizer/audio modules
+remain byte-identical to the first tested build. The integrated public HTML
+SHA-256 is `452858679e9b00b26be2515cacc14df306d4c93e6fcd014e0e8a1b361a954a1d`.
+
+The 178 focused checks, 113 writing checks, 11 bridge/recording checks and 57
+inline parses pass again. The first writing invocation used the repository root
+instead of its documented `writing/` working directory; the corrected command
+passes all 113 checks. Native data safety, old JSON and ZIP/recording restores,
+saved A/B, exact phrase playback, headroom and 390/1440 layouts pass. A fixed-seed
+Fills replay again matches the new main's settings, events and status.
+The 24 reported headroom settings pass at both 44.1 and 48 kHz, with peaks
+0.809543 and 0.801766 and no over-range samples. The three full score references
+and generated alternatives render as 21 complete settings plus the separate
+breath comparison; the largest sample peak is 0.619213 at the matched 70%
+accompaniment setting. The integrated Fills random check also passes this round.
+All 89 checklist scripts completed on this frozen public build. Full logs and
+exit codes were inspected, with no checks skipped. The only failing assertions
+are the same two Helvetica expectations as the untouched public Linux baseline;
+the font scan again reports one file-origin warning at each viewport. All other
+checklist checks pass. These are baseline environment limits, not a claim that
+the complete suite has no failing assertions. Source changes and the integrated
+diff were reviewed; PR 11 has no outstanding review submissions or threads.
+
+The continuing musical question is the full 1912 piano reference, including
+the written left-hand rests under a continuing right-hand line. Rechecking
+printed page 5 shows why a full reference must retain accompaniment releases,
+not just chord names. Complete that comparison before proposing another
+accompaniment rule or claiming a gospel/soulful listening improvement.

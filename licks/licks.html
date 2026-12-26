@@ -241,8 +241,8 @@ const ACC = ['', '♯', '𝄪', '', '', '', '', '', '', '', '𝄫', '♭'];
 const DEG = ['1', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'];
 const STEP = [0, 0, 2, 4, 5, 7, 9, 11];
 const DIA = ['', '', 'm', 'm', '', '', 'm', 'dim'];
-const QI = { '': [0, 4, 7], m: [0, 3, 7], '7': [0, 4, 7, 10], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], '6': [0, 4, 7, 9], m6: [0, 3, 7, 9], aug: [0, 4, 8], mM7: [0, 3, 7, 11], dim: [0, 3, 6] };
-const QN = { '': '', m: 'm', '7': '7', maj7: 'maj7', m7: 'm7', '6': '6', m6: 'm6', aug: '+', mM7: 'm(maj7)', dim: '°' };
+const QI = { '': [0, 4, 7], m: [0, 3, 7], '7': [0, 4, 7, 10], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], '6': [0, 4, 7, 9], m6: [0, 3, 7, 9], aug: [0, 4, 8], mM7: [0, 3, 7, 11], dim: [0, 3, 6], m7b5: [0, 3, 6, 10] };
+const QN = { '': '', m: 'm', '7': '7', maj7: 'maj7', m7: 'm7', '6': '6', m6: 'm6', aug: '+', mM7: 'm(maj7)', dim: '°', m7b5: 'm7♭5' };
 const LV = { f: 'Foundations', p: 'Phrases', i: 'Intermediate', a: 'Advanced' };
 const TAGS = [['doublestops', 'Double stops'], ['legato', 'Hammer & pull'], ['slides', 'Slides'], ['bends', 'Bends'], ['connectors', 'Chord changes'], ['bass', 'Bass lines'], ['hendrix', 'Hendrix style'], ['soul', 'Soul & gospel'], ['neosoul', 'Neo-soul & jazz'], ['folk', 'Folk & singer-songwriter'], ['blues', 'Blues & country'], ['fingerstyle', 'Fingerstyle']];
 const LVO = 'fpia';
@@ -1016,6 +1016,26 @@ L('f', 'Everything steps down (1m → ♭7)', 'C', 76, '1:m@0 b7@16', '3:5*2 2:4
   'The minor 1 chord as 1, ♭3 and 5 on the top three strings; for the ♭7 chord every note steps down, to ♭7, 2 and 4, so the grip slides down two frets, the middle note only one. The plain, strong step down a minor key makes in rock and folk.', [], 'rock and folk');
 L('p', 'The tritone closes into minor (5(7) → 1m)', 'C', 76, '5:7@0 1:m@16', '3:4+2:6*4 1:3*2 3:4+2:6*4 1:7*2 2:6*2 3:4*2 3:5+2:4*4 1:3*2 3:5+2:4*4 1:8*2 2:4~*4',
   'On the G and B strings the 5(7) chord’s 3rd and 7th, 7 and 4, the tritone; for the minor 1 chord 7 rises a fret to 1 and 4 falls a whole step to ♭3. The same resolution as in a major key, except that 4 lands on the minor 3rd.', ['doublestops'], 'minor-key soul and jazz');
+/* Batch 2026-12-26 */
+ADDED = '2026-12-26';
+L('p', 'The 7th falls to the leading note (2m7♭5 → 5(7))', 'C', 76, '2:m7b5@0 5:7@16', '2:6+1:8*4 2:6*2 1:8*2 2:9*2 1:8*2 2:6+1:8*4 2:6+1:7*4 1:7*2 2:6*2 2:8*2 2:6*2 2:6~+1:7~*4',
+  'On the B and top strings the 2m7♭5 chord’s 3rd and 7th, 4 and 1, with ♭6, its ♭5, in between; for the 5(7) chord 4 stays as its 7th and 1 falls one fret to 7, the leading note. The minor 2-5 in two fingers.', ['doublestops'], 'jazz');
+L('f', 'The ♭5 leans on the next root (2m7♭5 → 5(7))', 'C', 72, '2:m7b5@0 5:7@16', '2:3*2 2:6*2 1:4*2 2:6*2 2:3*2 3:5*2 3:1*4 3:0*4 4:3*2 3:0*2 3:4*2 2:3*2 3:4~*4',
+  'Over the 2m7♭5 chord the line climbs 2, 4 and ♭6 (its root, 3rd and ♭5), falls back through 1, its 7th, and holds ♭6; when the 5(7) chord arrives ♭6 falls one fret to 5, its root, and the line spells 4, 5, 7 and 2. The half-diminished chord’s ♭5 leans on the root of the next.', [], 'jazz and minor-key pop');
+L('f', 'Down the half-diminished chord (2m7♭5 → 5(7))', 'C', 74, '2:m7b5@0 5:7@16', '1:8*2 1:4*2 2:6*2 2:3*2 2:6*2 1:4*2 1:8*4 1:7*4 1:3*2 2:6*2 2:3*2 2:6*2 1:3~*4',
+  'Down and back up the 2m7♭5 chord, 1, ♭6, 4, 2, ending on 1, its 7th, held; when the 5(7) chord arrives 1 falls one fret to 7, the leading note, and the line goes down that chord too, 7, 5, 4, 2. The same shape a fret apart: one note tells the two chords apart.', [], 'jazz');
+L('i', 'The ♭9 on the 5 chord (2m7♭5 → 5(7))', 'C', 80, '2:m7b5@0 5:7@16', '2:6*2 2:3*2 3:5*2 2:3*2 2:6*2 1:4*2 2:6*4 1:4*2 1:3*2 2:6*2 2:4*2 3:4*4 2:3~*4',
+  'Over the 2m7♭5 chord the line spells 4, 2, 1 and climbs to ♭6; when the 5(7) chord arrives it starts on that ♭6, now the chord’s ♭9, and walks down 5, 4 and ♭3, the harmonic-minor colours of a minor key’s 5 chord, before landing on 7 and 2.', [], 'jazz and Gypsy jazz');
+L('f', 'The 5 rises a fret (1m → 2m7♭5)', 'C', 70, '1:m@0 2:m7b5@16', '3:8*2 2:8*2 1:8*2 2:8*2 3:8+2:8+1:8*4 2:8*2 1:8*2 3:10*2 2:9*2 1:8*2 2:9*2 3:10~+2:9~+1:8~*8',
+  'The minor 1 chord as ♭3, 5 and 1 on the top three strings; for the 2m7♭5 chord 1 stays as its 7th, 5 rises a fret to ♭6, its ♭5, and ♭3 rises a step to 4, its 3rd. The half-diminished chord is the minor chord leaning forward.', [], 'jazz and minor ballads');
+L('f', 'The ♭3 climbs to the 4 (1m → 2m7♭5)', 'C', 74, '1:m@0 2:m7b5@16', '5:3*2 5:5*2 5:6*2 4:5*2 3:5*4 2:4*4 2:6*4 2:3*2 3:5*2 4:6*2 3:5*2 2:3~*4',
+  'Over the minor 1 chord the line climbs 1, 2, ♭3, 5 and 1 and holds ♭3 on top; when the 2m7♭5 chord arrives ♭3 steps up to 4, its 3rd, and the line spells 2, 1 and ♭6 below it, the chord’s root, 7th and ♭5.', [], 'minor-key pop and jazz');
+L('p', 'The 7th falls to the ♭5 (1m7 → 2m7♭5)', 'C', 76, '1:m7@0 2:m7b5@16', '1:8*4 1:6*2 1:3*2 2:4*2 1:3*2 1:6*4 1:4*4 2:6*2 2:3*2 2:6*2 1:4*2 1:8~*4',
+  'Over the minor 1 chord the line falls 1, ♭7, 5 and ♭3 and climbs back to ♭7, its 7th; when the 2m7♭5 chord arrives ♭7 falls a step to ♭6, its ♭5, and the line spells 4 and 2 before climbing to 1, its 7th.', [], 'jazz');
+L('p', 'The ♭9 sighs onto the 5 (5(7) → 1m)', 'C', 76, '5:7@0 1:m@16', '1:4*2 2:6*2 2:3*2 3:4*2 2:3*2 2:6*2 1:4*2 1:3*2 1:3*4 2:4*2 2:1*2 3:3*2 3:5*2 2:4~*4',
+  'Over the 5(7) chord the line starts on ♭6, the chord’s ♭9, spells 4, 2 and 7 below it, climbs back to ♭6 and lets it fall to 5; over the minor 1 chord 5 holds as its 5th and the line spells ♭3, 1, ♭7 and 1. The ♭9 is the minor key’s own ♭6, sighing onto the 5.', [], 'minor-key soul and jazz');
+L('f', 'Only the 1 moves (1m → ♭3)', 'C', 76, '1:m@0 b3@16', '3:8*2 2:8*2 1:8*2 2:8*2 3:8+2:8+1:8*4 2:8*2 1:8*2 3:8*2 2:8*2 1:6*2 2:8*2 3:8~+2:8~+1:6~*8',
+  'The minor 1 chord as ♭3, 5 and 1 on the top three strings; for the ♭3 chord ♭3 and 5 stay and 1 falls a step to ♭7, so the minor chord turns into its relative major by moving one note.', [], 'pop and folk');
 /* New batches go above this line: set ADDED to the date, then add L(...) calls. */
 
 const NEWEST = LIB.reduce((m, x) => x.added > m ? x.added : m, ''), OLDEST = LIB.reduce((m, x) => x.added < m ? x.added : m, NEWEST);

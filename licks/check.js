@@ -20,7 +20,7 @@ const {chromium}=require('playwright');const fs=require('fs');const path=require
   LIB.filter(L=>L.added===last).forEach(L=>out.newest.push(L.lvl+' | '+L.name+' | '+L.ch.map(c=>c.lab+(c.q?':'+c.q:'')+'@'+c.at).join(' ')+' | '+preview(L)+' | '+L.tags.join(',')));
   out.last=last;
   /* which common chord moves have few licks yet (any key: same root step, same chord qualities), to aim the next batch */
-  const mod=n=>((n%12)+12)%12,QN={'':'',m:'m','7':'7',maj7:'maj7',m7:'m7','6':'6',m6:'m6',aug:'+',mM7:'m(maj7)',dim:'°'},have={};
+  const mod=n=>((n%12)+12)%12,QN={'':'',m:'m','7':'7',maj7:'maj7',m7:'m7','6':'6',m6:'m6',aug:'+',mM7:'m(maj7)',dim:'°',m7b5:'m7♭5'},have={};
   for(const L of LIB){const sg=[];for(const c of L.ch){const l=sg[sg.length-1];if(l&&l.semi===c.semi&&l.q===c.q)continue;sg.push(c)}
    for(let k=0;k+1<sg.length;k++){const key=mod(sg[k+1].semi-sg[k].semi)+'|'+sg[k].q+'|'+sg[k+1].q;have[key]=(have[key]||0)+1}}
   const D=[[0,''],[2,'m'],[4,'m'],[5,''],[7,''],[9,'m'],[7,'7'],[10,''],[8,''],[5,'m'],[2,'7'],[4,'7'],[9,'7'],[0,'maj7'],[2,'m7'],[5,'maj7'],[9,'m7']],DG=['1','♭2','2','♭3','3','4','♭5','5','♭6','6','♭7','7'];

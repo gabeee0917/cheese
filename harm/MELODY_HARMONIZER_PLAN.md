@@ -844,3 +844,26 @@ comparisons and H4 completion open until their evidence exists.
   the listening setup. Subjective listening remains unavailable; the fixed
   output trim is not a true-peak limiter for arbitrary music or recordings.
   Continue the existing daily task without an end date.
+
+### 27 December 2026 · Resume the existing headroom review
+
+- Reused draft PR 11 rather than creating another release. Reviewed and merged
+  main `e70ac8f` into the feature work, preserving Claude's mood-shape and
+  minor 2-5-1 updates. The six owned built modules remain byte-identical; the
+  generated root page is left to the existing workflow.
+- The 178 focused, 113 writing and 11 bridge/recording checks, 57 parses,
+  native data safety, old JSON/ZIP/recording restores, saved A/B and fixed
+  phrase playback pass again. Headroom and 390/1440 layouts pass on the
+  integrated public build. Fixed-seed Fills settings/events match the new main.
+  Both 44.1/48 kHz headroom runs pass, as do 21 score-reference/generated
+  full-phrase settings and the separate breath comparison. The integrated
+  random Fills check passes this round.
+  All 89 checklist scripts completed on the same build, with no skipped checks.
+  Full logs match only the two baseline Helvetica assertions and the font
+  scan's file-origin warnings; no other failures were found.
+  [Integration evidence and limits](research/2026-12-26-mix-headroom.md#resumed-integration--27-december-2026)
+- Next: complete the 1912 piano reference, explicitly retaining its written
+  left-hand rests under the moving upper line. Then compare source-led
+  gospel/soulful motion with the hymn, carol and earlier regressions at the
+  same tempo, sound and level. Subjective listening remains open. Continue
+  the existing task without an end date.
