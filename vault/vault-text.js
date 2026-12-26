@@ -61,12 +61,14 @@ async function playExt(c0,o={}){xStop();try{stopPlay()}catch(e){}const c=sanitiz
  if(o.shouldStart&&!o.shouldStart())return false;
  xStop();const ctx=AU.ctx,speed=clamp(+o.speed||1,.25,2),spq=60/(c.bpm*speed),end=Math.max(songEndQ(c),EPS),from=Math.max(0,+o.from||0),to=o.to!=null?Math.max(from+.05,+o.to):end+.05,loop=!!o.loop&&to-from>.05;
  const lead=.08+(o.countIn?barQ(c)*spq:0);if(o.countIn)for(let q=0;q<barQ(c)-1e-9;q+=beatQ(c))vClick(ctx.currentTime+.08+q*spq,q<1e-6);
- const P={on:true,c,from,to,loop,spq,base:ctx.currentTime+lead,click:!!o.click,idx:0,onEnd:o.onEnd||null,onLoop:o.onLoop||null};P.len=(to-from)*spq;P.ev=xComp(P,from,to);const st0=o.start!=null?+o.start:null;if(st0!=null&&st0>from&&st0<to){P.base-=(st0-from)*spq;P.idx=P.ev.findIndex(e=>e.t>=st0-1e-6);if(P.idx<0)P.idx=P.ev.length}XP.P=P;if(o.onStart)try{o.onStart({ctx,base:P.base,from,to,spq,loop,len:P.len,speed,out:AU.master||null})}catch(e){console.warn(e)}P.timer=setInterval(()=>xTick(P),35);xTick(P);
+ const P={on:true,c,from,to,loop,spq,base:ctx.currentTime+lead,click:!!o.click,idx:0,onEnd:o.onEnd||null,onLoop:o.onLoop||null};P.len=(to-from)*spq;P.ev=xComp(P,from,to);const st0=o.start!=null?+o.start:null;if(st0!=null&&st0>from&&st0<to){P.base-=(st0-from)*spq;P.idx=P.ev.findIndex(e=>e.t>=st0-1e-6);if(P.idx<0)P.idx=P.ev.length}XP.P=P;if(o.onStart)try{o.onStart({ctx,base:P.base,from,to,spq,loop,len:P.len,speed,out:AU.out||null})}catch(e){console.warn(e)}P.timer=setInterval(()=>xTick(P),35);xTick(P);
  if(o.onPos){const frame=()=>{if(!P.on)return;const now=ctx.currentTime,b=P.prev&&now<P.base?P.prev.base:P.base;let q=P.from+(now-b)/P.spq;if(q<P.from)q=P.from;if(q>P.to)q=P.to;try{o.onPos(q,now>=P.base)}catch(e){}XP.raf=requestAnimationFrame(frame)};XP.raf=requestAnimationFrame(frame)}return true}
 async function hearExt(c0,ns){const c=sanitize({...c0,notes:ns});if(!c||!c.notes.length)return false;try{await audioReady();await loadGroup(TONES[c.tone].grp)}catch(e){return false}
  const from=Math.min(...c.notes.map(n=>n.t)),spq=60/c.bpm,base=AU.ctx.currentTime+.03,T=q=>base+(q-from)*spq;compile(c,from,Infinity).forEach(ev=>{try{playEvent(c,ev,T,Infinity,spq)}catch(e){}});return true}
 /* the picking engine (22 Nov): get the guitar ready, schedule a creation under another player, or hush everything */
 async function readyExt(tone){try{await audioReady();await loadGroup(TONES[TONES[tone]?tone:'clean'].grp);return true}catch(e){return false}}
+/* A recording joins after the guitar effects, with the same output headroom. */
+function outputExt(){const ctx=C.getAudioCtx();if(!ctx)return null;if(AU.ctx!==ctx){AU.ctx=ctx;buildChain()}return AU.out}
 async function schedExt(c0,base,o={}){const c=sanitize(c0);if(!c||!c.notes.length)return false;
  if(o.chordGain!=null)xChordGain(c,c0,o.chordGain);
  try{await audioReady();await loadGroup(TONES[c.tone].grp)}catch(e){return false}
@@ -74,7 +76,7 @@ async function schedExt(c0,base,o={}){const c=sanitize(c0);if(!c||!c.notes.lengt
 function hushExt(){if(!AU.ctx)return;const now=AU.ctx.currentTime;AU.voices.forEach(v=>{try{v.node.gain.cancelScheduledValues(now);v.node.gain.setTargetAtTime(0,now,.015)}catch(e){}});AU.voices=[]}
 function importCreation(c0){const clean=sanitize(c0);if(!clean)return null;const c={...JSON.parse(JSON.stringify(c0)),...clean};c.id='rv'+uid();c.created=c.updated=Date.now();store.items.unshift(c);if(!persistNow()){store.items.shift();return null}return c.id}
 W.GuitarLabVault={flush:persistNow,render:render_,stop:()=>stopPlay(),open:openCreation,_state:()=>({V,E,store}),toText:()=>V.c&&toText(V.c),tabOf:c=>{try{return toText(c)}catch(e){return ''}},
- playExt,stopExt:xStop,isPlayingExt:()=>!!(XP.P&&XP.P.on),hearExt,importCreation,readyExt,schedExt,hushExt,tunings:()=>allTunings().map(([name,n])=>({name,n:n.slice()})),tones:()=>Object.entries(TONES).map(([k,v])=>({id:k,label:v.label})),
+ playExt,stopExt:xStop,isPlayingExt:()=>!!(XP.P&&XP.P.on),hearExt,importCreation,readyExt,outputExt,schedExt,hushExt,tunings:()=>allTunings().map(([name,n])=>({name,n:n.slice()})),tones:()=>Object.entries(TONES).map(([k,v])=>({id:k,label:v.label})),
  list:()=>store.items.map(c=>({id:c.id,name:c.name,notes:c.notes.length,updated:c.updated})),get:id=>{const c=store.items.find(x=>x.id===id);return c?JSON.parse(JSON.stringify(c)):null}};
 const sec0=$('vault');if(sec0&&sec0.classList.contains('active'))render_();
 W.addEventListener('hashchange',()=>{if(/^#vault/.test(location.hash)&&$('vault')&&$('vault').classList.contains('active'))render_()});

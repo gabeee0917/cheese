@@ -2,7 +2,9 @@
 /* ---------- audio ---------- */
 const AU={ctx:null,out:null,clean:null,drive:null,groups:{},loading:{},voices:[],P:null,noise:null};
 async function audioReady(){await C.prepareAudio();const ctx=C.getAudioCtx();if(!ctx)throw Error('Audio is not available in this browser.');if(ctx.state==='suspended')await ctx.resume();if(AU.ctx!==ctx){AU.ctx=ctx;buildChain()}return ctx}
-function buildChain(){const ctx=AU.ctx;const out=ctx.createGain();out.gain.value=.9;const comp=ctx.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=3;comp.attack.value=.004;comp.release.value=.2;out.connect(comp).connect(ctx.destination);
+function buildChain(){const ctx=AU.ctx;const out=ctx.createGain();out.gain.value=.9;const comp=ctx.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=3;comp.attack.value=.004;comp.release.value=.2;
+ // Leave 3 dB after compressor makeup gain; keep the voice balance and accents.
+ AU.out=ctx.createGain();AU.out.gain.value=10**(-3/20);out.connect(comp).connect(AU.out).connect(ctx.destination);
  /* small room so it doesn't sound bone dry */
  const len=Math.floor(ctx.sampleRate*1.3),ir=ctx.createBuffer(2,len,ctx.sampleRate),pre=Math.floor(ctx.sampleRate*.012);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);let y=0;for(let i=0;i<len;i++){const x=i<pre?0:(Math.random()*2-1)*Math.exp(-(i-pre)/(ctx.sampleRate*.28));y=y*.55+x*.45;d[i]=y}}
  const conv=ctx.createConvolver();conv.buffer=ir;const wet=ctx.createGain();wet.gain.value=.16;const whp=ctx.createBiquadFilter();whp.type='highpass';whp.frequency.value=220;const wlp=ctx.createBiquadFilter();wlp.type='lowpass';wlp.frequency.value=5200;out.connect(conv).connect(whp).connect(wlp).connect(wet).connect(comp);

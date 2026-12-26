@@ -100,7 +100,11 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-26-minor-251-licks',date:'26 Dec 2026',title:'Licks for the minor 2-5-1',items:[
+s=s.replace(a,a+""" {v:'2026-12-26-harmonizer-headroom',date:'26 Dec 2026',title:'More room for accented melody and chords',items:[
+  ['Keep the touch','Guitar playback leaves more room for strong attacks and overlapping notes. The melody, chord balance and written accents stay as set.'],
+  ['Compare whole phrases','Try the same melody in Diatonic, Borrowed, Jazz or Pedal, then Hear A/B. The shared output level also applies when you play along with your recording.']
+ ]},
+ {v:'2026-12-26-minor-251-licks',date:'26 Dec 2026',title:'Licks for the minor 2-5-1',items:[
   ['Half-diminished chords','The Lick library now knows the m7♭5 chord, the half-diminished 2 of a minor key, so the minor 2-5-1 (2m7♭5 to 5(7) to 1m) finally has licks.'],
   ['Nine new licks','Four for 2m7♭5 to 5(7): the 7th falling to the leading note in double stops, the ♭5 leaning on the next root, down the half-diminished chord and the same shape a fret lower, and the ♭9 on the 5 chord. Three for 1m to 2m7♭5, where the minor chord leans forward. One for 5(7) to 1m, the ♭9 sighing onto the 5, and one for 1m to ♭3, where only the 1 moves.'],
   ['In the Progression generator','When a minor progression has a 2m7♭5 chord, these licks show up under Licks over the changes.']]},
