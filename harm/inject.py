@@ -100,7 +100,11 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-26-harmonizer-headroom',date:'26 Dec 2026',title:'More room for accented melody and chords',items:[
+s=s.replace(a,a+""" {v:'2026-12-27-said-twice',date:'27 Dec 2026',title:'Blues and rock say a lick twice',items:[
+  ['Blues','A blues fill that opens with a short call, like the ♭7 to 5 to ♭3 call or the blues curl, sometimes says it twice before the answer, the way a blues line is sung twice. Same notes, same rhythm, then the line goes on and lands.'],
+  ['Rock','A rock fill that opens with a three-note lick sometimes plays it twice, the repeated rock lick, before it lands.'],
+  ['How often','About one blues or rock fill in ten, so it stays a surprise. Pop hooks still repeat most often. The story under the fill says when a lick is said twice.']]},
+ {v:'2026-12-26-harmonizer-headroom',date:'26 Dec 2026',title:'More room for accented melody and chords',items:[
   ['Keep the touch','Guitar playback leaves more room for strong attacks and overlapping notes. The melody, chord balance and written accents stay as set.'],
   ['Compare whole phrases','Try the same melody in Diatonic, Borrowed, Jazz or Pedal, then Hear A/B. The shared output level also applies when you play along with your recording.']
  ]},

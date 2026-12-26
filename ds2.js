@@ -66,14 +66,20 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
   const stOther=[];for(const g of ['folk','blues','rock']){await make(g);stOther.push(await H(()=>window.GuitarLabSimpleFills.events().filter(e=>e.pedalSteel).length))}
   ok(stY.length>=1&&stOk===stY.length&&stOther.every(n=>n===0),`Country: ${stY.length}/12 fills have a pedal-steel bend (a G- or B-string note bent into a chord tone under a note held on the string above), in the tab and the story (${stOk}/${stY.length}); folk, blues and rock have none (${stOther.join(', ')})`);
   // the pop hook, twice (21 Dec 2026, S3): a pop fill that opens with its hook plays it again with the same notes and rhythm,
-  // then goes on to land; the story says so; other genres never double their lick
+  // then goes on to land; the story says so. Since 27 Dec 2026 blues and rock may say a short lick twice the same way; soul and folk never do
+  const twiceOf=()=>{const S=window.GuitarLabSimpleFills,cf=(S.current()||{}).config||{};if(!(cf.vocab&&cf.vocab.twice))return null;
+   const ev=S.events().filter(e=>e.melodyIndex!=null),L=cf.motif.trim().split(/\s+/).length/2,m=ev.map(e=>e.notes.find(n=>n.role==='melody').m),b=ev.map(e=>e.beat);
+   const same=m.slice(0,L).join()===m.slice(L,2*L).join(),rh=[...Array(L-1).keys()].every(i=>Math.abs((b[i+1]-b[i])-(b[L+i+1]-b[L+i]))<.03);
+   return {L,same,rh,more:ev.length>2*L,story:/twice/.test((document.querySelector('.sfStoryLine')||{}).textContent||'')}};
   const hk=[];for(let i=0;i<16;i++){await make('pop');hk.push(await H(()=>{const S=window.GuitarLabSimpleFills,cf=(S.current()||{}).config||{};if(!(cf.vocab&&cf.vocab.twice))return null;
    const ev=S.events().filter(e=>e.melodyIndex!=null),L=cf.motif.trim().split(/\s+/).length/2,m=ev.map(e=>e.notes.find(n=>n.role==='melody').m),b=ev.map(e=>e.beat);
    const same=m.slice(0,L).join()===m.slice(L,2*L).join(),rh=[...Array(L-1).keys()].every(i=>Math.abs((b[i+1]-b[i])-(b[L+i+1]-b[L+i]))<.03);
    return {L,same,rh,more:ev.length>2*L,story:/played twice/.test((document.querySelector('.sfStoryLine')||{}).textContent||'')}}))}
   const hkY=hk.filter(Boolean),hkOk=hkY.filter(x=>x.same&&x.rh&&x.more&&x.story).length;
-  const hkOther=[];for(const g of ['rock','soul','folk']){await make(g);hkOther.push(await H(()=>{const cf=(window.GuitarLabSimpleFills.current()||{}).config||{};return !!(cf.vocab&&cf.vocab.twice)}))}
-  ok(hkY.length>=1&&hkOk===hkY.length&&!hkOther.some(Boolean),`Pop: ${hkY.length}/16 fills play their hook twice, same notes and rhythm, then land (${hkOk}/${hkY.length}, named in the story); rock, soul and folk never do`);
+  const bl=[];for(let i=0;i<12;i++){await make(i%2?'rock':'blues');bl.push(await H(twiceOf))}
+  const blY=bl.filter(Boolean),blOk=blY.filter(x=>x.same&&x.rh&&x.more&&x.story).length;
+  const hkOther=[];for(const g of ['soul','folk','soul','folk']){await make(g);hkOther.push(await H(()=>{const cf=(window.GuitarLabSimpleFills.current()||{}).config||{};return !!(cf.vocab&&cf.vocab.twice)}))}
+  ok(hkY.length>=1&&hkOk===hkY.length&&blOk===blY.length&&!hkOther.some(Boolean),`Pop: ${hkY.length}/16 fills play their hook twice, same notes and rhythm, then land (${hkOk}/${hkY.length}, named in the story); blues / rock: ${blY.length}/12 say a lick twice the same way (${blOk}/${blY.length}); soul and folk never do`);
   // notes that speak (21 Dec 2026, fills audit): swing never leaves a 1/12-beat flam after an off-beat 8th, and the gate never cuts a
   // note below min(.85 of its slot, .19 beat) — funk 16ths were ~65 ms
   const spk=[];for(const g of ['jazz','jazz','jazz','jazz','jazz','jazz','funk','funk','funk','funk','funk','funk']){await make(g);spk.push(await H(()=>{const ev=window.GuitarLabSimpleFills.events().filter(e=>e.melodyIndex!=null&&e.section!=='ghost').sort((a,b)=>a.beat-b.beat);
