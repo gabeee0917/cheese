@@ -5238,7 +5238,8 @@ function world(raw){const P=prepare(raw);if(P.error)return{error:P.error};return
 function compose(raw){
  const P=prepare(raw);if(P.error)return{variants:[],error:P.error};
  const {c,A,B,mood,profile,palette,scale,pool,supportPool}=P;if(raw.__opened)c.scaleOpened=true;delete c.keepScale;
- const formsUsed=c.form==='auto'?(c.seedNotes.length&&!c.seedOpen?['hook','answer','sequence']:TECH_FORMS[c.tech]||profile.forms||mood.forms).concat(openFeature(c)&&!c.seedNotes.length?['pedal','pedalhigh']:[]).filter((f,i,a)=>a.indexOf(f)===i):[c.form],variants=[],seen=new Set(),attempts=clamp(c.variants||48,8,96),seed=Number(c.seed)||1;
+ /* genre fills (26 Dec 2026, fills plan S8): the mood's shapes join the player's, so a genre is not mostly one shape (folk was answer in 10 of 20: three of its four players list it) */
+ const formsUsed=c.form==='auto'?(c.seedNotes.length&&!c.seedOpen?['hook','answer','sequence']:TECH_FORMS[c.tech]||(c.cellRhythm&&profile.forms&&mood.forms?profile.forms.concat(mood.forms):profile.forms||mood.forms)).concat(openFeature(c)&&!c.seedNotes.length?['pedal','pedalhigh']:[]).filter((f,i,a)=>a.indexOf(f)===i):[c.form],variants=[],seen=new Set(),attempts=clamp(c.variants||48,8,96),seed=Number(c.seed)||1;
  let lastError='These targets and fretboard choices do not make a playable phrase. Try clearing the interior target or seed, choosing more time, or widening the fret window.';
  for(let v=0;v<attempts*2&&variants.length<Math.min(attempts,48);v++){
   const random=rngFor(seed+v*7919),form=formsUsed[v%formsUsed.length],R=timing(c,profile,mood,random,form);if(R.error){lastError=R.error;continue}
@@ -18400,6 +18401,9 @@ scan();
 <script data-source="assets/whats-new.js">
 /* What's new — the daily upgrade log. Newest entry first. */
 window.GL_UPDATES=[
+ {v:'2026-12-26-more-shapes',date:'26 Dec 2026',title:'More shapes in every genre',items:[
+  ['More shapes','A fill takes its shape from the player it is modelled on and from its mood. Until now only the player counted, so folk fills were mostly one shape, an answer, because three of its four players use it. Now the mood adds its own shapes too: in folk a sigh, a rise, a small idea said twice, an echo, a suspension. In 20 folk fills the answer came up 2 times instead of 10, with 11 different shapes, and every genre still lands every fill on time on a chord note.'],
+  ['Where to see it','Fills and connections, Simple view. The first line under a fill names its shape.']]},
  {v:'2026-12-26-spanish-fit',date:'26 Dec 2026',title:'Spanish fills fit the chord they start on',items:[
   ['Spanish openings','The Andalusian line, 1 to ♭7 to ♭6 to 5, now only opens a fill over the minor 1 chord, where it belongs. Over other chords it could end on a note that clashed, like an A against E♭maj7 in D minor. Every lick counted from the key now has to end on a note of the first chord. Spanish fills put a chord note on 94 percent of strong beats, up from 80.'],
   ['Two new flamenco openings','A flamenco turn, 3 to 4 to 3 to ♭2 to 1, over a major chord, and the 5 to ♭6 to 5 lament over a minor chord. Both count from the chord the fill starts on.'],
