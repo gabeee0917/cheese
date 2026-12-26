@@ -10292,12 +10292,12 @@ function hzBkSched(info,base){const B=hz.bk,ctx=info.ctx,spb=hzBkSpb(),rate=info
  const now=ctx.currentTime+.03;let q=info.from,when=base;if(when<now){q=info.from+(now-base)/info.spq;when=now}
  let a=B.offset+q*spb;if(a<0){const qa=-B.offset/spb;if(qa>=info.to)return;when=base+(qa-info.from)*info.spq;a=0}
  if(a>=B.dur)return;const endWhen=base+(info.to-info.from)*info.spq;if(endWhen<=when+.02)return;
- const src=ctx.createBufferSource();src.buffer=B.buf;src.playbackRate.value=rate;const g=ctx.createGain();src.connect(g);g.connect(ctx.destination);
+ const src=ctx.createBufferSource();src.buffer=B.buf;src.playbackRate.value=rate;const g=ctx.createGain();src.connect(g);g.connect(info.out||ctx.destination);
  g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(B.vol,when+.012);g.gain.setValueAtTime(B.vol,Math.max(when+.015,endWhen-.02));g.gain.linearRampToValueAtTime(0,endWhen);
  src.start(when,a);src.stop(endWhen+.02);(hz.bkSrc=hz.bkSrc||[]).push(src);src.onended=()=>{hz.bkSrc=(hz.bkSrc||[]).filter(x=>x!==src)}}
 /* ---- the recording on its own (to check and to tap along) ---- */
 async function hzBkSolo(fromSec){const B=hz.bk;if(!B)return;stopAll();const ctx=await ready($('hzStatus'));if(!ctx)return;hzBkSoloStop(true);
- const src=ctx.createBufferSource();src.buffer=B.buf;const g=ctx.createGain();g.gain.value=B.vol;src.connect(g);g.connect(ctx.destination);const when=ctx.currentTime+.05,off=clamp(fromSec,0,Math.max(0,B.dur-.05));src.start(when,off);
+ const src=ctx.createBufferSource();src.buffer=B.buf;const g=ctx.createGain();g.gain.value=B.vol;src.connect(g);g.connect(window.GuitarLabVault?.outputExt?.()||ctx.destination);const when=ctx.currentTime+.05,off=clamp(fromSec,0,Math.max(0,B.dur-.05));src.start(when,off);
  const S={ctx,src,when,off};hz.bkSoloS=S;src.onended=()=>{if(hz.bkSoloS===S){hzBkSoloStop()}};
  const frame=()=>{if(hz.bkSoloS!==S)return;const pos=S.off+(ctx.currentTime-S.when),q=(pos-B.offset)/hzBkSpb(),ph=$('hzPH'),ppb=hz.ppbNow||40;if(ph){if(q>=0){ph.style.display='';ph.setAttribute('transform',`translate(${HZT.L+q*ppb} 0)`);const sc=$('hzTLScroll');if(sc&&hzView().follow){const x=HZT.L+q*ppb,vx=x-sc.scrollLeft;if(vx>sc.clientWidth-50||vx<HZT.L-10)sc.scrollLeft=Math.max(0,x-HZT.L-40)}}else ph.style.display='none'}const mk=$('hzBkOvPh');if(mk)mk.setAttribute('x',(pos/B.dur*600).toFixed(1));requestAnimationFrame(frame)};requestAnimationFrame(frame);hzBkSoloUI()}
 function hzBkSoloStop(quiet){const S=hz.bkSoloS;hz.bkSoloS=null;if(S){try{S.src.stop()}catch(e){}const ph=$('hzPH');if(ph&&!hz.playing)ph.style.display='none'}if(hz.bkTap&&!quiet)hzBkTapDone();if(!quiet)hzBkSoloUI()}
@@ -18121,7 +18121,9 @@ function panelKeys(box){const rows=[['0–9','Type a fret at the cursor (two dig
 /* ---------- audio ---------- */
 const AU={ctx:null,out:null,clean:null,drive:null,groups:{},loading:{},voices:[],P:null,noise:null};
 async function audioReady(){await C.prepareAudio();const ctx=C.getAudioCtx();if(!ctx)throw Error('Audio is not available in this browser.');if(ctx.state==='suspended')await ctx.resume();if(AU.ctx!==ctx){AU.ctx=ctx;buildChain()}return ctx}
-function buildChain(){const ctx=AU.ctx;const out=ctx.createGain();out.gain.value=.9;const comp=ctx.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=3;comp.attack.value=.004;comp.release.value=.2;out.connect(comp).connect(ctx.destination);
+function buildChain(){const ctx=AU.ctx;const out=ctx.createGain();out.gain.value=.9;const comp=ctx.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=3;comp.attack.value=.004;comp.release.value=.2;
+ // Leave 3 dB after compressor makeup gain; keep the voice balance and accents.
+ AU.out=ctx.createGain();AU.out.gain.value=10**(-3/20);out.connect(comp).connect(AU.out).connect(ctx.destination);
  /* small room so it doesn't sound bone dry */
  const len=Math.floor(ctx.sampleRate*1.3),ir=ctx.createBuffer(2,len,ctx.sampleRate),pre=Math.floor(ctx.sampleRate*.012);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);let y=0;for(let i=0;i<len;i++){const x=i<pre?0:(Math.random()*2-1)*Math.exp(-(i-pre)/(ctx.sampleRate*.28));y=y*.55+x*.45;d[i]=y}}
  const conv=ctx.createConvolver();conv.buffer=ir;const wet=ctx.createGain();wet.gain.value=.16;const whp=ctx.createBiquadFilter();whp.type='highpass';whp.frequency.value=220;const wlp=ctx.createBiquadFilter();wlp.type='lowpass';wlp.frequency.value=5200;out.connect(conv).connect(whp).connect(wlp).connect(wet).connect(comp);
@@ -18318,12 +18320,14 @@ async function playExt(c0,o={}){xStop();try{stopPlay()}catch(e){}const c=sanitiz
  if(o.shouldStart&&!o.shouldStart())return false;
  xStop();const ctx=AU.ctx,speed=clamp(+o.speed||1,.25,2),spq=60/(c.bpm*speed),end=Math.max(songEndQ(c),EPS),from=Math.max(0,+o.from||0),to=o.to!=null?Math.max(from+.05,+o.to):end+.05,loop=!!o.loop&&to-from>.05;
  const lead=.08+(o.countIn?barQ(c)*spq:0);if(o.countIn)for(let q=0;q<barQ(c)-1e-9;q+=beatQ(c))vClick(ctx.currentTime+.08+q*spq,q<1e-6);
- const P={on:true,c,from,to,loop,spq,base:ctx.currentTime+lead,click:!!o.click,idx:0,onEnd:o.onEnd||null,onLoop:o.onLoop||null};P.len=(to-from)*spq;P.ev=xComp(P,from,to);const st0=o.start!=null?+o.start:null;if(st0!=null&&st0>from&&st0<to){P.base-=(st0-from)*spq;P.idx=P.ev.findIndex(e=>e.t>=st0-1e-6);if(P.idx<0)P.idx=P.ev.length}XP.P=P;if(o.onStart)try{o.onStart({ctx,base:P.base,from,to,spq,loop,len:P.len,speed,out:AU.master||null})}catch(e){console.warn(e)}P.timer=setInterval(()=>xTick(P),35);xTick(P);
+ const P={on:true,c,from,to,loop,spq,base:ctx.currentTime+lead,click:!!o.click,idx:0,onEnd:o.onEnd||null,onLoop:o.onLoop||null};P.len=(to-from)*spq;P.ev=xComp(P,from,to);const st0=o.start!=null?+o.start:null;if(st0!=null&&st0>from&&st0<to){P.base-=(st0-from)*spq;P.idx=P.ev.findIndex(e=>e.t>=st0-1e-6);if(P.idx<0)P.idx=P.ev.length}XP.P=P;if(o.onStart)try{o.onStart({ctx,base:P.base,from,to,spq,loop,len:P.len,speed,out:AU.out||null})}catch(e){console.warn(e)}P.timer=setInterval(()=>xTick(P),35);xTick(P);
  if(o.onPos){const frame=()=>{if(!P.on)return;const now=ctx.currentTime,b=P.prev&&now<P.base?P.prev.base:P.base;let q=P.from+(now-b)/P.spq;if(q<P.from)q=P.from;if(q>P.to)q=P.to;try{o.onPos(q,now>=P.base)}catch(e){}XP.raf=requestAnimationFrame(frame)};XP.raf=requestAnimationFrame(frame)}return true}
 async function hearExt(c0,ns){const c=sanitize({...c0,notes:ns});if(!c||!c.notes.length)return false;try{await audioReady();await loadGroup(TONES[c.tone].grp)}catch(e){return false}
  const from=Math.min(...c.notes.map(n=>n.t)),spq=60/c.bpm,base=AU.ctx.currentTime+.03,T=q=>base+(q-from)*spq;compile(c,from,Infinity).forEach(ev=>{try{playEvent(c,ev,T,Infinity,spq)}catch(e){}});return true}
 /* the picking engine (22 Nov): get the guitar ready, schedule a creation under another player, or hush everything */
 async function readyExt(tone){try{await audioReady();await loadGroup(TONES[TONES[tone]?tone:'clean'].grp);return true}catch(e){return false}}
+/* A recording joins after the guitar effects, with the same output headroom. */
+function outputExt(){const ctx=C.getAudioCtx();if(!ctx)return null;if(AU.ctx!==ctx){AU.ctx=ctx;buildChain()}return AU.out}
 async function schedExt(c0,base,o={}){const c=sanitize(c0);if(!c||!c.notes.length)return false;
  if(o.chordGain!=null)xChordGain(c,c0,o.chordGain);
  try{await audioReady();await loadGroup(TONES[c.tone].grp)}catch(e){return false}
@@ -18331,7 +18335,7 @@ async function schedExt(c0,base,o={}){const c=sanitize(c0);if(!c||!c.notes.lengt
 function hushExt(){if(!AU.ctx)return;const now=AU.ctx.currentTime;AU.voices.forEach(v=>{try{v.node.gain.cancelScheduledValues(now);v.node.gain.setTargetAtTime(0,now,.015)}catch(e){}});AU.voices=[]}
 function importCreation(c0){const clean=sanitize(c0);if(!clean)return null;const c={...JSON.parse(JSON.stringify(c0)),...clean};c.id='rv'+uid();c.created=c.updated=Date.now();store.items.unshift(c);if(!persistNow()){store.items.shift();return null}return c.id}
 W.GuitarLabVault={flush:persistNow,render:render_,stop:()=>stopPlay(),open:openCreation,_state:()=>({V,E,store}),toText:()=>V.c&&toText(V.c),tabOf:c=>{try{return toText(c)}catch(e){return ''}},
- playExt,stopExt:xStop,isPlayingExt:()=>!!(XP.P&&XP.P.on),hearExt,importCreation,readyExt,schedExt,hushExt,tunings:()=>allTunings().map(([name,n])=>({name,n:n.slice()})),tones:()=>Object.entries(TONES).map(([k,v])=>({id:k,label:v.label})),
+ playExt,stopExt:xStop,isPlayingExt:()=>!!(XP.P&&XP.P.on),hearExt,importCreation,readyExt,outputExt,schedExt,hushExt,tunings:()=>allTunings().map(([name,n])=>({name,n:n.slice()})),tones:()=>Object.entries(TONES).map(([k,v])=>({id:k,label:v.label})),
  list:()=>store.items.map(c=>({id:c.id,name:c.name,notes:c.notes.length,updated:c.updated})),get:id=>{const c=store.items.find(x=>x.id===id);return c?JSON.parse(JSON.stringify(c)):null}};
 const sec0=$('vault');if(sec0&&sec0.classList.contains('active'))render_();
 W.addEventListener('hashchange',()=>{if(/^#vault/.test(location.hash)&&$('vault')&&$('vault').classList.contains('active'))render_()});
@@ -18401,6 +18405,10 @@ scan();
 <script data-source="assets/whats-new.js">
 /* What's new — the daily upgrade log. Newest entry first. */
 window.GL_UPDATES=[
+ {v:'2026-12-26-harmonizer-headroom',date:'26 Dec 2026',title:'More room for accented melody and chords',items:[
+  ['Keep the touch','Guitar playback leaves more room for strong attacks and overlapping notes. The melody, chord balance and written accents stay as set.'],
+  ['Compare whole phrases','Try the same melody in Diatonic, Borrowed, Jazz or Pedal, then Hear A/B. The shared output level also applies when you play along with your recording.']
+ ]},
  {v:'2026-12-26-minor-251-licks',date:'26 Dec 2026',title:'Licks for the minor 2-5-1',items:[
   ['Half-diminished chords','The Lick library now knows the m7♭5 chord, the half-diminished 2 of a minor key, so the minor 2-5-1 (2m7♭5 to 5(7) to 1m) finally has licks.'],
   ['Nine new licks','Four for 2m7♭5 to 5(7): the 7th falling to the leading note in double stops, the ♭5 leaning on the next root, down the half-diminished chord and the same shape a fret lower, and the ♭9 on the 5 chord. Three for 1m to 2m7♭5, where the minor chord leans forward. One for 5(7) to 1m, the ♭9 sighing onto the 5, and one for 1m to ♭3, where only the 1 moves.'],
