@@ -669,7 +669,8 @@ function world(raw){const P=prepare(raw);if(P.error)return{error:P.error};return
 function compose(raw){
  const P=prepare(raw);if(P.error)return{variants:[],error:P.error};
  const {c,A,B,mood,profile,palette,scale,pool,supportPool}=P;if(raw.__opened)c.scaleOpened=true;delete c.keepScale;
- const formsUsed=c.form==='auto'?(c.seedNotes.length&&!c.seedOpen?['hook','answer','sequence']:TECH_FORMS[c.tech]||profile.forms||mood.forms).concat(openFeature(c)&&!c.seedNotes.length?['pedal','pedalhigh']:[]).filter((f,i,a)=>a.indexOf(f)===i):[c.form],variants=[],seen=new Set(),attempts=clamp(c.variants||48,8,96),seed=Number(c.seed)||1;
+ /* genre fills (26 Dec 2026, fills plan S8): the mood's shapes join the player's, so a genre is not mostly one shape (folk was answer in 10 of 20: three of its four players list it) */
+ const formsUsed=c.form==='auto'?(c.seedNotes.length&&!c.seedOpen?['hook','answer','sequence']:TECH_FORMS[c.tech]||(c.cellRhythm&&profile.forms&&mood.forms?profile.forms.concat(mood.forms):profile.forms||mood.forms)).concat(openFeature(c)&&!c.seedNotes.length?['pedal','pedalhigh']:[]).filter((f,i,a)=>a.indexOf(f)===i):[c.form],variants=[],seen=new Set(),attempts=clamp(c.variants||48,8,96),seed=Number(c.seed)||1;
  let lastError='These targets and fretboard choices do not make a playable phrase. Try clearing the interior target or seed, choosing more time, or widening the fret window.';
  for(let v=0;v<attempts*2&&variants.length<Math.min(attempts,48);v++){
   const random=rngFor(seed+v*7919),form=formsUsed[v%formsUsed.length],R=timing(c,profile,mood,random,form);if(R.error){lastError=R.error;continue}

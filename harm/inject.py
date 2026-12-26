@@ -100,7 +100,10 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-26-spanish-fit',date:'26 Dec 2026',title:'Spanish fills fit the chord they start on',items:[
+s=s.replace(a,a+""" {v:'2026-12-26-more-shapes',date:'26 Dec 2026',title:'More shapes in every genre',items:[
+  ['More shapes','A fill takes its shape from the player it is modelled on and from its mood. Until now only the player counted, so folk fills were mostly one shape, an answer, because three of its four players use it. Now the mood adds its own shapes too: in folk a sigh, a rise, a small idea said twice, an echo, a suspension. In 20 folk fills the answer came up 2 times instead of 10, with 11 different shapes, and every genre still lands every fill on time on a chord note.'],
+  ['Where to see it','Fills and connections, Simple view. The first line under a fill names its shape.']]},
+ {v:'2026-12-26-spanish-fit',date:'26 Dec 2026',title:'Spanish fills fit the chord they start on',items:[
   ['Spanish openings','The Andalusian line, 1 to ♭7 to ♭6 to 5, now only opens a fill over the minor 1 chord, where it belongs. Over other chords it could end on a note that clashed, like an A against E♭maj7 in D minor. Every lick counted from the key now has to end on a note of the first chord. Spanish fills put a chord note on 94 percent of strong beats, up from 80.'],
   ['Two new flamenco openings','A flamenco turn, 3 to 4 to 3 to ♭2 to 1, over a major chord, and the 5 to ♭6 to 5 lament over a minor chord. Both count from the chord the fill starts on.'],
   ['Dreamy suspensions','A suspension holds a note. It no longer strikes the same note four or five times in a row.']]},
