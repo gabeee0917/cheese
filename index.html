@@ -7040,7 +7040,10 @@ async function sfMake(play){
    else if(voc){config.motif=voc.words;config.seedOpen=true;config.vocab={name:voc.v.n,out:voc.out,over:voc.v.on==='key'?'':config.from.label||''}}
    /* the pop hook, twice (21 Dec 2026, fills plan S3): a 2- to 4-note pop hook is stated and then played again, the way a vocal hook
       repeats before it resolves, when the fill has room for both and a landing after; if that will not compose it is tried once */
-   if(voc&&!voc.close&&genre.id==='pop'&&voc.v.c.length<=4&&2*voc.v.c.length+2<=10&&Math.random()<.8){config.cnt0=config.count;config.count=String(Math.max(+config.count||8,2*voc.v.c.length+2));config.motif=voc.words+' '+voc.words;config.seedRepeat=true;config.vocab.twice=true}
+   /* 27 Dec 2026 (fills plan S8): blues and rock repeat a short lick too. A blues call is said twice before the answer, the way a
+      blues line is sung twice (A A B); a rock lick of three notes is played twice, the repeated triplet lick. Less often than pop. */
+   const tw=SF_TWICE[genre.id];
+   if(voc&&!voc.close&&tw&&voc.v.c.length<=tw.max&&2*voc.v.c.length+2<=10&&Math.random()<tw.p){config.cnt0=config.count;config.count=String(Math.max(+config.count||8,2*voc.v.c.length+2));config.motif=voc.words+' '+voc.words;config.seedRepeat=true;config.vocab.twice=tw.say}
    // a lick never pulls the fill outside the scale: if it only fits by opening the scale, the fill goes without it
    let composed=MC.compose({...config,...(voc?{keepScale:true}:{}),target:String(config.target).replace('col:','iv:')});
    if(voc&&config.seedRepeat&&!composed.variants?.length){config.motif=voc.words;delete config.seedRepeat;delete config.vocab.twice;config.count=config.cnt0;composed=MC.compose({...config,keepScale:true,target:String(config.target).replace('col:','iv:')})}
@@ -7082,6 +7085,8 @@ async function sfMake(play){
    (the composer's seed notes). cell = semitones from chord A's root (on:'A') or from the key's 1 (on:'key'); over = the chord it needs
    (maj = a major 3rd, min = a minor 3rd, dom = major 3rd + ♭7, m7 = maj7, any); chrom = the note outside the scale is the point of it
    (named in the story). Names use bare degrees of chord A (or of the key for on:'key'). */
+/* which genres say their opening lick twice, how often, for licks of up to how many notes, and how the story puts it */
+const SF_TWICE={pop:{p:.8,max:4,say:'played twice like a sung hook before the line lands'},blues:{p:.4,max:3,say:'said twice, the way a blues line is sung twice before the answer'},rock:{p:.35,max:3,say:'played twice, the repeated rock lick, before the line lands'}};
 const SF_VOCAB={
  blues:[{n:'the blues curl, the ♭3 slipping up to the 3',c:[3,4,7],over:'maj',chrom:1},{n:'a 4 → ♭5 → 5 walk',c:[5,6,7],chrom:1},{n:'the 1 → ♭7 → 5 turnaround tail',c:[12,10,7]},{n:'a ♭7 → 5 → ♭3 call',c:[10,7,3],chrom:1}],
  rock:[{n:'a pentatonic box run, 1 → ♭7 → 5 → 4',c:[12,10,7,5]},{n:'a ♭3 → 4 → 5 climb',c:[3,5,7]},{n:'a 5 → ♭7 → 1 lift',c:[7,10,12]},{n:'a major-pentatonic fall, 6 → 5 → 3',c:[9,7,4],over:'maj'},{n:'a 5 → 6 → 1 climb',c:[7,9,12],over:'maj'}],
@@ -7180,7 +7185,7 @@ function sfStory(){
   if(out.length){const sp=pc=>{try{return MR.spellIn(pc,cf.key,cf.keyMode)}catch(e){return roots[pc]}};outside=', with chromatic passing note'+(out.length>1?'s ':' ')+out.map(sp).join(' ')}}}catch(e){}
  const head=sfEl('p','sfStoryHead');head.append(sfEl('b',null,(sfLast.surprise?'Surprise · ':'')+genre.name+' in '+story.key+': '+story.from+' → '+story.to));
  /* the rhythm cell that comes back, in plain words (13 Dec 2026, S2): long-short-short, and the breath before the answer */
- let vocTxt='';try{const vb=mfCurrent&&mfCurrent.config&&mfCurrent.config.vocab;if(vb&&vb.name)vocTxt=vb.kind==='close'?'lands '+(vb.over?'on '+vb.over+' ':'')+'with '+vb.name:'opens '+(vb.over?'over '+vb.over+' ':'')+'with '+vb.name+(vb.twice?', played twice like a sung hook before the line lands':'')}catch(e){}
+ let vocTxt='';try{const vb=mfCurrent&&mfCurrent.config&&mfCurrent.config.vocab;if(vb&&vb.name)vocTxt=vb.kind==='close'?'lands '+(vb.over?'on '+vb.over+' ':'')+'with '+vb.name:'opens '+(vb.over?'over '+vb.over+' ':'')+'with '+vb.name+(vb.twice?', '+(typeof vb.twice==='string'?vb.twice:'played twice like a sung hook before the line lands'):'')}catch(e){}
  let cellTxt='',cellBase='';try{const cl=mfCurrent&&mfCurrent.cell;if(cl&&cl.length){const mx=Math.max(...cl),mn=Math.min(...cl);cellBase=cl.map(v=>v===mx?'long':v===mn?'short':'medium').join('-')+', repeated'+(mfCurrent.cellBreath?', with a breath before the answer':'')}}catch(e){}
  /* the pedal-steel arrival, named (20 Dec 2026) */
  try{const ps=(ts.events||[]).find(e=>e.pedalSteel);if(ps){const h=ps.notes.find(n=>/^b/.test(n.g||''));cellTxt=[cellTxt,'with a pedal-steel bend ('+(h?h.f+'b'+(h.f+(+h.g.slice(1)||1)):'a bend')+' in the tab: '+(typeof ps.pedalSteel==='string'?ps.pedalSteel:'one string bends into a chord note')+' on the next string, the steel-guitar sound)'].filter(Boolean).join(', ')}}catch(e){}
@@ -18405,6 +18410,10 @@ scan();
 <script data-source="assets/whats-new.js">
 /* What's new — the daily upgrade log. Newest entry first. */
 window.GL_UPDATES=[
+ {v:'2026-12-27-said-twice',date:'27 Dec 2026',title:'Blues and rock say a lick twice',items:[
+  ['Blues','A blues fill that opens with a short call, like the ♭7 to 5 to ♭3 call or the blues curl, sometimes says it twice before the answer, the way a blues line is sung twice. Same notes, same rhythm, then the line goes on and lands.'],
+  ['Rock','A rock fill that opens with a three-note lick sometimes plays it twice, the repeated rock lick, before it lands.'],
+  ['How often','About one blues or rock fill in ten, so it stays a surprise. Pop hooks still repeat most often. The story under the fill says when a lick is said twice.']]},
  {v:'2026-12-26-harmonizer-headroom',date:'26 Dec 2026',title:'More room for accented melody and chords',items:[
   ['Keep the touch','Guitar playback leaves more room for strong attacks and overlapping notes. The melody, chord balance and written accents stay as set.'],
   ['Compare whole phrases','Try the same melody in Diatonic, Borrowed, Jazz or Pedal, then Hear A/B. The shared output level also applies when you play along with your recording.']
