@@ -299,6 +299,90 @@ rep("summary.textContent='Practice · '+name+(growth.studyKey==='all'?'': ' · '
     "summary.textContent='Practice · '+name+(growth.studyKey==='all'?'': ' · '+studyKeyLabel(growth.studyKey));")
 rep("const keys=[['all','All selected keys']];for(const m of ['major','minor'])for(let i=0;i<12;i++)keys.push([m+':'+i,T.slotLabel(m,i)+' '+m]);",
     "const keys=[['all','All selected keys']];for(const m of ['major','minor'])for(let i=0;i<12;i++)keys.push([m+':'+i,T.slotLabel(m,i)+' '+m]);for(let i=0;i<12;i++)keys.push(['both:'+i,studyKeyLabel('both:'+i)]);")
+# Soundboard volumes (28 Dec 2026, Maddie: "one volume slider for the echo, one for the drone, one for the notes, so they're all
+# separated ... sometimes the drone's too loud, sometimes the notes are too quiet"). Three sliders under the Soundboard's tools:
+# Notes (the pads and chords you tap, and Your melody played back), Echo (the phrase Echo plays for you to copy, and Random's and
+# Sing's, which work the same way) and Drone. 100% is the old sound; Notes and Echo go to 150%, the drone (quiet to start with) to
+# 200%. Saved with the other Soundboard settings in ear.sounds.v1; an old save without them reads as 100%.
+rep("  function droneStart(notes, level) {", "  function droneStart(notes, level, vol) {")
+rep("    out.gain.linearRampToValueAtTime(DRONE_LEVEL[level] || DRONE_LEVEL.soft, now + 1.1);",
+    "    out.gain.linearRampToValueAtTime((DRONE_LEVEL[level] || DRONE_LEVEL.soft) * (vol == null ? 1 : vol), now + 1.1);")
+rep("    droneRec = { notes: notes.slice(), level, out, oscs };", "    droneRec = { notes: notes.slice(), level, vol: vol == null ? 1 : vol, out, oscs };")
+rep("""  function drone(notes, level) {
+    if (!notes || !notes.length) { droneStop(); return; }
+    const want = notes.slice().sort((x, y) => x - y);
+    if (droneRec && droneRec.level === level && droneRec.notes.join() === want.join()) return;""",
+    """  function drone(notes, level, vol) {
+    if (!notes || !notes.length) { droneStop(); return; }
+    const want = notes.slice().sort((x, y) => x - y), v = vol == null ? 1 : vol;
+    if (droneRec && droneRec.level === level && droneRec.notes.join() === want.join()) {
+      // Same drone, new volume: glide to it rather than restarting the swell.
+      if (Math.abs(droneRec.vol - v) > 0.001 && ac) {
+        try {
+          const g = droneRec.out.gain, now = ac.currentTime;
+          g.cancelScheduledValues(now); g.setValueAtTime(g.value, now);
+          g.linearRampToValueAtTime((DRONE_LEVEL[level] || DRONE_LEVEL.soft) * v, now + 0.12);
+          droneRec.vol = v;
+        } catch (e) { /* gone already */ }
+      }
+      return;
+    }""")
+rep("droneStart(want, level); return; }", "droneStart(want, level, v); return; }", 2)
+rep("    Sound.drone(want, S.settings.droneLevel);",
+    "    Sound.drone(want, S.settings.droneLevel, S.view === 'sounds' && P && P.pane === 'pad' && P.drone && P.vDrone != null ? P.vDrone : 1);")
+rep("        if (style) gain *= styleGain(style, i, notes.length);",
+    "        if (style) gain *= styleGain(style, i, notes.length);\n        if (o.vol != null) gain *= Math.max(0, Math.min(2, o.vol));")
+rep("playSpec({ parts: [[midi]], exact: true, inst: P.binst }, { lead: 0.008, tag: 'note', sustain: true,",
+    "playSpec({ parts: [[midi]], exact: true, inst: P.binst }, { vol: P.vNote, lead: 0.008, tag: 'note', sustain: true,")
+rep("    playSpec(tuneSpec(times), { lead });", "    playSpec(tuneSpec(times), { lead, vol: S.snd.vNote });")
+rep("playSpec({ parts: [e.notes], inst: chordInst(P.binst) }, { lead: 0.008, tag: 'chord', sustain: 'all',",
+    "playSpec({ parts: [e.notes], inst: chordInst(P.binst) }, { vol: P.vNote, lead: 0.008, tag: 'chord', sustain: 'all',")
+rep("playSpec({ parts: e.phrase.map(n => [n.midi]), gap, mono: true, inst: P.binst }, { lead, tag: 'note' });",
+    "playSpec({ parts: e.phrase.map(n => [n.midi]), gap, mono: true, inst: P.binst }, { lead, tag: 'note', vol: P.vEcho });")
+rep("playSpec({ parts: ms.map(m => [m]), gap: SING_GAP, mono: true, inst: P.binst }, { lead, tag: 'note' });",
+    "playSpec({ parts: ms.map(m => [m]), gap: SING_GAP, mono: true, inst: P.binst }, { lead, tag: 'note', vol: P.vEcho });")
+rep("playSpec({ parts: [[m]], exact: true, inst: P.binst }, { lead: 0.01, tag: 'note' });",
+    "playSpec({ parts: [[m]], exact: true, inst: P.binst }, { lead: 0.01, tag: 'note', vol: P.vEcho });")
+rep("rLen: 4, rFrom1: false, rCov: {},", "rLen: 4, rFrom1: false, rCov: {},\n      // Volumes: the pads you tap, the phrase Echo / Random / Sing plays, the drone (1 = 100%).\n      vNote: 1, vEcho: 1, vDrone: 1,")
+rep("        if ([2, 3, 4, 5, 6, 7, 8].includes(v.rLen)) d.rLen = v.rLen;",
+    "        if ([2, 3, 4, 5, 6, 7, 8].includes(v.rLen)) d.rLen = v.rLen;\n        for (const [k, hi] of [['vNote', 1.5], ['vEcho', 1.5], ['vDrone', 2]]) if (typeof v[k] === 'number' && v[k] >= 0 && v[k] <= hi) d[k] = Math.round(v[k] * 100) / 100;")
+rep("sustain, susSecs, rLen, rFrom1, rCov } = S.snd;", "sustain, susSecs, rLen, rFrom1, rCov, vNote, vEcho, vDrone } = S.snd;")
+rep("sustain, susSecs, rLen, rFrom1, rCov }));", "sustain, susSecs, rLen, rFrom1, rCov, vNote, vEcho, vDrone }));")
+rep("""        </div>
+        <div class="pad-sing" id="padSingBox" hidden></div>""", """        </div>
+        <div class="pad-vols" id="padVols" role="group" aria-label="Volumes">
+          <label class="pad-vol"><span>Notes</span><input type="range" id="padVolNote" min="0" max="150" step="5" value="100" aria-label="Notes volume"><output id="padVolNoteOut">100%</output></label>
+          <label class="pad-vol"><span>Echo</span><input type="range" id="padVolEcho" min="0" max="150" step="5" value="100" aria-label="Echo volume"><output id="padVolEchoOut">100%</output></label>
+          <label class="pad-vol"><span>Drone</span><input type="range" id="padVolDrone" min="0" max="200" step="5" value="100" aria-label="Drone volume"><output id="padVolDroneOut">100%</output></label>
+        </div>
+        <div class="pad-sing" id="padSingBox" hidden></div>""")
+rep(".pad-chords { margin-top: 10px; }", """.pad-vols { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: -4px 0 12px; }
+.pad-vol { display: flex; align-items: center; gap: 7px; flex: 1 1 200px; min-width: 0; font-size: 12px; font-weight: 600; color: var(--ink); }
+.pad-vol span { min-width: 40px; }
+.pad-vol input { flex: 1; min-width: 60px; accent-color: var(--accent); }
+.pad-vol output { min-width: 38px; text-align: right; font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; opacity: .75; }
+.pad-chords { margin-top: 10px; }""")
+rep("    $('#padDrone').setAttribute('aria-pressed', String(!!P.drone));\n    $('#padChrom')",
+    "    $('#padDrone').setAttribute('aria-pressed', String(!!P.drone));\n    padVolShow();\n    $('#padChrom')")
+rep("    $('#padDrone').addEventListener('click', () => { P.drone = !P.drone; sndSave(); renderBoardExtras(); });",
+    """    $('#padDrone').addEventListener('click', () => { P.drone = !P.drone; sndSave(); renderBoardExtras(); });
+    // The three volume sliders: they act while you drag (the drone follows at once) and are saved when you let go.
+    [['padVolNote', 'vNote'], ['padVolEcho', 'vEcho'], ['padVolDrone', 'vDrone']].forEach(([id, k]) => {
+      const inp = $('#' + id);
+      if (!inp) return;
+      inp.addEventListener('input', () => { P[k] = Math.round(+inp.value) / 100; padVolShow(); if (k === 'vDrone') syncDrone(); });
+      inp.addEventListener('change', () => sndSave());
+    });""")
+rep("  function renderHeld() {", """  function padVolShow() {
+    const P = S.snd;
+    [['padVolNote', 'vNote'], ['padVolEcho', 'vEcho'], ['padVolDrone', 'vDrone']].forEach(([id, k]) => {
+      const inp = $('#' + id), out = $('#' + id + 'Out'), pc = Math.round((P[k] == null ? 1 : P[k]) * 100);
+      if (inp && document.activeElement !== inp) inp.value = pc;
+      if (out) out.textContent = pc + '%';
+    });
+  }
+  function renderHeld() {""")
+
 EAR = wrap('ear', box['s'], rd('ear-melody.css') + '\n' + rd('ear-embed.css') + '\n' + rd('ear-random.css'))
 
 # ---------- Theory Quizzer (was Gooby Goober) ----------
