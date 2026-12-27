@@ -5238,6 +5238,18 @@ function world(raw){const P=prepare(raw);if(P.error)return{error:P.error};return
 function compose(raw){
  const P=prepare(raw);if(P.error)return{variants:[],error:P.error};
  const {c,A,B,mood,profile,palette,scale,pool,supportPool}=P;if(raw.__opened)c.scaleOpened=true;delete c.keepScale;
+ /* the folk bass run (28 Dec 2026, fills plan S8): the bass walks by step from chord A's bass note into chord B's, on the low strings, the way
+    folk and country players walk G A B into C. Both bass notes must be the chords' roots; the steps are notes of the fill's scale (1 to 3 of them,
+    the route with fewest steps, A's root taken an octave up or down if that is closer); the walk is the closing lick and the line lands on B's bass note */
+ if(c.bassRun){const lo=ch=>Math.min(...chordNotes(ch,c.tuning).map(n=>n.m)),a=lo(A),b=lo(B),have=new Set(pool.map(n=>n.m));let walk=null;
+  /* a step that rubs against the chord it is played over goes the other way: a half step above A's root (F under E) or either side of A's 3rd
+     (E F G A under E major: G against G♯); a half step below the root is the classic passing note (C B A G under C) and stays */
+  const ap0=chordPcs(A),a3=[3,4].map(x=>mod(A.r+x)).filter(p=>ap0.has(p)),clash=m=>mod(mod(m)-A.r)===1||a3.some(p=>{const d=mod(mod(m)-p);return d===1||d===11});
+  if(mod(a)===A.r&&mod(b)===B.r){const inS=m=>scale.has(mod(m))&&have.has(m)&&!clash(m),between=(x,y)=>{const o=[],d=x<y?1:-1;for(let m=x+d;m!==y;m+=d)if(inS(m))o.push(m);return o};
+   const opts=[];for(const a2 of [a,a+12,a-12]){if(a2===b||!have.has(a2)||Math.abs(a2-b)>7)continue;const st=between(a2,b);if(st.length>=1&&st.length<=3)opts.push([a2,...st,b])}
+   opts.sort((x,y)=>x.length-y.length||Math.abs(x[0]-b)-Math.abs(y[0]-b));walk=opts[0]||null}
+  if(!walk)return{variants:[],error:'No bass run fits these chords.'};
+  c.closeNotes=walk.map(m=>m-b);c.target='bass';c.register='low';c.launch='bass';c.bassWalk=walk;if(c.count<walk.length+2)c.count=walk.length+2}
  /* genre fills (26 Dec 2026, fills plan S8): the mood's shapes join the player's, so a genre is not mostly one shape (folk was answer in 10 of 20: three of its four players list it) */
  const formsUsed=c.form==='auto'?(c.seedNotes.length&&!c.seedOpen?['hook','answer','sequence']:TECH_FORMS[c.tech]||(c.cellRhythm&&profile.forms&&mood.forms?profile.forms.concat(mood.forms):profile.forms||mood.forms)).concat(openFeature(c)&&!c.seedNotes.length?['pedal','pedalhigh']:[]).filter((f,i,a)=>a.indexOf(f)===i):[c.form],variants=[],seen=new Set(),attempts=clamp(c.variants||48,8,96),seed=Number(c.seed)||1;
  let lastError='These targets and fretboard choices do not make a playable phrase. Try clearing the interior target or seed, choosing more time, or widening the fret window.';
@@ -7041,6 +7053,10 @@ async function sfMake(play){
    let voc=vo&&vc?(Math.random()<(genre.id==='pop'?.7:.5)?vo:vc):vo||vc;/* pop leans to its opening hook (21 Dec 2026) */const tgt0=config.target;
    // nor the lick it just used
    if(voc&&sfPrev&&sfPrev.genre===genre.id&&voc.v.n===sfPrev.voc){const alt=[vo,vc].filter(x=>x&&x.v.n!==sfPrev.voc);voc=alt.length?alt[0]:null}
+   /* the folk bass run (28 Dec 2026, fills plan S8): folk and country sometimes walk the bass by step into the next chord's root instead of a lick
+      (the composer finds the walk; with My chords, harmonics or campanella, or right after one in this genre, it is not tried) */
+   const br=SF_BASSRUN[genre.id];let bassTry=false;
+   if(br&&!mine&&a<30&&!['harmonics','campanella'].includes(config.tech)&&!(sfPrev&&sfPrev.genre===genre.id&&sfPrev.voc===SF_BASSNAME)&&Math.random()<br){voc=null;bassTry=true;config.bassRun=true;config.vocab={name:SF_BASSNAME,over:config.to.label||'',kind:'close',bass:true}}
    if(voc&&voc.close){config.closeNotes=voc.cells;config.target=voc.target;config.vocab={name:voc.v.n,out:voc.out,over:config.to.label||'',kind:'close'}}
    else if(voc){config.motif=voc.words;config.seedOpen=true;config.vocab={name:voc.v.n,out:voc.out,over:voc.v.on==='key'?'':config.from.label||''}}
    /* the pop hook, twice (21 Dec 2026, fills plan S3): a 2- to 4-note pop hook is stated and then played again, the way a vocal hook
@@ -7053,10 +7069,11 @@ async function sfMake(play){
    let composed=MC.compose({...config,...(voc?{keepScale:true}:{}),target:String(config.target).replace('col:','iv:')});
    if(voc&&config.seedRepeat&&!composed.variants?.length){config.motif=voc.words;delete config.seedRepeat;delete config.vocab.twice;config.count=config.cnt0;composed=MC.compose({...config,keepScale:true,target:String(config.target).replace('col:','iv:')})}
    delete config.cnt0;
+   if(bassTry&&!composed.variants?.length){delete config.bassRun;delete config.vocab;composed=MC.compose({...config,target:String(config.target).replace('col:','iv:')})}
    if(voc&&!composed.variants?.length){delete config.motif;delete config.seedRepeat;delete config.seedOpen;delete config.vocab;delete config.closeNotes;config.target=tgt0;composed=MC.compose({...config,target:String(config.target).replace('col:','iv:')})}
    /* Another idea → is not stuck on the lick (23 Dec 2026, fills plan S5): the first idea opens (or lands) with the lick; more ideas over the
       same chords are written without it, and with the genre's other kind of lick (opening or closing) where one fits, for Another idea to mix in */
-   if(composed.variants.length&&config.vocab){const base={...config};for(const k of ['motif','seedRepeat','seedOpen','vocab','closeNotes'])delete base[k];base.target=tgt0;
+   if(composed.variants.length&&config.vocab){const base={...config};for(const k of ['motif','seedRepeat','seedOpen','vocab','closeNotes','bassRun'])delete base[k];base.target=tgt0;
     const other=voc&&voc.close?vo:vc,extra=[];try{extra.push(MC.compose({...base,variants:8,seed:(+config.seed||1)+7919,target:String(base.target).replace('col:','iv:')}))}catch(e){}
     if(other&&other.v.n!==config.vocab.name){const oc={...base};if(other.close){oc.closeNotes=other.cells;oc.target=other.target;oc.vocab={name:other.v.n,out:other.out,over:config.to.label||'',kind:'close'}}else{oc.motif=other.words;oc.seedOpen=true;oc.vocab={name:other.v.n,out:other.out,over:other.v.on==='key'?'':config.from.label||''}}
      try{extra.push(MC.compose({...oc,keepScale:true,variants:8,seed:(+config.seed||1)+15887,target:String(oc.target).replace('col:','iv:')}))}catch(e){}}
@@ -7090,6 +7107,8 @@ async function sfMake(play){
    (the composer's seed notes). cell = semitones from chord A's root (on:'A') or from the key's 1 (on:'key'); over = the chord it needs
    (maj = a major 3rd, min = a minor 3rd, dom = major 3rd + ♭7, m7 = maj7, any); chrom = the note outside the scale is the point of it
    (named in the story). Names use bare degrees of chord A (or of the key for on:'key'). */
+/* how often folk and country walk the bass into the next chord instead of playing a lick (28 Dec 2026), and how the story names it */
+const SF_BASSRUN={folk:.35,country:.3},SF_BASSNAME='a bass run, the bass walking by step into its root';
 /* which genres say their opening lick twice, how often, for licks of up to how many notes, and how the story puts it */
 const SF_TWICE={pop:{p:.8,max:4,say:'played twice like a sung hook before the line lands'},blues:{p:.4,max:3,say:'said twice, the way a blues line is sung twice before the answer'},rock:{p:.35,max:3,say:'played twice, the repeated rock lick, before the line lands'}};
 const SF_VOCAB={
@@ -18415,6 +18434,9 @@ scan();
 <script data-source="assets/whats-new.js">
 /* What's new — the daily upgrade log. Newest entry first. */
 window.GL_UPDATES=[
+ {v:'2026-12-28-bass-runs',date:'28 Dec 2026',title:'Folk and country bass runs',items:[
+  ['The bass walks','Folk and country fills sometimes walk the bass into the next chord, the way fingerpickers walk G, A, B up into C, or C, B, A down into G. The line starts on the chord bass note, steps through the scale on the low strings and lands on the next chord root.'],
+  ['Only where it fits','It is tried when both chords have their root in the bass. A step that would rub against the chord it is played over, like a G natural under an E major chord, sends the run the other way: E, D, C, B down into Am. About one folk or country fill in eight, named in the story as a bass run.']]},
  {v:'2026-12-27-thin-move-licks',date:'27 Dec 2026',title:'Ten licks for moves that had few',items:[
   ['Major-key moves','New licks for changes the library had only one to three licks for: 1maj7 to 6m7, 1maj7 to 2m7 (both guide tones rise a fret, in double stops), 6m7 to 4maj7, 4maj7 to 5(7), 1 to the borrowed 4m, 4 to 3m, 3m to 2m, 1 to the borrowed ♭6, and the 6(7) to 2m7 secondary dominant.'],
   ['Minor key','One more for 1m to 2m7♭5, low on the neck.'],
