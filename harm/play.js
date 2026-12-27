@@ -23,6 +23,7 @@ function hzCreation(mode,opt,source){const tu=source?source.tune:hzTuning(),v=so
     for(let s=0;s<6;s++)close(s,previous.t+previous.n.len,true);
    }
    const sh=shapes[k];if(!sh)return;const own=new Set([n.s,...(n.with||[]).map(e=>e.s)]),held=new Set(sh.held||[]),isHeld=sh.kind==='held';
+   if(sh.notesOnly===true){for(let s=0;s<6;s++)close(s,t,true);return}
    for(let s=0;s<6;s++){const f=sh.frets[s];if(own.has(s)||f==null||ringAt(s,t)){close(s,t);continue}if(held.has(s)&&!isHeld){close(s,t);continue}
     if(isHeld&&act[s]&&act[s].f===f)continue;close(s,t);const c={id:nid(),s,f,t,d:1,v:.5,x:v.strum==='pluck'?{}:{strum:v.strum},chord:true};act[s]=c;notes.push(c)}});
   for(let s=0;s<6;s++)close(s,endT,v.chordRests&&last?.n.gap>1e-6)}

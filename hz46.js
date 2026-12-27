@@ -73,9 +73,9 @@ async function probe(page){
  });
 }
 
-async function render(page,creation,chordGain,linear=false){
+async function render(page,creation,chordGain,linear=false,captureGainEnvelopes=false){
  await page.evaluate(linear=>{__hz46.linear=linear;__hz46.result=null},linear);
- const audio=await renderPhrase(page,creation,{...options,chordGain});
+ const audio=await renderPhrase(page,creation,{...options,chordGain,captureGainEnvelopes});
  assert.ok(audio.peak>1e-5&&audio.peak<1,`Sample peak ${audio.peak}`);
  assert.equal(audio.nonfinite,0);assert.equal(audio.aboveFullScale,0);
  if(!linear)return {audio};
@@ -141,13 +141,19 @@ async function recordingRoute(page){
     }
     await load(page,memphis);
     const {creation}=await take(page,memphis);
+    const mixedUnity=await render(page,creation,1,false,true),mixedLower=await render(page,creation,.7,false,true);
+    assert.notDeepEqual(mixedUnity.audio.gainEnvelopes,mixedLower.audio.gainEnvelopes,'The probe detects a real accompaniment-level change');
     for(const chordGain of[.7,.85])report.push({id:memphis.id,style:'diatonic',chordGain,...await render(page,creation,chordGain,true)});
     for(const onlyChord of[false,true]){
      const part={...creation,notes:creation.notes.filter(n=>!!n.chord===onlyChord)};
-     const unity=await render(page,part,1,true),lower=await render(page,part,.7);
-     assert.ok(Math.abs(unity.audio.peak-lower.audio.peak)<1e-7,'Chord control leaves isolated parts unchanged');
-     assert.ok(Math.abs(unity.audio.rms-lower.audio.rms)<1e-7);
-     report.push({id:memphis.id,style:onlyChord?'chord solo':'melody solo',...unity});
+     const unity=await render(page,part,1,true,true),lower=await render(page,part,.7,false,true);
+     // Independent compressor/convolver renders can differ at float rounding.
+     // Compare the actual gain schedules exactly, including constant output
+     // gains; the simultaneous tap above still checks every output sample.
+     assert.ok(unity.audio.gainEnvelopes.some(g=>g.events.length),'Native gain automation was captured');
+     assert.deepEqual(unity.audio.gainEnvelopes,lower.audio.gainEnvelopes,'Chord control leaves isolated-part gain schedules unchanged');
+     const {gainEnvelopes,...audio}=unity.audio;
+     report.push({id:memphis.id,style:onlyChord?'chord solo':'melody solo',...unity,audio,gainSchedules:gainEnvelopes.length});
     }
    }
    await load(page,regression);const {creation}=await take(page,regression);

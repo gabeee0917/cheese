@@ -350,6 +350,7 @@ function hzChromaticApproaches(opt,onlySlot) {
   const ch=opt.slots[slot]?.ch;if(!ch)return;
   const context={chordPcs:pcsOf(ch.r,ch.q),startBeat:seg.beat,beatLength:hzBeatLen()};
   for(let k=1;k<seg.notes.length-1;k++){
+   if(opt.slots[slot].shapes?.[k]?.notesOnly||opt.slots[slot].shapes?.[k+1]?.notesOnly)continue;
    const role=window.GuitarLabMelodyContext.analyse(seg.notes,k,context);
    if(role.kind!=='approach')continue;
    out.push({slot,index:seg.start+k,onset:role.onset,

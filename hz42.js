@@ -68,7 +68,7 @@ function scoreReference(creation, voices) {
   assert.deepEqual(melody.map(n => [pitch(n), n.t, n.d]), voices.soprano.map(n => [n.m, n.t, n.len]));
   const singerStrings = new Set(melody.map(note => note.s));
   const openStrings = creation.tuning.map((_, string) => string).filter(string => !singerStrings.has(string));
-  const parts = [voices.bass, voices.tenor, voices.alto].filter(Boolean);
+  const parts = voices.parts || [voices.bass, voices.tenor, voices.alto].filter(Boolean);
   const fretFor = (note, string) => note.m - creation.tuning[string] - creation.capo;
   function placeParts(index, available) {
     if (index === parts.length) return [];
@@ -111,6 +111,19 @@ async function renderPhrase(page, creation, options = {}) {
     const seconds = .05 + end * 60 / piece.bpm + 2;
     const audio = new OfflineAudioContext(2, Math.ceil(seconds * rate), rate);
     const attacks = [];
+    const gainNodes = [];
+    if (options.captureGainEnvelopes) {
+      const createGain = audio.createGain.bind(audio);
+      audio.createGain = () => {
+        const node = createGain(), events = [];
+        for (const method of ['setValueAtTime', 'linearRampToValueAtTime', 'exponentialRampToValueAtTime', 'setTargetAtTime', 'cancelScheduledValues']) {
+          const call = node.gain[method].bind(node.gain);
+          node.gain[method] = (...args) => { events.push({method, args}); return call(...args); };
+        }
+        gainNodes.push({node, events});
+        return node;
+      };
+    }
     if (options.captureAttacks) {
       const bufferSource = audio.createBufferSource.bind(audio);
       audio.createBufferSource = () => {
@@ -128,9 +141,12 @@ async function renderPhrase(page, creation, options = {}) {
     core.getAudioCtx = () => audio;
     audio.resume = async () => {};
     if (options.deterministic) Math.random = () => ((seed = (1664525 * seed + 1013904223) >>> 0) / 2 ** 32);
-    let buffer;
+    let buffer, gainEnvelopes;
     try {
       if (!await vault.schedExt(piece, .05, {spq: 60 / piece.bpm, chordGain: options.chordGain})) throw Error('Scheduling failed');
+      // Read constants before DSP starts; an automated parameter's live value
+      // after rendering depends on its final processing quantum.
+      if (options.captureGainEnvelopes) gainEnvelopes = gainNodes.map(({node, events}) => ({value: node.gain.value, events}));
       buffer = await audio.startRendering();
     } finally {
       core.prepareAudio = prepareAudio;
@@ -159,7 +175,8 @@ async function renderPhrase(page, creation, options = {}) {
       }
     }
     return {seconds: buffer.duration, peak, rms: Math.sqrt(energy / (buffer.length * buffer.numberOfChannels)), nonfinite, aboveFullScale,
-      windows: windows.map(w => Math.sqrt(w.energy / ((w.last - w.first) * buffer.numberOfChannels))), attacks};
+      windows: windows.map(w => Math.sqrt(w.energy / ((w.last - w.first) * buffer.numberOfChannels))), attacks,
+      ...(options.captureGainEnvelopes ? {gainEnvelopes} : {})};
   }, {piece: creation, options});
 }
 

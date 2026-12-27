@@ -138,6 +138,16 @@ function fillFor(ch,n,fx,ctx,voice,tex,col){const c=C(),T=ctx.T||c.TUNING,pcs=ch
   for(const f of opts[k]){acc.push(f);rec(k+1);acc.pop()}};rec(0);return out}
 const fixOK=(x,n)=>x.mel===n.melS&&n.fix.every(e=>x.frets[e.s]===e.f);
 function singleFor(m,ctx){const c=C(),T=ctx.T||c.TUNING,out=[];for(let s=5;s>=0;s--){const f=m-T[s];if(f<0||f>20)continue;const frets=Array(6).fill(null);frets[s]=f;out.push({frets,mel:s,held:[],kind:'single',score:-7+(s>=3?.5:0)-(f>12?.4:0),avg:f,degs:[],key:frets.map(f=>f==null?'x':f).join('.')+'|'+s+'|s'})}return out}
+// An explicit accompaniment break keeps every written part, even a wide grip.
+// It is a choice, never an automatic inference from the melody or chord name.
+function notesOnlyFor(n,ctx,ch){const T=ctx.T||C().TUNING,sm=n.special?n.special.s:n.melS??n.s,f=n.special?n.special.f:n.m-T[sm];
+ if(!Number.isInteger(sm)||sm<0||sm>5||!Number.isFinite(f)||f<0)return null;
+ const frets=Array(6).fill(null);frets[sm]=f;
+ for(const e of n.fix||[]){if(!Number.isInteger(e.s)||e.s<0||e.s>5||!Number.isFinite(e.f)||e.f<0||frets[e.s]!=null)return null;frets[e.s]=e.f}
+ const inner=frets.flatMap((f,s)=>f==null||s===sm?[]:[T[s]+f]).sort((a,b)=>a-b),fr=frets.filter(f=>f>0);
+ return {frets,mel:sm,held:(n.fix||[]).filter(e=>e.ring).map(e=>e.s),kind:n.special?n.special.kind:inner.length?'yours':'single',score:0,avg:fr.length?fr.reduce((a,b)=>a+b,0)/fr.length:0,
+  inner,bass:inner.length&&inner[0]<n.m?inner[0]:null,voice:voiceOf(frets,sm,T),ch,melDeg:n.special?'':degOf(ch,mod(n.m)),notesOnly:true,key:'notes-only'}
+}
 
 /* ---------- movement between two shapes ---------- */
 /* Match ordered accompaniment pitches across changes of density. The bass keeps
@@ -206,7 +216,8 @@ function arrange(inp){const c=C();if(!c||!inp||!inp.notes||!inp.notes.length)ret
  return {shapes,alts,tex,score:bv}}
 function finish(x,n,so,slots,ctx){const c=C(),TT=ctx&&ctx.T||c.TUNING;const slotCh=slots[so.i];const chName=x.ch&&(x.ch.r!==slotCh.r||x.ch.q!==slotCh.q)?c.chordName(x.ch.r,x.ch.q):'';
  const v=voiceOf(x.frets,x.mel,TT),b=(x.below||[]).join(' + '),a=(x.above||[]).join(' + ');let desc;
- if(x.kind==='dead')desc='Muted note: no harmony, just the rhythm';
+ if(x.notesOnly)desc='Your written notes only; no added chord notes';
+ else if(x.kind==='dead')desc='Muted note: no harmony, just the rhythm';
  else if(x.kind==='harm')desc='Harmonic, played on its own so it rings clearly';
  else if(x.kind==='yours')desc=(x.held&&x.held.length?'Your notes as you wrote them, with your held note still ringing':'Your notes, exactly as you wrote them');
  else if(x.kind==='fill')desc=`Your notes + the ${(x.addedDegs||[]).join(' + ')} from the chord`;
@@ -215,7 +226,8 @@ function finish(x,n,so,slots,ctx){const c=C(),TT=ctx&&ctx.T||c.TUNING;const slot
  else if(x.frets.filter(f=>f!=null).length===2){const o=x.frets.findIndex((f,s)=>f!=null&&s!==x.mel);const iv=o>=0?Math.abs((TT[x.mel]+x.frets[x.mel])-(TT[o]+x.frets[o])):0;const nm={3:'3rd',4:'3rd',8:'6th',9:'6th',5:'4th',7:'5th',15:'10th',16:'10th',12:'octave'}[iv]||'harmony note';desc=v==='low'?`A ${nm} above: the ${a} over the melody`:`A ${nm} below: the ${b} under the melody`}
  else desc=`${KINDN[x.kind]||'Shape'}: `+(v==='low'?`melody on the bottom, ${a} above it`:v==='mid'?`melody in the middle, ${b} below and ${a} above`:`${b} under the melody`);
  if(x.passing)desc=`${x.passing==='early'?'Next chord early':'Passing chord'} ${chName}. `+desc;
- return {frets:x.frets.slice(),mel:x.mel,top:x.mel,topFret:x.frets[x.mel],held:x.held||[],kind:x.kind,desc,melDeg:x.melDeg||'',chName,passing:x.passing||'',avg:x.avg||0,tex:x.kind,voice:v,key:x.key.split('<')[0]}}
+ return {frets:x.frets.slice(),mel:x.mel,top:x.mel,topFret:x.frets[x.mel],held:x.held||[],kind:x.kind,desc,melDeg:x.melDeg||'',chName,passing:x.passing||'',avg:x.avg||0,tex:x.kind,voice:v,key:x.key.split('<')[0],...(x.notesOnly?{notesOnly:true}:{})}}
 const VOICES=[{id:'top',name:'Top',desc:'The melody is the highest note of every shape, so it sings out clearly.'},{id:'mid',name:'Middle',desc:'Chord notes above and below the melody: a woven, inner-voice sound.'},{id:'low',name:'Bottom',desc:'The melody is the lowest note, with the harmony ringing above it, like a bass line that sings.'}];
-W.GuitarLabArrange={TEX,TEXN,VOICES,arrange,shapesFor,chordPcs,voiceOf};
+function notesOnlyShape(n,ch,tuning){const ctx={T:tuning},x=notesOnlyFor(n,ctx,ch);return x?finish(x,n,{i:0},[ch],ctx):null}
+W.GuitarLabArrange={TEX,TEXN,VOICES,arrange,shapesFor,chordPcs,voiceOf,notesOnlyShape};
 })();

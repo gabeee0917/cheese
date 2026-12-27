@@ -867,3 +867,37 @@ comparisons and H4 completion open until their evidence exists.
   gospel/soulful motion with the hymn, carol and earlier regressions at the
   same tempo, sound and level. Subjective listening remains open. Continue
   the existing task without an end date.
+
+
+### 28 December 2026 · Let the written line carry a passage
+
+- Rechecked Handy's 1912 printed page 5. Bars 7–8 withdraw accompaniment
+  under a continuous melody; bar 12 is a counterexample to inferring all-part
+  silence from a bass rest. Added a documented two-bar piano reduction;
+  the complete twelve-bar reference remains open.
+- Timeline selection → More → Accompaniment → Notes only releases generated
+  chords while keeping every authored event, outer grip and lock. Restore
+  chords, Undo/Redo, Versions/Hear A/B and My chord melodies retain the prior
+  grips. This is an explicit phrasing choice across existing styles, with no
+  per-song or automatic mood rule. Fixed the ordinary-save arrangement
+  identifier exposed by the saved-variant check and prevented full save lists
+  from silently discarding old records. Existing formats and keys remain.
+- The native player rendered 30 matched full-phrase pairs over the hymn,
+  carol, 1912/1914 blues and earlier accented tied regression, plus the two-bar
+  source reference. Written parts and harmonic routes remain exact; selected
+  accompaniment withdraws and returns on the actual next onset. Generated
+  grips fit four frets. Both layouts, saved bytes and restoration pass. Default
+  harmony, shapes and playback match main across 358 settings / 8,214 grips.
+  These are rendered/mechanical findings; subjective listening is unavailable.
+  [Sources, counterexample, implementation, checks and limits](research/2026-12-28-notes-only-passages.md)
+- Integrated main c38ee24, preserving Claude's folk/country bass runs, tests
+  and update entry. Final review corrected a diagram showing an older ringing
+  fret after a new written attack; the old fret cannot reappear later. The
+  combined public build passes 192 focused, 113 writing, 11 bridge/recording
+  tests, 57 script parses, data/backup/old-save checks, 44.1/48 kHz playback
+  and both layouts. All 90 native checklist scripts were repeated on that
+  build. Only the two strict Helvetica assertions and one file-origin font
+  warning per viewport remain, reproduced on untouched current main.
+- Next: complete the full 1912 piano reference and compare bass/inner-voice
+  re-entry and soulful routes around deliberate omissions on contrasting
+  phrases. Continue the existing task without an end date.
