@@ -100,7 +100,11 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-27-held-suspensions',date:'27 Dec 2026',title:'Suspensions hold their note',items:[
+s=s.replace(a,a+""" {v:'2026-12-27-thin-move-licks',date:'27 Dec 2026',title:'Ten licks for moves that had few',items:[
+  ['Major-key moves','New licks for changes the library had only one to three licks for: 1maj7 to 6m7, 1maj7 to 2m7 (both guide tones rise a fret, in double stops), 6m7 to 4maj7, 4maj7 to 5(7), 1 to the borrowed 4m, 4 to 3m, 3m to 2m, 1 to the borrowed ♭6, and the 6(7) to 2m7 secondary dominant.'],
+  ['Minor key','One more for 1m to 2m7♭5, low on the neck.'],
+  ['In the Progression generator','They show up under Licks over the changes wherever those moves come up. The library now has 318 licks.']]},
+ {v:'2026-12-27-held-suspensions',date:'27 Dec 2026',title:'Suspensions hold their note',items:[
   ['Held, then let go','A suspension holds a note a step above where it is going, then lets it fall. In genre fills it used to strike that note again two or three times in a row, like A A A. Now the repeats are tied into one long held note, so you hear the hold and then the fall. Mostly dreamy, neo-soul and folk fills.'],
   ['Checkup','All 14 genres: every fill made, on time and landing on a note of the next chord. Rock looks lowest on chord notes on the beat, but that is its power chords: a power chord has only 1 and 5, so the pentatonic ♭3 and ♭7 count as outside it even though they are the rock sound.']]},
  {v:'2026-12-27-said-twice',date:'27 Dec 2026',title:'Blues and rock say a lick twice',items:[
