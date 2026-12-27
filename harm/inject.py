@@ -100,7 +100,10 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-27-thin-move-licks',date:'27 Dec 2026',title:'Ten licks for moves that had few',items:[
+s=s.replace(a,a+""" {v:'2026-12-28-bass-runs',date:'28 Dec 2026',title:'Folk and country bass runs',items:[
+  ['The bass walks','Folk and country fills sometimes walk the bass into the next chord, the way fingerpickers walk G, A, B up into C, or C, B, A down into G. The line starts on the chord bass note, steps through the scale on the low strings and lands on the next chord root.'],
+  ['Only where it fits','It is tried when both chords have their root in the bass. A step that would rub against the chord it is played over, like a G natural under an E major chord, sends the run the other way: E, D, C, B down into Am. About one folk or country fill in eight, named in the story as a bass run.']]},
+ {v:'2026-12-27-thin-move-licks',date:'27 Dec 2026',title:'Ten licks for moves that had few',items:[
   ['Major-key moves','New licks for changes the library had only one to three licks for: 1maj7 to 6m7, 1maj7 to 2m7 (both guide tones rise a fret, in double stops), 6m7 to 4maj7, 4maj7 to 5(7), 1 to the borrowed 4m, 4 to 3m, 3m to 2m, 1 to the borrowed ♭6, and the 6(7) to 2m7 secondary dominant.'],
   ['Minor key','One more for 1m to 2m7♭5, low on the neck.'],
   ['In the Progression generator','They show up under Licks over the changes wherever those moves come up. The library now has 318 licks.']]},

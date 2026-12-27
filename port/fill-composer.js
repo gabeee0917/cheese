@@ -669,6 +669,18 @@ function world(raw){const P=prepare(raw);if(P.error)return{error:P.error};return
 function compose(raw){
  const P=prepare(raw);if(P.error)return{variants:[],error:P.error};
  const {c,A,B,mood,profile,palette,scale,pool,supportPool}=P;if(raw.__opened)c.scaleOpened=true;delete c.keepScale;
+ /* the folk bass run (28 Dec 2026, fills plan S8): the bass walks by step from chord A's bass note into chord B's, on the low strings, the way
+    folk and country players walk G A B into C. Both bass notes must be the chords' roots; the steps are notes of the fill's scale (1 to 3 of them,
+    the route with fewest steps, A's root taken an octave up or down if that is closer); the walk is the closing lick and the line lands on B's bass note */
+ if(c.bassRun){const lo=ch=>Math.min(...chordNotes(ch,c.tuning).map(n=>n.m)),a=lo(A),b=lo(B),have=new Set(pool.map(n=>n.m));let walk=null;
+  /* a step that rubs against the chord it is played over goes the other way: a half step above A's root (F under E) or either side of A's 3rd
+     (E F G A under E major: G against G♯); a half step below the root is the classic passing note (C B A G under C) and stays */
+  const ap0=chordPcs(A),a3=[3,4].map(x=>mod(A.r+x)).filter(p=>ap0.has(p)),clash=m=>mod(mod(m)-A.r)===1||a3.some(p=>{const d=mod(mod(m)-p);return d===1||d===11});
+  if(mod(a)===A.r&&mod(b)===B.r){const inS=m=>scale.has(mod(m))&&have.has(m)&&!clash(m),between=(x,y)=>{const o=[],d=x<y?1:-1;for(let m=x+d;m!==y;m+=d)if(inS(m))o.push(m);return o};
+   const opts=[];for(const a2 of [a,a+12,a-12]){if(a2===b||!have.has(a2)||Math.abs(a2-b)>7)continue;const st=between(a2,b);if(st.length>=1&&st.length<=3)opts.push([a2,...st,b])}
+   opts.sort((x,y)=>x.length-y.length||Math.abs(x[0]-b)-Math.abs(y[0]-b));walk=opts[0]||null}
+  if(!walk)return{variants:[],error:'No bass run fits these chords.'};
+  c.closeNotes=walk.map(m=>m-b);c.target='bass';c.register='low';c.launch='bass';c.bassWalk=walk;if(c.count<walk.length+2)c.count=walk.length+2}
  /* genre fills (26 Dec 2026, fills plan S8): the mood's shapes join the player's, so a genre is not mostly one shape (folk was answer in 10 of 20: three of its four players list it) */
  const formsUsed=c.form==='auto'?(c.seedNotes.length&&!c.seedOpen?['hook','answer','sequence']:TECH_FORMS[c.tech]||(c.cellRhythm&&profile.forms&&mood.forms?profile.forms.concat(mood.forms):profile.forms||mood.forms)).concat(openFeature(c)&&!c.seedNotes.length?['pedal','pedalhigh']:[]).filter((f,i,a)=>a.indexOf(f)===i):[c.form],variants=[],seen=new Set(),attempts=clamp(c.variants||48,8,96),seed=Number(c.seed)||1;
  let lastError='These targets and fretboard choices do not make a playable phrase. Try clearing the interior target or seed, choosing more time, or widening the fret window.';

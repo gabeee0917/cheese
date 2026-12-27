@@ -202,6 +202,10 @@ async function sfMake(play){
    let voc=vo&&vc?(Math.random()<(genre.id==='pop'?.7:.5)?vo:vc):vo||vc;/* pop leans to its opening hook (21 Dec 2026) */const tgt0=config.target;
    // nor the lick it just used
    if(voc&&sfPrev&&sfPrev.genre===genre.id&&voc.v.n===sfPrev.voc){const alt=[vo,vc].filter(x=>x&&x.v.n!==sfPrev.voc);voc=alt.length?alt[0]:null}
+   /* the folk bass run (28 Dec 2026, fills plan S8): folk and country sometimes walk the bass by step into the next chord's root instead of a lick
+      (the composer finds the walk; with My chords, harmonics or campanella, or right after one in this genre, it is not tried) */
+   const br=SF_BASSRUN[genre.id];let bassTry=false;
+   if(br&&!mine&&a<30&&!['harmonics','campanella'].includes(config.tech)&&!(sfPrev&&sfPrev.genre===genre.id&&sfPrev.voc===SF_BASSNAME)&&Math.random()<br){voc=null;bassTry=true;config.bassRun=true;config.vocab={name:SF_BASSNAME,over:config.to.label||'',kind:'close',bass:true}}
    if(voc&&voc.close){config.closeNotes=voc.cells;config.target=voc.target;config.vocab={name:voc.v.n,out:voc.out,over:config.to.label||'',kind:'close'}}
    else if(voc){config.motif=voc.words;config.seedOpen=true;config.vocab={name:voc.v.n,out:voc.out,over:voc.v.on==='key'?'':config.from.label||''}}
    /* the pop hook, twice (21 Dec 2026, fills plan S3): a 2- to 4-note pop hook is stated and then played again, the way a vocal hook
@@ -214,10 +218,11 @@ async function sfMake(play){
    let composed=MC.compose({...config,...(voc?{keepScale:true}:{}),target:String(config.target).replace('col:','iv:')});
    if(voc&&config.seedRepeat&&!composed.variants?.length){config.motif=voc.words;delete config.seedRepeat;delete config.vocab.twice;config.count=config.cnt0;composed=MC.compose({...config,keepScale:true,target:String(config.target).replace('col:','iv:')})}
    delete config.cnt0;
+   if(bassTry&&!composed.variants?.length){delete config.bassRun;delete config.vocab;composed=MC.compose({...config,target:String(config.target).replace('col:','iv:')})}
    if(voc&&!composed.variants?.length){delete config.motif;delete config.seedRepeat;delete config.seedOpen;delete config.vocab;delete config.closeNotes;config.target=tgt0;composed=MC.compose({...config,target:String(config.target).replace('col:','iv:')})}
    /* Another idea → is not stuck on the lick (23 Dec 2026, fills plan S5): the first idea opens (or lands) with the lick; more ideas over the
       same chords are written without it, and with the genre's other kind of lick (opening or closing) where one fits, for Another idea to mix in */
-   if(composed.variants.length&&config.vocab){const base={...config};for(const k of ['motif','seedRepeat','seedOpen','vocab','closeNotes'])delete base[k];base.target=tgt0;
+   if(composed.variants.length&&config.vocab){const base={...config};for(const k of ['motif','seedRepeat','seedOpen','vocab','closeNotes','bassRun'])delete base[k];base.target=tgt0;
     const other=voc&&voc.close?vo:vc,extra=[];try{extra.push(MC.compose({...base,variants:8,seed:(+config.seed||1)+7919,target:String(base.target).replace('col:','iv:')}))}catch(e){}
     if(other&&other.v.n!==config.vocab.name){const oc={...base};if(other.close){oc.closeNotes=other.cells;oc.target=other.target;oc.vocab={name:other.v.n,out:other.out,over:config.to.label||'',kind:'close'}}else{oc.motif=other.words;oc.seedOpen=true;oc.vocab={name:other.v.n,out:other.out,over:other.v.on==='key'?'':config.from.label||''}}
      try{extra.push(MC.compose({...oc,keepScale:true,variants:8,seed:(+config.seed||1)+15887,target:String(oc.target).replace('col:','iv:')}))}catch(e){}}
@@ -251,6 +256,8 @@ async function sfMake(play){
    (the composer's seed notes). cell = semitones from chord A's root (on:'A') or from the key's 1 (on:'key'); over = the chord it needs
    (maj = a major 3rd, min = a minor 3rd, dom = major 3rd + ♭7, m7 = maj7, any); chrom = the note outside the scale is the point of it
    (named in the story). Names use bare degrees of chord A (or of the key for on:'key'). */
+/* how often folk and country walk the bass into the next chord instead of playing a lick (28 Dec 2026), and how the story names it */
+const SF_BASSRUN={folk:.35,country:.3},SF_BASSNAME='a bass run, the bass walking by step into its root';
 /* which genres say their opening lick twice, how often, for licks of up to how many notes, and how the story puts it */
 const SF_TWICE={pop:{p:.8,max:4,say:'played twice like a sung hook before the line lands'},blues:{p:.4,max:3,say:'said twice, the way a blues line is sung twice before the answer'},rock:{p:.35,max:3,say:'played twice, the repeated rock lick, before the line lands'}};
 const SF_VOCAB={

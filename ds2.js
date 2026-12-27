@@ -80,6 +80,13 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
   const blY=bl.filter(Boolean),blOk=blY.filter(x=>x.same&&x.rh&&x.more&&x.story).length;
   const hkOther=[];for(const g of ['soul','folk','soul','folk']){await make(g);hkOther.push(await H(()=>{const cf=(window.GuitarLabSimpleFills.current()||{}).config||{};return !!(cf.vocab&&cf.vocab.twice)}))}
   ok(hkY.length>=1&&hkOk===hkY.length&&blOk===blY.length&&!hkOther.some(Boolean),`Pop: ${hkY.length}/16 fills play their hook twice, same notes and rhythm, then land (${hkOk}/${hkY.length}, named in the story); blues / rock: ${blY.length}/12 say a lick twice the same way (${blOk}/${blY.length}); soul and folk never do`);
+  // the folk bass run (28 Dec 2026): folk and country sometimes walk the bass by step into the next chord's root; it lands on that root low on the
+  // neck, its last steps move the same way by 3 semitones or less, and the story names it
+  const br=[];for(let i=0;i<40&&br.length<2;i++){await make(i%2?'country':'folk');const r=await H(()=>{const S=window.GuitarLabSimpleFills,cf=(S.current()||{}).config||{};if(!(cf.vocab&&cf.vocab.bass))return null;
+   const E=S.ends()||{},m=S.events().filter(e=>e.melodyIndex!=null).map(e=>e.notes.find(n=>n.role==='melody').m),k=m.length,d1=m[k-1]-m[k-2],d2=m[k-2]-m[k-3];
+   return {root:((m[k-1]%12)+12)%12===E.to.r,low:m[k-1]<=55,steps:Math.abs(d1)<=3&&Math.abs(d2)<=3&&d1*d2>0,story:/bass run/.test((document.querySelector('.sfStoryLine')||{}).textContent||'')}});if(r)br.push(r)}
+  const brOk=br.filter(x=>x.root&&x.low&&x.steps&&x.story).length;
+  ok(br.length>=1&&brOk===br.length,`Folk / country bass runs: ${br.length} found, ${brOk} land low on the next chord's root by step and are named`);
   // notes that speak (21 Dec 2026, fills audit): swing never leaves a 1/12-beat flam after an off-beat 8th, and the gate never cuts a
   // note below min(.85 of its slot, .19 beat) — funk 16ths were ~65 ms
   const spk=[];for(const g of ['jazz','jazz','jazz','jazz','jazz','jazz','funk','funk','funk','funk','funk','funk']){await make(g);spk.push(await H(()=>{const ev=window.GuitarLabSimpleFills.events().filter(e=>e.melodyIndex!=null&&e.section!=='ghost').sort((a,b)=>a.beat-b.beat);
