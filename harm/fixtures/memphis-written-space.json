@@ -1,0 +1,16 @@
+{
+  "source": "https://commons.wikimedia.org/wiki/File:Memphis_Blues.pdf",
+  "sourceSha256": "5c7c1e85285dd7067b4309b7eecdba78587a56bc2a90f5e9dda56693a6bc548e",
+  "edition": "W. C. Handy, Theron C. Bennett Co., 1912, UCLA scan, printed page 5, bars 7–8 of the first B-flat strain",
+  "verifiedOn": "2026-12-28",
+  "melodyFixture": "memphis-first-strain.json",
+  "excerpt": [14, 18],
+  "notesOnlyWindow": [14.5, 18],
+  "reading": "The melody has sixteen sixteenth-note attacks and no rest. The left hand strikes B-flat2, F3 and B-flat3 together for an eighth, then rests for an eighth and a quarter; the following bar has a full-measure rest. The right hand's first sixteenth includes D4 and F4 below B-flat4; the following moving line is alone. The reference retains D4 and omits only the doubled F4, already represented by F3 in the left hand. Times include the existing two-beat comparison preparation. This is a two-bar piano reduction, not the still-incomplete full twelve-bar piano reference. Its held low strings under the second melody note span six frets: a keyboard-source benchmark, not a recommended guitar grip.",
+  "parts": [
+    [{"m": 46, "t": 14, "len": 0.5}],
+    [{"m": 53, "t": 14, "len": 0.5}],
+    [{"m": 58, "t": 14, "len": 0.5}],
+    [{"m": 62, "t": 14, "len": 0.25}]
+  ]
+}

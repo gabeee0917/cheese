@@ -867,3 +867,70 @@ comparisons and H4 completion open until their evidence exists.
   gospel/soulful motion with the hymn, carol and earlier regressions at the
   same tempo, sound and level. Subjective listening remains open. Continue
   the existing task without an end date.
+
+
+### 28 December 2026 · Let the written line carry a passage
+
+- Rechecked Handy's 1912 printed page 5. Bars 7–8 withdraw accompaniment
+  under a continuous melody; bar 12 is a counterexample to inferring all-part
+  silence from a bass rest. Added a documented two-bar piano reduction;
+  the complete twelve-bar reference remains open.
+- Timeline selection → More → Accompaniment → Notes only releases generated
+  chords while keeping every authored event, outer grip and lock. Restore
+  chords, Undo/Redo, Versions/Hear A/B and My chord melodies retain the prior
+  grips. This is an explicit phrasing choice across existing styles, with no
+  per-song or automatic mood rule. Fixed the ordinary-save arrangement
+  identifier exposed by the saved-variant check and prevented full save lists
+  from silently discarding old records. Existing formats and keys remain.
+- The native player rendered 30 matched full-phrase pairs over the hymn,
+  carol, 1912/1914 blues and earlier accented tied regression, plus the two-bar
+  source reference. Written parts and harmonic routes remain exact; selected
+  accompaniment withdraws and returns on the actual next onset. Generated
+  grips fit four frets. Both layouts, saved bytes and restoration pass. Default
+  harmony, shapes and playback match main across 358 settings / 8,214 grips.
+  These are rendered/mechanical findings; subjective listening is unavailable.
+  [Sources, counterexample, implementation, checks and limits](research/2026-12-28-notes-only-passages.md)
+- Integrated main c38ee24, preserving Claude's folk/country bass runs, tests
+  and update entry. Final review corrected a diagram showing an older ringing
+  fret after a new written attack; the old fret cannot reappear later. The
+  combined public build passes 192 focused, 113 writing, 11 bridge/recording
+  tests, 57 script parses, data/backup/old-save checks, 44.1/48 kHz playback
+  and both layouts. All 90 native checklist scripts were repeated on that
+  build. Only the two strict Helvetica assertions and one file-origin font
+  warning per viewport remain, reproduced on untouched current main.
+- Next: complete the full 1912 piano reference and compare bass/inner-voice
+  re-entry and soulful routes around deliberate omissions on contrasting
+  phrases. Continue the existing task without an end date.
+
+
+### 29 December 2026 · Resume the same passage review
+
+- Reused PR 12 and integrated main 79ee40e, preserving Ear Studio volumes,
+  the neo-soul correction, new licks and ev1. Kept both contributors' update
+  entries and tests. Existing branches, user data and storage formats remain.
+- A delayed observation on main reproduces the two-second recording's expired
+  active flag. The routing test now records actual native starts and the
+  shared output bus, with the same gain/sample assertions. Both layouts pass
+  the explicit delayed-observation check; production audio is unchanged.
+- The synthetic-note check now feeds its unchanged pitches on the browser
+  clock, stopping on acceptance or the existing maximum hold duration. IPC had
+  lengthened holds, and feeding past acceptance polluted the next step. It
+  passes on feature/main at both widths; pitch/score assertions and production
+  Ear Studio code remain unchanged.
+- The same fixed hymn, carol, blues and earlier regression remain the musical
+  controls. Default harmony, grips and playback match current main across
+  358 settings / 8,214 grips. The 192 focused, 113 writing, 11 bridge/recording
+  tests and 57 script parses pass. All 91 native checklist scripts completed;
+  after the documented timing repairs and sequential retries, only the two
+  baseline Helvetica assertions and file-origin font warnings remain,
+  reproduced on untouched main. Data safety, old JSON/ZIP/recording restores,
+  30 fixed phrase pairs, score references, 44.1/48 kHz playback and 390/1440
+  layouts pass. Fresh screenshots were inspected. Initial failures, retry
+  evidence and limits are retained in the research record.
+- [PR 12](https://github.com/gabeee0917/cheese/pull/12) holds the exact tested
+  head, source review, merge and deployment evidence; source validation alone
+  is not a claim that the live page changed.
+- Next musical question remains the full 1912 piano reference and bass/inner
+  re-entry around deliberate omissions, including soulful comparisons. The
+  two-bar reduction is complete; the twelve-bar reduction and subjective
+  listening remain open. Continue the existing task without an end date.
