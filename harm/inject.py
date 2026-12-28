@@ -100,7 +100,10 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-28-soundboard-volumes',date:'28 Dec 2026',title:'Soundboard volumes',items:[
+s=s.replace(a,a+""" {v:'2026-12-28-neosoul-rise',date:'28 Dec 2026',title:'Checkup, and a neo-soul lick that now rises',items:[
+  ['Neo-soul','The opening lick called a 7 to 9 rise onto the 5 went up from 7 to 9 and then dropped a 5th to the 5 below, so the line had to leap back up afterwards. It now rises as its name says, 7, 9, then the 5 above, and the line carries on from there.'],
+  ['Checkup','All 14 genres, 20 fills each: every fill made, on time and landing on a note of the next chord, and every named technique in the fill. No other lick names point the wrong way.']]},
+ {v:'2026-12-28-soundboard-volumes',date:'28 Dec 2026',title:'Soundboard volumes',items:[
   ['One slider each','Ear studio, Soundboard: three volume sliders under the tools, so each part has its own level. Notes is the pads and chords you tap, and Your melody played back. Echo is the phrase Echo plays for you to copy, and the Random and Sing phrases too. Drone is the drone.'],
   ['How far','100 percent is the sound you had before. Notes and Echo go up to 150 percent, the drone up to 200 percent, since it starts quiet. The drone follows the slider while you drag it. Your levels are saved with the other Soundboard settings.']]},
  {v:'2026-12-28-bass-runs',date:'28 Dec 2026',title:'Folk and country bass runs',items:[
