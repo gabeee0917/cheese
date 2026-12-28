@@ -5247,7 +5247,15 @@ function compose(raw){
   const ap0=chordPcs(A),a3=[3,4].map(x=>mod(A.r+x)).filter(p=>ap0.has(p)),clash=m=>mod(mod(m)-A.r)===1||a3.some(p=>{const d=mod(mod(m)-p);return d===1||d===11});
   if(mod(a)===A.r&&mod(b)===B.r){const inS=m=>scale.has(mod(m))&&have.has(m)&&!clash(m),between=(x,y)=>{const o=[],d=x<y?1:-1;for(let m=x+d;m!==y;m+=d)if(inS(m))o.push(m);return o};
    const opts=[];for(const a2 of [a,a+12,a-12]){if(a2===b||!have.has(a2)||Math.abs(a2-b)>7)continue;const st=between(a2,b);if(st.length>=1&&st.length<=3)opts.push([a2,...st,b])}
-   opts.sort((x,y)=>x.length-y.length||Math.abs(x[0]-b)-Math.abs(y[0]-b));walk=opts[0]||null}
+   const byLen=(x,y)=>x.length-y.length||Math.abs(x[0]-b)-Math.abs(y[0]-b);opts.sort(byLen);
+   /* gospel (29 Dec 2026): the walk-up by half step. A rise of 2 or 3 semitones goes chromatically (F F♯ G into G, C C♯ D into Dm), and a
+      rising walk whose last step is a whole step slips the half step in before the root (F G A B♭ C → F G A B C). For gospel such a route
+      comes first; the passing half step is not checked against chord A, since it is quick and leads straight into the root. */
+   if(c.bassChrom){const chrom=[];
+    for(const a2 of [a,a+12,a-12]){if(!have.has(a2)||a2>=b||b-a2<2||b-a2>3)continue;const r=[];for(let m=a2;m<=b;m++)r.push(m);if(r.every(m=>have.has(m)))chrom.push(r)}
+    for(const o of opts){const k=o.length;if(k<=4&&o[k-1]>o[0]&&o[k-1]-o[k-2]===2&&have.has(b-1))chrom.push([...o.slice(0,-1),b-1,b])}
+    chrom.sort(byLen);if(chrom.length)opts.unshift(chrom[0])}
+   walk=opts[0]||null}
   if(!walk)return{variants:[],error:'No bass run fits these chords.'};
   c.closeNotes=walk.map(m=>m-b);c.target='bass';c.register='low';c.launch='bass';c.bassWalk=walk;if(c.count<walk.length+2)c.count=walk.length+2}
  /* genre fills (26 Dec 2026, fills plan S8): the mood's shapes join the player's, so a genre is not mostly one shape (folk was answer in 10 of 20: three of its four players list it) */
@@ -7056,7 +7064,7 @@ async function sfMake(play){
    /* the folk bass run (28 Dec 2026, fills plan S8): folk and country sometimes walk the bass by step into the next chord's root instead of a lick
       (the composer finds the walk; with My chords, harmonics or campanella, or right after one in this genre, it is not tried) */
    const br=SF_BASSRUN[genre.id];let bassTry=false;
-   if(br&&!mine&&a<30&&!['harmonics','campanella'].includes(config.tech)&&!(sfPrev&&sfPrev.genre===genre.id&&sfPrev.voc===SF_BASSNAME)&&Math.random()<br){voc=null;bassTry=true;config.bassRun=true;config.vocab={name:SF_BASSNAME,over:config.to.label||'',kind:'close',bass:true}}
+   if(br&&!mine&&a<30&&!['harmonics','campanella','bends','double','sixths','pedal'].includes(config.tech)&&!(sfPrev&&sfPrev.genre===genre.id&&sfPrev.voc===SF_BASSNAME)&&Math.random()<br){voc=null;bassTry=true;config.bassRun=true;if(SF_BASSCHROM[genre.id])config.bassChrom=true;config.vocab={name:SF_BASSNAME,over:config.to.label||'',kind:'close',bass:true}}
    if(voc&&voc.close){config.closeNotes=voc.cells;config.target=voc.target;config.vocab={name:voc.v.n,out:voc.out,over:config.to.label||'',kind:'close'}}
    else if(voc){config.motif=voc.words;config.seedOpen=true;config.vocab={name:voc.v.n,out:voc.out,over:voc.v.on==='key'?'':config.from.label||''}}
    /* the pop hook, twice (21 Dec 2026, fills plan S3): a 2- to 4-note pop hook is stated and then played again, the way a vocal hook
@@ -7069,11 +7077,11 @@ async function sfMake(play){
    let composed=MC.compose({...config,...(voc?{keepScale:true}:{}),target:String(config.target).replace('col:','iv:')});
    if(voc&&config.seedRepeat&&!composed.variants?.length){config.motif=voc.words;delete config.seedRepeat;delete config.vocab.twice;config.count=config.cnt0;composed=MC.compose({...config,keepScale:true,target:String(config.target).replace('col:','iv:')})}
    delete config.cnt0;
-   if(bassTry&&!composed.variants?.length){delete config.bassRun;delete config.vocab;composed=MC.compose({...config,target:String(config.target).replace('col:','iv:')})}
+   if(bassTry&&!composed.variants?.length){delete config.bassRun;delete config.bassChrom;delete config.vocab;composed=MC.compose({...config,target:String(config.target).replace('col:','iv:')})}
    if(voc&&!composed.variants?.length){delete config.motif;delete config.seedRepeat;delete config.seedOpen;delete config.vocab;delete config.closeNotes;config.target=tgt0;composed=MC.compose({...config,target:String(config.target).replace('col:','iv:')})}
    /* Another idea → is not stuck on the lick (23 Dec 2026, fills plan S5): the first idea opens (or lands) with the lick; more ideas over the
       same chords are written without it, and with the genre's other kind of lick (opening or closing) where one fits, for Another idea to mix in */
-   if(composed.variants.length&&config.vocab){const base={...config};for(const k of ['motif','seedRepeat','seedOpen','vocab','closeNotes','bassRun'])delete base[k];base.target=tgt0;
+   if(composed.variants.length&&config.vocab){const base={...config};for(const k of ['motif','seedRepeat','seedOpen','vocab','closeNotes','bassRun','bassChrom'])delete base[k];base.target=tgt0;
     const other=voc&&voc.close?vo:vc,extra=[];try{extra.push(MC.compose({...base,variants:8,seed:(+config.seed||1)+7919,target:String(base.target).replace('col:','iv:')}))}catch(e){}
     if(other&&other.v.n!==config.vocab.name){const oc={...base};if(other.close){oc.closeNotes=other.cells;oc.target=other.target;oc.vocab={name:other.v.n,out:other.out,over:config.to.label||'',kind:'close'}}else{oc.motif=other.words;oc.seedOpen=true;oc.vocab={name:other.v.n,out:other.out,over:other.v.on==='key'?'':config.from.label||''}}
      try{extra.push(MC.compose({...oc,keepScale:true,variants:8,seed:(+config.seed||1)+15887,target:String(oc.target).replace('col:','iv:')}))}catch(e){}}
@@ -7108,7 +7116,7 @@ async function sfMake(play){
    (maj = a major 3rd, min = a minor 3rd, dom = major 3rd + ♭7, m7 = maj7, any); chrom = the note outside the scale is the point of it
    (named in the story). Names use bare degrees of chord A (or of the key for on:'key'). */
 /* how often folk and country walk the bass into the next chord instead of playing a lick (28 Dec 2026), and how the story names it */
-const SF_BASSRUN={folk:.35,country:.3},SF_BASSNAME='a bass run, the bass walking by step into its root';
+const SF_BASSRUN={folk:.35,country:.3,gospel:.3,blues:.2},SF_BASSCHROM={gospel:true},SF_BASSNAME='a bass run, the bass walking by step into its root';
 /* which genres say their opening lick twice, how often, for licks of up to how many notes, and how the story puts it */
 const SF_TWICE={pop:{p:.8,max:4,say:'played twice like a sung hook before the line lands'},blues:{p:.4,max:3,say:'said twice, the way a blues line is sung twice before the answer'},rock:{p:.35,max:3,say:'played twice, the repeated rock lick, before the line lands'}};
 const SF_VOCAB={
@@ -18468,6 +18476,10 @@ scan();
 <script data-source="assets/whats-new.js">
 /* What's new — the daily upgrade log. Newest entry first. */
 window.GL_UPDATES=[
+ {v:'2026-12-29-gospel-blues-bass',date:'29 Dec 2026',title:'Gospel and blues bass runs',items:[
+  ['Gospel','Gospel fills now walk the bass into the next chord too, and they can walk up by half steps the way gospel bass players do: F, F sharp, G into G, or B flat, B, C into Cm7.'],
+  ['Blues','Blues fills sometimes walk the bass down the scale into the next chord, like D, C, A into A7.'],
+  ['When','About one gospel fill in six and one blues fill in twenty. A run is never tried in a fill named for bends, double stops or sixths, so the named technique still fits. The story names it as a bass run.']]},
  {v:'2026-12-28-notes-only',date:'28 Dec 2026',title:'Let the melody carry a passage',items:[
   ['Notes only','Select notes in the melody timeline, then More, Accompaniment, Notes only. Added chords release while your written notes, ties and extra voices continue.'],
   ['Keep the choice','Restore chords brings back the previous grips. Undo and saved Versions retain both settings for Hear A/B. This is a phrasing choice; the chord route and melody stay as written.']
