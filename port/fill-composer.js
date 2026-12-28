@@ -678,7 +678,15 @@ function compose(raw){
   const ap0=chordPcs(A),a3=[3,4].map(x=>mod(A.r+x)).filter(p=>ap0.has(p)),clash=m=>mod(mod(m)-A.r)===1||a3.some(p=>{const d=mod(mod(m)-p);return d===1||d===11});
   if(mod(a)===A.r&&mod(b)===B.r){const inS=m=>scale.has(mod(m))&&have.has(m)&&!clash(m),between=(x,y)=>{const o=[],d=x<y?1:-1;for(let m=x+d;m!==y;m+=d)if(inS(m))o.push(m);return o};
    const opts=[];for(const a2 of [a,a+12,a-12]){if(a2===b||!have.has(a2)||Math.abs(a2-b)>7)continue;const st=between(a2,b);if(st.length>=1&&st.length<=3)opts.push([a2,...st,b])}
-   opts.sort((x,y)=>x.length-y.length||Math.abs(x[0]-b)-Math.abs(y[0]-b));walk=opts[0]||null}
+   const byLen=(x,y)=>x.length-y.length||Math.abs(x[0]-b)-Math.abs(y[0]-b);opts.sort(byLen);
+   /* gospel (29 Dec 2026): the walk-up by half step. A rise of 2 or 3 semitones goes chromatically (F F♯ G into G, C C♯ D into Dm), and a
+      rising walk whose last step is a whole step slips the half step in before the root (F G A B♭ C → F G A B C). For gospel such a route
+      comes first; the passing half step is not checked against chord A, since it is quick and leads straight into the root. */
+   if(c.bassChrom){const chrom=[];
+    for(const a2 of [a,a+12,a-12]){if(!have.has(a2)||a2>=b||b-a2<2||b-a2>3)continue;const r=[];for(let m=a2;m<=b;m++)r.push(m);if(r.every(m=>have.has(m)))chrom.push(r)}
+    for(const o of opts){const k=o.length;if(k<=4&&o[k-1]>o[0]&&o[k-1]-o[k-2]===2&&have.has(b-1))chrom.push([...o.slice(0,-1),b-1,b])}
+    chrom.sort(byLen);if(chrom.length)opts.unshift(chrom[0])}
+   walk=opts[0]||null}
   if(!walk)return{variants:[],error:'No bass run fits these chords.'};
   c.closeNotes=walk.map(m=>m-b);c.target='bass';c.register='low';c.launch='bass';c.bassWalk=walk;if(c.count<walk.length+2)c.count=walk.length+2}
  /* genre fills (26 Dec 2026, fills plan S8): the mood's shapes join the player's, so a genre is not mostly one shape (folk was answer in 10 of 20: three of its four players list it) */

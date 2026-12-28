@@ -100,7 +100,11 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic',notesOnly:sv.notesOnly?JSON.parse(JSON.stringify(sv.notesOnly)):undefined};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-28-notes-only',date:'28 Dec 2026',title:'Let the melody carry a passage',items:[
+s=s.replace(a,a+""" {v:'2026-12-29-gospel-blues-bass',date:'29 Dec 2026',title:'Gospel and blues bass runs',items:[
+  ['Gospel','Gospel fills now walk the bass into the next chord too, and they can walk up by half steps the way gospel bass players do: F, F sharp, G into G, or B flat, B, C into Cm7.'],
+  ['Blues','Blues fills sometimes walk the bass down the scale into the next chord, like D, C, A into A7.'],
+  ['When','About one gospel fill in six and one blues fill in twenty. A run is never tried in a fill named for bends, double stops or sixths, so the named technique still fits. The story names it as a bass run.']]},
+ {v:'2026-12-28-notes-only',date:'28 Dec 2026',title:'Let the melody carry a passage',items:[
   ['Notes only','Select notes in the melody timeline, then More, Accompaniment, Notes only. Added chords release while your written notes, ties and extra voices continue.'],
   ['Keep the choice','Restore chords brings back the previous grips. Undo and saved Versions retain both settings for Hear A/B. This is a phrasing choice; the chord route and melody stay as written.']
  ]},
