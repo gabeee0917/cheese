@@ -158,3 +158,75 @@ Next: finish the full 1912 piano reference, then inspect bass and inner-voice
 re-entry around deliberate omissions on contrasting hymn, carol and blues
 phrases. Compare soulful routes at the same setup and seek fresh counterexamples.
 The work remains active without an end date; the earlier task stays paused.
+
+
+## Resumed integration · 29 December 2026
+
+Resumed the existing draft PR 12 at `562cdcb`, retaining its history. Main
+advanced to `79ee40eb3cbcbf8660f70c512af0079a7481482c`; integrated the Ear Studio
+volume controls, neo-soul correction, lick additions and `ev1` check. Conflicts
+were confined to the combined release entries and test list. All contributors'
+entries and both new tests remain. No unrelated product source was changed.
+
+The untouched main public build matches its generated page, SHA-256
+`01c553d843a57a8278f3f6f83440392f53de6f1e0acb05319127f8d4d8be1844`.
+The combined feature build is
+`0cacd0771279a4e8a10f6b484df2c2d9dff5074a4d2577dedbc29cbc14b24b96`.
+Only the expected built scripts differ from main: melody-arrange, legacy-6
+(the harmonizer) and What's new. Explorer, picking, progression and shared
+core modules are byte-identical. Default harmony, shapes and complete playback
+again match main for 358 settings / 8,214 grips.
+
+The pinned Chubb/Dunlop sources and Maddock verse were checked again; the
+1912 PDF still matches its source hash. Existing melody events and the two-bar
+reference remain unchanged. No subjective listening evaluation is claimed.
+
+The initial recording-routing test missed the active flag of a two-second
+clip. A deliberately delayed 2.3-second observation on untouched main reproduces
+that miss after a correctly connected recording has finished: one output route,
+a running context and the button returned to Play. The test now retains actual
+native buffer-start calls and their output bus, rather than waiting for a
+short-lived active flag. It stops playback only if still active. Route count,
+recording volume, output identity, gain schedules and sample-scaling assertions
+remain strict; no production audio or numeric tolerance was changed. The
+separate `node hz46.js --late-route-check` passes with a 3.5-second observation
+delay for solo and with-line playback on both viewports.
+
+The Ear Studio synthetic-note helper also counted per-frame host/browser IPC
+as extra singing time. Instrumenting the original helper on untouched main
+measured a requested 650 ms hold at 837/950 ms and a 600 ms hold at 766/880 ms.
+Continuing to feed a pitch after the checker accepts it also adds that pitch
+to the next step's evidence; merely moving the clock did not reliably correct
+the assertion. The supporting check now feeds on the browser clock and stops
+at acceptance or the existing maximum hold duration. The next pitch is fed
+for the next step. Pitch/score assertions, tolerances and production Ear Studio
+code are unchanged. The original clock-only retry is retained as a failure;
+the final acceptance-aware helper passes on both this feature build and
+untouched main at both viewports.
+
+The 192 focused, 113 writing and 11 bridge/recording tests and 57 script parses
+pass on the combined build. All **91 native checklist scripts** completed,
+including the new Ear Studio volume check, with no skipped scripts. Data
+safety (`node ds1.js`), old saves, JSON and full ZIP/recording restores, native
+saved A/B/reload/restoration and the written-voice handoff pass. Native checks
+and fresh screenshots cover 390 and 1440 px; both screenshots were inspected,
+with no sideways scroll. The 30 matched phrase pairs, two-bar reference,
+additional 21 complete generated/score-reference settings and written-rest
+comparison pass. Headroom and recording routing pass at 44.1 and 48 kHz; the
+separate delayed-routing observation also passes.
+
+The initial broad run had a phone page-load timeout, a three-finger touch
+count, picked-playback preparation and stale progression feedback checks fail.
+Sequential retries of those unchanged tests pass. The original timing findings
+and logs are retained alongside the corrected recording and synthetic-note
+checks; initial failures are not reported as passes. A main neck-test run also
+hit a page-load timeout, but did not reach the phone touch assertion, so that
+assertion is not claimed as reproduced on main. The only remaining findings
+are two strict Helvetica assertions and one file-origin font-scan console
+warning per viewport; both reproduce on untouched main `79ee40e`. No new
+product failure was found. No font files or unrelated product source changed.
+
+The exact tested integration, review, merge and served-byte verification are
+recorded in [PR 12](https://github.com/gabeee0917/cheese/pull/12). This section
+records the source/testing evidence; it does not itself establish deployment.
+The full twelve-bar piano reduction and subjective listening remain open.

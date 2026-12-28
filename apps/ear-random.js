@@ -64,7 +64,7 @@
     if (P.playing) padStopBack();
     Sound.hush();
     const gap = 0.62, lead = 0.12;
-    playSpec({ parts: r.notes.map(n => [n.midi]), gap, mono: true, inst: P.binst }, { lead, tag: 'note' });
+    playSpec({ parts: r.notes.map(n => [n.midi]), gap, mono: true, inst: P.binst }, { lead, tag: 'note', vol: P.vEcho });
     if (show) r.notes.forEach((n, k) => setTimeout(() => padLight(n.midi, 340), (lead + k * gap) * 1000));
   }
   function playRandOne() {
@@ -77,7 +77,7 @@
     const one = ones.reduce((b, n) => (Math.abs(n.midi - c) < Math.abs(b.midi - c) ? n : b));
     if (P.playing) padStopBack();
     Sound.hush();
-    playSpec({ parts: [[one.midi]], gap: 0.6, mono: true, inst: P.binst }, { lead: 0.08, tag: 'note' });
+    playSpec({ parts: [[one.midi]], gap: 0.6, mono: true, inst: P.binst }, { lead: 0.08, tag: 'note', vol: P.vEcho });
     padLight(one.midi, 600);
   }
   function randHeard() {

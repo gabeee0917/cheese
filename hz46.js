@@ -10,7 +10,7 @@ const regression={id:'earlier-accented-3-2-1',key:0,mode:'major',ts:[4,4],lead:0
  notes:[{m:64,len:1,acc:2},{m:62,len:1},{m:60,len:2}]};
 const styles=['diatonic','borrowed','chromatic','jazz','pedal'];
 const seed=JSON.parse(fs.readFileSync('ds-seed.json','utf8'));
-const trim=10**(-3/20),options={sampleRate:process.argv.includes('--48k')?48000:44100,deterministic:true,captureAttacks:true};
+const trim=10**(-3/20),options={sampleRate:process.argv.includes('--48k')?48000:44100,deterministic:true,captureAttacks:true},routeDelay=process.argv.includes('--late-route-check')?3500:0;
 
 async function app(browser,width,html){
  const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[];
@@ -97,25 +97,37 @@ async function recordingRoute(page){
   hz.bk={name:'Disposable routing check.wav',buf,dur:2,offset:0,vol:.42,on:true,peaks:new Float32Array(200)};
   const connect=AudioNode.prototype.connect;
   window.__hz46Routes=[];
+  window.__hz46RecordingStarts=[];
   AudioNode.prototype.connect=function(destination,...args){
    if(this instanceof GainNode&&destination===GuitarLabVault.outputExt())__hz46Routes.push(this);
    return connect.call(this,destination,...args);
+  };
+  const start=AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start=function(...args){
+   const result=start.apply(this,args);
+   if(this.buffer===hz.bk.buf)__hz46RecordingStarts.push({shared:GuitarLabVault.outputExt(),out:hz.bkInfo?.out,ctx:this.context});
+   return result;
   };
   document.getElementById('hzIdeas').open=true;
  });
  await page.locator('#hzIdTabs .hzTechTab[data-k="back"]').click();
  await page.locator('#hzBkSoloBtn').click();
- await page.waitForFunction(()=>GuitarLabHzDebug().hz.bkSoloS);
+ if(routeDelay)await page.waitForTimeout(routeDelay);
+ // A short recording may finish before a busy host observes its active flag.
+ // Retain evidence of the actual native start, not a snapshot of playing state.
+ await page.waitForFunction(()=>__hz46RecordingStarts.length===1);
  assert.equal(await page.evaluate(()=>__hz46Routes.length),1,'Recording solo uses shared output');
+ assert.ok(await page.evaluate(()=>__hz46RecordingStarts[0].ctx===__hz46RecordingStarts[0].shared.context));
  assert.ok(Math.abs(await page.evaluate(()=>__hz46Routes[0].gain.value)-.42)<1e-6,'Recording volume is retained');
- await page.locator('#hzBkSoloBtn').click();
+ await page.evaluate(()=>{if(GuitarLabHzDebug().hz.bkSoloS)document.getElementById('hzBkSoloBtn').click()});
  const creation=await page.evaluate(()=>GuitarLabSongflow.creation('full'));
  await page.evaluate(()=>{window.__hz46Routes=[]});
  await page.locator('#hzEdPlay').click();
- await page.waitForFunction(()=>GuitarLabHzDebug().hz.bkSrc?.length);
+ if(routeDelay)await page.waitForTimeout(routeDelay);
+ await page.waitForFunction(()=>__hz46RecordingStarts.length===2);
  assert.equal(await page.evaluate(()=>__hz46Routes.length),1,'Recording with guitar uses shared output');
- assert.ok(await page.evaluate(()=>GuitarLabHzDebug().hz.bkInfo.out===GuitarLabVault.outputExt()));
- await page.locator('#hzEdPlay').click();
+ assert.ok(await page.evaluate(()=>__hz46RecordingStarts[1].out===__hz46RecordingStarts[1].shared));
+ await page.evaluate(()=>{if(GuitarLabHzDebug().hz.playing)document.getElementById('hzEdPlay').click()});
  return {notes:creation.notes.length,recordingVolume:.42};
 }
 
@@ -165,6 +177,6 @@ async function recordingRoute(page){
    console.log(`PASS output headroom, fixed melody, recording routes, saved bytes and ${width} px layout`);
    await context.close();
   }
-  console.log(JSON.stringify({renders:report,subjectiveListening:false,sampleRate:options.sampleRate,engine:'Native guitar compile/playEvent; stereo OfflineAudioContext'}));
+  console.log(JSON.stringify({renders:report,subjectiveListening:false,sampleRate:options.sampleRate,routeObservationDelayMs:routeDelay,engine:'Native guitar compile/playEvent; stereo OfflineAudioContext'}));
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

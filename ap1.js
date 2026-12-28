@@ -2,7 +2,6 @@
 const {chromium}=require('playwright');
 const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
 const SHOT=(process.env.GL_SHOTS||require('os').tmpdir())+'/';
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const b=await chromium.launch();const errs=[];
 for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){
 const ctx=await b.newContext({viewport:{width:w,height:h}});
@@ -35,7 +34,20 @@ ok(/No root/.test(st.sub)&&st.first,nm+': nothing plays first, and there is no f
 ok(st.state.q.pos.every((x,i)=>!i||Math.abs(x-st.state.q.pos[i-1])<=6),nm+': moves go the nearest way (a tritone at most)');
 ok(await F.evaluate(()=>!window.EarTest.st()||!window.EarTest.st().o.drone),nm+': no drone under the Melody checker');
 // 4 sing it: free first note, one note in tune, one a half step out
-const feed=async(midi,ms)=>{for(let t=0;t<ms;t+=25){await F.evaluate(m=>window.EarMelody.frame(m),midi);await sleep(25)}};
+// Feed on the browser clock, stopping when this note is accepted. Per-frame
+// IPC lengthens a hold; continuing after acceptance sings it into the next step.
+const feed=(midi,ms)=>F.evaluate(({midi,ms})=>new Promise(resolve=>{
+  const end=performance.now()+ms,step=window.EarMelody.state().q.step;
+  const finish=()=>{clearInterval(tick);clearTimeout(deadline);resolve()};
+  const frame=()=>{
+    if(performance.now()>=end)return finish();
+    window.EarMelody.frame(midi);
+    const q=window.EarMelody.state().q;
+    if(q.step!==step||q.phase!=='listen')finish();
+  };
+  const tick=setInterval(frame,25),deadline=setTimeout(finish,ms);
+  frame();
+}),{midi,ms});
 await F.evaluate(()=>window.EarMelody.listen());await p.waitForTimeout(100);
 await feed(57.13,650);
 st=await F.evaluate(()=>window.EarMelody.state());

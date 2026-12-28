@@ -104,6 +104,16 @@ s=s.replace(a,a+""" {v:'2026-12-28-notes-only',date:'28 Dec 2026',title:'Let the
   ['Notes only','Select notes in the melody timeline, then More, Accompaniment, Notes only. Added chords release while your written notes, ties and extra voices continue.'],
   ['Keep the choice','Restore chords brings back the previous grips. Undo and saved Versions retain both settings for Hear A/B. This is a phrasing choice; the chord route and melody stay as written.']
  ]},
+ {v:'2026-12-28-more-thin-licks',date:'28 Dec 2026',title:'Ten more licks for moves that had few',items:[
+  ['Major keys','Two for 2m to 3m (the whole grip steps up, and the 4 lifts to the 5), and one each for 6m7 to 4maj7, 1 to the secondary dominant 3(7), 4 to the borrowed 4m, the minor plagal 4m to 1, and 1maj7 to 4maj7 in double stops.'],
+  ['Minor keys','One each for 1m to 5(7), 2m7♭5 to 5(7) low on the neck, and the ♭6 chord into the 5(7).'],
+  ['In the Progression generator','They show up under Licks over the changes wherever those moves come up. The library now has 328 licks.']]},
+ {v:'2026-12-28-neosoul-rise',date:'28 Dec 2026',title:'Checkup, and a neo-soul lick that now rises',items:[
+  ['Neo-soul','The opening lick called a 7 to 9 rise onto the 5 went up from 7 to 9 and then dropped a 5th to the 5 below, so the line had to leap back up afterwards. It now rises as its name says, 7, 9, then the 5 above, and the line carries on from there.'],
+  ['Checkup','All 14 genres, 20 fills each: every fill made, on time and landing on a note of the next chord, and every named technique in the fill. No other lick names point the wrong way.']]},
+ {v:'2026-12-28-soundboard-volumes',date:'28 Dec 2026',title:'Soundboard volumes',items:[
+  ['One slider each','Ear studio, Soundboard: three volume sliders under the tools, so each part has its own level. Notes is the pads and chords you tap, and Your melody played back. Echo is the phrase Echo plays for you to copy, and the Random and Sing phrases too. Drone is the drone.'],
+  ['How far','100 percent is the sound you had before. Notes and Echo go up to 150 percent, the drone up to 200 percent, since it starts quiet. The drone follows the slider while you drag it. Your levels are saved with the other Soundboard settings.']]},
  {v:'2026-12-28-bass-runs',date:'28 Dec 2026',title:'Folk and country bass runs',items:[
   ['The bass walks','Folk and country fills sometimes walk the bass into the next chord, the way fingerpickers walk G, A, B up into C, or C, B, A down into G. The line starts on the chord bass note, steps through the scale on the low strings and lands on the next chord root.'],
   ['Only where it fits','It is tried when both chords have their root in the bass. A step that would rub against the chord it is played over, like a G natural under an E major chord, sends the run the other way: E, D, C, B down into Am. About one folk or country fill in eight, named in the story as a bass run.']]},
