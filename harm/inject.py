@@ -100,7 +100,11 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic'};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-28-neosoul-rise',date:'28 Dec 2026',title:'Checkup, and a neo-soul lick that now rises',items:[
+s=s.replace(a,a+""" {v:'2026-12-28-more-thin-licks',date:'28 Dec 2026',title:'Ten more licks for moves that had few',items:[
+  ['Major keys','Two for 2m to 3m (the whole grip steps up, and the 4 lifts to the 5), and one each for 6m7 to 4maj7, 1 to the secondary dominant 3(7), 4 to the borrowed 4m, the minor plagal 4m to 1, and 1maj7 to 4maj7 in double stops.'],
+  ['Minor keys','One each for 1m to 5(7), 2m7♭5 to 5(7) low on the neck, and the ♭6 chord into the 5(7).'],
+  ['In the Progression generator','They show up under Licks over the changes wherever those moves come up. The library now has 328 licks.']]},
+ {v:'2026-12-28-neosoul-rise',date:'28 Dec 2026',title:'Checkup, and a neo-soul lick that now rises',items:[
   ['Neo-soul','The opening lick called a 7 to 9 rise onto the 5 went up from 7 to 9 and then dropped a 5th to the 5 below, so the line had to leap back up afterwards. It now rises as its name says, 7, 9, then the 5 above, and the line carries on from there.'],
   ['Checkup','All 14 genres, 20 fills each: every fill made, on time and landing on a note of the next chord, and every named technique in the fill. No other lick names point the wrong way.']]},
  {v:'2026-12-28-soundboard-volumes',date:'28 Dec 2026',title:'Soundboard volumes',items:[
