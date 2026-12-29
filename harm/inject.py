@@ -33,6 +33,9 @@ melody_context=open(H+'melody-context.js',encoding='utf-8').read()
 ending_policy=open(H+'ending-policy.js',encoding='utf-8').read()
 css=open(H+'harm.css',encoding='utf-8').read()
 examples=json.load(open(H+'fixtures/familiar-melodies.json',encoding='utf-8'))['melodies']
+from score_examples import expand_score
+# Reuse the verified strain fixture rather than keeping a second note list.
+examples.append(expand_score(json.load(open(H+'fixtures/memphis-first-strain.json',encoding='utf-8'))))
 patch='const HZ_FAMILIAR='+json.dumps(examples,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+';\n'
 patch+='\n'.join(open(H+f,encoding='utf-8').read() for f in ['legacy-patch.js','editor.js','tech.js','play.js','hline.js','ideas.js','vary.js','backing.js','hum.js','suggest.js','harmony.js','keyfind.js','songflow.js','examples.js'])
 rep("fillSel($('hzPreset'),PRESETS,'');","fillSel($('hzPreset'),PRESETS,'');hzInitExamples();")
@@ -100,7 +103,11 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic',notesOnly:sv.notesOnly?JSON.parse(JSON.stringify(sv.notesOnly)):undefined};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-30-jazz-walking-bass',date:'30 Dec 2026',title:'Jazz walking bass',items:[
+s=s.replace(a,a+""" {v:'2026-12-30-source-graces',date:'30 Dec 2026',title:'A chromatic blues line with its written voices',items:[
+  ['Memphis Blues, 1912','Load the first twelve-bar strain from Familiar melodies. Its source-checked chromatic line, ties, short slurs and three closing grace notes stay fixed while you compare harmony. The two silent preparation beats are not a written pickup.'],
+  ['Graces and held voices','Source examples place each grace and its main note on a string that fits both, and leave a written sustained voice ringing when the line moves elsewhere. A phrase that cannot fit is left unloaded, with your current line kept. Undo restores your earlier line and chord choices.']
+ ]},
+ {v:'2026-12-30-jazz-walking-bass',date:'30 Dec 2026',title:'Jazz walking bass',items:[
   ['Walking into the next chord','Jazz fills sometimes walk the bass the way a jazz bass player does: the chord root, a couple of its chord tones, then a note a half step above or below the next root, and the root. For example D, C, A, F sharp into Gm7, or C, B flat, G, E into F.'],
   ['When','About one jazz fill in six, when both chords have their root in the bass, and never in a fill named for double stops or octaves. The story calls it a walking bass line.']]},
  {v:'2026-12-29-thin-licks-3',date:'29 Dec 2026',title:'Ten licks for the moves with the fewest',items:[

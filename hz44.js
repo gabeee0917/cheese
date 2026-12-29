@@ -21,7 +21,7 @@ function strain({bars, ...metadata}) {
   let measureEnd = metadata.lead;
   for (const bar of bars) {
     assert.equal(bar.reduce((t, [, len]) => t + len, 0), 2);
-    for (const [m, len, connection, accent] of bar) {
+    for (const [m, len, connection, accent, ring] of bar) {
       if (m == null) {
         notes.at(-1).gap = (notes.at(-1).gap || 0) + len;
         continue;
@@ -31,6 +31,7 @@ function strain({bars, ...metadata}) {
       if (connection === 'slur') note.conn = 'h';
       if (Number.isFinite(connection)) note.graceMidi = connection;
       if (accent) note.acc = accent;
+      if (ring != null) note.ring = ring;
       notes.push(note);
     }
     measureEnd += 2;
@@ -46,8 +47,8 @@ function expectedMelody(melody) {
   let t = melody.lead;
   const events = [];
   melody.notes.forEach((n, i) => {
-    if (melody.notes[i-1]?.conn === 'tie') events.at(-1).d = t + n.len - events.at(-1).t;
-    else events.push({m: n.m, t, d: n.len, leg: n.conn === 'h', acc: n.acc || 0, grace: n.graceMidi ?? null});
+    if (melody.notes[i-1]?.conn === 'tie') events.at(-1).d = Math.max(events.at(-1).d, t + Math.max(n.len,n.ring||0) - events.at(-1).t);
+    else events.push({m: n.m, t, d: Math.max(n.len,n.ring||0), leg: n.conn === 'h', acc: n.acc || 0, grace: n.graceMidi ?? null});
     t += n.len + (n.gap || 0);
   });
   return events;
@@ -64,18 +65,25 @@ const accompaniment = (c, beat) => c.notes.filter(n => n.chord && n.t <= beat &&
 const snapshot = page => page.evaluate(() => Object.fromEntries(Object.entries(localStorage)));
 
 async function load(page, melody, {vocab = 'sevenths', ending = 'home'} = {}) {
-  await page.evaluate(({m, preset, vocab, ending}) => {
+  // Explicit sustained voices need non-conflicting written strings. Reuse the
+  // source-input adapter for identical input on either built app; no harmony
+  // or arranger implementation is substituted in the baseline.
+  const positionCode=fs.readFileSync(path.join(__dirname,'harm/legacy-patch.js'),'utf8').split('\n').find(s=>s.startsWith('function hzPos('));
+  const sourceCode=fs.readFileSync(path.join(__dirname,'harm/examples.js'),'utf8').split('function hzExampleInfo(')[0];
+  await page.evaluate(({m, preset, vocab, ending,positionCode,sourceCode}) => {
     const {hz, compute} = GuitarLabHzDebug();
     hz.lock = false;
     if (preset) GuitarLabHzExamples.load(m.id);
     else {
       const tuning = [40,45,50,55,59,64];
-      hz.notes = m.notes.map(({graceMidi, ...n}) => {
+      const prepare=new Function('T',positionCode+';'+sourceCode+';return hzSourceNotes;')(tuning);
+      hz.notes = m.notes.some(n=>n.ring>n.len)?prepare(m):m.notes.map(({graceMidi, ...n}) => {
         const s = n.m >= 64 ? 5 : n.m >= 59 ? 4 : 3;
         const pos = {...n, s, f: n.m - tuning[s]};
         if (graceMidi != null) pos.x = {grace: true, gf: graceMidi - tuning[s], gt: 'n'};
         return pos;
       });
+      if(!hz.notes)throw Error('The written source line cannot fit the test tuning');
       hz.lead = m.lead;
       hz.ts = m.ts.slice();
       hz.example = null;
@@ -88,7 +96,7 @@ async function load(page, melody, {vocab = 'sevenths', ending = 'home'} = {}) {
     Object.assign(hz, {idx: {}, arr: 'smart', voice: 'top', style: 'diatonic'});
     Object.assign(hz.view, {ringAll: false, strum: 'pluck', tone: 'clean', speed: 1, chordGain: .7, chordRests: false});
     compute();
-  }, {m: melody, preset: controls.includes(melody), vocab, ending});
+  }, {m: melody, preset: controls.includes(melody), vocab, ending,positionCode,sourceCode});
 }
 
 function chooseStyle(page, style) {

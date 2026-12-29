@@ -124,8 +124,12 @@ for(const dev of ['iPhone 14 landscape','iPhone 14']){const ctx=await b.newConte
  await H(()=>document.querySelector('[data-nk="mode:play"]').click());await p.waitForTimeout(200);
  await H(()=>document.querySelector('[data-fx-action="clear"]').click());await p.waitForTimeout(150);
  await H(()=>{window.__n=0});const before=await H(()=>localStorage.getItem('guitarlab-fret-explorer-v1'));
- await tp('[data-fx-point="1:3"]',11);await tp('[data-fx-point="2:2"]',12);await tp('[data-fx-point="3:0"]',13);await p.waitForTimeout(250);
- const pl=await H(()=>({n:window.__n,read:document.querySelector('.rn-read').textContent,press:document.querySelectorAll('.nkx-press').length,sel:document.querySelectorAll('.fx-cell.selected').length}));
+ // These fingers are simultaneous: separate driver round trips can outlive
+ // the neck's 480 ms flash and 1.2 s recent-note readout under browser load.
+ const pl=await H(async()=>{window.__n=0;
+  for(const[k,id]of[['1:3',11],['2:2',12],['3:0',13]]){const c=document.querySelector(`[data-fx-point="${k}"]`),r=c.getBoundingClientRect();c.dispatchEvent(new PointerEvent('pointerdown',{pointerId:id,pointerType:'touch',isPrimary:false,clientX:r.x+r.width/2,clientY:r.y+r.height/2,bubbles:true,cancelable:true}))}
+  await new Promise(resolve=>setTimeout(resolve,250));
+  return {n:window.__n,read:document.querySelector('.rn-read').textContent,press:document.querySelectorAll('.nkx-press').length,sel:document.querySelectorAll('.fx-cell.selected').length}});
  ok(pl.n===3&&pl.press===3&&pl.sel===0&&/C3/.test(pl.read)&&/E3/.test(pl.read)&&/G3/.test(pl.read)&&/· C\b/.test(pl.read),`${dev}: Play: three fingers sound a C chord together and it says so, nothing gets marked (${pl.read})`);
  ok(await H(()=>localStorage.getItem('guitarlab-fret-explorer-v1'))===before,`${dev}: Play leaves your marked notes and saved discoveries alone`);
  ['pointerup'].forEach(()=>{});await tp('[data-fx-point="1:3"]',11,'pointerup');await tp('[data-fx-point="2:2"]',12,'pointerup');await tp('[data-fx-point="3:0"]',13,'pointerup');

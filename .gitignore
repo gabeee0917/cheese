@@ -95,3 +95,5 @@
 */changelog-*.md
 /current.html
 /rk1.json
+# Python source-example build cache
+harm/__pycache__/

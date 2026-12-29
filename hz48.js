@@ -79,7 +79,13 @@ async function saved(page,definition){await load(page,definition.melody);const n
  await keep.click();all=JSON.parse((await snapshot(page))['guitarlab-hz-saves']);assert.deepEqual(all[2],kept,'Restoring a loaded grip cannot mutate its saved source');
 }
 async function sourcePassage(page){await load(page,memphis);const {creation:c}=await take(page,memphis),[from,to]=space.excerpt;
- const passage={...c,notes:own(c).filter(n=>n.t>=from&&n.t<to)},voices={soprano:passage.notes.map(n=>({m:c.tuning[n.s]+n.f,t:n.t,len:n.d})),parts:space.parts};
+ const written=own(c).filter(n=>n.t>=from&&n.t<to);
+ // This keyboard-source reduction needs four independent accompaniment lines.
+ // Reserve the top two strings for its non-overlapping moving line; change
+ // only reference fingering, never the written pitches, timing or techniques.
+ const passage={...c,notes:written.map(n=>{const m=c.tuning[n.s]+c.capo+n.f,s=m>=64?5:4;return {...n,s,f:m-c.tuning[s]-c.capo}})};
+ assert.deepEqual(melodyEvents(passage),melodyEvents({...c,notes:written}));
+ const voices={soprano:passage.notes.map(n=>({m:c.tuning[n.s]+c.capo+n.f,t:n.t,len:n.d})),parts:space.parts};
  const reference=scoreReference(passage,voices);
  for(const n of added(reference))if(n.t+n.d<=14.5)n.x.cutAtRest=true;
  assert.equal(own(reference).length,16);assert.ok(!added(reference).some(n=>n.t+n.d>14.5));

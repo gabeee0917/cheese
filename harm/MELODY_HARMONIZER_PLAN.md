@@ -934,3 +934,86 @@ comparisons and H4 completion open until their evidence exists.
   re-entry around deliberate omissions, including soulful comparisons. The
   two-bar reduction is complete; the twelve-bar reduction and subjective
   listening remain open. Continue the existing task without an end date.
+
+### 29 December 2026 · Written graces and a continuing voice
+
+- A larger score audit corrected the 1912 Memphis input: bar 3 rises C-sharp5
+  to D5 under a short slur, bar 4 reaches G5, and the final F4 of bar 11 ties
+  into an inner voice beneath the new B-flat4. Earlier Memphis measurements
+  used the old fixture; they are not evidence of exact score reproduction.
+  The hymn, carol, 1914 blues and earlier regression material are unchanged.
+- The corrected complete strain is available in the existing Familiar melodies
+  picker. The general source loader places incoming graces at their exact
+  pitches and reserves a string for an explicitly continuing voice. It
+  preflights the whole line, keeps unsupported material unloaded, and retains
+  the existing Undo/Redo and saved-data behavior. The build expands one source
+  fixture; earlier example objects remain exact.
+- The source has 72 noteheads, four same-strand ties, eight short paired slurs,
+  three closing G5 graces and the separate F4 handoff. Its two silent preparation
+  beats are identified as comparison setup, not a written pickup. Remaining
+  piano chord voices and the full original piano-reference setting remain open.
+- [Source, rationale, fixed comparisons, tests and limits](research/2026-12-29-source-voices.md)
+  records native versus mechanical evidence. Final integrated verification and
+  publication evidence will be recorded before release; no listening claim.
+- Next: complete the full 1912 piano reference, then inspect bass/inner-voice
+  re-entry and soulful routes around deliberate omissions. Continue the task
+  without an end date.
+
+### 30 December 2026 · Resume the source-voice integration
+
+- Recovered the intact feature checkout and integrated latest main `f37f208`,
+  preserving Claude's three Fills/lick releases. PR 12 is already merged and
+  verified live; no duplicate release or recovery migration was started.
+- Re-read the 1912 score systems and retained the documented corrections.
+  The old five starters remain exact. Source loading preserves three playable
+  graces and, on an original control, a written two-beat sustain previously
+  cut to half a beat. No melody transposition or chord-label mood guarantee.
+- The integrated public build passes 204 focused tests, 113 writing tests,
+  57 script parses, the 338-lick check and native data safety. The interrupted
+  29 December sweep was incomplete; fresh broad native checks are in progress.
+  A quiet rest-control retry passes. The two-bar piano-reference input now
+  reserves strings for its independent voices with exact written-event
+  equality; generated accompaniment and test tolerances are unchanged.
+- Full evidence and pending checks are maintained in the linked source-voice
+  research record. No subjective listening claim or source-only deployment
+  claim. Finish integrated verification and review/merge this task's own PR.
+- Native source checks now pass 24 matched settings and the separate 30
+  passage pairs plus two-bar reference. Default harmony, grips and playback
+  match main across 358 settings / 8,214 grips; 328 focused/writing/bridge checks
+  pass. The draft source is retained in [PR 13](https://github.com/gabeee0917/cheese/pull/13).
+- Next musical counterexample: at Memphis's last F5, the settled home-labelled
+  setting sounds D3/A3/F4/F5 without B-flat; the hymn and carol controls retain
+  their home roots. Complete the piano reference, then compare audible home
+  support with useful rootless colour when a fixed tune ends on 3 or 5. Inspect
+  bass/inner re-entry around the source's omissions and soulful routes. This is
+  a source/render observation pending listening, not an automatic wrong-chord
+  judgment. Keep this task active without an end date; leave the older task paused.
+
+### 30 December 2026 · Current-main release validation
+
+- The first frozen integration completed all 92 checklist scripts. The older
+  rhythm-input failure also reproduces on main; using the recorder's audio
+  clock retains four taps and all original input/version assertions on both
+  builds. Only the reproduced public-font findings remain after the two
+  supporting input-clock repairs; no production input or audio code changed.
+- Integrated main `669a274`, preserving Claude's jazz walking bass and its
+  new/updated tests and release notes. The new public build is frozen as
+  `914760ea8c1c1cd7f71641e7515d7aeff69f1d9bf63db23bba3c10075cf759f5`.
+  Fresh focused tests, syntax, data/backup, layouts and 24 fixed-source
+  comparisons against current main pass. All 17 targeted current-main checks
+  completed, including updated Fills/genre/progression checks, source/headroom,
+  recording routes, both input-clock checks and eleven bridge tests. Unchanged
+  feature/main retries clear a phone Fills reload visibility/genre finding;
+  the original log remains. The earlier full sweep is not represented as a
+  new full sweep of this later page. The unchanged writing source retains its
+  113-test pass: 328 focused/writing/bridge checks overall, with 57 parses.
+- [PR 13](https://github.com/gabeee0917/cheese/pull/13) holds the exact reviewed
+  source and merge/build/deployment record. Source validation and live-byte
+  verification are separate; no subjective listening claim.
+- Reach audit: the incoming grace at beat 24.4 overlaps F4/B-flat4 at frets
+  10/11 with G5 at fret 15 for a brief five-fret span. Generated grips are
+  within four, but the authored performance is not uniformly four-fret.
+  First improve generic grace-aware held-voice placement, preserving every
+  written pitch and duration. Then complete the piano reference and compare
+  audible tonic-root support with rootless colour and bass/inner re-entry.
+  Keep the existing task active and the older task paused.

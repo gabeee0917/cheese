@@ -169,7 +169,7 @@ function hzToggleArm(){const n=hz.notes[hz.sel];if(!n)return;hz.stackArm=hzArmed
 function hzTiming(){let t=hz.lead||0;return hz.notes.map((n,i)=>{const o={n,i,t};t+=n.len+(n.gap||0);return o})}
 function hzEndBeat(){const tm=hzTiming();return tm.length?tm.at(-1).t+tm.at(-1).n.len:0}
 function hzCursor(){if(!hz.cur)hz.cur={t:hzEndBeat(),s:4};return hz.cur}
-function hzPos(m,prevF,pref){let best=null,bc=1e9;for(let s=0;s<6;s++){const f=m-T[s];if(f<0||f>20)continue;let c=Math.abs(f-(prevF==null?3:prevF))+(f>12?3:0)+(5-s)*.2;if(pref!=null&&s===pref)c-=1.5;if(c<bc){bc=c;best={s,f}}}return best}
+function hzPos(m,prevF,pref,accept){let best=null,bc=1e9;for(let s=0;s<6;s++){const f=m-T[s];if(f<0||f>20||accept&&!accept(s,f))continue;let c=Math.abs(f-(prevF==null?3:prevF))+(f>12?3:0)+(5-s)*.2;if(pref!=null&&s===pref)c-=1.5;if(c<bc){bc=c;best={s,f}}}return best}
 function hzRestack(n){const all=[n,...n.with].sort((a,b)=>b.m-a.m),used=new Set(),ref=n.f!=null&&T[n.s]+n.f===n.m?n.f:5;let last=6;const keep=[];
  for(const x of all){let best=null,bc=1e9;for(let s=5;s>=0;s--){if(used.has(s))continue;const f=x.m-T[s];if(f<0||f>20)continue;const c=Math.abs(f-ref)+(s>=last?6:0);if(c<bc){bc=c;best={s,f}}}if(!best){if(x===n){const p=hzPos(n.m,null,n.s);if(p){n.s=p.s;n.f=p.f}}continue}used.add(best.s);last=best.s;x.s=best.s;x.f=best.f;if(x!==n)keep.push(x)}
  n.with=n.with.filter(e=>keep.includes(e)&&e.s!==n.s);if(!n.with.length)delete n.with}
