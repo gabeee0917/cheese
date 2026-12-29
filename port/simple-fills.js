@@ -204,8 +204,8 @@ async function sfMake(play){
    if(voc&&sfPrev&&sfPrev.genre===genre.id&&voc.v.n===sfPrev.voc){const alt=[vo,vc].filter(x=>x&&x.v.n!==sfPrev.voc);voc=alt.length?alt[0]:null}
    /* the folk bass run (28 Dec 2026, fills plan S8): folk and country sometimes walk the bass by step into the next chord's root instead of a lick
       (the composer finds the walk; with My chords, harmonics or campanella, or right after one in this genre, it is not tried) */
-   const br=SF_BASSRUN[genre.id];let bassTry=false;
-   if(br&&!mine&&a<30&&!['harmonics','campanella','bends','double','sixths','pedal'].includes(config.tech)&&!(sfPrev&&sfPrev.genre===genre.id&&sfPrev.voc===SF_BASSNAME)&&Math.random()<br){voc=null;bassTry=true;config.bassRun=true;if(SF_BASSCHROM[genre.id])config.bassChrom=true;config.vocab={name:SF_BASSNAME,over:config.to.label||'',kind:'close',bass:true}}
+   const br=SF_BASSRUN[genre.id];let bassTry=false,bassLick=null;
+   if(br&&!mine&&a<30&&!['harmonics','campanella','bends','double','sixths','pedal'].includes(config.tech)&&!(sfPrev&&sfPrev.genre===genre.id&&sfPrev.voc===SF_BASSNAME)&&Math.random()<br){bassLick=voc;voc=null;bassTry=true;config.bassRun=true;if(SF_BASSCHROM[genre.id])config.bassChrom=true;config.vocab={name:SF_BASSNAME,over:config.to.label||'',kind:'close',bass:true}}
    if(voc&&voc.close){config.closeNotes=voc.cells;config.target=voc.target;config.vocab={name:voc.v.n,out:voc.out,over:config.to.label||'',kind:'close'}}
    else if(voc){config.motif=voc.words;config.seedOpen=true;config.vocab={name:voc.v.n,out:voc.out,over:voc.v.on==='key'?'':config.from.label||''}}
    /* the pop hook, twice (21 Dec 2026, fills plan S3): a 2- to 4-note pop hook is stated and then played again, the way a vocal hook
@@ -218,7 +218,12 @@ async function sfMake(play){
    let composed=MC.compose({...config,...(voc?{keepScale:true}:{}),target:String(config.target).replace('col:','iv:')});
    if(voc&&config.seedRepeat&&!composed.variants?.length){config.motif=voc.words;delete config.seedRepeat;delete config.vocab.twice;config.count=config.cnt0;composed=MC.compose({...config,keepScale:true,target:String(config.target).replace('col:','iv:')})}
    delete config.cnt0;
-   if(bassTry&&!composed.variants?.length){delete config.bassRun;delete config.bassChrom;delete config.vocab;composed=MC.compose({...config,target:String(config.target).replace('col:','iv:')})}
+   /* no bass run fits these chords (29 Dec 2026 recheck: country opened with a lick in 10% of fills, from 20–40%, because a run that did not fit
+      left the fill with no lick at all): go back to the lick that would have been played; the next line drops it too if it will not compose */
+   if(bassTry&&!composed.variants?.length){delete config.bassRun;delete config.bassChrom;delete config.vocab;voc=bassLick;
+    if(voc&&voc.close){config.closeNotes=voc.cells;config.target=voc.target;config.vocab={name:voc.v.n,out:voc.out,over:config.to.label||'',kind:'close'}}
+    else if(voc){config.motif=voc.words;config.seedOpen=true;config.vocab={name:voc.v.n,out:voc.out,over:voc.v.on==='key'?'':config.from.label||''}}
+    composed=MC.compose({...config,...(voc?{keepScale:true}:{}),target:String(config.target).replace('col:','iv:')})}
    if(voc&&!composed.variants?.length){delete config.motif;delete config.seedRepeat;delete config.seedOpen;delete config.vocab;delete config.closeNotes;config.target=tgt0;composed=MC.compose({...config,target:String(config.target).replace('col:','iv:')})}
    /* Another idea → is not stuck on the lick (23 Dec 2026, fills plan S5): the first idea opens (or lands) with the lick; more ideas over the
       same chords are written without it, and with the genre's other kind of lick (opening or closing) where one fits, for Another idea to mix in */

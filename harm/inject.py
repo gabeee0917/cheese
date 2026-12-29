@@ -100,7 +100,10 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic',notesOnly:sv.notesOnly?JSON.parse(JSON.stringify(sv.notesOnly)):undefined};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-29-gospel-blues-bass',date:'29 Dec 2026',title:'Gospel and blues bass runs',items:[
+s=s.replace(a,a+""" {v:'2026-12-29-licks-back',date:'29 Dec 2026',title:'Checkup, and licks come back when a bass run does not fit',items:[
+  ['Licks back','When a fill tried a bass run and no run fitted the chords, it was left with no lick at all. Now it plays the lick it would have played instead. Country fills open with a lick about three times as often again.'],
+  ['Checkup','All 14 genres, 20 fills each: every fill made, on time and landing on a note of the next chord, and every named technique in the fill.']]},
+ {v:'2026-12-29-gospel-blues-bass',date:'29 Dec 2026',title:'Gospel and blues bass runs',items:[
   ['Gospel','Gospel fills now walk the bass into the next chord too, and they can walk up by half steps the way gospel bass players do: F, F sharp, G into G, or B flat, B, C into Cm7.'],
   ['Blues','Blues fills sometimes walk the bass down the scale into the next chord, like D, C, A into A7.'],
   ['When','About one gospel fill in six and one blues fill in twenty. A run is never tried in a fill named for bends, double stops or sixths, so the named technique still fits. The story names it as a bass run.']]},
