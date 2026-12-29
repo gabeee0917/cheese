@@ -107,6 +107,9 @@ s=s.replace(a,a+""" {v:'2026-12-30-source-graces',date:'30 Dec 2026',title:'A ch
   ['Memphis Blues, 1912','Load the first twelve-bar strain from Familiar melodies. Its source-checked chromatic line, ties, short slurs and three closing grace notes stay fixed while you compare harmony. The two silent preparation beats are not a written pickup.'],
   ['Graces and held voices','Source examples place each grace and its main note on a string that fits both, and leave a written sustained voice ringing when the line moves elsewhere. A phrase that cannot fit is left unloaded, with your current line kept. Undo restores your earlier line and chord choices.']
  ]},
+ {v:'2026-12-30-jazz-walking-bass',date:'30 Dec 2026',title:'Jazz walking bass',items:[
+  ['Walking into the next chord','Jazz fills sometimes walk the bass the way a jazz bass player does: the chord root, a couple of its chord tones, then a note a half step above or below the next root, and the root. For example D, C, A, F sharp into Gm7, or C, B flat, G, E into F.'],
+  ['When','About one jazz fill in six, when both chords have their root in the bass, and never in a fill named for double stops or octaves. The story calls it a walking bass line.']]},
  {v:'2026-12-29-thin-licks-3',date:'29 Dec 2026',title:'Ten licks for the moves with the fewest',items:[
   ['Major keys','One each for 4 to 3m, 1 to the borrowed 4m, 3m to 2m (two notes stepping down together in double stops), 1maj7 to 6m7, 6m7 to 4maj7 low on the neck, and 1maj7 to 2m7.'],
   ['Minor keys','One each for 1m to 2m7♭5 in double stops, 4m to 5(7), the minor amen 4m to 1m low on the neck, and 1m to 5(7) low on the neck.'],

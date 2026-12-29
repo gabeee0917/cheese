@@ -87,6 +87,11 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
    return {root:((m[k-1]%12)+12)%12===E.to.r,low:m[k-1]<=55,steps:Math.abs(d1)<=3&&Math.abs(d2)<=3&&d1*d2>0,story:/bass run/.test((document.querySelector('.sfStoryLine')||{}).textContent||'')}});if(r)br.push(r)}
   const brOk=br.filter(x=>x.root&&x.low&&x.steps&&x.story).length;
   ok(br.length>=1&&brOk===br.length,`Folk / country bass runs: ${br.length} found, ${brOk} land low on the next chord's root by step and are named`);
+  // the jazz walking bass (30 Dec 2026): chord tones of the first chord, then a half step above or below the next chord's root, then the root, low
+  const jw=[];for(let i=0;i<36&&jw.length<1;i++){await make('jazz');const r=await H(()=>{const S=window.GuitarLabSimpleFills,cf=(S.current()||{}).config||{};if(!(cf.vocab&&cf.vocab.bass))return null;
+   const E=S.ends()||{},m=S.events().filter(e=>e.melodyIndex!=null).map(e=>e.notes.find(n=>n.role==='melody').m),k=m.length;
+   return {root:((m[k-1]%12)+12)%12===E.to.r,low:m[k-1]<=55,half:Math.abs(m[k-1]-m[k-2])===1,steps:m.slice(-5).every((x,i,a)=>!i||Math.abs(x-a[i-1])<=5),story:/walking bass/.test((document.querySelector('.sfStoryLine')||{}).textContent||'')}});if(r)jw.push(r)}
+  ok(jw.length>=1&&jw.every(x=>x.root&&x.low&&x.half&&x.steps&&x.story),`Jazz walking bass: ${jw.length} found; lands low on the next chord's root by a half step, steps within a 4th, named (${JSON.stringify(jw[0]||{})})`);
   // notes that speak (21 Dec 2026, fills audit): swing never leaves a 1/12-beat flam after an off-beat 8th, and the gate never cuts a
   // note below min(.85 of its slot, .19 beat) — funk 16ths were ~65 ms
   const spk=[];for(const g of ['jazz','jazz','jazz','jazz','jazz','jazz','funk','funk','funk','funk','funk','funk']){await make(g);spk.push(await H(()=>{const ev=window.GuitarLabSimpleFills.events().filter(e=>e.melodyIndex!=null&&e.section!=='ghost').sort((a,b)=>a.beat-b.beat);

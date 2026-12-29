@@ -17,10 +17,15 @@ const n0=await H(()=>GuitarLabHzDebug().hz.notes.length);
 await p.click('#hzTapPad');await p.waitForTimeout(150);
 const rec=await H(()=>{const r=GuitarLabHzDebug().hz.tapRec;return r&&{wait:(r.t0-r.ctx.currentTime),beat:r.beat}});
 ok(!!rec,'tapping started with a count-in ('+(rec&&rec.wait.toFixed(2))+'s)');
-await p.waitForTimeout(rec.wait*1000+30);
 // four taps: beat, beat, half-beat, half-beat (held)
-const beatMs=rec.beat*1000;const taps=[[0,.5],[1,.5],[2,.25],[2.5,1.2]];let t0=Date.now();
-for(const [at,hold] of taps){const wait=t0+at*beatMs-Date.now();if(wait>0)await p.waitForTimeout(wait);await p.keyboard.down('k');await p.waitForTimeout(hold*beatMs);await p.keyboard.up('k')}
+// The recorder measures its audio clock. Driver wall-clock waits can arrive
+// during the count-in or compress late taps onto one grid cell under load.
+await H(async taps=>{const r=GuitarLabHzDebug().hz.tapRec,deadline=performance.now()+30000;
+ const until=target=>new Promise((resolve,reject)=>{const poll=()=>{if(r.ctx.currentTime>=target)return resolve();if(performance.now()>deadline)return reject(Error('Audio clock did not reach the tap target'));setTimeout(poll,4)};poll()});
+ const wait=seconds=>until(r.ctx.currentTime+seconds),key=type=>document.getElementById('hzTapPad').dispatchEvent(new KeyboardEvent(type,{key:'k',code:'KeyK',bubbles:true,cancelable:true}));
+ await until(r.t0+.03);
+ for(let i=0;i<taps.length;i++){const[at,hold]=taps[i];key('keydown');await wait(hold*r.beat);key('keyup');const gap=taps[i+1]?.[0]-at-hold;if(gap>0)await wait(gap*r.beat)}
+},[[0,.5],[1,.5],[2,.25],[2.5,1.2]]);
 await p.click('#hzTapStop');await p.waitForTimeout(300);
 const ph=await H(()=>{const {hz}=GuitarLabHzDebug();return {n:hz.notes.length,ph:hz.notes.filter(n=>n.ph).map(n=>n.len),fill:hz.fill}});
 ok(ph.n===n0+4&&ph.ph.length===4,'4 taps became 4 “?” notes '+JSON.stringify(ph));ok(ph.fill,'fill mode is on after tapping');

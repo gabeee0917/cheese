@@ -977,6 +977,43 @@ comparisons and H4 completion open until their evidence exists.
 - Full evidence and pending checks are maintained in the linked source-voice
   research record. No subjective listening claim or source-only deployment
   claim. Finish integrated verification and review/merge this task's own PR.
-- Next musical question remains the complete twelve-bar piano reference and
-  bass/inner re-entry around deliberate omissions, followed by soulful routes.
-  Keep this task active without an end date; leave the older task paused.
+- Native source checks now pass 24 matched settings and the separate 30
+  passage pairs plus two-bar reference. Default harmony, grips and playback
+  match main across 358 settings / 8,214 grips; 328 focused/writing/bridge checks
+  pass. The draft source is retained in [PR 13](https://github.com/gabeee0917/cheese/pull/13).
+- Next musical counterexample: at Memphis's last F5, the settled home-labelled
+  setting sounds D3/A3/F4/F5 without B-flat; the hymn and carol controls retain
+  their home roots. Complete the piano reference, then compare audible home
+  support with useful rootless colour when a fixed tune ends on 3 or 5. Inspect
+  bass/inner re-entry around the source's omissions and soulful routes. This is
+  a source/render observation pending listening, not an automatic wrong-chord
+  judgment. Keep this task active without an end date; leave the older task paused.
+
+### 30 December 2026 · Current-main release validation
+
+- The first frozen integration completed all 92 checklist scripts. The older
+  rhythm-input failure also reproduces on main; using the recorder's audio
+  clock retains four taps and all original input/version assertions on both
+  builds. Only the reproduced public-font findings remain after the two
+  supporting input-clock repairs; no production input or audio code changed.
+- Integrated main `669a274`, preserving Claude's jazz walking bass and its
+  new/updated tests and release notes. The new public build is frozen as
+  `914760ea8c1c1cd7f71641e7515d7aeff69f1d9bf63db23bba3c10075cf759f5`.
+  Fresh focused tests, syntax, data/backup, layouts and 24 fixed-source
+  comparisons against current main pass. All 17 targeted current-main checks
+  completed, including updated Fills/genre/progression checks, source/headroom,
+  recording routes, both input-clock checks and eleven bridge tests. Unchanged
+  feature/main retries clear a phone Fills reload visibility/genre finding;
+  the original log remains. The earlier full sweep is not represented as a
+  new full sweep of this later page. The unchanged writing source retains its
+  113-test pass: 328 focused/writing/bridge checks overall, with 57 parses.
+- [PR 13](https://github.com/gabeee0917/cheese/pull/13) holds the exact reviewed
+  source and merge/build/deployment record. Source validation and live-byte
+  verification are separate; no subjective listening claim.
+- Reach audit: the incoming grace at beat 24.4 overlaps F4/B-flat4 at frets
+  10/11 with G5 at fret 15 for a brief five-fret span. Generated grips are
+  within four, but the authored performance is not uniformly four-fret.
+  First improve generic grace-aware held-voice placement, preserving every
+  written pitch and duration. Then complete the piano reference and compare
+  audible tonic-root support with rootless colour and bass/inner re-entry.
+  Keep the existing task active and the older task paused.

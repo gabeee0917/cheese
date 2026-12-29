@@ -686,7 +686,17 @@ function compose(raw){
     for(const a2 of [a,a+12,a-12]){if(!have.has(a2)||a2>=b||b-a2<2||b-a2>3)continue;const r=[];for(let m=a2;m<=b;m++)r.push(m);if(r.every(m=>have.has(m)))chrom.push(r)}
     for(const o of opts){const k=o.length;if(k<=4&&o[k-1]>o[0]&&o[k-1]-o[k-2]===2&&have.has(b-1))chrom.push([...o.slice(0,-1),b-1,b])}
     chrom.sort(byLen);if(chrom.length)opts.unshift(chrom[0])}
-   walk=opts[0]||null}
+   walk=opts[0]||null;
+   /* jazz (30 Dec 2026): a walking bass line instead of a scale walk: A's root, then A's chord tones heading toward B, then a half step above
+      or below B's root, then B's root (D F A A♭ into G7). Steps stay within a 4th; the classic four notes
+      (root, two chord tones, approach) come first, then three or five; the approach is a passing note and is not checked against chord A */
+   if(c.bassJazz){const cts=[...chordPcs(A)],jw=[];
+    for(const a2 of [a,a+12,a-12])for(const ap of [b-1,b+1]){if(!have.has(a2)||!have.has(ap)||a2===ap||Math.abs(a2-ap)>12)continue;const d=ap>a2?1:-1,mid=[];
+     for(let m=a2+d;m!==ap;m+=d)if(have.has(m)&&cts.includes(mod(m))&&Math.abs(m-ap)>=2)mid.push(m);
+     const pick=mid.length<=2?mid:[mid[Math.floor(mid.length/3)],mid[Math.floor(2*mid.length/3)]],r=[a2,...pick,ap,b];
+     // a root already next to the target does not drop past it and come back (A♭ F♯ G): it walks down its own chord from an octave up instead
+     if(r.length>=3&&!(r.length===3&&Math.abs(a2-b)<=2)&&r.every((m,i)=>!i||Math.abs(m-r[i-1])<=5))jw.push(r)}
+    jw.sort((x,y)=>Math.abs(x.length-5)-Math.abs(y.length-5)||Math.abs(x[0]-b)-Math.abs(y[0]-b));walk=jw[0]||null}}
   if(!walk)return{variants:[],error:'No bass run fits these chords.'};
   c.closeNotes=walk.map(m=>m-b);c.target='bass';c.register='low';c.launch='bass';c.bassWalk=walk;if(c.count<walk.length+2)c.count=walk.length+2}
  /* genre fills (26 Dec 2026, fills plan S8): the mood's shapes join the player's, so a genre is not mostly one shape (folk was answer in 10 of 20: three of its four players list it) */
