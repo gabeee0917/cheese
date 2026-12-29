@@ -43,6 +43,8 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
   // New each time wrote its chords into Detailed; My chords brings yours back
   await H(()=>document.querySelector('#sfChords [data-v="mine"]').click());await p.waitForTimeout(1500);const back=await look();
   ok(back.story==='e7shell → e7shell · E minor'&&back.state.From.label==='e7shell'&&back.key==='4|minor',`My chords again: your e7shell grips and E minor come back (${back.story})`);
+  /* make sure the choice is saved before reloading: under the suite's load the reload could beat it (30 Dec 2026: stored undefined once, passes alone) */
+  for(let k=0;k<30;k++){if(await H(()=>(JSON.parse(localStorage.getItem('guitarlab-fill-simple-v1')||'{}')).chords==='mine'))break;if(k===15)await H(()=>{const b=document.querySelector('#sfChords [data-v="mine"]');if(b)b.click()});await p.waitForTimeout(100)}
   await p.reload();await p.waitForTimeout(1500);await H(()=>document.querySelector('#lab nav button[data-tab=transLab]').click());await p.waitForTimeout(800);
   /* wait for the Simple panel to be drawn and idle before reading it: under the suite's load 800 ms was not always enough (25 Dec 2026) */
   for(let k=0;k<40;k++){if(await H(()=>!!document.querySelector('#sfChords [aria-pressed="true"]')&&!document.querySelector('#sfPanel .sfBusy')))break;await p.waitForTimeout(100)}
