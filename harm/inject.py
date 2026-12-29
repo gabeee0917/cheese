@@ -100,7 +100,10 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic',notesOnly:sv.notesOnly?JSON.parse(JSON.stringify(sv.notesOnly)):undefined};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-29-thin-licks-3',date:'29 Dec 2026',title:'Ten licks for the moves with the fewest',items:[
+s=s.replace(a,a+""" {v:'2026-12-30-jazz-walking-bass',date:'30 Dec 2026',title:'Jazz walking bass',items:[
+  ['Walking into the next chord','Jazz fills sometimes walk the bass the way a jazz bass player does: the chord root, a couple of its chord tones, then a note a half step above or below the next root, and the root. For example D, C, A, F sharp into Gm7, or C, B flat, G, E into F.'],
+  ['When','About one jazz fill in six, when both chords have their root in the bass, and never in a fill named for double stops or octaves. The story calls it a walking bass line.']]},
+ {v:'2026-12-29-thin-licks-3',date:'29 Dec 2026',title:'Ten licks for the moves with the fewest',items:[
   ['Major keys','One each for 4 to 3m, 1 to the borrowed 4m, 3m to 2m (two notes stepping down together in double stops), 1maj7 to 6m7, 6m7 to 4maj7 low on the neck, and 1maj7 to 2m7.'],
   ['Minor keys','One each for 1m to 2m7♭5 in double stops, 4m to 5(7), the minor amen 4m to 1m low on the neck, and 1m to 5(7) low on the neck.'],
   ['In the Progression generator','They show up under Licks over the changes wherever those moves come up. The library now has 338 licks, and every move the generator makes has at least four.']]},
