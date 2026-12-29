@@ -33,6 +33,9 @@ melody_context=open(H+'melody-context.js',encoding='utf-8').read()
 ending_policy=open(H+'ending-policy.js',encoding='utf-8').read()
 css=open(H+'harm.css',encoding='utf-8').read()
 examples=json.load(open(H+'fixtures/familiar-melodies.json',encoding='utf-8'))['melodies']
+from score_examples import expand_score
+# Reuse the verified strain fixture rather than keeping a second note list.
+examples.append(expand_score(json.load(open(H+'fixtures/memphis-first-strain.json',encoding='utf-8'))))
 patch='const HZ_FAMILIAR='+json.dumps(examples,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+';\n'
 patch+='\n'.join(open(H+f,encoding='utf-8').read() for f in ['legacy-patch.js','editor.js','tech.js','play.js','hline.js','ideas.js','vary.js','backing.js','hum.js','suggest.js','harmony.js','keyfind.js','songflow.js','examples.js'])
 rep("fillSel($('hzPreset'),PRESETS,'');","fillSel($('hzPreset'),PRESETS,'');hzInitExamples();")
@@ -100,7 +103,11 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic',notesOnly:sv.notesOnly?JSON.parse(JSON.stringify(sv.notesOnly)):undefined};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-29-thin-licks-3',date:'29 Dec 2026',title:'Ten licks for the moves with the fewest',items:[
+s=s.replace(a,a+""" {v:'2026-12-30-source-graces',date:'30 Dec 2026',title:'A chromatic blues line with its written voices',items:[
+  ['Memphis Blues, 1912','Load the first twelve-bar strain from Familiar melodies. Its source-checked chromatic line, ties, short slurs and three closing grace notes stay fixed while you compare harmony. The two silent preparation beats are not a written pickup.'],
+  ['Graces and held voices','Source examples place each grace and its main note on a string that fits both, and leave a written sustained voice ringing when the line moves elsewhere. A phrase that cannot fit is left unloaded, with your current line kept. Undo restores your earlier line and chord choices.']
+ ]},
+ {v:'2026-12-29-thin-licks-3',date:'29 Dec 2026',title:'Ten licks for the moves with the fewest',items:[
   ['Major keys','One each for 4 to 3m, 1 to the borrowed 4m, 3m to 2m (two notes stepping down together in double stops), 1maj7 to 6m7, 6m7 to 4maj7 low on the neck, and 1maj7 to 2m7.'],
   ['Minor keys','One each for 1m to 2m7♭5 in double stops, 4m to 5(7), the minor amen 4m to 1m low on the neck, and 1m to 5(7) low on the neck.'],
   ['In the Progression generator','They show up under Licks over the changes wherever those moves come up. The library now has 338 licks, and every move the generator makes has at least four.']]},

@@ -7,7 +7,7 @@ const opening=require('./harm/fixtures/memphis-opening-figure.json');
 const melody=strain(source),seed=JSON.parse(fs.readFileSync('ds-seed.json','utf8'));
 const styles=['diatonic','borrowed','chromatic','jazz','pedal'];
 assert.equal(melody.notes.length,72);
-assert.equal(melody.notes.filter(n=>n.conn==='tie').length,5);
+assert.equal(melody.notes.filter(n=>n.conn==='tie').length,4);
 assert.equal(melody.notes.filter(n=>n.graceMidi!=null).length,3);
 assert.equal(melody.notes.filter(n=>n.acc).length,5);
 assert.deepEqual(melody.notes.slice(0,6),opening.notes);

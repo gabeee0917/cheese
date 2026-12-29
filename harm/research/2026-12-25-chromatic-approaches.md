@@ -1,5 +1,12 @@
 # A brief semitone approach into a chord note · 25 December 2026
 
+**Later source correction, 29 December:** the complete-strain fixture below
+was subsequently corrected at bar 3, bar 4 and the F4 tie into an inner voice.
+Its current moving line has four same-strand ties and 68 metered events.
+The earlier counts and measurements in this dated entry describe the old
+fixture. See [the corrected reading and new checks](2026-12-29-source-voices.md).
+The six-note opening figure and its approach rule are unchanged.
+
 In the 1912 *Memphis Blues*, the first B♭-major bar has F5 dotted eighth,
 C♯5 sixteenth, then D5–B♭4–G4–F4 sixteenths. Over B♭, F and D are chord
 tones, but the short C♯ arrives by leap. The earlier scorer therefore

@@ -126,7 +126,10 @@ test('Example captions and musical context come from source notes without changi
 });
 test('The built preset handler bypasses degree parsing and minor conversion for source examples', () => {
   const html=fs.readFileSync('current.html','utf8');
-  assert.deepEqual(JSON.parse(html.match(/const HZ_FAMILIAR=(.*);\n/)[1]),melodies);
+  const embedded=JSON.parse(html.match(/const HZ_FAMILIAR=(.*);\n/)[1]);
+  assert.deepEqual(embedded.slice(0,melodies.length),melodies);
+  assert.equal(embedded.length,melodies.length+1);
+  assert.equal(embedded.at(-1).id,require('./harm/fixtures/memphis-first-strain.json').id);
   assert.ok(html.includes("if(v.startsWith('example:')){hzLoadExample(v.slice(8));$('hzPreset').value='';return}"));
   assert.ok(html.includes("fillSel($('hzPreset'),PRESETS,'');hzInitExamples();"));
   assert.ok(!fs.readFileSync('harm/legacy-patch.js','utf8').includes("addEventListener('click',hzSnapshot,true)"));

@@ -934,3 +934,49 @@ comparisons and H4 completion open until their evidence exists.
   re-entry around deliberate omissions, including soulful comparisons. The
   two-bar reduction is complete; the twelve-bar reduction and subjective
   listening remain open. Continue the existing task without an end date.
+
+### 29 December 2026 · Written graces and a continuing voice
+
+- A larger score audit corrected the 1912 Memphis input: bar 3 rises C-sharp5
+  to D5 under a short slur, bar 4 reaches G5, and the final F4 of bar 11 ties
+  into an inner voice beneath the new B-flat4. Earlier Memphis measurements
+  used the old fixture; they are not evidence of exact score reproduction.
+  The hymn, carol, 1914 blues and earlier regression material are unchanged.
+- The corrected complete strain is available in the existing Familiar melodies
+  picker. The general source loader places incoming graces at their exact
+  pitches and reserves a string for an explicitly continuing voice. It
+  preflights the whole line, keeps unsupported material unloaded, and retains
+  the existing Undo/Redo and saved-data behavior. The build expands one source
+  fixture; earlier example objects remain exact.
+- The source has 72 noteheads, four same-strand ties, eight short paired slurs,
+  three closing G5 graces and the separate F4 handoff. Its two silent preparation
+  beats are identified as comparison setup, not a written pickup. Remaining
+  piano chord voices and the full original piano-reference setting remain open.
+- [Source, rationale, fixed comparisons, tests and limits](research/2026-12-29-source-voices.md)
+  records native versus mechanical evidence. Final integrated verification and
+  publication evidence will be recorded before release; no listening claim.
+- Next: complete the full 1912 piano reference, then inspect bass/inner-voice
+  re-entry and soulful routes around deliberate omissions. Continue the task
+  without an end date.
+
+### 30 December 2026 · Resume the source-voice integration
+
+- Recovered the intact feature checkout and integrated latest main `f37f208`,
+  preserving Claude's three Fills/lick releases. PR 12 is already merged and
+  verified live; no duplicate release or recovery migration was started.
+- Re-read the 1912 score systems and retained the documented corrections.
+  The old five starters remain exact. Source loading preserves three playable
+  graces and, on an original control, a written two-beat sustain previously
+  cut to half a beat. No melody transposition or chord-label mood guarantee.
+- The integrated public build passes 204 focused tests, 113 writing tests,
+  57 script parses, the 338-lick check and native data safety. The interrupted
+  29 December sweep was incomplete; fresh broad native checks are in progress.
+  A quiet rest-control retry passes. The two-bar piano-reference input now
+  reserves strings for its independent voices with exact written-event
+  equality; generated accompaniment and test tolerances are unchanged.
+- Full evidence and pending checks are maintained in the linked source-voice
+  research record. No subjective listening claim or source-only deployment
+  claim. Finish integrated verification and review/merge this task's own PR.
+- Next musical question remains the complete twelve-bar piano reference and
+  bass/inner re-entry around deliberate omissions, followed by soulful routes.
+  Keep this task active without an end date; leave the older task paused.
