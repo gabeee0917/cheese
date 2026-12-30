@@ -103,7 +103,10 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic',notesOnly:sv.notesOnly?JSON.parse(JSON.stringify(sv.notesOnly)):undefined};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-30-licks-thin-4',date:'30 Dec 2026',title:'Ten more licks, with bends, slides, thumb bass and double stops',items:[
+s=s.replace(a,a+""" {v:'2026-12-31-source-reach',date:'31 Dec 2026',title:'Room for a grace while a written voice rings',items:[
+  ['A reachable written overlap','Familiar melodies now plan string positions across a held voice and an incoming grace. An earlier sustain can move to another string so the overlapping fretted notes fit within four frets, keeping the same pitches, timing and written lengths.'],
+  ['Try the closing blues phrase','Load Memphis Blues, 1912 first strain, and compare Diatonic, Borrowed, Pedal and Jazz at one tempo and sound. Its closing F still rings under B-flat and the G grace. Undo brings back your earlier line; saved versions keep the chosen fingering. Unsupported input leaves your line in place.']]},
+ {v:'2026-12-30-licks-thin-4',date:'30 Dec 2026',title:'Ten more licks, with bends, slides, thumb bass and double stops',items:[
   ['Bends and slides','The 5 bends up to the ♭6 as the chord turns minor (1 to 4m), a bend that lets down onto the 3rd of the next chord (2m to 3m), and the 3 that slides down a fret to ♭3 (1 to ♭6).'],
   ['Thumb bass','Two licks with the thumb on the roots and the melody above: 4maj7 to 5(7), the 3rd climbing to the 3rd, and 1maj7 to 2m7, the bass stepping up under the 3rd and 7th.'],
   ['Double stops','Sixths on the G and top strings into the half-diminished 2 chord (minor keys), 4ths on the G and B strings from 3m7 to 6m7, and one pair of notes that is in all three chords of 1maj7, 6m7, 4maj7.'],
