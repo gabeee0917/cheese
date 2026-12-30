@@ -103,7 +103,11 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic',notesOnly:sv.notesOnly?JSON.parse(JSON.stringify(sv.notesOnly)):undefined};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-31-source-reach',date:'31 Dec 2026',title:'Room for a grace while a written voice rings',items:[
+s=s.replace(a,a+""" {v:'2026-12-31-bossa-bass',date:'31 Dec 2026',title:'Bossa bass into the next chord',items:[
+  ['Fills by genre','Bossa nova fills now sometimes end with the bossa bass: the thumb plays the chord root, drops to its 5th, then steps into the next chord root, with a half step leading in when the 5th is not already next to it (F, C, B♭ from F to B♭; D, A, C♯, D from Dmaj7 to Dm).'],
+  ['How often','About one bossa fill in five, never two in a row, and only where both chords have their root in the bass. The story names it.'],
+  ['Checks','Every bossa fill in the checkup was made, in time and landed on the next chord.']]},
+ {v:'2026-12-31-source-reach',date:'31 Dec 2026',title:'Room for a grace while a written voice rings',items:[
   ['A reachable written overlap','Familiar melodies now plan string positions across a held voice and an incoming grace. An earlier sustain can move to another string so the overlapping fretted notes fit within four frets, keeping the same pitches, timing and written lengths.'],
   ['Try the closing blues phrase','Load Memphis Blues, 1912 first strain, and compare Diatonic, Borrowed, Pedal and Jazz at one tempo and sound. Its closing F still rings under B-flat and the G grace. Undo brings back your earlier line; saved versions keep the chosen fingering. Unsupported input leaves your line in place.']]},
  {v:'2026-12-30-licks-thin-4',date:'30 Dec 2026',title:'Ten more licks, with bends, slides, thumb bass and double stops',items:[

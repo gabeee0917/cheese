@@ -696,7 +696,15 @@ function compose(raw){
      const pick=mid.length<=2?mid:[mid[Math.floor(mid.length/3)],mid[Math.floor(2*mid.length/3)]],r=[a2,...pick,ap,b];
      // a root already next to the target does not drop past it and come back (A♭ F♯ G): it walks down its own chord from an octave up instead
      if(r.length>=3&&!(r.length===3&&Math.abs(a2-b)<=2)&&r.every((m,i)=>!i||Math.abs(m-r[i-1])<=5))jw.push(r)}
-    jw.sort((x,y)=>Math.abs(x.length-5)-Math.abs(y.length-5)||Math.abs(x[0]-b)-Math.abs(y[0]-b));walk=jw[0]||null}}
+    jw.sort((x,y)=>Math.abs(x.length-5)-Math.abs(y.length-5)||Math.abs(x[0]-b)-Math.abs(y[0]-b));walk=jw[0]||null}
+   /* bossa (31 Dec 2026): the bossa bass, A's root and its 5th (below if it fits, the way the thumb rocks root to 5th in bossa), then a half
+      step above or below B's root into it; when the 5th is already a step from B's root it goes straight there (C G A into Am7). The 5th must be
+      in chord A; the half step is a quick passing note, as in the jazz walk */
+   if(c.bassBossa){const cts=chordPcs(A),bw=[];
+    for(const a2 of [a,a+12,a-12])for(const f of [a2-5,a2+7]){if(!have.has(a2)||!have.has(f)||!cts.has(mod(f))||f===b)continue;let r=null;
+     if(Math.abs(f-b)<=2)r=[a2,f,b];else{const ap=f<b?b-1:b+1;if(have.has(ap)&&Math.abs(f-ap)<=5)r=[a2,f,ap,b]}
+     if(r&&r.every((m,i)=>!i||Math.abs(m-r[i-1])<=7))bw.push(r)}
+    bw.sort((x,y)=>(y.length-x.length)||((x[1]<x[0]?0:1)-(y[1]<y[0]?0:1))||Math.abs(x[0]-b)-Math.abs(y[0]-b));walk=bw[0]||null}}
   if(!walk)return{variants:[],error:'No bass run fits these chords.'};
   c.closeNotes=walk.map(m=>m-b);c.target='bass';c.register='low';c.launch='bass';c.bassWalk=walk;if(c.count<walk.length+2)c.count=walk.length+2}
  /* genre fills (26 Dec 2026, fills plan S8): the mood's shapes join the player's, so a genre is not mostly one shape (folk was answer in 10 of 20: three of its four players list it) */

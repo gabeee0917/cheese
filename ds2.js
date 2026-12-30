@@ -92,6 +92,12 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
    const E=S.ends()||{},m=S.events().filter(e=>e.melodyIndex!=null).map(e=>e.notes.find(n=>n.role==='melody').m),k=m.length;
    return {root:((m[k-1]%12)+12)%12===E.to.r,low:m[k-1]<=55,half:Math.abs(m[k-1]-m[k-2])===1,steps:m.slice(-5).every((x,i,a)=>!i||Math.abs(x-a[i-1])<=5),story:/walking bass/.test((document.querySelector('.sfStoryLine')||{}).textContent||'')}});if(r)jw.push(r)}
   ok(jw.length>=1&&jw.every(x=>x.root&&x.low&&x.half&&x.steps&&x.story),`Jazz walking bass: ${jw.length} found; lands low on the next chord's root by a half step, steps within a 4th, named (${JSON.stringify(jw[0]||{})})`);
+  // the bossa bass (31 Dec 2026): the first chord's root, its 5th, then a step (or a half step after an approach) into the next chord's root, low
+  const bb=[];for(let i=0;i<40&&bb.length<1;i++){await make('bossa');const r=await H(()=>{const S=window.GuitarLabSimpleFills,cf=(S.current()||{}).config||{};if(!(cf.vocab&&cf.vocab.bass))return null;
+   const E=S.ends()||{},m=S.events().filter(e=>e.melodyIndex!=null).map(e=>e.notes.find(n=>n.role==='melody').m),k=m.length,md=x=>((x%12)+12)%12,fr=E.from&&E.from.r;
+   const r3=k>=3&&md(m[k-3])===fr&&md(m[k-2]-fr)===7&&Math.abs(m[k-1]-m[k-2])<=2,r4=k>=4&&md(m[k-4])===fr&&md(m[k-3]-fr)===7&&Math.abs(m[k-1]-m[k-2])===1;
+   return {root:md(m[k-1])===E.to.r,low:m[k-1]<=55,route:r3||r4,line:m.slice(-4).join(' '),story:/bossa bass/.test((document.querySelector('.sfStoryLine')||{}).textContent||'')}});if(r)bb.push(r)}
+  ok(bb.length>=1&&bb.every(x=>x.root&&x.low&&x.route&&x.story),`Bossa bass: ${bb.length} found; root, its 5th, then a step into the next chord's root, low, named (${JSON.stringify(bb[0]||{})})`);
   // notes that speak (21 Dec 2026, fills audit): swing never leaves a 1/12-beat flam after an off-beat 8th, and the gate never cuts a
   // note below min(.85 of its slot, .19 beat) — funk 16ths were ~65 ms
   const spk=[];for(const g of ['jazz','jazz','jazz','jazz','jazz','jazz','funk','funk','funk','funk','funk','funk']){await make(g);spk.push(await H(()=>{const ev=window.GuitarLabSimpleFills.events().filter(e=>e.melodyIndex!=null&&e.section!=='ghost').sort((a,b)=>a.beat-b.beat);
