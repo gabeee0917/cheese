@@ -3,6 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
 const {chromium}=require('playwright');
 const {strain,load,take,chooseStyle,another,expectedMelody,melodyEvents,snapshot}=require('./hz44.js');
 const {renderPhrase,phraseJoins}=require('./hz42.js');
+const reach=require('./harm/research/source-reach.cjs');
 const source=strain(require('./harm/fixtures/memphis-first-strain.json'));
 const bank=require('./harm/fixtures/familiar-melodies.json').melodies;
 const regression={id:'earlier-accented-tied-3-2-1',key:0,mode:'major',ts:[4,4],lead:0,phraseEnds:[5],notes:[{m:64,len:1,conn:'tie',acc:2},{m:64,len:1},{m:62,len:1},{m:60,len:2}]};
@@ -43,6 +44,9 @@ async function comparisons(page,render){const rows=[];
   assert.notDeepEqual(alternative.choices,first.find(([s])=>s==='borrowed')[1].choices);
   first.push(['borrowed alternative',alternative]);
   for(const[label,take]of first){assert.ok(take.maxSpan<=4);const row={id:melody.id,label,choices:take.choices,melody:melodyEvents(take.creation),joins:phraseJoins(take.creation,melody.phraseEnds),creation:take.creation};
+   if(melody.id===source.id){row.closingReach=reach(take.creation,{source:melody,includeChords:true,from:23.875,to:24.5});row.lastBarReach=reach(take.creation,{source:melody,includeChords:true,from:24,to:26});
+    if(render){assert.ok(row.closingReach.maxSpan<=4);assert.deepEqual(row.closingReach.collisions,[]);
+     const held=take.creation.notes.find(n=>n.t===23.875&&!n.chord);assert.ok(!take.creation.notes.some(n=>n.chord&&n.t===held.t&&take.creation.tuning[n.s]+n.f===65),'The written sustain is not doubled on its abandoned string')}}
    if(render){row.audio=await renderPhrase(page,take.creation,{sampleRate:44100,deterministic:true,chordGain:.7,captureAttacks:true});assert.equal(row.audio.nonfinite,0);assert.equal(row.audio.aboveFullScale,0);assert.ok(row.audio.peak>1e-5&&row.audio.peak<1);
     if(melody.id===source.id)for(const n of take.creation.notes.filter(n=>n.x.grace))assert.ok(row.audio.attacks.some(t=>Math.abs(t-(.05+n.t*60/80-.075))<1e-6),'Native incoming grace attack is scheduled before its main note');}
    rows.push(row);
@@ -55,8 +59,10 @@ async function comparisons(page,render){const rows=[];
    assert.deepEqual(errors,[]);console.log('PASS source picker, exact grace playback, undo, old bytes and '+width+' px layout');await context.close();}
   if(process.env.HZ50_BASELINE_HTML){const{context,page,errors}=await app(browser,1440,fs.readFileSync(process.env.HZ50_BASELINE_HTML,'utf8'));
    const baseline=await comparisons(page,false);assert.equal(baseline.length,report.length);
-   for(let i=0;i<report.length;i++)for(const key of['id','label','choices','melody','joins','creation'])assert.deepEqual(report[i][key],baseline[i][key],'Same corrected input on current main: '+key);
-   assert.deepEqual(errors,[]);await context.close();console.log('PASS 24 complete matched settings equal main for the same corrected source inputs');}
+   for(let i=0;i<report.length;i++)for(const key of['id','label','choices','melody','joins','creation']){
+    if(report[i].id===source.id&&['joins','creation'].includes(key))continue;
+    assert.deepEqual(report[i][key],baseline[i][key],'Same corrected input on current main: '+key)}
+   assert.deepEqual(errors,[]);await context.close();console.log('PASS all 24 fixed harmonic routes and authored events equal main; all 18 control creations/joins exact; six blues accompaniments checked for the written-sustain handoff');}
   console.log(JSON.stringify({report,subjectiveListening:false,engine:'Native app Play control and guitar OfflineAudioContext; matched 80 BPM, clean, pluck, 70% chords'}));
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

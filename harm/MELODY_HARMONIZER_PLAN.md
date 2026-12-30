@@ -1017,3 +1017,35 @@ comparisons and H4 completion open until their evidence exists.
   written pitch and duration. Then complete the piano reference and compare
   audible tonic-root support with rootless colour and bass/inner re-entry.
   Keep the existing task active and the older task paused.
+
+### 31 December 2026 · Reach across a grace and a continuing voice
+
+- Started from current main `6a16e8a`; no open Harmonizer PR remained. PR 13
+  is merged and live-verified history. Retained Claude's new fill-test sampling,
+  348-lick bank and release notes; no duplicate migration or prior release.
+- Re-inspected the 1912 source's final system. The general source loader now
+  plans overlapping voices and incoming graces before replacing a line, with
+  preserved slur/tie strings, fixed pitches/timing, bounded preflight and Undo.
+  Only failing overlap components are searched; the five earlier starters keep
+  their exact previous note objects and fingerings. Saved choices stay saved.
+- The first closing grace's source overlap moves from five frets to four by
+  placing the continuing F4 on another string. This is not a mood judgment or
+  a claim that every generated accompaniment/finger assignment is playable.
+  Twelve in-range transpositions, custom tuning/capo, original two-voice
+  counterexamples and the earlier cadence generalize the checks.
+- The short B-flat–G slur now shares a string. Retaining its exit position
+  avoids an interim seven-fret jump into the sustained F. The arrangement
+  adapter respects written sustains, graces and same-string articulations from
+  their first attack, avoiding an abandoned-string unison found in the first
+  integrated audit. Existing saved arrangements still bypass generation.
+- [Source, rationale, comparisons, limits and verification](research/2026-12-31-source-reach.md)
+  tracks the round. The build, 344 focused/writing/bridge tests, 57 parses,
+  native data/backup, saved variants and 390/1440 checks pass. All 24 harmonic
+  routes/authored events and eighteen control creations match main. The six
+  blues settings keep the complete closing bar within four frets; their last
+  F5 now includes the home root through the physical-string handoff, without a
+  cadence-ranking change. Native broad verification/publication remain in
+  progress. No subjective listening.
+- Next: complete the full piano reference and investigate home-root support
+  versus useful rootless colour at endings on 3 or 5, including bass/inner
+  re-entry and soulful routes. Keep the task active without an end date.
