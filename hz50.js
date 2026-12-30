@@ -45,7 +45,7 @@ async function comparisons(page,render){const rows=[];
   first.push(['borrowed alternative',alternative]);
   for(const[label,take]of first){assert.ok(take.maxSpan<=4);const row={id:melody.id,label,choices:take.choices,melody:melodyEvents(take.creation),joins:phraseJoins(take.creation,melody.phraseEnds),creation:take.creation};
    if(melody.id===source.id){row.closingReach=reach(take.creation,{source:melody,includeChords:true,from:23.875,to:24.5});row.lastBarReach=reach(take.creation,{source:melody,includeChords:true,from:24,to:26});
-    if(render){assert.ok(row.closingReach.maxSpan<=4);assert.deepEqual(row.closingReach.collisions,[]);
+    if(render){assert.ok(row.closingReach.maxSpan<=4);assert.deepEqual(row.closingReach.collisions,[]);assert.ok(row.lastBarReach.maxSpan<=4);assert.deepEqual(row.lastBarReach.collisions,[]);
      const held=take.creation.notes.find(n=>n.t===23.875&&!n.chord);assert.ok(!take.creation.notes.some(n=>n.chord&&n.t===held.t&&take.creation.tuning[n.s]+n.f===65),'The written sustain is not doubled on its abandoned string')}}
    if(render){row.audio=await renderPhrase(page,take.creation,{sampleRate:44100,deterministic:true,chordGain:.7,captureAttacks:true});assert.equal(row.audio.nonfinite,0);assert.equal(row.audio.aboveFullScale,0);assert.ok(row.audio.peak>1e-5&&row.audio.peak<1);
     if(melody.id===source.id)for(const n of take.creation.notes.filter(n=>n.x.grace))assert.ok(row.audio.attacks.some(t=>Math.abs(t-(.05+n.t*60/80-.075))<1e-6),'Native incoming grace attack is scheduled before its main note');}

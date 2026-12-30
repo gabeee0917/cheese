@@ -75,7 +75,7 @@ test('The actual arrangement adapter respects a written sustain at its first att
  const {a,o,c}=arrange(line),held=c.notes.find(n=>n.ni===67),shape=o.slots.flatMap(s=>s.shapes)[67];
  assert.equal(shape.mel,held.s);assert.equal(shape.frets[held.s],held.f);assert.equal(a.hz.notes[67].s,held.s);
  assert.ok(!c.notes.some(n=>n.chord&&n.t===held.t&&c.tuning[n.s]+n.f===65));assert.deepEqual(plain(events({...c,notes:c.notes.filter(n=>!n.chord)})),expectedMelody(line));
- const audit=reach(c,{source:line,includeChords:true,from:23.875,to:24.5});assert.ok(audit.maxSpan<=4);assert.deepEqual(audit.collisions,[]);
+ const audit=reach(c,{source:line,includeChords:true,from:23.875,to:26});assert.ok(audit.maxSpan<=4);assert.deepEqual(audit.collisions,[]);
  const shapes=o.slots.flatMap(s=>s.shapes);for(let i=0;i<a.hz.notes.length;i++)if(a.hz.notes[i].conn==='h'||a.hz.notes[i-1]?.conn==='h'||a.hz.notes[i].x?.grace)assert.equal(shapes[i].mel,a.hz.notes[i].s);
  assert.ok(reach(c,{source:line,includeChords:true,from:23.375,to:23.875}).maxSpan<=4);
 });

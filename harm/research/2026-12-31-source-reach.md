@@ -157,15 +157,69 @@ over-full-scale samples. Separate notes-only source renders retain native
 75 ms grace attacks at 40 and 160 BPM. Actual app Play is exercised; no
 subjective listening is claimed. Both rendered layouts were inspected.
 
+A separate whole-strain adapter comparison keeps all source events and
+harmonic routes equal while reading both builds' actual chosen voicings.
+It also checks the new constraint's tradeoffs rather than treating reach as
+a complete musical verdict:
+
+| Setting | Main maximum lowest-pitch change | New maximum | Observation |
+| --- | --- | --- | --- |
+| Diatonic | 17 semitones | 17 | Earlier octave-plus change at beat 14 remains |
+| Borrowed | 10 | 10 | No octave-plus change in either reading |
+| Chromatic | 20 | 12 | Earlier octave-plus changes at 20/20.25 disappear |
+| Jazz | 6 | 22 | New short melody-only gap at 17.75; see below |
+| Pedal | 24 | 12 | Earlier octave-plus lowest-pitch changes disappear |
+
+These are lowest sounding pitches at written onsets, including intervals
+without accompaniment, not a claim that the bass player leaps to every
+melody note. Jazz now leaves B-flat4 alone for 0.25 beat at 17.75, then
+re-enters at beat 18 with F3/A4 under F5. Main carried C3/F3/B-flat3 under
+that B-flat4. The bass returns C3 to F3 (five semitones); the 22/17-semitone
+lowest-pitch changes bracket the brief omission. The new result is sparser,
+and its phrase join needs a matched listening/reference comparison before
+calling it better. No density or bass-ranking rule was changed in response
+to this metric alone. Retain this counterexample with the full piano-reference
+question, rather than claiming every mood improved.
+
 The first incomplete sweep used the earlier source-placement integration.
 Its strict native comparison exposed the additional short-slur refingering;
 an expected-position assertion was corrected after inspecting the written
 pair, not by changing the source events. A frozen-build guard stopped that
 sweep when the accompaniment fix changed the page. Those partial results
-are not a full-suite pass. A fresh complete checklist on the integrated page
-is in progress; broader findings and publication will be recorded before
-release. The licks check initially lacked the existing Chromium path; with
+are not a full-suite pass. The fresh integrated checklist completed all 93
+scripts on the page identified above, with the documented resume below.
+The licks check initially lacked the existing Chromium path; with
 that configured it passes without installing or changing any browser.
+
+During the integrated checklist, an accidental same-output rebuild of the
+shared test page triggered its frozen-build guard. Completed results were
+retained; interrupted/remaining checks resume only after verifying the same
+`6172c657…` output. A fresh checkout of the published PR head independently
+rebuilds to the complete hash above and passes all sixteen new source tests.
+This is a resumed checklist, not an uninterrupted run. The initial Explorer
+multitouch assertion failed once while its readout correctly listed C/E/G;
+untouched main and an unchanged feature retry both pass the full script.
+The original failure log is retained, with no Explorer/test changes this round.
+
+The Ear Trainer balance assertion also failed once with 3 major and 13 minor
+draws. Every draw was in the requested pair; its four-of-each random-sample
+threshold failed. Untouched main and an unchanged feature retry both pass.
+No Ear Trainer/test code changed. The two strict Helvetica assertions
+reproduce exactly on main, and the file-origin iframe console warning in
+the full font scan also appears on main. The public build intentionally
+excludes the licensed font files. These remaining baseline findings are
+recorded separately from the passing music, data, playback and layout checks.
+
+The closing-bar assertions were then strengthened to cover the complete last
+bar, including all three graces and generated accompaniment. All sixteen
+source tests and the 24-setting native comparison pass again on the same
+public HTML; no production code changed after the frozen checklist began.
+
+[PR 14](https://github.com/gabeee0917/cheese/pull/14) carries the reviewed
+source and final release record, including head/tree, merge, workflow and
+live-byte verification as separate steps. The existing workflow alone
+commits generated root `index.html`. Only this task's source/tests/docs are
+included; other contributors' source and all saved-data formats remain.
 
 ## Next musical question
 
@@ -179,6 +233,9 @@ rootless counterexample no longer reproduces here. No cadence-ranking change
 or universal preference against rootless harmony is inferred. Test fresh
 ending-on-3/5 controls before deciding on a more general home-support rule.
 Inspect bass/inner re-entry around omissions and soulful routes.
+The new Jazz gap at 17.75 is the first specific re-entry comparison to carry
+into that work; compare the source reference, this sparse take and a retained
+accompaniment take at one level before changing the omission preference.
 
 This source-placement result does not certify all simultaneous generated
 accompaniment, release tails, finger assignments or fast shifts as four-fret

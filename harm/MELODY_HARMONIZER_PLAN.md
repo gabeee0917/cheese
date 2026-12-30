@@ -1044,8 +1044,17 @@ comparisons and H4 completion open until their evidence exists.
   routes/authored events and eighteen control creations match main. The six
   blues settings keep the complete closing bar within four frets; their last
   F5 now includes the home root through the physical-string handoff, without a
-  cadence-ranking change. Native broad verification/publication remain in
-  progress. No subjective listening.
+  cadence-ranking change. The resumed integrated checklist completed all 93
+  scripts. Unchanged Explorer and Ear Trainer retries pass alongside main;
+  the two baseline Helvetica assertions and file-origin font-scan warnings
+  remain recorded. Stronger complete-closing-bar checks pass in sixteen source
+  tests and all 24 native settings. [PR 14](https://github.com/gabeee0917/cheese/pull/14)
+  retains exact source review and separate merge/build/live verification.
+  No subjective listening.
 - Next: complete the full piano reference and investigate home-root support
   versus useful rootless colour at endings on 3 or 5, including bass/inner
-  re-entry and soulful routes. Keep the task active without an end date.
+  re-entry and soulful routes. The first re-entry counterexample is the new
+  Jazz melody-only quarter-beat at 17.75: C3 drops out under B-flat4 before
+  F3 returns at 18. Other palettes' lowest-pitch changes improve or remain
+  equal; no universal mood/listening improvement is inferred. Keep the task
+  active without an end date.
