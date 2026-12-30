@@ -35,8 +35,8 @@ ok(/→/.test(story)&&/Scale: /.test(story)&&/BPM/.test(story)&&/Blues: /.test(s
 ok(!/[IV]{2,}|\b\dm\b/.test(story),nm+': bare degrees in the story');
 // 3b blues sounds like blues: most fills bend into a note; ☆ Keep it saves to the phrase notebook
 await H(()=>document.querySelector('#sfGenres [data-genre="blues"]').click());await wait();let bends=0;
-for(let k=0;k<10;k++){if(k)await H(()=>document.getElementById('sfNew').click()),await wait();if(await H(()=>GuitarLabSimpleFills.events().some(e=>(e.notes||[]).some(n=>n.g&&n.g[0]==='b'))))bends++}
-ok(bends>=6,nm+': blues fills bend into notes ('+bends+'/10)');
+for(let k=0;k<20;k++){if(k)await H(()=>document.getElementById('sfNew').click()),await wait();if(await H(()=>GuitarLabSimpleFills.events().some(e=>(e.notes||[]).some(n=>n.g&&n.g[0]==='b'))))bends++}
+ok(bends>=12,nm+': blues fills bend into notes ('+bends+'/20)');
 const nb=await H(()=>JSON.parse(localStorage.getItem('guitarlab-pro-phrases-v1')||'[]').length);await H(()=>document.getElementById('sfKeep').click());await p.waitForTimeout(200);
 const kept=await H(()=>({n:JSON.parse(localStorage.getItem('guitarlab-pro-phrases-v1')||'[]').length,last:JSON.parse(localStorage.getItem('guitarlab-pro-phrases-v1')||'[]').map(x=>x.name||x.title||'').join(' | '),st:document.getElementById('sfStatus').textContent}));
 ok(kept.n===nb+1&&/Blues in /.test(kept.last)&&/Kept in your phrase notebook/.test(kept.st),nm+': ☆ Keep it adds the fill to the phrase notebook, named for it · '+kept.st.slice(0,90));
