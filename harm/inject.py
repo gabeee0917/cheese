@@ -103,7 +103,12 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic',notesOnly:sv.notesOnly?JSON.parse(JSON.stringify(sv.notesOnly)):undefined};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-30-source-graces',date:'30 Dec 2026',title:'A chromatic blues line with its written voices',items:[
+s=s.replace(a,a+""" {v:'2026-12-30-licks-thin-4',date:'30 Dec 2026',title:'Ten more licks, with bends, slides, thumb bass and double stops',items:[
+  ['Bends and slides','The 5 bends up to the ♭6 as the chord turns minor (1 to 4m), a bend that lets down onto the 3rd of the next chord (2m to 3m), and the 3 that slides down a fret to ♭3 (1 to ♭6).'],
+  ['Thumb bass','Two licks with the thumb on the roots and the melody above: 4maj7 to 5(7), the 3rd climbing to the 3rd, and 1maj7 to 2m7, the bass stepping up under the 3rd and 7th.'],
+  ['Double stops','Sixths on the G and top strings into the half-diminished 2 chord (minor keys), 4ths on the G and B strings from 3m7 to 6m7, and one pair of notes that is in all three chords of 1maj7, 6m7, 4maj7.'],
+  ['Three chords at once','Down the steps by slides runs 4, 3m, 2m with the same little tune on each, so two thin moves get a lick from one line. Plus the ♯1 rising to the root for 6(7) to 2m7. The library now has 348 licks.']]},
+ {v:'2026-12-30-source-graces',date:'30 Dec 2026',title:'A chromatic blues line with its written voices',items:[
   ['Memphis Blues, 1912','Load the first twelve-bar strain from Familiar melodies. Its source-checked chromatic line, ties, short slurs and three closing grace notes stay fixed while you compare harmony. The two silent preparation beats are not a written pickup.'],
   ['Graces and held voices','Source examples place each grace and its main note on a string that fits both, and leave a written sustained voice ringing when the line moves elsewhere. A phrase that cannot fit is left unloaded, with your current line kept. Undo restores your earlier line and chord choices.']
  ]},
