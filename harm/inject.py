@@ -103,7 +103,12 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic',notesOnly:sv.notesOnly?JSON.parse(JSON.stringify(sv.notesOnly)):undefined};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-31-fills-recheck',date:'31 Dec 2026',title:'Fills checkup: no lone octave dips, techniques kept',items:[
+s=s.replace(a,a+""" {v:'2026-12-31-licks-thin-5',date:'31 Dec 2026',title:'Ten more licks, many for minor keys',items:[
+  ['Three chords at once','One string falling a fret at a time over 4, 4m, 1; sixths that slip down a fret and back over 1, 3(7), 6m; and in minor keys the guide tones over a thumb bass for 2m7♭5, 5(7), 1m, and both half steps of minor, ♭6 to 5 and 7 to 1, over 4m, 5(7), 1m.'],
+  ['Minor keys','Thirds that slip down a fret from ♭6 to 5(7), a slide up to the new 5th from 1m to ♭3, triplet pull-offs into the 5 chord, and a bent ♭6 that comes back down to 5 from 4m to 1m.'],
+  ['Major keys','The 5 bends up to the new 3rd from 1maj7 to 4maj7, and the root slides down to the new 5th from 2m to 4.'],
+  ['Tags','Thumb-bass and double-stop licks from last night now carry the same tags as the rest of the library, so the filters find them. The library now has 358 licks.']]},
+ {v:'2026-12-31-fills-recheck',date:'31 Dec 2026',title:'Fills checkup: no lone octave dips, techniques kept',items:[
   ['Echo needs room','The idea and its echo an octave away now only comes up when a fill has at least 9 notes. In shorter fills the echo was one or two notes, a lone dip of an octave and straight back up. Picked by hand in the Detailed view it still works as before.'],
   ['Techniques kept','A bass run no longer replaces a fill that names bends, slides, hammer-ons or the blues conversation, so the technique in the story is always the one you play.'],
   ['Checks','All 14 genres: every fill made, in time and landing on the next chord.']]},
