@@ -98,6 +98,10 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
    const r3=k>=3&&md(m[k-3])===fr&&md(m[k-2]-fr)===7&&Math.abs(m[k-1]-m[k-2])<=2,r4=k>=4&&md(m[k-4])===fr&&md(m[k-3]-fr)===7&&Math.abs(m[k-1]-m[k-2])===1;
    return {root:md(m[k-1])===E.to.r,low:m[k-1]<=55,route:r3||r4,line:m.slice(-4).join(' '),story:/bossa bass/.test((document.querySelector('.sfStoryLine')||{}).textContent||'')}});if(r)bb.push(r)}
   ok(bb.length>=1&&bb.every(x=>x.root&&x.low&&x.route&&x.story),`Bossa bass: ${bb.length} found; root, its 5th, then a step into the next chord's root, low, named (${JSON.stringify(bb[0]||{})})`);
+  // a short fill skips the octave echo, and a bass run never replaces a fill that names bends, slides or hammer-ons (31 Dec 2026, fills audit)
+  const ech=[],bbad=[];let ec=0;for(let i=0;i<40;i++){await make(['folk','pop','blues','country','cinematic'][i%5]);const r=await H(()=>{const S=window.GuitarLabSimpleFills,cur=S.current()||{},st=(S.last()||{}).settings||{},v=(cur.config||{}).vocab||{};
+   return {form:cur.formId||cur.form,count:Number(st.count),tech:st.tech,bass:!!v.bass}});if(r.form==='echo'){ec++;if(r.count<9)ech.push(r)}if(r.bass&&['bends','bl','slides','legato'].includes(r.tech))bbad.push(r)}
+  ok(!ech.length&&!bbad.length,`Short fills skip the octave echo (${ec} echo fills, ${ech.length} under 9 notes) and bass runs keep to techniques they can play (${bbad.length} over bends / slides / hammer-ons)`);
   // notes that speak (21 Dec 2026, fills audit): swing never leaves a 1/12-beat flam after an off-beat 8th, and the gate never cuts a
   // note below min(.85 of its slot, .19 beat) — funk 16ths were ~65 ms
   const spk=[];for(const g of ['jazz','jazz','jazz','jazz','jazz','jazz','funk','funk','funk','funk','funk','funk']){await make(g);spk.push(await H(()=>{const ev=window.GuitarLabSimpleFills.events().filter(e=>e.melodyIndex!=null&&e.section!=='ghost').sort((a,b)=>a.beat-b.beat);

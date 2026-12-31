@@ -711,6 +711,9 @@ function compose(raw){
  const formsUsed=c.form==='auto'?(c.seedNotes.length&&!c.seedOpen?['hook','answer','sequence']:TECH_FORMS[c.tech]||(c.cellRhythm&&profile.forms&&mood.forms?profile.forms.concat(mood.forms):profile.forms||mood.forms)).concat(openFeature(c)&&!c.seedNotes.length?['pedal','pedalhigh']:[]).filter((f,i,a)=>a.indexOf(f)===i):[c.form],variants=[],seen=new Set(),attempts=clamp(c.variants||48,8,96),seed=Number(c.seed)||1;
  let lastError='These targets and fretboard choices do not make a playable phrase. Try clearing the interior target or seed, choosing more time, or widening the fret window.';
  for(let v=0;v<attempts*2&&variants.length<Math.min(attempts,48);v++){
+  /* an echo needs room (31 Dec 2026, fills audit): the idea's octave echo gets the notes between the middle and the last two, so under 9 notes it
+     is one or two notes, a lone dip of an octave and straight back up; chosen by itself (auto) it is passed over then, picked by hand it stays */
+  if(formsUsed[v%formsUsed.length]==='echo'&&Number(c.count)<9&&formsUsed.some(f=>f!=='echo'))continue;
   const random=rngFor(seed+v*7919),form=formsUsed[v%formsUsed.length];let R=timing(c,profile,mood,random,form);if(R.error){lastError=R.error;continue}
   /* a hook played twice keeps its rhythm the second time (21 Dec 2026): the gaps between its notes repeat, or this rhythm is passed over */
   if(c.seedRepeat&&c.seedNotes?.length>=4){const L=c.seedNotes.length/2,b=R.beats||[],d=R.durs||[],q=x=>Math.round(x*4)/4;

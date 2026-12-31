@@ -103,7 +103,11 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic',notesOnly:sv.notesOnly?JSON.parse(JSON.stringify(sv.notesOnly)):undefined};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-31-bossa-bass',date:'31 Dec 2026',title:'Bossa bass into the next chord',items:[
+s=s.replace(a,a+""" {v:'2026-12-31-fills-recheck',date:'31 Dec 2026',title:'Fills checkup: no lone octave dips, techniques kept',items:[
+  ['Echo needs room','The idea and its echo an octave away now only comes up when a fill has at least 9 notes. In shorter fills the echo was one or two notes, a lone dip of an octave and straight back up. Picked by hand in the Detailed view it still works as before.'],
+  ['Techniques kept','A bass run no longer replaces a fill that names bends, slides, hammer-ons or the blues conversation, so the technique in the story is always the one you play.'],
+  ['Checks','All 14 genres: every fill made, in time and landing on the next chord.']]},
+ {v:'2026-12-31-bossa-bass',date:'31 Dec 2026',title:'Bossa bass into the next chord',items:[
   ['Fills by genre','Bossa nova fills now sometimes end with the bossa bass: the thumb plays the chord root, drops to its 5th, then steps into the next chord root, with a half step leading in when the 5th is not already next to it (F, C, B♭ from F to B♭; D, A, C♯, D from Dmaj7 to Dm).'],
   ['How often','About one bossa fill in five, never two in a row, and only where both chords have their root in the bass. The story names it.'],
   ['Checks','Every bossa fill in the checkup was made, in time and landed on the next chord.']]},
