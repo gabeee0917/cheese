@@ -5,6 +5,8 @@
 !/.nojekyll
 !/.github/
 !/README.md
+!/package.json
+!/package-lock.json
 !/AGENTS.md
 !/CLAUDE.md
 !/CHANGELOG.md

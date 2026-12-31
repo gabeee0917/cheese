@@ -6,7 +6,7 @@ Guitar Lab is Maddie's guitar practice and songwriting site. Three of us work on
 - The site is one generated page. `bash build.sh` starts from `pre-vault.html` (the base site) and runs each folder's `inject.py` in order. The result is `current.html`.
 - **Never edit `index.html` or `current.html` by hand.** The next build overwrites them. Edit the source files below.
 - On every push to `main`, the GitHub workflow (`.github/workflows/build.yml`) runs the build and commits `index.html`. GitHub Pages serves it at https://gabeee0917.github.io/cheese/. Only that workflow commits `index.html`.
-- Builds need Python 3 only (standard library). Tests need Node and Playwright: `npm i playwright && npx playwright install chromium`, then `bash runall.sh`.
+- Builds need Python 3 only (standard library). Tests need Node and the pinned dependencies: `npm ci && npx playwright install chromium`, then `bash runall.sh`. Acorn parses the actual built declarations for source tests.
 
 ## Where things live
 | Feature | Files |

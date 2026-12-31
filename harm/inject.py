@@ -98,12 +98,16 @@ rep("function hzMarkPlaying(i){document.querySelectorAll('#hzRow .hzCard').forEa
 rep("s.vi=0;opt.edited=true;voiceOption(opt,hz.style);","s.vi=0;opt.edited=true;opt.locks={};voiceOption(opt,hz.style);")
 rep("slots:opt.slots.map(s=>({ch:s.ch,d:s.d,ext:s.ext,frets:s.v.frets,top:s.v.top,topFret:s.v.topFret,desc:s.v.desc,tex:s.v.tex}))",
     "slots:opt.slots.map(s=>({ch:s.ch,d:s.d,ext:s.ext,frets:s.v.frets,top:s.v.top,topFret:s.v.topFret,desc:s.v.desc,tex:s.v.tex,shapes:s.shapes?s.shapes.map(x=>({frets:x.frets,mel:x.mel,top:x.mel,topFret:x.topFret,held:x.held,kind:x.kind,desc:x.desc,melDeg:x.melDeg,chName:x.chName,passing:x.passing,avg:x.avg,tex:x.tex,key:x.key,...(x.notesOnly?{notesOnly:true}:{})})):null}))")
-rep("style:hz.style,pedal:opt.pedal,role:opt.role,","style:hz.style,arr:opt.slots.every(s=>s.shapes&&s.shapes.length)?hzArrTex():'classic',notesOnly:opt.notesOnly?JSON.parse(JSON.stringify(opt.notesOnly)):undefined,pedal:opt.pedal,role:opt.role,")
+rep("style:hz.style,pedal:opt.pedal,role:opt.role,","style:hz.style,arr:opt.slots.every(s=>s.shapes&&s.shapes.length)?hzArrTex():'classic',...(opt.melodyOnGrip===true?{melodyOnGrip:true}:{}),notesOnly:opt.notesOnly?JSON.parse(JSON.stringify(opt.notesOnly)):undefined,pedal:opt.pedal,role:opt.role,")
 rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true};",
-    "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic',notesOnly:sv.notesOnly?JSON.parse(JSON.stringify(sv.notesOnly)):undefined};hzArrange(opt);")
+    "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic',...(sv.melodyOnGrip===true?{melodyOnGrip:true}:{}),notesOnly:sv.notesOnly?JSON.parse(JSON.stringify(sv.notesOnly)):undefined};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2026-12-31-licks-thin-5',date:'31 Dec 2026',title:'Ten more licks, many for minor keys',items:[
+s=s.replace(a,a+""" {v:'2027-01-01-grip-playback',date:'1 Jan 2027',title:'Hear the chosen chord without a doubled melody',items:[
+  ['One melody attack','New arrangements play ordinary melody notes once, on the chosen chord grip. Pitches, rhythm and accents stay fixed; the other chord voices can use the original string.'],
+  ['Written details stay','Sustains, slurs, graces, techniques and notes played together keep their written strings. Existing saved arrangements keep their earlier playback. Compare familiar melodies at one tempo and sound.']
+ ]},
+ {v:'2026-12-31-licks-thin-5',date:'31 Dec 2026',title:'Ten more licks, many for minor keys',items:[
   ['Three chords at once','One string falling a fret at a time over 4, 4m, 1; sixths that slip down a fret and back over 1, 3(7), 6m; and in minor keys the guide tones over a thumb bass for 2m7♭5, 5(7), 1m, and both half steps of minor, ♭6 to 5 and 7 to 1, over 4m, 5(7), 1m.'],
   ['Minor keys','Thirds that slip down a fret from ♭6 to 5(7), a slide up to the new 5th from 1m to ♭3, triplet pull-offs into the 5 chord, and a bent ♭6 that comes back down to 5 from 4m to 1m.'],
   ['Major keys','The 5 bends up to the new 3rd from 1maj7 to 4maj7, and the root slides down to the new 5th from 2m to 4.'],

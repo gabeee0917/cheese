@@ -1058,3 +1058,28 @@ comparisons and H4 completion open until their evidence exists.
   F3 returns at 18. Other palettes' lowest-pitch changes improve or remain
   equal; no universal mood/listening improvement is inferred. Keep the task
   active without an end date.
+
+### 1 January 2027 · One ordinary melody attack on the chosen grip
+
+- Started from main `9474b55`; no open Harmonizer PR remained. Preserved
+  Claude's bossa/short-fill/technique safeguards and 358-lick bank. PRs 1–14
+  remain history; no migration, duplicate site or competing task.
+- The actual Jazz blues creation doubled the melody on 24 attack onsets.
+  New every-note arrangements can now play a plain melody attack on the
+  selected grip, retaining exact pitches/rhythm/accents and legitimate chord
+  voices on the original string. Protected techniques, written voices, ties,
+  melody-only/notes-only and Let ring remain physical. Old saved arrangements
+  keep their exact previous playback through an optional per-choice setting.
+- Re-read the 1912 Handy page and identified historical Jingle verse source;
+  compare the unchanged hymn and earlier tied cadence too. The new checks
+  retain old named saves and A/B versions, with tuning/capo and an incoming
+  grace/overlap counterexample. Pinned npm dependencies also repair the fresh
+  checkout Acorn failure reported by Claude.
+- [Source-to-rule rationale, fixed comparisons, evidence and limits](research/2027-01-01-grip-playback.md)
+  records this round. The integrated public build and broader checks are in
+  progress; no subjective listening claim. Release evidence will distinguish
+  source validation, merge and live deployment.
+- Next: the remaining protected tied-note unisons and whole-phrase five-fret
+  blues spans, keeping ties continuous and old saved fingerings exact. The
+  full piano reference and Jazz quarter-beat re-entry question remain open.
+  Keep the existing task active without an end date and the older task paused.

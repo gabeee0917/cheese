@@ -11,7 +11,9 @@ Maddie's guitar practice and songwriting site: riffs, chord shapes, harmony, fil
 
 ## Building and testing locally
 ```bash
+npm ci                  # pinned Playwright and source-test parser
+npx playwright install chromium
 bash build.sh            # → current.html (open it in a browser)
 node ds1.js              # data-safety test: your saved riffs and shapes survive
-bash runall.sh           # the full suite (needs: npm i playwright && npx playwright install chromium)
+bash runall.sh           # the full suite
 ```

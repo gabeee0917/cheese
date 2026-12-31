@@ -38,12 +38,15 @@ async function picker(page,width){
  assert.deepEqual(await snapshot(page),stored);
 }
 async function comparisons(page,render){const rows=[];
+ async function capture(melody){const result=await take(page,melody);result.legacyCreation=await page.evaluate(()=>{const{hz}=GuitarLabHzDebug(),o=hz.opts[hz.style][hz.idx[hz.style]||0],flag=o.melodyOnGrip;o.melodyOnGrip=false;try{return GuitarLabSongflow.creation('full')}finally{if(flag==null)delete o.melodyOnGrip;else o.melodyOnGrip=flag}});return result}
+ const duplicates=c=>c.notes.filter(n=>!n.chord&&c.notes.some(q=>q.chord&&q.t===n.t&&c.tuning[q.s]+q.f===c.tuning[n.s]+n.f)).length;
  for(const melody of cases){await load(page,melody);const first=[];
-  for(const style of['diatonic','borrowed','chromatic','jazz','pedal']){await chooseStyle(page,style);first.push([style,await take(page,melody)])}
-  await chooseStyle(page,'borrowed');await another(page);const alternative=await take(page,melody);
+  for(const style of['diatonic','borrowed','chromatic','jazz','pedal']){await chooseStyle(page,style);first.push([style,await capture(melody)])}
+  await chooseStyle(page,'borrowed');await another(page);const alternative=await capture(melody);
   assert.notDeepEqual(alternative.choices,first.find(([s])=>s==='borrowed')[1].choices);
   first.push(['borrowed alternative',alternative]);
-  for(const[label,take]of first){assert.ok(take.maxSpan<=4);const row={id:melody.id,label,choices:take.choices,melody:melodyEvents(take.creation),joins:phraseJoins(take.creation,melody.phraseEnds),creation:take.creation};
+  for(const[label,take]of first){assert.ok(take.maxSpan<=4);assert.deepEqual(melodyEvents(take.creation),melodyEvents(take.legacyCreation));const row={id:melody.id,label,choices:take.choices,melody:melodyEvents(take.creation),joins:phraseJoins(take.creation,melody.phraseEnds),creation:take.creation,legacyCreation:take.legacyCreation,duplicateAttacks:{legacy:duplicates(take.legacyCreation),current:duplicates(take.creation)}};
+   assert.ok(row.duplicateAttacks.current<=row.duplicateAttacks.legacy);
    if(melody.id===source.id){row.closingReach=reach(take.creation,{source:melody,includeChords:true,from:23.875,to:24.5});row.lastBarReach=reach(take.creation,{source:melody,includeChords:true,from:24,to:26});
     if(render){assert.ok(row.closingReach.maxSpan<=4);assert.deepEqual(row.closingReach.collisions,[]);assert.ok(row.lastBarReach.maxSpan<=4);assert.deepEqual(row.lastBarReach.collisions,[]);
      const held=take.creation.notes.find(n=>n.t===23.875&&!n.chord);assert.ok(!take.creation.notes.some(n=>n.chord&&n.t===held.t&&take.creation.tuning[n.s]+n.f===65),'The written sustain is not doubled on its abandoned string')}}
@@ -59,10 +62,9 @@ async function comparisons(page,render){const rows=[];
    assert.deepEqual(errors,[]);console.log('PASS source picker, exact grace playback, undo, old bytes and '+width+' px layout');await context.close();}
   if(process.env.HZ50_BASELINE_HTML){const{context,page,errors}=await app(browser,1440,fs.readFileSync(process.env.HZ50_BASELINE_HTML,'utf8'));
    const baseline=await comparisons(page,false);assert.equal(baseline.length,report.length);
-   for(let i=0;i<report.length;i++)for(const key of['id','label','choices','melody','joins','creation']){
-    if(report[i].id===source.id&&['joins','creation'].includes(key))continue;
-    assert.deepEqual(report[i][key],baseline[i][key],'Same corrected input on current main: '+key)}
-   assert.deepEqual(errors,[]);await context.close();console.log('PASS all 24 fixed harmonic routes and authored events equal main; all 18 control creations/joins exact; six blues accompaniments checked for the written-sustain handoff');}
+   for(let i=0;i<report.length;i++){for(const key of['id','label','choices','melody'])assert.deepEqual(report[i][key],baseline[i][key],'Same corrected input on current main: '+key);
+    assert.deepEqual(report[i].legacyCreation,baseline[i].creation,'Old saved playback exactly matches main for identical input')}
+   assert.deepEqual(errors,[]);await context.close();console.log('PASS all 24 fixed routes and authored events equal main; all 24 legacy creations exact; new grip playback and six blues closing bars checked separately');}
   console.log(JSON.stringify({report,subjectiveListening:false,engine:'Native app Play control and guitar OfflineAudioContext; matched 80 BPM, clean, pluck, 70% chords'}));
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,0 +1,9 @@
+{
+  "name": "guitar-lab",
+  "private": true,
+  "description": "Local checks for the generated Guitar Lab page",
+  "devDependencies": {
+    "acorn": "8.15.0",
+    "playwright": "1.62.1"
+  }
+}

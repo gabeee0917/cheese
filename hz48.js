@@ -31,7 +31,11 @@ async function creation(page){return page.evaluate(()=>GuitarLabSongflow.creatio
 async function checkTake(page,definition,label,render){const {melody}=definition,before=await take(page,melody),stored=await snapshot(page);
  const originals=await page.evaluate(()=>GuitarLabHzDebug().opt.slots.flatMap(s=>s.shapes));
  const selection=await selected(page,definition);await command(page,'Notes only');const after=await take(page,melody);
- assert.deepEqual(own(after.creation),own(before.creation));assert.deepEqual(after.choices,before.choices);
+ // Notes only returns the selected melody to its authored strings. Full
+ // playback may use the chosen grip; all other event fields remain exact.
+ const written=own(await page.evaluate(()=>GuitarLabSongflow.creation('mel')));
+ const expected=own(before.creation).map(n=>{if(!selection.indices.includes(n.ni))return n;const source=written.find(q=>q.ni===n.ni);return {...n,s:source.s,f:source.f}});
+ assert.deepEqual(own(after.creation),expected);assert.deepEqual(after.choices,before.choices);
  assert.deepEqual(melodyEvents(after.creation),expectedMelody(melody));
  assert.ok(!added(after.creation).some(n=>n.t<selection.window[1]-1e-6&&n.t+n.d>selection.window[0]+1e-6),'Selected passage has no added accompaniment');
  const shapes=await page.evaluate(()=>GuitarLabHzDebug().opt.slots.flatMap(s=>s.shapes));
