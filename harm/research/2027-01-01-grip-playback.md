@@ -142,9 +142,42 @@ source/phrase/headroom and broad regression checks remain in `runall.sh`.
 `HZ50_BASELINE_HTML` checks all 24 old playback creations against main while
 recording new duplicate counts and rendering the new settings separately.
 
-Final integrated check and release evidence is appended after completion.
-The exact tested head, merge, workflow and live-byte checks are also recorded
-on the release PR; source testing alone does not establish live publication.
+The frozen public build is SHA-256
+`07ead7dca1ac51c3c14549a741c9551e5ce4a2c171392e010faf54ecaf2924e0`.
+233 focused tests, a separate thirteen-case current-main comparison, eleven
+bridge/recording tests, 58 script parses, the 358-lick check, native `ds1`,
+old/new named saves and A/B/reload pass. `ds1` retains all 29 seeded keys and
+37 saved items. Rendered 390/1440 layouts were inspected. The existing
+font checks reproduce two unavailable-Helvetica assertions on main and
+file-origin console warnings; they are not clean font passes.
+
+The broad checklist's original `hz48` equality expected all melody string/fret
+fields to stay identical when choosing Notes only. Full playback now uses a
+chosen grip, while Notes only deliberately uses authored strings. The updated
+check requires exact original positions for selected notes, exact unchanged
+unselected events, all pitches/timing/articulation and exact full restoration.
+It passes all thirty phrase settings on feature and unchanged main; the
+original main test also passes. This is an intentional behavior assertion
+update, not a product failure silently waived.
+
+[Draft PR 15](https://github.com/gabeee0917/cheese/pull/15) preserves source
+commit `b789cedd3695fd7887b66d63a2376f3901dff6da`, whose tree
+`c9e0688a27438dbba5b2f6c7a0227238c7c80470` matches the reviewed local
+checkpoint exactly. All seventeen PR file blobs and the actual production
+diff were checked; reviews and inline threads were empty. Only documentation
+is updated after that checkpoint.
+
+Execution access went offline during the broader checklist. Its last collected
+results cover the native Harmonizer scripts, `ds1`, `nk1`, `wr1`, `ch1` and
+`bk1`, with the original notes-only assertion resolved by the later passing
+feature/main checks above. Remaining broad checks, JSON/ZIP/recording restore
+results, the writing suite and fresh published-head validation are unverified
+in this round. Do not infer completion from the earlier 31 December release.
+Recover the existing logs or rerun the missing checks from PR 15, fetch current
+main, integrate any new work and complete the authorized release loop. This
+is a technical execution blocker, not a request for routine sign-off. No merge,
+workflow deployment or live-byte verification is claimed. The old task remains
+paused and no competing automation or site has been created.
 
 A preliminary unit probe overlapped a local rebuild and read an incomplete
 page (`Missing built script: assets/harmonic-grid.js`). It was rerun after the

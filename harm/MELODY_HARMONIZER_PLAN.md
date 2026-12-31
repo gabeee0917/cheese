@@ -1076,9 +1076,15 @@ comparisons and H4 completion open until their evidence exists.
   grace/overlap counterexample. Pinned npm dependencies also repair the fresh
   checkout Acorn failure reported by Claude.
 - [Source-to-rule rationale, fixed comparisons, evidence and limits](research/2027-01-01-grip-playback.md)
-  records this round. The integrated public build and broader checks are in
-  progress; no subjective listening claim. Release evidence will distinguish
-  source validation, merge and live deployment.
+  records this round. The public build, 233 focused tests, eleven bridge tests,
+  24 fixed native routes/renders, exact legacy playback, data safety, old/new
+  saves and both layouts pass. The corrected notes-only selection/restoration
+  check passes on feature and main. [Draft PR 15](https://github.com/gabeee0917/cheese/pull/15)
+  preserves the reviewed source. Execution access went offline before the
+  remaining broad-suite/backup results and a fresh published-head validation
+  could be collected. Recover the logs or rerun those checks before readiness
+  and autonomous merge. No merge, live publication or subjective listening
+  claim; the existing task remains active.
 - Next: the remaining protected tied-note unisons and whole-phrase five-fret
   blues spans, keeping ties continuous and old saved fingerings exact. The
   full piano reference and Jazz quarter-beat re-entry question remain open.
