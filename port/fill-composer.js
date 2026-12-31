@@ -359,7 +359,7 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
  if(c.seedOpen&&c.seedNotes?.length>1&&!ap.has(mod(start))&&Math.abs(R.beats[0]-Math.round(R.beats[0]))<.04){const nx=c.seedNotes[1];if((R.durs[0]>=.45&&[1,-1].some(d=>ap.has(mod(start+d))))||!ap.has(mod(start+(nx.iv-c.seedNotes[0].iv)+(nx.octave-c.seedNotes[0].octave))))return null}
  let ladder=pitchLadder(new Set(c.strictScale?[...scale]:[...scale,...ap,...bp])),si=nearIndex(ladder,start),ti=nearIndex(ladder,target),cell=cells[form]||cells.answer;
  const tension=c.palette==='chord'?0:Math.max(c.palette==='chromatic'?.55:0,c.tension/100),approach=c.approach==='auto'?(c.strictScale?'step':form==='enclosure'?'enclose':form==='suspension'?'above':c.tech==='walkup'?(variation%2?'above':'below'):c.tech==='chromatic'||c.tech==='jz'?'enclose':'step'):c.approach;
- let beam=[{line:[start],cost:0}];const wide=['echo','octave'].includes(form)||c.tech==='stringskip',maxLeap=Math.max(wide?12:0,c.motion==='smooth'?5:c.motion==='bold'?12:profile.leap||7);
+ let beam=[{line:[start],cost:0}];const wide=['echo','octave'].includes(form)||c.tech==='stringskip'||c.bassFunk/* the funk octave bass jumps an octave (1 Jan 2027) */,maxLeap=Math.max(wide?12:0,c.motion==='smooth'?5:c.motion==='bold'?12:profile.leap||7);
  const guideOf=ch=>{const r=ch.r,g=new Set();if(ch.third!=null)g.add(mod(r+ch.third));if(ch.seventh!=null)g.add(mod(r+ch.seventh));if(g.size<2&&ch.fifth!=null)g.add(mod(r+ch.fifth));if(!g.size)chordPcs(ch).forEach(x=>g.add(x));return g};
  const walkDir=variation%2?-1:1;
  for(let i=1;i<N;i++){
@@ -704,7 +704,15 @@ function compose(raw){
     for(const a2 of [a,a+12,a-12])for(const f of [a2-5,a2+7]){if(!have.has(a2)||!have.has(f)||!cts.has(mod(f))||f===b)continue;let r=null;
      if(Math.abs(f-b)<=2)r=[a2,f,b];else{const ap=f<b?b-1:b+1;if(have.has(ap)&&Math.abs(f-ap)<=5)r=[a2,f,ap,b]}
      if(r&&r.every((m,i)=>!i||Math.abs(m-r[i-1])<=7))bw.push(r)}
-    bw.sort((x,y)=>(y.length-x.length)||((x[1]<x[0]?0:1)-(y[1]<y[0]?0:1))||Math.abs(x[0]-b)-Math.abs(y[0]-b));walk=bw[0]||null}}
+    bw.sort((x,y)=>(y.length-x.length)||((x[1]<x[0]?0:1)-(y[1]<y[0]?0:1))||Math.abs(x[0]-b)-Math.abs(y[0]-b));walk=bw[0]||null}
+   /* funk (1 Jan 2027): the funk octave bass, A's root, its octave, ♭7 and 5 (E E D B), then B's root by a step or a half step above or below
+      it (E E D B A into A7). The 5 must be in chord A, the ♭7 in chord A or the fill's scale; when the 5 is B's root the line drops straight onto it */
+   if(c.bassFunk){const cts=chordPcs(A),fw=[];
+    for(const a2 of [a,a-12]){const o=a2+12,s7=a2+10,f5=a2+7;
+     if(![a2,o,s7,f5].every(m=>have.has(m))||!cts.has(mod(f5))||!(cts.has(mod(s7))||scale.has(mod(s7))))continue;let r=null;
+     if(f5===b)r=[a2,o,s7,b];else if(Math.abs(f5-b)<=2)r=[a2,o,s7,f5,b];else{const ap=f5<b?b-1:b+1;if(have.has(ap)&&Math.abs(f5-ap)<=5)r=[a2,o,s7,f5,ap,b]}
+     if(r)fw.push(r)}
+    fw.sort((x,y)=>Math.abs(x.length-5)-Math.abs(y.length-5)||y[0]-x[0]);walk=fw[0]||null}}
   if(!walk)return{variants:[],error:'No bass run fits these chords.'};
   c.closeNotes=walk.map(m=>m-b);c.target='bass';c.register='low';c.launch='bass';c.bassWalk=walk;if(c.count<walk.length+2)c.count=walk.length+2}
  /* genre fills (26 Dec 2026, fills plan S8): the mood's shapes join the player's, so a genre is not mostly one shape (folk was answer in 10 of 20: three of its four players list it) */
