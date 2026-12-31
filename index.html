@@ -5280,6 +5280,9 @@ function compose(raw){
  const formsUsed=c.form==='auto'?(c.seedNotes.length&&!c.seedOpen?['hook','answer','sequence']:TECH_FORMS[c.tech]||(c.cellRhythm&&profile.forms&&mood.forms?profile.forms.concat(mood.forms):profile.forms||mood.forms)).concat(openFeature(c)&&!c.seedNotes.length?['pedal','pedalhigh']:[]).filter((f,i,a)=>a.indexOf(f)===i):[c.form],variants=[],seen=new Set(),attempts=clamp(c.variants||48,8,96),seed=Number(c.seed)||1;
  let lastError='These targets and fretboard choices do not make a playable phrase. Try clearing the interior target or seed, choosing more time, or widening the fret window.';
  for(let v=0;v<attempts*2&&variants.length<Math.min(attempts,48);v++){
+  /* an echo needs room (31 Dec 2026, fills audit): the idea's octave echo gets the notes between the middle and the last two, so under 9 notes it
+     is one or two notes, a lone dip of an octave and straight back up; chosen by itself (auto) it is passed over then, picked by hand it stays */
+  if(formsUsed[v%formsUsed.length]==='echo'&&Number(c.count)<9&&formsUsed.some(f=>f!=='echo'))continue;
   const random=rngFor(seed+v*7919),form=formsUsed[v%formsUsed.length];let R=timing(c,profile,mood,random,form);if(R.error){lastError=R.error;continue}
   /* a hook played twice keeps its rhythm the second time (21 Dec 2026): the gaps between its notes repeat, or this rhythm is passed over */
   if(c.seedRepeat&&c.seedNotes?.length>=4){const L=c.seedNotes.length/2,b=R.beats||[],d=R.durs||[],q=x=>Math.round(x*4)/4;
@@ -7082,7 +7085,7 @@ async function sfMake(play){
    /* the folk bass run (28 Dec 2026, fills plan S8): folk and country sometimes walk the bass by step into the next chord's root instead of a lick
       (the composer finds the walk; with My chords, harmonics or campanella, or right after one in this genre, it is not tried) */
    const br=SF_BASSRUN[genre.id];let bassTry=false,bassLick=null;
-   if(br&&!mine&&a<30&&!['harmonics','campanella','bends','double','sixths','pedal','octaves'].includes(config.tech)&&!(sfPrev&&sfPrev.genre===genre.id&&[SF_BASSNAME,SF_WALKNAME,SF_BOSSANAME].includes(sfPrev.voc))&&Math.random()<br){bassLick=voc;voc=null;bassTry=true;config.bassRun=true;if(SF_BASSCHROM[genre.id])config.bassChrom=true;if(SF_BASSJAZZ[genre.id])config.bassJazz=true;if(SF_BASSBOSSA[genre.id])config.bassBossa=true;config.vocab={name:SF_BASSJAZZ[genre.id]?SF_WALKNAME:SF_BASSBOSSA[genre.id]?SF_BOSSANAME:SF_BASSNAME,over:config.to.label||'',kind:'close',bass:true}}
+   if(br&&!mine&&a<30&&!['harmonics','campanella','bends','bl','slides','legato','double','sixths','pedal','octaves'].includes(config.tech)&&!(sfPrev&&sfPrev.genre===genre.id&&[SF_BASSNAME,SF_WALKNAME,SF_BOSSANAME].includes(sfPrev.voc))&&Math.random()<br){bassLick=voc;voc=null;bassTry=true;config.bassRun=true;if(SF_BASSCHROM[genre.id])config.bassChrom=true;if(SF_BASSJAZZ[genre.id])config.bassJazz=true;if(SF_BASSBOSSA[genre.id])config.bassBossa=true;config.vocab={name:SF_BASSJAZZ[genre.id]?SF_WALKNAME:SF_BASSBOSSA[genre.id]?SF_BOSSANAME:SF_BASSNAME,over:config.to.label||'',kind:'close',bass:true}}
    if(voc&&voc.close){config.closeNotes=voc.cells;config.target=voc.target;config.vocab={name:voc.v.n,out:voc.out,over:config.to.label||'',kind:'close'}}
    else if(voc){config.motif=voc.words;config.seedOpen=true;config.vocab={name:voc.v.n,out:voc.out,over:voc.v.on==='key'?'':config.from.label||''}}
    /* the pop hook, twice (21 Dec 2026, fills plan S3): a 2- to 4-note pop hook is stated and then played again, the way a vocal hook
@@ -18546,6 +18549,10 @@ scan();
 <script data-source="assets/whats-new.js">
 /* What's new — the daily upgrade log. Newest entry first. */
 window.GL_UPDATES=[
+ {v:'2026-12-31-fills-recheck',date:'31 Dec 2026',title:'Fills checkup: no lone octave dips, techniques kept',items:[
+  ['Echo needs room','The idea and its echo an octave away now only comes up when a fill has at least 9 notes. In shorter fills the echo was one or two notes, a lone dip of an octave and straight back up. Picked by hand in the Detailed view it still works as before.'],
+  ['Techniques kept','A bass run no longer replaces a fill that names bends, slides, hammer-ons or the blues conversation, so the technique in the story is always the one you play.'],
+  ['Checks','All 14 genres: every fill made, in time and landing on the next chord.']]},
  {v:'2026-12-31-bossa-bass',date:'31 Dec 2026',title:'Bossa bass into the next chord',items:[
   ['Fills by genre','Bossa nova fills now sometimes end with the bossa bass: the thumb plays the chord root, drops to its 5th, then steps into the next chord root, with a half step leading in when the 5th is not already next to it (F, C, B♭ from F to B♭; D, A, C♯, D from Dmaj7 to Dm).'],
   ['How often','About one bossa fill in five, never two in a row, and only where both chords have their root in the bass. The story names it.'],
