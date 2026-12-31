@@ -1089,3 +1089,21 @@ comparisons and H4 completion open until their evidence exists.
   blues spans, keeping ties continuous and old saved fingerings exact. The
   full piano reference and Jazz quarter-beat re-entry question remain open.
   Keep the existing task active without an end date and the older task paused.
+
+### 1 January 2027 · Verification continuation after reconnecting
+
+- Recovered the original workspace and retained completed checks, including ZIP,
+  legacy JSON and recording restore. A fresh checkout of PR 15 builds to the
+  same frozen page; its data-safety, named-save and thirteen focused comparison
+  checks pass. The resumed checklist reached the older Harmonizer checks before
+  a second transport disconnect. Completed logs are retained for recovery.
+- The drone-volume sample-window assertion also fails on unchanged main; an
+  unchanged feature retry passes the 1.99× gain measurement. The Ear Studio
+  source and test are identical across those builds. Preserve this finding;
+  do not lower its threshold or change unrelated audio behavior to clear it.
+- Added a narrowly scoped PR workflow and strict, sharded wrapper around the
+  existing runall list so verification can complete independently of this
+  workspace. Production HTML and the existing publishing workflow are
+  unchanged. The eight planning/classification cases pass in V8; actual Node
+  and native checks on the new CI are pending. Keep PR 15 draft until the
+  required results are reviewed and any genuine regression is fixed.

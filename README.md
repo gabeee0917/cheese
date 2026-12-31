@@ -17,3 +17,11 @@ bash build.sh            # → current.html (open it in a browser)
 node ds1.js              # data-safety test: your saved riffs and shapes survive
 bash runall.sh           # the full suite
 ```
+
+Harmonizer pull requests also run this checklist in GitHub Actions, using pinned
+Node dependencies and four disposable browser shards. The existing page build
+workflow stays separate. For the same strict local report, run
+`node harm/research/ci-checks.cjs --group=units` and
+`node harm/research/ci-checks.cjs --group=native --shard=1/4` (repeat 2/4–4/4).
+Reports retain exit codes, printed failures, the built-page hash and the two
+identified missing-Helvetica limitations. No recording or backup is uploaded.

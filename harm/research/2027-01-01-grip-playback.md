@@ -195,3 +195,42 @@ blues spans against the full reference and new contrasting melodies. Keep
 older saved fingerings exact. Continue the full piano reference, subjective
 audition and the unresolved Jazz re-entry/soulful-route question. The existing
 ongoing task remains active without an end date; the older task stays paused.
+
+## Reconnection and portable PR checks
+
+The original results were recovered. ZIP/old-JSON/recording restore completed
+before the first disconnect. A fresh checkout of published head `a14f9de`
+builds to the same frozen HTML and passes native `ds1`, named-save playback at
+both widths and all thirteen focused current-main comparisons. The resumed
+suite retained completed results and continued with independent disposable
+browser contexts; execution access disconnected again during later checks.
+No completed checklist is inferred from an interrupted process.
+
+The Ear Studio `ev1` drone peak sample reported 1.27× on feature and 1.53× on
+unchanged main against its 1.6× threshold. An unchanged feature retry measures
+1.99× and passes that assertion. Its source and test are identical on both
+builds. This is a reproduced sampling finding, not an asserted Harmonic audio
+regression; no threshold or Ear Studio production code was changed.
+
+`ci-checks.cjs` discovers the existing runall checklist instead of maintaining a
+second test list, freezes the built-page hash, checks exit codes and printed
+FAIL/ERRORS/PAGEERR output, and retains per-check logs. Only the two exact
+missing-Helvetica assertion categories are recorded as known limitations.
+The eight planning/classification tests passed a V8 preflight; real Node and
+native execution of this new wrapper are still pending GitHub CI.
+
+The new workflow applies only to Harmonizer pull requests, installs the pinned
+dependencies and Chromium, builds the public page, runs focused/writing tests
+and all 94 native/legacy scripts in four separate runners, and uploads text/JSON
+reports only. It uses read access and does not change the existing page-build
+workflow. Installation follows the [official Playwright CI guidance](https://playwright.dev/docs/ci-intro)
+and [Node setup action](https://github.com/actions/setup-node). Actual CI run
+results must be reviewed before readiness and merge.
+
+A separate VM-only tie trial motivates the next musical question: retaining
+the written string for an entire tied group removes the remaining doubled
+onsets in both blues excerpts. The audited whole-phrase span falls from five
+to four in the affected Memphis settings and nine to four in the 1914 St.
+Louis control. One earlier Borrowed cadence widens from two to four frets.
+This trial is not shipped or listening-validated; native articulation, old
+saves and the complete reference still need checking before adopting it.
