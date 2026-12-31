@@ -107,6 +107,10 @@ s=s.replace(a,a+""" {v:'2027-01-01-grip-playback',date:'1 Jan 2027',title:'Hear 
   ['One melody attack','New arrangements play ordinary melody notes once, on the chosen chord grip. Pitches, rhythm and accents stay fixed; the other chord voices can use the original string.'],
   ['Written details stay','Sustains, slurs, graces, techniques and notes played together keep their written strings. Existing saved arrangements keep their earlier playback. Compare familiar melodies at one tempo and sound.']
  ]},
+ {v:'2027-01-01-funk-octave-bass',date:'1 Jan 2027',title:'Funk octave bass into the next chord',items:[
+  ['Fills by genre','Funk fills now sometimes end with the funk octave bass: the chord root, its octave, ♭7 and 5 in 16ths, then a step or a half step into the next chord root (A, high A, G, E, D from Am9 to D7).'],
+  ['When','Over 7th chords and scales that have the ♭7, on the rhythm, embellish and slides fills, about one funk fill in eight, never two in a row. The story names it.'],
+  ['Checks','Every funk fill in the checkup was made, in time and landed on the next chord, with 97 percent chord tones on the strong beats.']]},
  {v:'2026-12-31-licks-thin-5',date:'31 Dec 2026',title:'Ten more licks, many for minor keys',items:[
   ['Three chords at once','One string falling a fret at a time over 4, 4m, 1; sixths that slip down a fret and back over 1, 3(7), 6m; and in minor keys the guide tones over a thumb bass for 2m7♭5, 5(7), 1m, and both half steps of minor, ♭6 to 5 and 7 to 1, over 4m, 5(7), 1m.'],
   ['Minor keys','Thirds that slip down a fret from ♭6 to 5(7), a slide up to the new 5th from 1m to ♭3, triplet pull-offs into the 5 chord, and a bent ♭6 that comes back down to 5 from 4m to 1m.'],

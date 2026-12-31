@@ -4928,7 +4928,7 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
  if(c.seedOpen&&c.seedNotes?.length>1&&!ap.has(mod(start))&&Math.abs(R.beats[0]-Math.round(R.beats[0]))<.04){const nx=c.seedNotes[1];if((R.durs[0]>=.45&&[1,-1].some(d=>ap.has(mod(start+d))))||!ap.has(mod(start+(nx.iv-c.seedNotes[0].iv)+(nx.octave-c.seedNotes[0].octave))))return null}
  let ladder=pitchLadder(new Set(c.strictScale?[...scale]:[...scale,...ap,...bp])),si=nearIndex(ladder,start),ti=nearIndex(ladder,target),cell=cells[form]||cells.answer;
  const tension=c.palette==='chord'?0:Math.max(c.palette==='chromatic'?.55:0,c.tension/100),approach=c.approach==='auto'?(c.strictScale?'step':form==='enclosure'?'enclose':form==='suspension'?'above':c.tech==='walkup'?(variation%2?'above':'below'):c.tech==='chromatic'||c.tech==='jz'?'enclose':'step'):c.approach;
- let beam=[{line:[start],cost:0}];const wide=['echo','octave'].includes(form)||c.tech==='stringskip',maxLeap=Math.max(wide?12:0,c.motion==='smooth'?5:c.motion==='bold'?12:profile.leap||7);
+ let beam=[{line:[start],cost:0}];const wide=['echo','octave'].includes(form)||c.tech==='stringskip'||c.bassFunk/* the funk octave bass jumps an octave (1 Jan 2027) */,maxLeap=Math.max(wide?12:0,c.motion==='smooth'?5:c.motion==='bold'?12:profile.leap||7);
  const guideOf=ch=>{const r=ch.r,g=new Set();if(ch.third!=null)g.add(mod(r+ch.third));if(ch.seventh!=null)g.add(mod(r+ch.seventh));if(g.size<2&&ch.fifth!=null)g.add(mod(r+ch.fifth));if(!g.size)chordPcs(ch).forEach(x=>g.add(x));return g};
  const walkDir=variation%2?-1:1;
  for(let i=1;i<N;i++){
@@ -5273,7 +5273,15 @@ function compose(raw){
     for(const a2 of [a,a+12,a-12])for(const f of [a2-5,a2+7]){if(!have.has(a2)||!have.has(f)||!cts.has(mod(f))||f===b)continue;let r=null;
      if(Math.abs(f-b)<=2)r=[a2,f,b];else{const ap=f<b?b-1:b+1;if(have.has(ap)&&Math.abs(f-ap)<=5)r=[a2,f,ap,b]}
      if(r&&r.every((m,i)=>!i||Math.abs(m-r[i-1])<=7))bw.push(r)}
-    bw.sort((x,y)=>(y.length-x.length)||((x[1]<x[0]?0:1)-(y[1]<y[0]?0:1))||Math.abs(x[0]-b)-Math.abs(y[0]-b));walk=bw[0]||null}}
+    bw.sort((x,y)=>(y.length-x.length)||((x[1]<x[0]?0:1)-(y[1]<y[0]?0:1))||Math.abs(x[0]-b)-Math.abs(y[0]-b));walk=bw[0]||null}
+   /* funk (1 Jan 2027): the funk octave bass, A's root, its octave, ♭7 and 5 (E E D B), then B's root by a step or a half step above or below
+      it (E E D B A into A7). The 5 must be in chord A, the ♭7 in chord A or the fill's scale; when the 5 is B's root the line drops straight onto it */
+   if(c.bassFunk){const cts=chordPcs(A),fw=[];
+    for(const a2 of [a,a-12]){const o=a2+12,s7=a2+10,f5=a2+7;
+     if(![a2,o,s7,f5].every(m=>have.has(m))||!cts.has(mod(f5))||!(cts.has(mod(s7))||scale.has(mod(s7))))continue;let r=null;
+     if(f5===b)r=[a2,o,s7,b];else if(Math.abs(f5-b)<=2)r=[a2,o,s7,f5,b];else{const ap=f5<b?b-1:b+1;if(have.has(ap)&&Math.abs(f5-ap)<=5)r=[a2,o,s7,f5,ap,b]}
+     if(r)fw.push(r)}
+    fw.sort((x,y)=>Math.abs(x.length-5)-Math.abs(y.length-5)||y[0]-x[0]);walk=fw[0]||null}}
   if(!walk)return{variants:[],error:'No bass run fits these chords.'};
   c.closeNotes=walk.map(m=>m-b);c.target='bass';c.register='low';c.launch='bass';c.bassWalk=walk;if(c.count<walk.length+2)c.count=walk.length+2}
  /* genre fills (26 Dec 2026, fills plan S8): the mood's shapes join the player's, so a genre is not mostly one shape (folk was answer in 10 of 20: three of its four players list it) */
@@ -7085,7 +7093,7 @@ async function sfMake(play){
    /* the folk bass run (28 Dec 2026, fills plan S8): folk and country sometimes walk the bass by step into the next chord's root instead of a lick
       (the composer finds the walk; with My chords, harmonics or campanella, or right after one in this genre, it is not tried) */
    const br=SF_BASSRUN[genre.id];let bassTry=false,bassLick=null;
-   if(br&&!mine&&a<30&&!['harmonics','campanella','bends','bl','slides','legato','double','sixths','pedal','octaves'].includes(config.tech)&&!(sfPrev&&sfPrev.genre===genre.id&&[SF_BASSNAME,SF_WALKNAME,SF_BOSSANAME].includes(sfPrev.voc))&&Math.random()<br){bassLick=voc;voc=null;bassTry=true;config.bassRun=true;if(SF_BASSCHROM[genre.id])config.bassChrom=true;if(SF_BASSJAZZ[genre.id])config.bassJazz=true;if(SF_BASSBOSSA[genre.id])config.bassBossa=true;config.vocab={name:SF_BASSJAZZ[genre.id]?SF_WALKNAME:SF_BASSBOSSA[genre.id]?SF_BOSSANAME:SF_BASSNAME,over:config.to.label||'',kind:'close',bass:true}}
+   if(br&&!mine&&a<30&&!['harmonics','campanella','bends','bl','slides','legato','double','sixths','pedal','octaves'].includes(config.tech)&&!(sfPrev&&sfPrev.genre===genre.id&&[SF_BASSNAME,SF_WALKNAME,SF_BOSSANAME,SF_FUNKNAME].includes(sfPrev.voc))&&Math.random()<br){bassLick=voc;voc=null;bassTry=true;config.bassRun=true;if(SF_BASSCHROM[genre.id])config.bassChrom=true;if(SF_BASSJAZZ[genre.id])config.bassJazz=true;if(SF_BASSBOSSA[genre.id])config.bassBossa=true;if(SF_BASSFUNK[genre.id])config.bassFunk=true;config.vocab={name:SF_BASSJAZZ[genre.id]?SF_WALKNAME:SF_BASSBOSSA[genre.id]?SF_BOSSANAME:SF_BASSFUNK[genre.id]?SF_FUNKNAME:SF_BASSNAME,over:config.to.label||'',kind:'close',bass:true}}
    if(voc&&voc.close){config.closeNotes=voc.cells;config.target=voc.target;config.vocab={name:voc.v.n,out:voc.out,over:config.to.label||'',kind:'close'}}
    else if(voc){config.motif=voc.words;config.seedOpen=true;config.vocab={name:voc.v.n,out:voc.out,over:voc.v.on==='key'?'':config.from.label||''}}
    /* the pop hook, twice (21 Dec 2026, fills plan S3): a 2- to 4-note pop hook is stated and then played again, the way a vocal hook
@@ -7100,14 +7108,14 @@ async function sfMake(play){
    delete config.cnt0;
    /* no bass run fits these chords (29 Dec 2026 recheck: country opened with a lick in 10% of fills, from 20–40%, because a run that did not fit
       left the fill with no lick at all): go back to the lick that would have been played; the next line drops it too if it will not compose */
-   if(bassTry&&!composed.variants?.length){delete config.bassRun;delete config.bassChrom;delete config.bassJazz;delete config.bassBossa;delete config.vocab;voc=bassLick;
+   if(bassTry&&!composed.variants?.length){delete config.bassRun;delete config.bassChrom;delete config.bassJazz;delete config.bassBossa;delete config.bassFunk;delete config.vocab;voc=bassLick;
     if(voc&&voc.close){config.closeNotes=voc.cells;config.target=voc.target;config.vocab={name:voc.v.n,out:voc.out,over:config.to.label||'',kind:'close'}}
     else if(voc){config.motif=voc.words;config.seedOpen=true;config.vocab={name:voc.v.n,out:voc.out,over:voc.v.on==='key'?'':config.from.label||''}}
     composed=MC.compose({...config,...(voc?{keepScale:true}:{}),target:String(config.target).replace('col:','iv:')})}
    if(voc&&!composed.variants?.length){delete config.motif;delete config.seedRepeat;delete config.seedOpen;delete config.vocab;delete config.closeNotes;config.target=tgt0;composed=MC.compose({...config,target:String(config.target).replace('col:','iv:')})}
    /* Another idea → is not stuck on the lick (23 Dec 2026, fills plan S5): the first idea opens (or lands) with the lick; more ideas over the
       same chords are written without it, and with the genre's other kind of lick (opening or closing) where one fits, for Another idea to mix in */
-   if(composed.variants.length&&config.vocab){const base={...config};for(const k of ['motif','seedRepeat','seedOpen','vocab','closeNotes','bassRun','bassChrom','bassJazz','bassBossa'])delete base[k];base.target=tgt0;
+   if(composed.variants.length&&config.vocab){const base={...config};for(const k of ['motif','seedRepeat','seedOpen','vocab','closeNotes','bassRun','bassChrom','bassJazz','bassBossa','bassFunk'])delete base[k];base.target=tgt0;
     const other=voc&&voc.close?vo:vc,extra=[];try{extra.push(MC.compose({...base,variants:8,seed:(+config.seed||1)+7919,target:String(base.target).replace('col:','iv:')}))}catch(e){}
     if(other&&other.v.n!==config.vocab.name){const oc={...base};if(other.close){oc.closeNotes=other.cells;oc.target=other.target;oc.vocab={name:other.v.n,out:other.out,over:config.to.label||'',kind:'close'}}else{oc.motif=other.words;oc.seedOpen=true;oc.vocab={name:other.v.n,out:other.out,over:other.v.on==='key'?'':config.from.label||''}}
      try{extra.push(MC.compose({...oc,keepScale:true,variants:8,seed:(+config.seed||1)+15887,target:String(oc.target).replace('col:','iv:')}))}catch(e){}}
@@ -7142,7 +7150,7 @@ async function sfMake(play){
    (maj = a major 3rd, min = a minor 3rd, dom = major 3rd + ♭7, m7 = maj7, any); chrom = the note outside the scale is the point of it
    (named in the story). Names use bare degrees of chord A (or of the key for on:'key'). */
 /* how often folk and country walk the bass into the next chord instead of playing a lick (28 Dec 2026), and how the story names it */
-const SF_BASSRUN={folk:.35,country:.3,gospel:.3,blues:.2,jazz:.3,bossa:.3},SF_BASSCHROM={gospel:true},SF_BASSJAZZ={jazz:true},SF_BASSBOSSA={bossa:true},SF_BOSSANAME='the bossa bass, root and 5th and a step into its root',SF_WALKNAME='a walking bass line, chord tones and a half step into its root',SF_BASSNAME='a bass run, the bass walking by step into its root';
+const SF_BASSRUN={folk:.35,country:.3,gospel:.3,blues:.2,jazz:.3,bossa:.3,funk:.4},SF_BASSFUNK={funk:true},SF_FUNKNAME='a funk octave bass, root, octave, ♭7 and 5 into its root',SF_BASSCHROM={gospel:true},SF_BASSJAZZ={jazz:true},SF_BASSBOSSA={bossa:true},SF_BOSSANAME='the bossa bass, root and 5th and a step into its root',SF_WALKNAME='a walking bass line, chord tones and a half step into its root',SF_BASSNAME='a bass run, the bass walking by step into its root';
 /* which genres say their opening lick twice, how often, for licks of up to how many notes, and how the story puts it */
 const SF_TWICE={pop:{p:.8,max:4,say:'played twice like a sung hook before the line lands'},blues:{p:.4,max:3,say:'said twice, the way a blues line is sung twice before the answer'},rock:{p:.35,max:3,say:'played twice, the repeated rock lick, before the line lands'}};
 const SF_VOCAB={
@@ -18549,6 +18557,10 @@ scan();
 <script data-source="assets/whats-new.js">
 /* What's new — the daily upgrade log. Newest entry first. */
 window.GL_UPDATES=[
+ {v:'2027-01-01-funk-octave-bass',date:'1 Jan 2027',title:'Funk octave bass into the next chord',items:[
+  ['Fills by genre','Funk fills now sometimes end with the funk octave bass: the chord root, its octave, ♭7 and 5 in 16ths, then a step or a half step into the next chord root (A, high A, G, E, D from Am9 to D7).'],
+  ['When','Over 7th chords and scales that have the ♭7, on the rhythm, embellish and slides fills, about one funk fill in eight, never two in a row. The story names it.'],
+  ['Checks','Every funk fill in the checkup was made, in time and landed on the next chord, with 97 percent chord tones on the strong beats.']]},
  {v:'2026-12-31-licks-thin-5',date:'31 Dec 2026',title:'Ten more licks, many for minor keys',items:[
   ['Three chords at once','One string falling a fret at a time over 4, 4m, 1; sixths that slip down a fret and back over 1, 3(7), 6m; and in minor keys the guide tones over a thumb bass for 2m7♭5, 5(7), 1m, and both half steps of minor, ♭6 to 5 and 7 to 1, over 4m, 5(7), 1m.'],
   ['Minor keys','Thirds that slip down a fret from ♭6 to 5(7), a slide up to the new 5th from 1m to ♭3, triplet pull-offs into the 5 chord, and a bent ♭6 that comes back down to 5 from 4m to 1m.'],

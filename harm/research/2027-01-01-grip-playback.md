@@ -234,3 +234,10 @@ to four in the affected Memphis settings and nine to four in the 1914 St.
 Louis control. One earlier Borrowed cadence widens from two to four frets.
 This trial is not shipped or listening-validated; native articulation, old
 saves and the complete reference still need checking before adopting it.
+
+Current main advanced to `e82ae22` with Claude's funk octave bass. Its source,
+tests, changelog and generated index are retained by the feature integration;
+the two shared text conflicts retain both contributors' entries. This changes
+the combined public-page bytes. Earlier `07ead7...` results remain the earlier
+frozen checkpoint; hosted CI must validate the later integrated build and its
+new hash before readiness/merge. No generated page is committed by this work.

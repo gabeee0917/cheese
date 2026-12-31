@@ -1107,3 +1107,9 @@ comparisons and H4 completion open until their evidence exists.
   unchanged. The eight planning/classification cases pass in V8; actual Node
   and native checks on the new CI are pending. Keep PR 15 draft until the
   required results are reviewed and any genuine regression is fixed.
+
+- Integrated current main `e82ae22` on the feature branch, preserving Claude's
+  funk octave-bass source, tests, generated index and release entry. Both new
+  What is new entries are retained. The combined public build has changed;
+  hosted CI must verify its new hash before merge. Earlier frozen-page results
+  remain historical evidence, not a claim about this later integration.
