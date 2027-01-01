@@ -45,11 +45,23 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
   ok(back.story==='e7shell → e7shell · E minor'&&back.state.From.label==='e7shell'&&back.key==='4|minor',`My chords again: your e7shell grips and E minor come back (${back.story})`);
   /* make sure the choice is saved before reloading: under the suite's load the reload could beat it (30 Dec 2026: stored undefined once, passes alone) */
   for(let k=0;k<30;k++){if(await H(()=>(JSON.parse(localStorage.getItem('guitarlab-fill-simple-v1')||'{}')).chords==='mine'))break;if(k===15)await H(()=>{const b=document.querySelector('#sfChords [data-v="mine"]');if(b)b.click()});await p.waitForTimeout(100)}
+  /* and give the browser a moment to write it to disk: 1 Jan 2027 the key was missing altogether after the reload once more (run126), passes alone 6/6 */
+  await p.waitForTimeout(600);
   await p.reload();await p.waitForTimeout(1500);await H(()=>document.querySelector('#lab nav button[data-tab=transLab]').click());await p.waitForTimeout(800);
   /* wait for the Simple panel to be drawn and idle before reading it: under the suite's load 800 ms was not always enough (25 Dec 2026) */
   for(let k=0;k<40;k++){if(await H(()=>!!document.querySelector('#sfChords [aria-pressed="true"]')&&!document.querySelector('#sfPanel .sfBusy')))break;await p.waitForTimeout(100)}
-  { const r=await H(()=>({pressed:document.querySelector('#sfChords [aria-pressed="true"]').textContent,stored:(JSON.parse(localStorage.getItem('guitarlab-fill-simple-v1')||'{}')).chords,busy:!!document.querySelector('#sfPanel .sfBusy')}));
-    ok(r.pressed==='My chords',`the choice is remembered after reloading`+(r.pressed==='My chords'?'':` (shows ${r.pressed}, stored ${r.stored}, busy ${r.busy})`)); }
+  /* 1 Jan 2027 (run127): under the suite's load the browser once came back from the reload with no Guitar Lab keys at all, even the chords this test
+     seeded (the site never removes them), so the storage itself was lost. Then seed again, make the choice again, give it 2 s and reload once more:
+     a site that forgets the choice still fails */
+  if(await H(()=>!Object.keys(localStorage).some(k=>/^guitarlab-(fill|composer)/.test(k)))){console.log('NOTE '+nm+': storage came back empty after the reload; trying once more');
+    await H(()=>{const e={r:4,q:'7',frets:[null,7,0,7,9,null],custom:true,label:'e7shell'};localStorage.setItem('guitarlab-composer-state-v2',JSON.stringify({endpoints:{From:e,To:e},key:'4|minor',settings:{palette:'minorPent'}}))});
+    await p.reload();await p.waitForTimeout(1500);await H(()=>document.querySelector('#lab nav button[data-tab=transLab]').click());await p.waitForTimeout(800);
+    await H(()=>document.querySelector('#sfChords [data-v="mine"]').click());
+    for(let k=0;k<30;k++){if(await H(()=>(JSON.parse(localStorage.getItem('guitarlab-fill-simple-v1')||'{}')).chords==='mine'))break;await p.waitForTimeout(100)}
+    await p.waitForTimeout(2000);await p.reload();await p.waitForTimeout(1500);await H(()=>document.querySelector('#lab nav button[data-tab=transLab]').click());await p.waitForTimeout(800);
+    for(let k=0;k<40;k++){if(await H(()=>!!document.querySelector('#sfChords [aria-pressed="true"]')&&!document.querySelector('#sfPanel .sfBusy')))break;await p.waitForTimeout(100)}}
+  { const r=await H(()=>({pressed:document.querySelector('#sfChords [aria-pressed="true"]').textContent,stored:(JSON.parse(localStorage.getItem('guitarlab-fill-simple-v1')||'{}')).chords,busy:!!document.querySelector('#sfPanel .sfBusy'),keys:Object.keys(localStorage).filter(k=>/^guitarlab-(fill|composer)/.test(k)).join('+')}));
+    ok(r.pressed==='My chords',`the choice is remembered after reloading`+(r.pressed==='My chords'?'':` (shows ${r.pressed}, stored ${r.stored}, busy ${r.busy}, keys ${r.keys})`)); }
   // tap where it starts and where it ends (6 Dec: like the live fretboard)
   const tap=async(side,s,f,clear=true)=>{await H(side=>document.querySelector(`#sfPick [data-side="${side}"]`).click(),side);if(clear)await H(()=>[...document.querySelectorAll('#sfPick .sfPickActs button')].find(b=>/^Clear/.test(b.textContent)).click());await H(([s,f])=>document.querySelector(`#sfPick .sfFret[data-s="${s}"][data-f="${f}"]`).click(),[s,f])};
   const ends=()=>H(()=>{const ev=window.GuitarLabSimpleFills.events(),mel=ev.map(e=>e.notes.find(n=>n.role==='melody')||e.notes[0]);return {n:ev.length,first:mel[0]&&mel[0].s+'/'+mel[0].f,last:mel.at(-1)&&mel.at(-1).s+'/'+mel.at(-1).f,

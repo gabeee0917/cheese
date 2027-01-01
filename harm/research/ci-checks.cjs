@@ -33,6 +33,7 @@ function main(){
  const jobs=select(plan,args.group,args.shard),directory=path.join(root,'test-results/harmonizer',args.group+'-'+(args.shard||'1-1').replace('/','-'));
  fs.mkdirSync(directory,{recursive:true});
  const digest=()=>crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'current.html'))).digest('hex'),frozen=digest();
+ console.log('Built page SHA-256: '+frozen);
  const report={group:args.group,shard:args.shard||'1/1',commit:process.env.GITHUB_SHA||null,htmlSha256:frozen,results:[]};
  let failures=0;
  for(const job of jobs){

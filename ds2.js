@@ -35,10 +35,11 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
   const rpSame=rp.slice(1).filter((x,i)=>x.move===rp[i].move||x.key===rp[i].key||(x.lick&&x.lick===rp[i].lick)).length;
   ok(rpSame===0,`Soul, 8 fills in a row: ${rpSame} repeat the move, key or lick of the one before (${rp.slice(0,3).map(x=>x.key+' '+x.move).join(' · ')})`);
   // the push (18 Dec 2026, S4): bossa lands early on some fills, held into chord B, and the story says so
-  const pu=[];for(let i=0;i<12;i++){await make('bossa');pu.push(await H(()=>{const S=window.GuitarLabSimpleFills,c=S.current()||{},ev=S.events(),mel=ev.filter(e=>(e.notes||[]).some(n=>n.role==='melody')).sort((a,b)=>a.beat-b.beat),last=mel.at(-1);
+  /* 16 fills (1 Jan 2027): bass lines rarely push, so with them the rate is about 38% and 12 fills gave one push now and then */
+  const pu=[];for(let i=0;i<16;i++){await make('bossa');pu.push(await H(()=>{const S=window.GuitarLabSimpleFills,c=S.current()||{},ev=S.events(),mel=ev.filter(e=>(e.notes||[]).some(n=>n.role==='melody')).sort((a,b)=>a.beat-b.beat),last=mel.at(-1);
    return {pushed:c.pushed||0,early:last?+(c.land-last.beat).toFixed(3):-1,held:last?+(last.beat+(last.duration||0)-c.land).toFixed(3):-1,story:(document.querySelector('.sfStoryLine')||{}).textContent||''}}))}
   const puY=pu.filter(x=>x.pushed),puOk=puY.filter(x=>Math.abs(x.early-x.pushed)<.02&&x.held>=-.01&&/early, pushed into the next chord/.test(x.story)).length,puNo=pu.filter(x=>!x.pushed&&Math.abs(x.early)>.02).length;
-  ok(puY.length>=2&&puOk===puY.length&&puNo===0,`Bossa: ${puY.length}/12 fills land early (an 8th) and hold into the chord, as the story says (${puOk}/${puY.length}); the rest land on the beat (${12-puY.length-puNo}/${12-puY.length})`);
+  ok(puY.length>=2&&puOk===puY.length&&puNo===0,`Bossa: ${puY.length}/16 fills land early (an 8th) and hold into the chord, as the story says (${puOk}/${puY.length}); the rest land on the beat (${16-puY.length-puNo}/${16-puY.length})`);
   // ghost notes (19 Dec 2026, S4): funk fills scratch a muted note a 16th before some notes, on that note's string and fret,
   // only on the e or a of a beat, at most three, shown as x in the tab, and the story says so; other genres have none
   const gh=[];for(let i=0;i<14;i++){await make('funk');gh.push(await H(()=>{const S=window.GuitarLabSimpleFills,ev=S.events().slice().sort((a,b)=>a.beat-b.beat),G=ev.filter(e=>e.section==='ghost');
@@ -104,6 +105,12 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
    let at=-1;for(let j=0;j+3<k;j++)if(md(m[j])===fr&&m[j+1]===m[j]+12&&m[j+2]===m[j]+10)at=j;
    return {root:md(m[k-1])===E.to.r,low:m[k-1]<=55,octave:at>=0&&k-at<=6,line:m.slice(-6).join(' '),story:/funk octave bass/.test((document.querySelector('.sfStoryLine')||{}).textContent||'')}});if(r)fb.push(r)}
   ok(fb.length>=1&&fb.every(x=>x.root&&x.low&&x.octave&&x.story),`Funk octave bass: ${fb.length} found; root, octave, ♭7, then into the next chord's root, low, named (${JSON.stringify(fb[0]||{})})`);
+  // the soul walk-up (1 Jan 2027): the first chord's root, up its chord, then by half steps into the next chord's root, low
+  const sw=[];for(let i=0;i<90&&sw.length<1;i++){await make('soul');const r=await H(()=>{const S=window.GuitarLabSimpleFills,cf=(S.current()||{}).config||{};if(!(cf.vocab&&cf.vocab.bass))return null;
+   const E=S.ends()||{},m=S.events().filter(e=>e.melodyIndex!=null).map(e=>e.notes.find(n=>n.role==='melody').m),k=m.length,md=x=>((x%12)+12)%12,fr=E.from&&E.from.r;
+   let up=false;for(let j=Math.max(0,k-7);j+3<k;j++)if(md(m[j])===fr&&[3,4].includes(m[j+1]-m[j])&&m[k-1]-m[k-2]===1&&m.slice(j).every((x,i,a)=>!i||x>a[i-1]))up=true;
+   return {root:md(m[k-1])===E.to.r,low:m[k-1]<=55,up,line:m.slice(-6).join(' '),story:/soul walk-up/.test((document.querySelector('.sfStoryLine')||{}).textContent||'')}});if(r)sw.push(r)}
+  ok(sw.length>=1&&sw.every(x=>x.root&&x.low&&x.up&&x.story),`Soul walk-up: ${sw.length} found; root, up its chord, half steps into the next chord's root, low, named (${JSON.stringify(sw[0]||{})})`);
   // a short fill skips the octave echo, and a bass run never replaces a fill that names bends, slides or hammer-ons (31 Dec 2026, fills audit)
   const ech=[],bbad=[];let ec=0;for(let i=0;i<40;i++){await make(['folk','pop','blues','country','cinematic'][i%5]);const r=await H(()=>{const S=window.GuitarLabSimpleFills,cur=S.current()||{},st=(S.last()||{}).settings||{},v=(cur.config||{}).vocab||{};
    return {form:cur.formId||cur.form,count:Number(st.count),tech:st.tech,bass:!!v.bass}});if(r.form==='echo'){ec++;if(r.count<9)ech.push(r)}if(r.bass&&['bends','bl','slides','legato'].includes(r.tech))bbad.push(r)}

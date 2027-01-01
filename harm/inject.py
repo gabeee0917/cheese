@@ -107,6 +107,15 @@ s=s.replace(a,a+""" {v:'2027-01-01-grip-playback',date:'1 Jan 2027',title:'Hear 
   ['One melody attack','New arrangements play ordinary melody notes once, on the chosen chord grip. Pitches, rhythm and accents stay fixed; the other chord voices can use the original string.'],
   ['Written details stay','Sustains, slurs, graces, techniques and notes played together keep their written strings. Existing saved arrangements keep their earlier playback. Compare familiar melodies at one tempo and sound.']
  ]},
+ {v:'2027-01-01-licks-thin-6',date:'1 Jan 2027',title:'Ten more licks: hammer-ons, pull-offs, enclosures and triplets',items:[
+  ['Three chords at once','Hammer-ons where one fret makes the change (6m7, 4maj7, 5(7)); sixths that climb a step each bar (2m, 3m, 4); the 5 that climbs a fret then bends a step (1, ♭6, ♭7); enclosures into each 3rd (6(7), 2m7, 5(7)); thirds that dip to the minor 4 and back (1, 4m, 1); pull-offs down the steps (4, 3m, 6m).'],
+  ['Two chords','The 7 slides down to the new root (1maj7 to 6m7), a bend that comes down a step (3m to 2m), and triplets that climb the 7th chords (1maj7 to 2m7).'],
+  ['Minor keys','Thirds and the tritone on the top strings over 1m, 2m7♭5, 5(7). The library now has 368 licks.']]},
+ {v:'2027-01-01-soul-walkup',date:'1 Jan 2027',title:'Soul walk-up into the next chord',items:[
+  ['Fills by genre','Soul and R&B fills now sometimes end with the Motown walk-up: the chord root, up its chord, then half steps into the next chord root (F, A, B♭, B, C from F to Cmaj7; G, B♭, B, C from Gm7 to Cm9).'],
+  ['When','About one soul fill in ten, never two in a row, and only on fills that are not about sixths, double stops or slides. The story names it.'],
+  ['Technique kept','A bass run also no longer replaces a moving double-stop fill.'],
+  ['Checks','Every soul fill in the checkup was made, in time and landed on the next chord.']]},
  {v:'2027-01-01-funk-octave-bass',date:'1 Jan 2027',title:'Funk octave bass into the next chord',items:[
   ['Fills by genre','Funk fills now sometimes end with the funk octave bass: the chord root, its octave, ♭7 and 5 in 16ths, then a step or a half step into the next chord root (A, high A, G, E, D from Am9 to D7).'],
   ['When','Over 7th chords and scales that have the ♭7, on the rhythm, embellish and slides fills, about one funk fill in eight, never two in a row. The story names it.'],

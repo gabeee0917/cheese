@@ -1113,3 +1113,29 @@ comparisons and H4 completion open until their evidence exists.
   What is new entries are retained. The combined public build has changed;
   hosted CI must verify its new hash before merge. Earlier frozen-page results
   remain historical evidence, not a claim about this later integration.
+
+### 2 January 2027 · Durable verification and current-main release continuation
+
+- Recovered PR 15 from GitHub after scratch pruning. Its hosted run
+  [53041464271](https://github.com/gabeee0917/cheese/actions/runs/53041464271)
+  passes all 94 native/legacy checks plus eight runner, 233 focused and 113
+  writing tests. The two missing-Helvetica assertions and two file-origin
+  font-scan warnings are explicit limitations, not silently clean font passes.
+  The unchanged Ear Studio volume check passes in the isolated hosted run.
+- Integrated current main 76f1602, preserving Claude's soul/funk work, reload
+  and bossa sampling repairs, 368 licks and both contributors' release notes.
+  Both shared text conflicts retain all source entries. Generated index stays
+  exactly the current-main workflow blob; this task does not generate a commit
+  for it. The combined public page changes again and is checked as a new head.
+- Each CI shard now logs its page hash as well as retaining strict per-check
+  reports. PR 15 is the authoritative record of the final tested head, current
+  checks, merge and observed deployment. Earlier draft/offline notes above are
+  checkpoint history, not instructions to recreate work or wait for sign-off.
+- Next remains continuous tied-group placement: the VM-only trial removes the
+  remaining two blues excerpts' unisons but can widen an earlier cadence grip.
+  Verify native articulation, old saves, phrase joins and full reference before
+  adopting it. No new tied-note rule, listening judgment or mood guarantee is
+  shipped in this continuation. Keep the existing task active without an end
+  date and the older task paused.
+
+The 2 January integrated public build is SHA-256 `d68098045263a792f61e554bb5393c96d7ea323f8578b7b451c99e49ee50d993`. Native node ds1 passes before publication: all 29 seeded keys and 37 saved items survive. The eight runner tests also pass locally. Hosted checks for the exact published head remain the gate for readiness and merge; PR 15 records their final results and deployment evidence.

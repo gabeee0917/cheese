@@ -241,3 +241,27 @@ the two shared text conflicts retain both contributors' entries. This changes
 the combined public-page bytes. Earlier `07ead7...` results remain the earlier
 frozen checkpoint; hosted CI must validate the later integrated build and its
 new hash before readiness/merge. No generated page is committed by this work.
+
+## 2 January: recovered hosted evidence and latest integration
+
+The completed [hosted run 53041464271](https://github.com/gabeee0917/cheese/actions/runs/53041464271)
+validates head 8d8cb1a: all 94 native/legacy scripts and the three unit groups
+(eight runner, 233 focused, 113 writing tests) pass. The logs explicitly retain
+the two unavailable-Helvetica assertions and file-origin font-scan warnings.
+The native shard containing ev1 passes the unchanged volume test; neither its
+threshold nor Ear Studio production code was altered.
+
+Main subsequently advanced to 76f1602. The feature branch retains the new soul
+walk-up, funk work, both Fills test repairs, 368-lick bank, generated main page
+and all release entries. Only the two shared text insertions needed manual
+resolution, preserving both contributors' content. This later integration
+needs its own public build and test results; the preceding green run is not
+represented as a full sweep of these later bytes.
+
+The strict runner now prints the built-page SHA-256 in the job log. The final
+head, integrated native results, merge parents, existing page-build/Pages runs
+and observed live version are recorded in PR 15. Earlier pending/offline notes
+are historical checkpoints. No personal data or recording is used, no new save
+key is introduced, and only the existing workflow commits generated index.
+
+The 2 January integrated public build is SHA-256 `d68098045263a792f61e554bb5393c96d7ea323f8578b7b451c99e49ee50d993`. Native node ds1 passes before publication: all 29 seeded keys and 37 saved items survive. The eight runner tests also pass locally. Hosted checks for the exact published head remain the gate for readiness and merge; PR 15 records their final results and deployment evidence.
