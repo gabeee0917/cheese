@@ -104,6 +104,12 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
    let at=-1;for(let j=0;j+3<k;j++)if(md(m[j])===fr&&m[j+1]===m[j]+12&&m[j+2]===m[j]+10)at=j;
    return {root:md(m[k-1])===E.to.r,low:m[k-1]<=55,octave:at>=0&&k-at<=6,line:m.slice(-6).join(' '),story:/funk octave bass/.test((document.querySelector('.sfStoryLine')||{}).textContent||'')}});if(r)fb.push(r)}
   ok(fb.length>=1&&fb.every(x=>x.root&&x.low&&x.octave&&x.story),`Funk octave bass: ${fb.length} found; root, octave, ♭7, then into the next chord's root, low, named (${JSON.stringify(fb[0]||{})})`);
+  // the soul walk-up (1 Jan 2027): the first chord's root, up its chord, then by half steps into the next chord's root, low
+  const sw=[];for(let i=0;i<90&&sw.length<1;i++){await make('soul');const r=await H(()=>{const S=window.GuitarLabSimpleFills,cf=(S.current()||{}).config||{};if(!(cf.vocab&&cf.vocab.bass))return null;
+   const E=S.ends()||{},m=S.events().filter(e=>e.melodyIndex!=null).map(e=>e.notes.find(n=>n.role==='melody').m),k=m.length,md=x=>((x%12)+12)%12,fr=E.from&&E.from.r;
+   let up=false;for(let j=Math.max(0,k-7);j+3<k;j++)if(md(m[j])===fr&&[3,4].includes(m[j+1]-m[j])&&m[k-1]-m[k-2]===1&&m.slice(j).every((x,i,a)=>!i||x>a[i-1]))up=true;
+   return {root:md(m[k-1])===E.to.r,low:m[k-1]<=55,up,line:m.slice(-6).join(' '),story:/soul walk-up/.test((document.querySelector('.sfStoryLine')||{}).textContent||'')}});if(r)sw.push(r)}
+  ok(sw.length>=1&&sw.every(x=>x.root&&x.low&&x.up&&x.story),`Soul walk-up: ${sw.length} found; root, up its chord, half steps into the next chord's root, low, named (${JSON.stringify(sw[0]||{})})`);
   // a short fill skips the octave echo, and a bass run never replaces a fill that names bends, slides or hammer-ons (31 Dec 2026, fills audit)
   const ech=[],bbad=[];let ec=0;for(let i=0;i<40;i++){await make(['folk','pop','blues','country','cinematic'][i%5]);const r=await H(()=>{const S=window.GuitarLabSimpleFills,cur=S.current()||{},st=(S.last()||{}).settings||{},v=(cur.config||{}).vocab||{};
    return {form:cur.formId||cur.form,count:Number(st.count),tech:st.tech,bass:!!v.bass}});if(r.form==='echo'){ec++;if(r.count<9)ech.push(r)}if(r.bass&&['bends','bl','slides','legato'].includes(r.tech))bbad.push(r)}

@@ -712,7 +712,14 @@ function compose(raw){
      if(![a2,o,s7,f5].every(m=>have.has(m))||!cts.has(mod(f5))||!(cts.has(mod(s7))||scale.has(mod(s7))))continue;let r=null;
      if(f5===b)r=[a2,o,s7,b];else if(Math.abs(f5-b)<=2)r=[a2,o,s7,f5,b];else{const ap=f5<b?b-1:b+1;if(have.has(ap)&&Math.abs(f5-ap)<=5)r=[a2,o,s7,f5,ap,b]}
      if(r)fw.push(r)}
-    fw.sort((x,y)=>Math.abs(x.length-5)-Math.abs(y.length-5)||y[0]-x[0]);walk=fw[0]||null}}
+    fw.sort((x,y)=>Math.abs(x.length-5)-Math.abs(y.length-5)||y[0]-x[0]);walk=fw[0]||null}
+   /* soul (1 Jan 2027): the Motown walk-up, A's root, up its chord (3rd, or 3rd and 5th) to a note 1 to 3 half steps under B's root, then by half
+      steps into it (C E F F♯ G into G, C E G G♯ A into Am, D F F♯ G into G); at least four notes, so a 3rd a half step under B's root alone does not count */
+   if(c.bassSoul){const cts=chordPcs(A),sw=[];
+    for(const a2 of [a,a-12,a+12]){if(!have.has(a2))continue;const t3=[a2+4,a2+3].find(m=>cts.has(mod(m))),t5=cts.has(mod(a2+7))?a2+7:null;if(t3==null)continue;
+     for(const t of [t3,t5]){if(t==null)continue;const d=b-t;if(d<1||d>3)continue;const r=[a2];if(t===t5)r.push(t3);r.push(t);for(let m=t+1;m<b;m++)r.push(m);r.push(b);
+      if(r.length>=4&&r.every(m=>have.has(m)))sw.push(r)}}
+    sw.sort((x,y)=>Math.abs(x.length-5)-Math.abs(y.length-5)||Math.abs(x[0]-b)-Math.abs(y[0]-b));walk=sw[0]||null}}
   if(!walk)return{variants:[],error:'No bass run fits these chords.'};
   c.closeNotes=walk.map(m=>m-b);c.target='bass';c.register='low';c.launch='bass';c.bassWalk=walk;if(c.count<walk.length+2)c.count=walk.length+2}
  /* genre fills (26 Dec 2026, fills plan S8): the mood's shapes join the player's, so a genre is not mostly one shape (folk was answer in 10 of 20: three of its four players list it) */

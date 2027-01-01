@@ -103,7 +103,12 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic',notesOnly:sv.notesOnly?JSON.parse(JSON.stringify(sv.notesOnly)):undefined};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2027-01-01-funk-octave-bass',date:'1 Jan 2027',title:'Funk octave bass into the next chord',items:[
+s=s.replace(a,a+""" {v:'2027-01-01-soul-walkup',date:'1 Jan 2027',title:'Soul walk-up into the next chord',items:[
+  ['Fills by genre','Soul and R&B fills now sometimes end with the Motown walk-up: the chord root, up its chord, then half steps into the next chord root (F, A, B♭, B, C from F to Cmaj7; G, B♭, B, C from Gm7 to Cm9).'],
+  ['When','About one soul fill in ten, never two in a row, and only on fills that are not about sixths, double stops or slides. The story names it.'],
+  ['Technique kept','A bass run also no longer replaces a moving double-stop fill.'],
+  ['Checks','Every soul fill in the checkup was made, in time and landed on the next chord.']]},
+ {v:'2027-01-01-funk-octave-bass',date:'1 Jan 2027',title:'Funk octave bass into the next chord',items:[
   ['Fills by genre','Funk fills now sometimes end with the funk octave bass: the chord root, its octave, ♭7 and 5 in 16ths, then a step or a half step into the next chord root (A, high A, G, E, D from Am9 to D7).'],
   ['When','Over 7th chords and scales that have the ♭7, on the rhythm, embellish and slides fills, about one funk fill in eight, never two in a row. The story names it.'],
   ['Checks','Every funk fill in the checkup was made, in time and landed on the next chord, with 97 percent chord tones on the strong beats.']]},
