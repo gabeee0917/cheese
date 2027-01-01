@@ -13,7 +13,16 @@ function hzCreation(mode,opt,source){const tu=source?source.tune:hzTuning(),v=so
   notes.push({id:nid(),s:n.s,f:hzVFret(n),t,d:Math.max(.02,d),v:clamp(n.vel??.82,.05,1),x,ni:k});
   (n.with||[]).forEach(e=>notes.push({id:nid(),s:e.s,f:e.f,t,d:Math.max(.02,e.len||n.len),v:clamp((n.vel??.82)*.85,.05,1),x:x.pm?{pm:true}:{},ni:k}))}
  if(mode==='prog'&&hz.prog){notes.push(...hzProgChordNotes(0,Math.max(hzEndBeat(),hzProgLen()),notes.slice()))}
- else if(mode==='full'&&opt&&opt.slots&&opt.slots.length&&opt.slots.every(s=>s.shapes)){const shapes=opt.slots.flatMap(s=>s.shapes),act=Array(6).fill(null),endT=end,own0=notes.slice();
+ else if(mode==='full'&&opt&&opt.slots&&opt.slots.length&&opt.slots.every(s=>s.shapes)){const shapes=opt.slots.flatMap(s=>s.shapes),act=Array(6).fill(null),endT=end;
+  // New arrangements play a plain melody attack once, on its chosen grip.
+  // Keep old saves, written voices and string-dependent techniques as authored.
+  if(opt.melodyOnGrip===true&&!v.ringAll)for(const q of notes){const k=q.ni,n=tm[k].n,sh=shapes[k],s=sh?.mel,f=sh?.frets?.[s];
+   if(sh?.notesOnly||!Number.isInteger(s)||s<0||s>5||!Number.isFinite(f)||f<0||tu.n[s]+tu.capo+f!==n.m||q.s===s)continue;
+   if(n.with?.length||n.ring>n.len||n.ph||hzConn(n)!=='pick'||k>0&&hzConn(tm[k-1].n)!=='pick'||Object.keys(q.x).some(x=>!['acc','stac','pm','ghost','swell'].includes(x)))continue;
+   if(notes.some(r=>r!==q&&r.s===s&&r.t-(r.x.grace?.45:0)<q.t+q.d-1e-6&&r.t+r.d>q.t+1e-6))continue;
+   q.s=s;q.f=f;
+  }
+  const own0=notes.slice();
   const ringAt=(s,t)=>own0.some(q=>q.s===s&&q.t<t-1e-6&&q.t+q.d>t+1e-6);
   const close=(s,t,rest=false)=>{const a=act[s];if(a){a.d=Math.max(rest ? .01 : .05,+(t-a.t).toFixed(4));if(rest)a.x.cutAtRest=true;act[s]=null}};
   tm.forEach(({n,t},k)=>{
@@ -22,7 +31,7 @@ function hzCreation(mode,opt,source){const tu=source?source.tune:hzTuning(),v=so
     // Release even a carried grip before the written gap. The next shape can pick it up again.
     for(let s=0;s<6;s++)close(s,previous.t+previous.n.len,true);
    }
-   const sh=shapes[k];if(!sh)return;const own=new Set([n.s,...(n.with||[]).map(e=>e.s)]),held=new Set(sh.held||[]),isHeld=sh.kind==='held';
+   const sh=shapes[k];if(!sh)return;const own=new Set([own0.find(q=>q.ni===k)?.s??n.s,...(n.with||[]).map(e=>e.s)]),held=new Set(sh.held||[]),isHeld=sh.kind==='held';
    if(sh.notesOnly===true){for(let s=0;s<6;s++)close(s,t,true);return}
    for(let s=0;s<6;s++){const f=sh.frets[s];if(own.has(s)||f==null||ringAt(s,t)){close(s,t);continue}if(held.has(s)&&!isHeld){close(s,t);continue}
     if(isHeld&&act[s]&&act[s].f===f)continue;close(s,t);const c={id:nid(),s,f,t,d:1,v:.5,x:v.strum==='pluck'?{}:{strum:v.strum},chord:true};act[s]=c;notes.push(c)}});

@@ -1058,3 +1058,84 @@ comparisons and H4 completion open until their evidence exists.
   F3 returns at 18. Other palettes' lowest-pitch changes improve or remain
   equal; no universal mood/listening improvement is inferred. Keep the task
   active without an end date.
+
+### 1 January 2027 · One ordinary melody attack on the chosen grip
+
+- Started from main `9474b55`; no open Harmonizer PR remained. Preserved
+  Claude's bossa/short-fill/technique safeguards and 358-lick bank. PRs 1–14
+  remain history; no migration, duplicate site or competing task.
+- The actual Jazz blues creation doubled the melody on 24 attack onsets.
+  New every-note arrangements can now play a plain melody attack on the
+  selected grip, retaining exact pitches/rhythm/accents and legitimate chord
+  voices on the original string. Protected techniques, written voices, ties,
+  melody-only/notes-only and Let ring remain physical. Old saved arrangements
+  keep their exact previous playback through an optional per-choice setting.
+- Re-read the 1912 Handy page and identified historical Jingle verse source;
+  compare the unchanged hymn and earlier tied cadence too. The new checks
+  retain old named saves and A/B versions, with tuning/capo and an incoming
+  grace/overlap counterexample. Pinned npm dependencies also repair the fresh
+  checkout Acorn failure reported by Claude.
+- [Source-to-rule rationale, fixed comparisons, evidence and limits](research/2027-01-01-grip-playback.md)
+  records this round. The public build, 233 focused tests, eleven bridge tests,
+  24 fixed native routes/renders, exact legacy playback, data safety, old/new
+  saves and both layouts pass. The corrected notes-only selection/restoration
+  check passes on feature and main. [Draft PR 15](https://github.com/gabeee0917/cheese/pull/15)
+  preserves the reviewed source. Execution access went offline before the
+  remaining broad-suite/backup results and a fresh published-head validation
+  could be collected. Recover the logs or rerun those checks before readiness
+  and autonomous merge. No merge, live publication or subjective listening
+  claim; the existing task remains active.
+- Next: the remaining protected tied-note unisons and whole-phrase five-fret
+  blues spans, keeping ties continuous and old saved fingerings exact. The
+  full piano reference and Jazz quarter-beat re-entry question remain open.
+  Keep the existing task active without an end date and the older task paused.
+
+### 1 January 2027 · Verification continuation after reconnecting
+
+- Recovered the original workspace and retained completed checks, including ZIP,
+  legacy JSON and recording restore. A fresh checkout of PR 15 builds to the
+  same frozen page; its data-safety, named-save and thirteen focused comparison
+  checks pass. The resumed checklist reached the older Harmonizer checks before
+  a second transport disconnect. Completed logs are retained for recovery.
+- The drone-volume sample-window assertion also fails on unchanged main; an
+  unchanged feature retry passes the 1.99× gain measurement. The Ear Studio
+  source and test are identical across those builds. Preserve this finding;
+  do not lower its threshold or change unrelated audio behavior to clear it.
+- Added a narrowly scoped PR workflow and strict, sharded wrapper around the
+  existing runall list so verification can complete independently of this
+  workspace. Production HTML and the existing publishing workflow are
+  unchanged. The eight planning/classification cases pass in V8; actual Node
+  and native checks on the new CI are pending. Keep PR 15 draft until the
+  required results are reviewed and any genuine regression is fixed.
+
+- Integrated current main `e82ae22` on the feature branch, preserving Claude's
+  funk octave-bass source, tests, generated index and release entry. Both new
+  What is new entries are retained. The combined public build has changed;
+  hosted CI must verify its new hash before merge. Earlier frozen-page results
+  remain historical evidence, not a claim about this later integration.
+
+### 2 January 2027 · Durable verification and current-main release continuation
+
+- Recovered PR 15 from GitHub after scratch pruning. Its hosted run
+  [53041464271](https://github.com/gabeee0917/cheese/actions/runs/53041464271)
+  passes all 94 native/legacy checks plus eight runner, 233 focused and 113
+  writing tests. The two missing-Helvetica assertions and two file-origin
+  font-scan warnings are explicit limitations, not silently clean font passes.
+  The unchanged Ear Studio volume check passes in the isolated hosted run.
+- Integrated current main 76f1602, preserving Claude's soul/funk work, reload
+  and bossa sampling repairs, 368 licks and both contributors' release notes.
+  Both shared text conflicts retain all source entries. Generated index stays
+  exactly the current-main workflow blob; this task does not generate a commit
+  for it. The combined public page changes again and is checked as a new head.
+- Each CI shard now logs its page hash as well as retaining strict per-check
+  reports. PR 15 is the authoritative record of the final tested head, current
+  checks, merge and observed deployment. Earlier draft/offline notes above are
+  checkpoint history, not instructions to recreate work or wait for sign-off.
+- Next remains continuous tied-group placement: the VM-only trial removes the
+  remaining two blues excerpts' unisons but can widen an earlier cadence grip.
+  Verify native articulation, old saves, phrase joins and full reference before
+  adopting it. No new tied-note rule, listening judgment or mood guarantee is
+  shipped in this continuation. Keep the existing task active without an end
+  date and the older task paused.
+
+The 2 January integrated public build is SHA-256 `d68098045263a792f61e554bb5393c96d7ea323f8578b7b451c99e49ee50d993`. Native node ds1 passes before publication: all 29 seeded keys and 37 saved items survive. The eight runner tests also pass locally. Hosted checks for the exact published head remain the gate for readiness and merge; PR 15 records their final results and deployment evidence.

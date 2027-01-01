@@ -1,0 +1,64 @@
+name: Harmonizer checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'harm/**'
+      - 'hz*.js'
+      - 'package*.json'
+      - 'runall.sh'
+      - '.github/workflows/harmonizer-checks.yml'
+permissions:
+  contents: read
+concurrency:
+  group: harmonizer-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  units:
+    if: startsWith(github.head_ref, 'harmonizer/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: GL_PUBLIC=1 bash build.sh
+      - run: node harm/research/ci-checks.cjs --group=units
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: harmonizer-units
+          path: test-results/harmonizer/
+          retention-days: 7
+  native:
+    if: startsWith(github.head_ref, 'harmonizer/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: GL_PUBLIC=1 bash build.sh
+      - run: node harm/research/prepare-native-tests.cjs
+      - run: node harm/research/ci-checks.cjs --group=native --shard=${{ matrix.shard }}/4
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: harmonizer-native-${{ matrix.shard }}
+          path: test-results/harmonizer/
+          retention-days: 7

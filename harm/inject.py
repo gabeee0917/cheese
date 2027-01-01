@@ -98,12 +98,16 @@ rep("function hzMarkPlaying(i){document.querySelectorAll('#hzRow .hzCard').forEa
 rep("s.vi=0;opt.edited=true;voiceOption(opt,hz.style);","s.vi=0;opt.edited=true;opt.locks={};voiceOption(opt,hz.style);")
 rep("slots:opt.slots.map(s=>({ch:s.ch,d:s.d,ext:s.ext,frets:s.v.frets,top:s.v.top,topFret:s.v.topFret,desc:s.v.desc,tex:s.v.tex}))",
     "slots:opt.slots.map(s=>({ch:s.ch,d:s.d,ext:s.ext,frets:s.v.frets,top:s.v.top,topFret:s.v.topFret,desc:s.v.desc,tex:s.v.tex,shapes:s.shapes?s.shapes.map(x=>({frets:x.frets,mel:x.mel,top:x.mel,topFret:x.topFret,held:x.held,kind:x.kind,desc:x.desc,melDeg:x.melDeg,chName:x.chName,passing:x.passing,avg:x.avg,tex:x.tex,key:x.key,...(x.notesOnly?{notesOnly:true}:{})})):null}))")
-rep("style:hz.style,pedal:opt.pedal,role:opt.role,","style:hz.style,arr:opt.slots.every(s=>s.shapes&&s.shapes.length)?hzArrTex():'classic',notesOnly:opt.notesOnly?JSON.parse(JSON.stringify(opt.notesOnly)):undefined,pedal:opt.pedal,role:opt.role,")
+rep("style:hz.style,pedal:opt.pedal,role:opt.role,","style:hz.style,arr:opt.slots.every(s=>s.shapes&&s.shapes.length)?hzArrTex():'classic',...(opt.melodyOnGrip===true?{melodyOnGrip:true}:{}),notesOnly:opt.notesOnly?JSON.parse(JSON.stringify(opt.notesOnly)):undefined,pedal:opt.pedal,role:opt.role,")
 rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true};",
-    "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic',notesOnly:sv.notesOnly?JSON.parse(JSON.stringify(sv.notesOnly)):undefined};hzArrange(opt);")
+    "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic',...(sv.melodyOnGrip===true?{melodyOnGrip:true}:{}),notesOnly:sv.notesOnly?JSON.parse(JSON.stringify(sv.notesOnly)):undefined};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2027-01-01-licks-thin-6',date:'1 Jan 2027',title:'Ten more licks: hammer-ons, pull-offs, enclosures and triplets',items:[
+s=s.replace(a,a+""" {v:'2027-01-01-grip-playback',date:'1 Jan 2027',title:'Hear the chosen chord without a doubled melody',items:[
+  ['One melody attack','New arrangements play ordinary melody notes once, on the chosen chord grip. Pitches, rhythm and accents stay fixed; the other chord voices can use the original string.'],
+  ['Written details stay','Sustains, slurs, graces, techniques and notes played together keep their written strings. Existing saved arrangements keep their earlier playback. Compare familiar melodies at one tempo and sound.']
+ ]},
+ {v:'2027-01-01-licks-thin-6',date:'1 Jan 2027',title:'Ten more licks: hammer-ons, pull-offs, enclosures and triplets',items:[
   ['Three chords at once','Hammer-ons where one fret makes the change (6m7, 4maj7, 5(7)); sixths that climb a step each bar (2m, 3m, 4); the 5 that climbs a fret then bends a step (1, ♭6, ♭7); enclosures into each 3rd (6(7), 2m7, 5(7)); thirds that dip to the minor 4 and back (1, 4m, 1); pull-offs down the steps (4, 3m, 6m).'],
   ['Two chords','The 7 slides down to the new root (1maj7 to 6m7), a bend that comes down a step (3m to 2m), and triplets that climb the 7th chords (1maj7 to 2m7).'],
   ['Minor keys','Thirds and the tritone on the top strings over 1m, 2m7♭5, 5(7). The library now has 368 licks.']]},

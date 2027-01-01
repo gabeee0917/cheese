@@ -1,0 +1,32 @@
+// Native chosen-grip Play and old/new named-save round trips with disposable data.
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const {chromium}=require('playwright'),{load,chooseStyle,melodyEvents,expectedMelody,snapshot}=require('./hz44.js');
+const melody=require('./harm/fixtures/familiar-melodies.json').melodies[2],seed=require('./ds-seed.json');
+const creation=page=>page.evaluate(()=>GuitarLabSongflow.creation('full'));
+(async()=>{const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
+ try{for(const width of[390,1440]){const context=await browser.newContext({viewport:{width,height:900}}),page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));const html=fs.readFileSync('current.html','utf8');
+  await page.route('https://grip-playback-test.invalid/**',r=>r.fulfill({contentType:'text/html',body:r.request().url().endsWith('/seed')?'<title>Disposable playback check</title>':html}));
+  await page.goto('https://grip-playback-test.invalid/seed');await page.evaluate(seed=>{for(const[k,v]of Object.entries(seed))localStorage.setItem(k,v)},seed);
+  await page.goto('https://grip-playback-test.invalid/app');await page.waitForFunction(()=>window.GuitarLabHzExamples);await page.evaluate(()=>document.querySelector('[data-tab=harmonizer]').click());
+  await load(page,melody);await chooseStyle(page,'jazz');const stored=await snapshot(page),full=await creation(page);
+  assert.deepEqual(melodyEvents(full),expectedMelody(melody));
+  const written=await page.evaluate(()=>JSON.stringify(GuitarLabHzDebug().hz.notes));
+  const legacy=await page.evaluate(()=>{const {hz}=GuitarLabHzDebug(),o=hz.opts[hz.style][hz.idx[hz.style]||0];delete o.melodyOnGrip;return GuitarLabSongflow.creation('full')});
+  assert.notDeepEqual(full,legacy);
+  await page.evaluate(()=>document.getElementById('hzSaveName').value='Disposable legacy grip playback');await page.locator('#hzEdSave').click();
+  await page.evaluate(()=>{const {hz}=GuitarLabHzDebug();hz.opts[hz.style][hz.idx[hz.style]||0].melodyOnGrip=true;document.getElementById('hzSaveName').value='Disposable chosen grip playback'});await page.locator('#hzEdSave').click();
+  const saved=await snapshot(page),records=JSON.parse(saved['guitarlab-hz-saves']);assert.equal(records[0].melodyOnGrip,true);assert.ok(!('melodyOnGrip'in records[1]));
+  assert.deepEqual(records.slice(2),JSON.parse(stored['guitarlab-hz-saves']||'[]'));
+  for(const[k,v]of Object.entries(stored))if(k!=='guitarlab-hz-saves')assert.equal(saved[k],v);
+  assert.equal(await page.evaluate(()=>JSON.stringify(GuitarLabHzDebug().hz.notes)),written);
+  await page.evaluate(()=>{const play=GuitarLabVault.playExt;GuitarLabVault.playExt=(c,o)=>{window.gripPlayed=c;return play(c,o)}});
+  await page.locator('#hzResults .hzCtrl button').first().click();await page.waitForFunction(()=>GuitarLabVault.isPlayingExt());
+  assert.deepEqual(await page.evaluate(()=>gripPlayed),full);await page.evaluate(()=>document.getElementById('stop-all').click());
+  await page.reload();await page.waitForFunction(()=>window.GuitarLabHzExamples);await page.evaluate(()=>{document.querySelector('[data-tab=harmonizer]').click();Object.assign(GuitarLabHzDebug().hz.view,{ringAll:false,tone:'clean',strum:'pluck'});document.getElementById('hzBpm').value='80';document.getElementById('hzSaves').closest('details').open=true});
+  await page.locator('#hzSaves .savedRow').filter({hasText:'Disposable legacy grip playback'}).getByRole('button',{name:'Load',exact:true}).click();assert.deepEqual(await creation(page),legacy);
+  await page.locator('#hzSaves .savedRow').filter({hasText:'Disposable chosen grip playback'}).getByRole('button',{name:'Load',exact:true}).click();assert.deepEqual(await creation(page),full);
+  assert.equal((await snapshot(page))['guitarlab-hz-saves'],saved['guitarlab-hz-saves']);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.deepEqual(errors,[]);
+  await context.close();console.log('PASS native chosen-grip Play, unchanged source, exact old/new named saves, old stored bytes and '+width+' px layout');
+ }}finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
