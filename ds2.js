@@ -35,10 +35,11 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
   const rpSame=rp.slice(1).filter((x,i)=>x.move===rp[i].move||x.key===rp[i].key||(x.lick&&x.lick===rp[i].lick)).length;
   ok(rpSame===0,`Soul, 8 fills in a row: ${rpSame} repeat the move, key or lick of the one before (${rp.slice(0,3).map(x=>x.key+' '+x.move).join(' · ')})`);
   // the push (18 Dec 2026, S4): bossa lands early on some fills, held into chord B, and the story says so
-  const pu=[];for(let i=0;i<12;i++){await make('bossa');pu.push(await H(()=>{const S=window.GuitarLabSimpleFills,c=S.current()||{},ev=S.events(),mel=ev.filter(e=>(e.notes||[]).some(n=>n.role==='melody')).sort((a,b)=>a.beat-b.beat),last=mel.at(-1);
+  /* 16 fills (1 Jan 2027): bass lines rarely push, so with them the rate is about 38% and 12 fills gave one push now and then */
+  const pu=[];for(let i=0;i<16;i++){await make('bossa');pu.push(await H(()=>{const S=window.GuitarLabSimpleFills,c=S.current()||{},ev=S.events(),mel=ev.filter(e=>(e.notes||[]).some(n=>n.role==='melody')).sort((a,b)=>a.beat-b.beat),last=mel.at(-1);
    return {pushed:c.pushed||0,early:last?+(c.land-last.beat).toFixed(3):-1,held:last?+(last.beat+(last.duration||0)-c.land).toFixed(3):-1,story:(document.querySelector('.sfStoryLine')||{}).textContent||''}}))}
   const puY=pu.filter(x=>x.pushed),puOk=puY.filter(x=>Math.abs(x.early-x.pushed)<.02&&x.held>=-.01&&/early, pushed into the next chord/.test(x.story)).length,puNo=pu.filter(x=>!x.pushed&&Math.abs(x.early)>.02).length;
-  ok(puY.length>=2&&puOk===puY.length&&puNo===0,`Bossa: ${puY.length}/12 fills land early (an 8th) and hold into the chord, as the story says (${puOk}/${puY.length}); the rest land on the beat (${12-puY.length-puNo}/${12-puY.length})`);
+  ok(puY.length>=2&&puOk===puY.length&&puNo===0,`Bossa: ${puY.length}/16 fills land early (an 8th) and hold into the chord, as the story says (${puOk}/${puY.length}); the rest land on the beat (${16-puY.length-puNo}/${16-puY.length})`);
   // ghost notes (19 Dec 2026, S4): funk fills scratch a muted note a 16th before some notes, on that note's string and fret,
   // only on the e or a of a beat, at most three, shown as x in the tab, and the story says so; other genres have none
   const gh=[];for(let i=0;i<14;i++){await make('funk');gh.push(await H(()=>{const S=window.GuitarLabSimpleFills,ev=S.events().slice().sort((a,b)=>a.beat-b.beat),G=ev.filter(e=>e.section==='ghost');

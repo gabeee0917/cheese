@@ -103,7 +103,11 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic',notesOnly:sv.notesOnly?JSON.parse(JSON.stringify(sv.notesOnly)):undefined};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2027-01-01-soul-walkup',date:'1 Jan 2027',title:'Soul walk-up into the next chord',items:[
+s=s.replace(a,a+""" {v:'2027-01-01-licks-thin-6',date:'1 Jan 2027',title:'Ten more licks: hammer-ons, pull-offs, enclosures and triplets',items:[
+  ['Three chords at once','Hammer-ons where one fret makes the change (6m7, 4maj7, 5(7)); sixths that climb a step each bar (2m, 3m, 4); the 5 that climbs a fret then bends a step (1, ♭6, ♭7); enclosures into each 3rd (6(7), 2m7, 5(7)); thirds that dip to the minor 4 and back (1, 4m, 1); pull-offs down the steps (4, 3m, 6m).'],
+  ['Two chords','The 7 slides down to the new root (1maj7 to 6m7), a bend that comes down a step (3m to 2m), and triplets that climb the 7th chords (1maj7 to 2m7).'],
+  ['Minor keys','Thirds and the tritone on the top strings over 1m, 2m7♭5, 5(7). The library now has 368 licks.']]},
+ {v:'2027-01-01-soul-walkup',date:'1 Jan 2027',title:'Soul walk-up into the next chord',items:[
   ['Fills by genre','Soul and R&B fills now sometimes end with the Motown walk-up: the chord root, up its chord, then half steps into the next chord root (F, A, B♭, B, C from F to Cmaj7; G, B♭, B, C from Gm7 to Cm9).'],
   ['When','About one soul fill in ten, never two in a row, and only on fills that are not about sixths, double stops or slides. The story names it.'],
   ['Technique kept','A bass run also no longer replaces a moving double-stop fill.'],

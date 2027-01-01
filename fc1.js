@@ -50,6 +50,16 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
   await p.reload();await p.waitForTimeout(1500);await H(()=>document.querySelector('#lab nav button[data-tab=transLab]').click());await p.waitForTimeout(800);
   /* wait for the Simple panel to be drawn and idle before reading it: under the suite's load 800 ms was not always enough (25 Dec 2026) */
   for(let k=0;k<40;k++){if(await H(()=>!!document.querySelector('#sfChords [aria-pressed="true"]')&&!document.querySelector('#sfPanel .sfBusy')))break;await p.waitForTimeout(100)}
+  /* 1 Jan 2027 (run127): under the suite's load the browser once came back from the reload with no Guitar Lab keys at all, even the chords this test
+     seeded (the site never removes them), so the storage itself was lost. Then seed again, make the choice again, give it 2 s and reload once more:
+     a site that forgets the choice still fails */
+  if(await H(()=>!Object.keys(localStorage).some(k=>/^guitarlab-(fill|composer)/.test(k)))){console.log('NOTE '+nm+': storage came back empty after the reload; trying once more');
+    await H(()=>{const e={r:4,q:'7',frets:[null,7,0,7,9,null],custom:true,label:'e7shell'};localStorage.setItem('guitarlab-composer-state-v2',JSON.stringify({endpoints:{From:e,To:e},key:'4|minor',settings:{palette:'minorPent'}}))});
+    await p.reload();await p.waitForTimeout(1500);await H(()=>document.querySelector('#lab nav button[data-tab=transLab]').click());await p.waitForTimeout(800);
+    await H(()=>document.querySelector('#sfChords [data-v="mine"]').click());
+    for(let k=0;k<30;k++){if(await H(()=>(JSON.parse(localStorage.getItem('guitarlab-fill-simple-v1')||'{}')).chords==='mine'))break;await p.waitForTimeout(100)}
+    await p.waitForTimeout(2000);await p.reload();await p.waitForTimeout(1500);await H(()=>document.querySelector('#lab nav button[data-tab=transLab]').click());await p.waitForTimeout(800);
+    for(let k=0;k<40;k++){if(await H(()=>!!document.querySelector('#sfChords [aria-pressed="true"]')&&!document.querySelector('#sfPanel .sfBusy')))break;await p.waitForTimeout(100)}}
   { const r=await H(()=>({pressed:document.querySelector('#sfChords [aria-pressed="true"]').textContent,stored:(JSON.parse(localStorage.getItem('guitarlab-fill-simple-v1')||'{}')).chords,busy:!!document.querySelector('#sfPanel .sfBusy'),keys:Object.keys(localStorage).filter(k=>/^guitarlab-(fill|composer)/.test(k)).join('+')}));
     ok(r.pressed==='My chords',`the choice is remembered after reloading`+(r.pressed==='My chords'?'':` (shows ${r.pressed}, stored ${r.stored}, busy ${r.busy}, keys ${r.keys})`)); }
   // tap where it starts and where it ends (6 Dec: like the live fretboard)
