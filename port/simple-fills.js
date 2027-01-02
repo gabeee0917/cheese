@@ -241,12 +241,16 @@ async function sfMake(play){
   if(!mine)sfKeepMine();if(!mine){sfLoad('From',chosen.from);sfLoad('To',chosen.to)}if(!mine)$('tsKey').value=chosen.keyValue;if(!mine){SF.wrote=sfChordSig();sfSave()}mfSeed=chosen.seed;
   const settings=chosen.settings,keyLaunch=String(settings.launch).startsWith('key:');$('tsStartDeg').value=keyLaunch?settings.launch.slice(4):'auto';
   mfApply({...settings,launch:keyLaunch?'key':settings.launch,bpm:chosen.bpm});$('mfPreset').value='';mfSig='';
-  {const c0=chosen,dia=c0.keyMode==='minor'?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],sig=v=>sfSignature(genre.id,v.events,c0.key,c0.keyMode,dia);result.variants.forEach((v,i)=>{v._sig=sig(v);v._i=i});
+  {const c0=chosen,dia=c0.keyMode==='minor'?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],sig=v=>sfSignature(genre.id,v.events,c0.key,c0.keyMode,dia);const tk=(c0.settings||{}).tech,TM={slides:g=>g==='/'||g==='\\',legato:g=>g==='h'||g==='p',bends:g=>/^b\d/.test(g),bl:g=>/^b\d/.test(g)}[tk];
+   result.variants.forEach((v,i)=>{v._sig=sig(v);v._i=i;v._lp=sfRunOn(v.events);v._tm=TM&&!(v.events||[]).some(e=>(e.notes||[]).some(n=>n.role==='melody'&&TM(n.g||'')))?1:0});
    /* nor the exact rhythm just heard (17 Dec 2026): a line with the last fill's rhythm goes behind the others */
    const rhOf=v=>{const b=(v.events||[]).filter(e=>(e.notes||[]).some(n=>n.role!=='bass'&&n.role!=='ghost')).map(e=>e.beat).sort((x,y)=>x-y);return b.slice(1).map((x,i)=>+(x-b[i]).toFixed(2)).join(' ')},same=v=>prev0&&prev0.genre===genre.id&&prev0.rh&&rhOf(v)===prev0.rh?1:0;
    /* nor the same first note (21 Dec 2026, fills plan S5): a line that starts on the very note the last fill started on goes behind the others too */
    const first=v=>{const e=(v.events||[]).filter(e=>(e.notes||[]).some(n=>n.role==='melody')).sort((x,y)=>x.beat-y.beat)[0];const n=e&&e.notes.find(n=>n.role==='melody');return n?n.m:null},sameF=v=>prev0&&prev0.genre===genre.id&&prev0.first!=null&&first(v)===prev0.first?1:0;
-   result.variants.sort((a,b)=>(a._alt||0)-(b._alt||0)||same(a)+sameF(a)-same(b)-sameF(b)||b._sig-a._sig||a._i-b._i);
+   /* a leap wider than a 5th that keeps going the same way goes behind the others (3 Jan 2027 recheck: at Hard rock, folk and dreamy dropped an octave
+      just before the landing and stepped on down, 71 59 57); a leap answered the other way, like the funk octave bass, is fine. Before that, a line
+      without the slide, hammer-on or bend the fill is named for goes behind the lines that have it (same recheck: an Easy rock Slides fill had a bend instead) */
+   result.variants.sort((a,b)=>(a._alt||0)-(b._alt||0)||a._tm-b._tm||a._lp-b._lp||same(a)+sameF(a)-same(b)-sameF(b)||b._sig-a._sig||a._i-b._i);
    /* Another idea → then steps to the most different line each time, not the next one with a similar score (23 Dec 2026, fills plan S5) */
    result.variants=mfSpreadIdeas(result.variants);if(sfPrev){sfPrev.rh=rhOf(result.variants[0]);sfPrev.first=first(result.variants[0])}}
   result.variants.forEach(v=>{v.summary.randomLevel=level;v.summary.genreTag=genre.name+' · '+SF_LEVELS[level][0]});generateMusicalPhrase(1,result,true);
@@ -338,6 +342,8 @@ function sfVocab(gid,A,key,mode,palette,userScale,count,root){
    for(const o0 of [0,12]){const oct=abs.map((p,i)=>(p-abs[0])-(W[i].iv-W[0].iv)+o0);if(oct.every(o=>o===0||o===12))return{v,words:W.map((x,i)=>x.w+(oct[i]?"'":'')).join(' '),out:out.map(p=>mod(p))}}
    return null}).filter(Boolean);
  return ok.length?ok[Math.floor(Math.random()*ok.length)]:null}
+function sfRunOn(events){const ps=(events||[]).map(e=>(e.notes||[]).find(n=>n.role==='melody')).filter(Boolean).map(n=>n.m);
+ return ps.slice(2).some((p,i)=>{const d=ps[i+1]-ps[i],d2=p-ps[i+1];return Math.abs(d)>7&&d2!==0&&Math.sign(d2)===Math.sign(d)})?1:0}
 function sfSignature(g,events,key,mode,dia){const mel=events.map(e=>(e.notes||[]).find(n=>n.role==='melody')).filter(Boolean),iv=n=>mod(n.m-key),has=f=>mel.some(f);
  const bend=has(n=>n.g&&n.g[0]==='b'),ds=events.some(e=>(e.notes||[]).filter(n=>n.role!=='bass').length>=2),bass=events.some(e=>(e.notes||[]).some(n=>n.role==='bass')),opens=mel.filter(n=>n.f===0).length,
   legato=has(n=>n.g&&/^[hp\/\\]$/.test(n.g)),outside=has(n=>!dia.includes(iv(n))),blue=has(n=>(mode==='minor'?[6,10]:[3,10]).includes(iv(n))),short=events.filter(e=>e.duration<=.3).length>=events.length/2;

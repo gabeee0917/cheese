@@ -103,7 +103,11 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic',...(sv.melodyOnGrip===true?{melodyOnGrip:true}:{}),notesOnly:sv.notesOnly?JSON.parse(JSON.stringify(sv.notesOnly)):undefined};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2027-01-02-licks-thin-7',date:'2 Jan 2027',title:'Ten more licks for the chord moves with the fewest',items:[
+s=s.replace(a,a+""" {v:'2027-01-03-leaps-answered',date:'3 Jan 2027',title:'Fills by genre: no octave jump just before the landing',items:[
+  ['Fills by genre','On Hard, a rock, folk, dreamy or pop fill sometimes dropped an octave just before the next chord and kept going down (B, then the B below, then A). Now a leap wider than a 5th is answered by a step back the other way, and a pop hook played twice lands near where it finished instead of leaping a 9th.'],
+  ['Named techniques','A fill named for slides, hammer-ons or bends now picks a line that has one first (an Easy rock slides fill had a bend instead).'],
+  ['Checks','Every genre at Easy, Medium and Hard was made, in time and landed on the next chord.']]},
+ {v:'2027-01-02-licks-thin-7',date:'2 Jan 2027',title:'Ten more licks for the chord moves with the fewest',items:[
   ['Two chords','The 1 drops a fret and the triad turns minor (1 to 3m); the 3 slides down to ♭3 under a held 5 (1 to ♭3); the 1 hammers up to the new 3rd (1 to 6(7)); a thumb bass under the 6 falling to ♭6 (4 to 4m); sixths where the 3 sinks to ♭3 (1 to ♭6); thirds that slide up a step (2m to 3m); fourths that slide up a fret (3m to 4); the ♭3 bends up to 3 as the ♭6 falls to 5 (♭6 to 1).'],
   ['Three chords','The 5 holds, then bends up to the new 3rd (1, ♭3, 4), and in a minor key thirds that fall through 4m, 1m and 5m.'],
   ['Licks over the changes','Each of these moves now has more licks to choose from in the Progression generator. The library now has 378 licks.']]},

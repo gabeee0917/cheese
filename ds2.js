@@ -120,6 +120,14 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
   const ech=[],bbad=[];let ec=0;for(let i=0;i<40;i++){await make(['folk','pop','blues','country','cinematic'][i%5]);const r=await H(()=>{const S=window.GuitarLabSimpleFills,cur=S.current()||{},st=(S.last()||{}).settings||{},v=(cur.config||{}).vocab||{};
    return {form:cur.formId||cur.form,count:Number(st.count),tech:st.tech,bass:!!v.bass}});if(r.form==='echo'){ec++;if(r.count<9)ech.push(r)}if(r.bass&&['bends','bl','slides','legato'].includes(r.tech))bbad.push(r)}
   ok(!ech.length&&!bbad.length,`Short fills skip the octave echo (${ec} echo fills, ${ech.length} under 9 notes) and bass runs keep to techniques they can play (${bbad.length} over bends / slides / hammer-ons)`);
+  // at Hard a big leap is answered, not continued (3 Jan 2027 recheck: rock, folk, dreamy and pop dropped an octave before the landing and stepped on
+  // down, 71 59 57, or leapt a 9th after a hook said twice): no melody leap over a 5th followed by a move the same way; bass lines aside
+  await H(()=>document.querySelector('#sfLevel [data-v="hard"]').click());await p.waitForTimeout(300);
+  const ro=[];let rlp=0;for(let i=0;i<60;i++){await make(['rock','folk','dreamy','pop'][i%4]);const r=await H(()=>{const S=window.GuitarLabSimpleFills,v=((S.current()||{}).config||{}).vocab||{};if(v.bass)return null;
+   const m=S.events().filter(e=>e.melodyIndex!=null&&e.section!=='ghost').map(e=>(e.notes.find(n=>n.role==='melody')||{}).m).filter(x=>x!=null);
+   for(let j=2;j<m.length;j++){const d=m[j-1]-m[j-2],d2=m[j]-m[j-1];if(Math.abs(d)>7&&d2&&Math.sign(d2)===Math.sign(d))return m.join(' ')}return ''});if(r!=null){rlp++;if(r)ro.push(r)}}
+  await H(()=>document.querySelector('#sfLevel [data-v="medium"]').click());await p.waitForTimeout(300);
+  ok(rlp>=40&&ro.length<=1,`Hard fills answer a big leap: ${ro.length} of ${rlp} keep going the same way after a leap over a 5th (${ro.slice(0,2).join(' | ')})`);
   // notes that speak (21 Dec 2026, fills audit): swing never leaves a 1/12-beat flam after an off-beat 8th, and the gate never cuts a
   // note below min(.85 of its slot, .19 beat) — funk 16ths were ~65 ms
   const spk=[];for(const g of ['jazz','jazz','jazz','jazz','jazz','jazz','funk','funk','funk','funk','funk','funk']){await make(g);spk.push(await H(()=>{const ev=window.GuitarLabSimpleFills.events().filter(e=>e.melodyIndex!=null&&e.section!=='ghost').sort((a,b)=>a.beat-b.beat);

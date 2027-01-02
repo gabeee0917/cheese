@@ -333,9 +333,10 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
  if(c.strictScale&&!c.exactEnds&&['any','top','bass'].includes(String(c.target))){const inS=finals.filter(m=>scale.has(mod(m)));if(inS.length)finals=inS}
  /* flow (7 Dec 2026, Simple fills plan S2): with the register left to the chords, the line lands within a 4th of the top of chord B's shape
     (so the chord that follows sounds like where the line arrived, not an octave away) and leaves from within a 4th of chord A's top voice */
+ const finalsAll=finals.slice();
  if(c.register==='auto'&&!c.exactEnds){const bTop=Math.max(...chordNotes(B,c.tuning).map(n=>n.m)),nearF=finals.filter(m=>Math.abs(m-bTop)<=5);if(nearF.length)finals=nearF}
  const openF=openFeature(c),openM=openSet(c),openFinals=openF?finals.filter(m=>openM.has(m)):[];
- const target=openFinals.length&&variation%3!==2?openFinals[(variation+Math.floor(random()*openFinals.length))%openFinals.length]:finals[(variation+Math.floor(random()*finals.length))%finals.length],sourceNotes=chordNotes(A,c.tuning),center=c.register==='low'?50:c.register==='middle'?62:c.register==='high'?76:Math.max(...sourceNotes.map(n=>n.m));
+ let target=openFinals.length&&variation%3!==2?openFinals[(variation+Math.floor(random()*openFinals.length))%openFinals.length]:finals[(variation+Math.floor(random()*finals.length))%finals.length],sourceNotes=chordNotes(A,c.tuning),center=c.register==='low'?50:c.register==='middle'?62:c.register==='high'?76:Math.max(...sourceNotes.map(n=>n.m));
  /* c.closeNotes (15 Dec 2026, genre fills, fills plan S3): a closing lick into chord B, semitones from B's root (or the key), the last one the landing note;
     the line's last notes play it exactly, ending on the landing note */
  const closeK=c.closeNotes?.length&&!c.exactEnds?c.closeNotes.length:0,closeAt=i=>closeK>0&&i>=N-closeK&&i<N-1,closeWant=i=>target+c.closeNotes[i-(N-closeK)]-c.closeNotes[closeK-1];
@@ -350,7 +351,11 @@ function candidateLine(c,A,B,available,scale,profile,mood,form,R,random,variatio
  if(c.strictScale&&c.launch==='auto'){const inS=starts.filter(m=>scale.has(mod(m)));if(inS.length)starts=inS}
  if(c.seedNotes?.length){const first=c.seedNotes[0];starts=(c.launch==='auto'?pitches:starts).filter(m=>mod(m)===first.pc&&Math.abs(m-center-first.octave)<=12)}
  /* 20 Dec 2026: an opening lick starts where all of its notes are on the neck and the line still has room to reach the landing note from its last one */
- if(c.seedOpen&&c.seedNotes?.length){const f0=c.seedNotes[0],l0=c.seedNotes.at(-1),lp=c.motion==='smooth'?5:c.motion==='bold'?12:profile.leap||7,room=(N-1-c.seedNotes.length)*lp-1,on=starts.filter(s0=>c.seedNotes.every(n=>pitches.includes(s0+(n.iv-f0.iv)+(n.octave-f0.octave)))),ok=on.filter(s0=>Math.abs(s0+(l0.iv-f0.iv)+(l0.octave-f0.octave)-target)<=room);if(ok.length)starts=ok;else if(on.length)starts=on}
+ if(c.seedOpen&&c.seedNotes?.length){const f0=c.seedNotes[0],l0=c.seedNotes.at(-1),lp=c.motion==='smooth'?5:c.motion==='bold'?12:profile.leap||7,room=(N-1-c.seedNotes.length)*lp-1,on=starts.filter(s0=>c.seedNotes.every(n=>pitches.includes(s0+(n.iv-f0.iv)+(n.octave-f0.octave)))),ok=on.filter(s0=>Math.abs(s0+(l0.iv-f0.iv)+(l0.octave-f0.octave)-target)<=room);if(ok.length)starts=ok;else if(on.length){starts=on;
+  /* ...and when no start lets it, the landing note moves an octave (or to another note of the chord) so the line can reach it from the lick's last note
+     (3 Jan 2027 recheck: a pop hook said twice ended a 9th or an octave from the landing and leapt there, 65 67 69 72 65 67 69 72 62 60) */
+  const endOf=s0=>s0+(l0.iv-f0.iv)+(l0.octave-f0.octave),alt=finalsAll.filter(t=>!closeK&&on.some(s0=>Math.abs(endOf(s0)-t)<=room)).sort((a,b)=>(mod(a)!==mod(target))-(mod(b)!==mod(target))||Math.abs(a-target)-Math.abs(b-target));
+  if(alt.length){target=alt[0];const ok2=on.filter(s0=>Math.abs(endOf(s0)-target)<=room);if(ok2.length)starts=ok2}}}
  if(c.exactEnds)starts=uniq(chordNotes(A,c.tuning).map(n=>n.m)).filter(m=>pitches.includes(m));
  if(!starts.length)return null;
  if(c.register==='auto'&&c.launch==='auto'&&!c.exactEnds&&(!c.seedNotes?.length||c.seedOpen)){const near=starts.filter(m=>Math.abs(m-center)<=5);if(near.length)starts=near}
