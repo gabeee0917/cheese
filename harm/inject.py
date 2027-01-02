@@ -103,7 +103,11 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic',...(sv.melodyOnGrip===true?{melodyOnGrip:true}:{}),notesOnly:sv.notesOnly?JSON.parse(JSON.stringify(sv.notesOnly)):undefined};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2027-01-02-blues-repeated-call',date:'2 Jan 2027',title:'The blues repeated-note call',items:[
+s=s.replace(a,a+""" {v:'2027-01-02-licks-thin-7',date:'2 Jan 2027',title:'Ten more licks for the chord moves with the fewest',items:[
+  ['Two chords','The 1 drops a fret and the triad turns minor (1 to 3m); the 3 slides down to ♭3 under a held 5 (1 to ♭3); the 1 hammers up to the new 3rd (1 to 6(7)); a thumb bass under the 6 falling to ♭6 (4 to 4m); sixths where the 3 sinks to ♭3 (1 to ♭6); thirds that slide up a step (2m to 3m); fourths that slide up a fret (3m to 4); the ♭3 bends up to 3 as the ♭6 falls to 5 (♭6 to 1).'],
+  ['Three chords','The 5 holds, then bends up to the new 3rd (1, ♭3, 4), and in a minor key thirds that fall through 4m, 1m and 5m.'],
+  ['Licks over the changes','Each of these moves now has more licks to choose from in the Progression generator. The library now has 378 licks.']]},
+ {v:'2027-01-02-blues-repeated-call',date:'2 Jan 2027',title:'The blues repeated-note call',items:[
   ['Fills by genre','Blues fills can now open with the repeated-note call: the chord root said three times in the shuffle, then down through the ♭7 to the 5 (G, G, G, F, D over G7), the way B.B. King and Albert King start a phrase. About one blues opening in five uses it, and the story names it.'],
   ['Checks','Every blues fill in the checkup was made, in time and landed on the next chord.']]},
  {v:'2027-01-01-grip-playback',date:'1 Jan 2027',title:'Hear the chosen chord without a doubled melody',items:[
