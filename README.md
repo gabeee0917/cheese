@@ -25,3 +25,7 @@ workflow stays separate. For the same strict local report, run
 `node harm/research/ci-checks.cjs --group=native --shard=1/4` (repeat 2/4–4/4).
 Reports retain exit codes, printed failures, the built-page hash and the two
 identified missing-Helvetica limitations. No recording or backup is uploaded.
+Native PR jobs also build the exact main base independently. `hz50.js` loads
+that page's disposable named saves and A/B choices into the new build, checks
+both older playback formats and reloads at both widths. Locally, set
+`HZ50_BASELINE_HTML=/absolute/path/to/base/current.html` for this comparison.

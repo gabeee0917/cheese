@@ -1139,3 +1139,51 @@ comparisons and H4 completion open until their evidence exists.
   date and the older task paused.
 
 The 2 January integrated public build is SHA-256 `d68098045263a792f61e554bb5393c96d7ea323f8578b7b451c99e49ee50d993`. Native node ds1 passes before publication: all 29 seeded keys and 37 saved items survive. The eight runner tests also pass locally. Hosted checks for the exact published head remain the gate for readiness and merge; PR 15 records their final results and deployment evidence.
+
+
+### 3 January 2027 · Tied voice continuity and upgrade comparisons
+
+- PR 15 is merged at `b580da3`; its workflow and canonical live bytes were
+  verified on 2 January. Start from main `82777d7`, preserving Claude's blues
+  call, roll-form test repair, audits and 378 licks. No open PR or unmerged
+  Harmonizer branch remains to resume.
+- Re-opened the 1912 Memphis and 1914 St. Louis editions with matching PDF
+  hashes and enlarged tie/slur counterexamples. All five fixed source cases
+  retain their original events. Same-pitch repetition is not inferred to be
+  a tie from a different piano voice.
+- Automatic Top/Any arrangements constrain an eligible tied group to its
+  first sounding string. Existing physical/voice choices, explicit old/new
+  grip locks, fallback and saved playback are protected. No event-builder,
+  harmonic-ranking, key or format change.
+- [Sources, rationale, comparisons and current evidence](research/2027-01-03-tied-voice.md)
+  distinguish the implementation from the score's technique and the earlier
+  VM/native preview. Fourteen new source checks and hz53's thirteen tests with
+  external baseline comparison enabled pass within 247 focused tests. Node ds1
+  retains all 29 keys and 37
+  saved items. Both layouts were inspected. Local native upgrade
+  checks pass: 30 fixed settings, 31 renders, 120 old named-save loads
+  and twenty old A/B loads across two widths/two formats. Doubled onsets fall
+  8 → 0; Memphis whole-phrase span falls 5 → 4. The four controls retain their
+  phrase joins/reach. Runner/focused/writing total 368 passes.
+- Extended the thirty-setting native comparison with an independent main build,
+  actual old named saves/A/B versions and the existing St. Louis reduction.
+  The original result wins when tie ownership is already correct, preventing
+  incidental control revoicing. Explicit conflicting grip locks also win.
+  [Review branch and associated PR](https://github.com/gabeee0917/cheese/tree/harmonizer/tied-voice-continuity)
+  record the exact head, required broader CI, merge and live verification. The
+  public page hash is `9db8b0232da6bcc9752792d37bf3734c8b2e1ebbe90608b0a84344225214ab1f`.
+  Next: listen to Jazz Memphis at 17.75 (C3/F3/B-flat3 now continues where the
+  earlier version left space), compare its inner/bass motion with the source,
+  complete the Memphis piano reference and investigate source-position tradeoffs.
+  Retain rendered/heard limits rather than declaring H4 or all moods complete. Keep the priority active without an end date and
+  the older task paused.
+
+
+- Hosted run 53351575350 on the first 3 January source head completes all 94
+  native scripts; the Harmonizer, backup/old-save and playback checks pass.
+  Existing public-font findings remain. One Fills test reads a stale requested
+  length: identical seeded native probes on main and feature request seven
+  notes but produce a valid ten-note repeated-hook echo. The supporting `ds2`
+  repair checks the composed configuration, retaining the nine-note minimum
+  and all production Fills code. See the research record and PR 16 for the
+  original failure, final exact-head CI, merge and deployment evidence.

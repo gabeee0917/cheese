@@ -413,4 +413,4 @@ if(require.main===module)(async () => {
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });
 
-module.exports={strain,load,take,chooseStyle,another,reportTake,expectedMelody,melodyEvents,snapshot};
+module.exports={strain,load,take,chooseStyle,another,reportTake,expectedMelody,melodyEvents,snapshot,handyReference};

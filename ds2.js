@@ -117,9 +117,10 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
    return {exact:m[0]===m[1]&&m[1]===m[2]&&m[3]===m[0]-2&&m[4]===m[0]-5,root:md(m[0])===E.from.r,line:m.slice(0,6).join(' '),story:/repeated-note call/.test((document.getElementById('sfStory')||{}).textContent||'')}});if(r)rc.push(r)}
   ok(rc.length>=1&&rc.every(x=>x.exact&&x.root&&x.story),`Blues repeated-note call: ${rc.length} found; the 1 three times, then ♭7 and 5, named (${JSON.stringify(rc[0]||{})})`);
   // a short fill skips the octave echo, and a bass run never replaces a fill that names bends, slides or hammer-ons (31 Dec 2026, fills audit)
+  // A repeated hook can expand the requested count (7) to the composed count (10). Check the line's configuration, not the original request.
   const ech=[],bbad=[];let ec=0;for(let i=0;i<40;i++){await make(['folk','pop','blues','country','cinematic'][i%5]);const r=await H(()=>{const S=window.GuitarLabSimpleFills,cur=S.current()||{},st=(S.last()||{}).settings||{},v=(cur.config||{}).vocab||{};
-   return {form:cur.formId||cur.form,count:Number(st.count),tech:st.tech,bass:!!v.bass}});if(r.form==='echo'){ec++;if(r.count<9)ech.push(r)}if(r.bass&&['bends','bl','slides','legato'].includes(r.tech))bbad.push(r)}
-  ok(!ech.length&&!bbad.length,`Short fills skip the octave echo (${ec} echo fills, ${ech.length} under 9 notes) and bass runs keep to techniques they can play (${bbad.length} over bends / slides / hammer-ons)`);
+   return {form:cur.formId||cur.form,count:Number((cur.config||{}).count??st.count),requestedCount:Number(st.count),tech:st.tech,bass:!!v.bass}});if(r.form==='echo'){ec++;if(r.count<9)ech.push(r)}if(r.bass&&['bends','bl','slides','legato'].includes(r.tech))bbad.push(r)}
+  ok(!ech.length&&!bbad.length,`Short fills skip the octave echo (${ec} echo fills, ${ech.length} under 9 notes) and bass runs keep to techniques they can play (${bbad.length} over bends / slides / hammer-ons)`+(ech.length||bbad.length?': '+JSON.stringify({ech,bbad}):''));
   // notes that speak (21 Dec 2026, fills audit): swing never leaves a 1/12-beat flam after an off-beat 8th, and the gate never cuts a
   // note below min(.85 of its slot, .19 beat) — funk 16ths were ~65 ms
   const spk=[];for(const g of ['jazz','jazz','jazz','jazz','jazz','jazz','funk','funk','funk','funk','funk','funk']){await make(g);spk.push(await H(()=>{const ev=window.GuitarLabSimpleFills.events().filter(e=>e.melodyIndex!=null&&e.section!=='ghost').sort((a,b)=>a.beat-b.beat);

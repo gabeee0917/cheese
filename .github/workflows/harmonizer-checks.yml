@@ -47,6 +47,15 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Check out the exact main base for save compatibility
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .harmonizer-base
+          persist-credentials: false
+      - name: Build the earlier public page independently
+        run: GL_PUBLIC=1 bash build.sh
+        working-directory: .harmonizer-base
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
@@ -56,6 +65,8 @@ jobs:
       - run: GL_PUBLIC=1 bash build.sh
       - run: node harm/research/prepare-native-tests.cjs
       - run: node harm/research/ci-checks.cjs --group=native --shard=${{ matrix.shard }}/4
+        env:
+          HZ50_BASELINE_HTML: ${{ github.workspace }}/.harmonizer-base/current.html
       - uses: actions/upload-artifact@v5
         if: always()
         with:

@@ -10,6 +10,16 @@ function hzKey(){const v=hzModal();return {K:+$('hzKey').value,mode:hzFam(v),mod
 window.GuitarLabHzScale=(K,mode)=>hzKP(K,mode);
 /* ---------- every-note arrangement (uses window.GuitarLabArrange) ---------- */
 function hzArrTex(){if(!hz.arr){let v=null;try{v=localStorage.getItem('guitarlab-hz-arr')}catch(e){}const A=window.GuitarLabArrange;hz.arr=A&&v&&A.TEXN[v]?v:'smart'}return hz.arr}
+// A tied group sounds on its first written string until release, even if a
+// later written head uses another position. Keep explicit voice/technique choices.
+function hzTieNotes(notes,src,opt){if(hzVoice()!=='top'||$('hzPos').value!=='any')return notes;let out=notes;
+ const plain=n=>Object.keys(hzVX(n)).every(k=>['acc','stac','pm','ghost','swell'].includes(k));
+ for(let a=0;a<src.length;a++){let b=a;while(Number.isFinite(src[a].m)&&b+1<src.length&&hzConn(src[b])==='tie'&&src[b+1].m===src[a].m)b++;
+  const s=src[a].s,f=src[a].m-T[s],group=notes.slice(a,b+1);
+  if(b>a&&Number.isInteger(s)&&s>=0&&s<6&&Number.isInteger(f)&&f>=0&&f<=20&&group.every((n,k)=>!n.special&&!opt.voiceLocks?.[a+k]&&(n.melS==null||n.melS===s)&&plain(src[a+k]))){
+   if(out===notes)out=notes.slice();for(let j=a;j<=b;j++)out[j]={...notes[j],fix:notes[j].fix||[],melS:s};
+  }a=b;
+ }return out}
 function hzArrange(opt){const A=window.GuitarLabArrange,tex=hzArrTex();opt.arr=null;
  const classic=()=>{opt.slots.forEach(s=>{s.shapes=null;if(s.alts&&s.alts.length)s.v=s.alts[Math.min(s.vi||0,s.alts.length-1)]})};
  if(!A||tex==='classic'||!opt.slots.length){classic();return}
@@ -21,7 +31,11 @@ function hzArrange(opt){const A=window.GuitarLabArrange,tex=hzArrTex();opt.arr=n
   const fix=[...(n.with||[]).filter(e=>e.s!=null&&e.f!=null).map(e=>({s:e.s,f:e.f,m:e.m})),...ring.map(r=>({s:r.s,f:r.f,m:r.m,ring:true}))];if((fix.length||physical)&&n.s!=null){notes[j].fix=fix;notes[j].melS=n.s}(n.with||[]).forEach(e=>ring.push({s:e.s,f:e.f,m:e.m,end:t+(e.len||n.len)}));if(n.ring>n.len&&!(n.x&&(n.x.dead||n.x.perc||n.x.harm)))ring.push({s:n.s,f:n.f,m:n.m,end:t+n.ring})})}
  notes.forEach((x,j)=>{const p=src[j-1];if(p){const c=hzConn(p);x.legIn=['h','sl','ss'].includes(c)||(c==='tie'&&p.m!==src[j].m);x.tieIn=c==='tie'&&p.m===src[j].m;x.sameStr=['h','sl','ss'].includes(c)}});
  const pos=({any:null,low:[0,5],mid:[4,9],high:[7,12],top:[10,17]})[$('hzPos').value]||null;let res=null;
- try{res=A.arrange({notes,segOf,slots:opt.slots.map(s=>({r:s.ch.r,q:s.ch.q,b:opt.pedal!=null?undefined:s.ch.b})),K,mode,texture:tex,pos,open:!!($('hzOpen')&&$('hzOpen').checked),pedal:opt.pedal,locks:opt.locks||{},voice:hzVoice(),voiceLocks:opt.voiceLocks||{},style:hz.style,tuning:T.slice(),closeBass:!opt.edited&&!opt.saved&&!hzOpenEnd()&&['major','minor'].includes(hzModal())})}catch(e){console.warn('Arrangement failed',e);res=null}
+ try{const tied=hzTieNotes(notes,src,opt),run=ns=>A.arrange({notes:ns,segOf,slots:opt.slots.map(s=>({r:s.ch.r,q:s.ch.q,b:opt.pedal!=null?undefined:s.ch.b})),K,mode,texture:tex,pos,open:!!($('hzOpen')&&$('hzOpen').checked),pedal:opt.pedal,locks:opt.locks||{},voice:hzVoice(),voiceLocks:opt.voiceLocks||{},style:hz.style,tuning:T.slice(),closeBass:!opt.edited&&!opt.saved&&!hzOpenEnd()&&['major','minor'].includes(hzModal())});
+  res=run(tied);if(tied!==notes){const missed=r=>Object.entries(opt.locks||{}).filter(([i,key])=>r?.shapes?.[i]?.key?.split('<')[0]!==key).length,prior=run(notes);
+   const wrong=prior&&tied.some((n,i)=>n!==notes[i]&&prior.shapes[i]?.mel!==n.melS);
+   if(prior&&(!res||missed(prior)<missed(res)||!wrong&&missed(prior)===missed(res)))res=prior}
+ }catch(e){console.warn('Arrangement failed',e);res=null}
  if(!res){classic();return}opt.arr=res;opt.melodyOnGrip=true;let ni=0;opt.slots.forEach((s,i)=>{s.shapes=opt.segs[i].notes.map(()=>({...res.shapes[ni],ni:ni++}));if(s.sel==null||s.sel>=s.shapes.length)s.sel=0;s.v=s.shapes[0]});hzApplyNotesOnly(opt)}
 /* Explicit accompaniment space; written notes and other chosen grips stay put. */
 function hzNotesOnlyBase(s){return s&&Array.isArray(s.frets)&&s.frets.length===6&&s.frets.every(f=>f==null||Number.isFinite(f)&&f>=0)&&Number.isInteger(s.mel)&&s.mel>=0&&s.mel<6&&s.frets[s.mel]!=null}
