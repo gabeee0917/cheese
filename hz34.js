@@ -6,7 +6,7 @@ function adapter({mode='major',open=false,edited=false,saved=false}={}){const no
  const c=vm.createContext({window:{GuitarLabArrange:{arrange:inp=>{calls.push(inp);return null}}},console,hz,T:[40,45,50,55,59,64],
   $:id=>id==='hzPos'?{value:'any'}:{checked:false},hzArrTex:()=> 'smart',hzKey:()=>({K:7,mode:mode==='minor'?'minor':'major'}),
   hzModal:()=>mode,hzOpenEnd:()=>open,hzVoice:()=> 'top',hzConn:()=> 'pick',hzTiming:()=>[{t:0},{t:1.5}]});
- const s=fs.readFileSync('harm/legacy-patch.js','utf8');vm.runInContext(s.slice(s.indexOf('function hzArrange('),s.indexOf('function voiceOption(')),c);
+ const s=fs.readFileSync('harm/legacy-patch.js','utf8');vm.runInContext(s.slice(s.indexOf('function hzTieNotes('),s.indexOf('function voiceOption(')),c);
  return {c,notes,opt,calls};}
 test('The real adapter forwards rests, written pitches and durations without editing source notes',()=>{
  const a=adapter(),before=JSON.stringify(a.notes);a.c.hzArrange(a.opt);assert.deepEqual(plain(a.calls[0].notes.map(n=>[n.m,n.len,n.gap])),[[67,1,.5],[67,2,0]]);

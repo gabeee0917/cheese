@@ -1,6 +1,6 @@
 cd "$(dirname "$0")"
 node harm/research/prepare-native-tests.cjs || echo "ERRORS: native microphone fixture setup failed"
-node --test hz26.js hz27.js hz29.js hz30.js hz31.js hz32.js hz33.js hz34.js hz35.js hz36.js hz37.js hz39.js hz41.js hz47.js hz49.js hz51.js hz53.js || echo "ERRORS: harmonizer unit tests failed"
+node --test hz26.js hz27.js hz29.js hz30.js hz31.js hz32.js hz33.js hz34.js hz35.js hz36.js hz37.js hz39.js hz41.js hz47.js hz49.js hz51.js hz53.js hz55.js || echo "ERRORS: harmonizer unit tests failed"
 node hz28.js || echo "ERRORS: hz28 failed"
 node hz38.js || echo "ERRORS: hz38 failed"
 node hz40.js || echo "ERRORS: hz40 failed"

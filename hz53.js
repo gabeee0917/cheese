@@ -74,7 +74,7 @@ test('New saved versions retain the setting; old versions stay readable and malf
 });
 const bank=require('./harm/fixtures/familiar-melodies.json').melodies;
 const regression={id:'earlier-tied-cadence',key:0,mode:'major',ts:[4,4],lead:0,notes:[{m:64,len:1,conn:'tie',acc:2},{m:64,len:1},{m:62,len:1},{m:60,len:2}]};
-test('All 24 familiar/control routes preserve source events; opting out exactly matches current main',()=>{
+test('All 24 familiar/control routes preserve source events; saved choices exactly match the baseline',()=>{
  const baseline=process.env.HZ53_BASELINE_ROOT,runtimes=new Map();let changed=0;
  for(const m of[strain(require('./harm/fixtures/memphis-first-strain.json')),bank[1],bank[2],regression])for(const [route,style] of['diatonic','borrowed','chromatic','jazz','pedal','borrowed'].entries()){
   function run(root){if(!runtimes.has(root))runtimes.set(root,engine(root?{root}:{}));const e=runtimes.get(root),a=e.api;
@@ -84,7 +84,9 @@ test('All 24 familiar/control routes preserve source events; opting out exactly 
   const {a,o}=run();const before=JSON.stringify(a.hz.notes),full=a.hzCreation('full',o);assert.equal(o.melodyOnGrip,true);
   assert.deepEqual(plain(melodyEvents(full)),expectedMelody(m));assert.equal(JSON.stringify(a.hz.notes),before);
   o.melodyOnGrip=false;const legacy=a.hzCreation('full',o);changed+=full.notes.filter(n=>!n.chord&&n.s!==legacy.notes.find(q=>q.ni===n.ni&&!q.chord)?.s).length;
-  if(baseline){const b=run(baseline);assert.deepEqual(plain(o.slots.map(s=>s.shapes)),plain(b.o.slots.map(s=>s.shapes)));assert.deepEqual(plain(legacy),plain(b.a.hzCreation('full',b.o)));}
+  if(baseline){const b=run(baseline),saved=plain(b.o);saved.saved=true;saved.savedArr='smart';saved.slots.forEach(s=>s.savedShapes=plain(s.shapes));
+   for(const flag of[undefined,false,true]){if(flag==null){delete saved.melodyOnGrip;delete b.o.melodyOnGrip}else{saved.melodyOnGrip=flag;b.o.melodyOnGrip=flag}
+    a.hzArrange(saved);assert.deepEqual(plain(saved.slots.map(s=>s.shapes)),plain(b.o.slots.map(s=>s.shapes)));assert.deepEqual(plain(a.hzCreation('full',saved)),plain(b.a.hzCreation('full',b.o)));}}
  }
  assert.ok(changed>0);
 });
