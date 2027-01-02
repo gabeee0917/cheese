@@ -103,7 +103,10 @@ rep("return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v}}),pedal:sv.pedal,role:sv.r
     "return {ch:s.ch,d:s.d,ext:s.ext,alts:[v],vi:0,v,savedShapes:s.shapes||null}}),pedal:sv.pedal,role:sv.role,edited:true,saved:true,savedArr:sv.arr||'classic',...(sv.melodyOnGrip===true?{melodyOnGrip:true}:{}),notesOnly:sv.notesOnly?JSON.parse(JSON.stringify(sv.notesOnly)):undefined};hzArrange(opt);")
 # 3 what's new
 a="window.GL_UPDATES=[\n";assert s.count(a)==1
-s=s.replace(a,a+""" {v:'2027-01-01-grip-playback',date:'1 Jan 2027',title:'Hear the chosen chord without a doubled melody',items:[
+s=s.replace(a,a+""" {v:'2027-01-02-blues-repeated-call',date:'2 Jan 2027',title:'The blues repeated-note call',items:[
+  ['Fills by genre','Blues fills can now open with the repeated-note call: the chord root said three times in the shuffle, then down through the ♭7 to the 5 (G, G, G, F, D over G7), the way B.B. King and Albert King start a phrase. About one blues opening in five uses it, and the story names it.'],
+  ['Checks','Every blues fill in the checkup was made, in time and landed on the next chord.']]},
+ {v:'2027-01-01-grip-playback',date:'1 Jan 2027',title:'Hear the chosen chord without a doubled melody',items:[
   ['One melody attack','New arrangements play ordinary melody notes once, on the chosen chord grip. Pitches, rhythm and accents stay fixed; the other chord voices can use the original string.'],
   ['Written details stay','Sustains, slurs, graces, techniques and notes played together keep their written strings. Existing saved arrangements keep their earlier playback. Compare familiar melodies at one tempo and sound.']
  ]},

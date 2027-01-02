@@ -111,6 +111,11 @@ for(const [w,h,nm] of [[1440,1000,'d'],[390,844,'m']]){const ctx=await b.newCont
    let up=false;for(let j=Math.max(0,k-7);j+3<k;j++)if(md(m[j])===fr&&[3,4].includes(m[j+1]-m[j])&&m[k-1]-m[k-2]===1&&m.slice(j).every((x,i,a)=>!i||x>a[i-1]))up=true;
    return {root:md(m[k-1])===E.to.r,low:m[k-1]<=55,up,line:m.slice(-6).join(' '),story:/soul walk-up/.test((document.querySelector('.sfStoryLine')||{}).textContent||'')}});if(r)sw.push(r)}
   ok(sw.length>=1&&sw.every(x=>x.root&&x.low&&x.up&&x.story),`Soul walk-up: ${sw.length} found; root, up its chord, half steps into the next chord's root, low, named (${JSON.stringify(sw[0]||{})})`);
+  // the blues repeated-note call (2 Jan 2027): the fill opens with the 1 said three times, then ♭7 and 5, exactly
+  const rc=[];for(let i=0;i<90&&rc.length<1;i++){await make('blues');const r=await H(()=>{const S=window.GuitarLabSimpleFills,cf=(S.current()||{}).config||{},v=cf.vocab||{};if(!/repeated-note call/.test(v.name||''))return null;
+   const E=S.ends()||{},m=S.events().filter(e=>e.melodyIndex!=null).map(e=>e.notes.find(n=>n.role==='melody').m),md=x=>((x%12)+12)%12;
+   return {exact:m[0]===m[1]&&m[1]===m[2]&&m[3]===m[0]-2&&m[4]===m[0]-5,root:md(m[0])===E.from.r,line:m.slice(0,6).join(' '),story:/repeated-note call/.test((document.getElementById('sfStory')||{}).textContent||'')}});if(r)rc.push(r)}
+  ok(rc.length>=1&&rc.every(x=>x.exact&&x.root&&x.story),`Blues repeated-note call: ${rc.length} found; the 1 three times, then ♭7 and 5, named (${JSON.stringify(rc[0]||{})})`);
   // a short fill skips the octave echo, and a bass run never replaces a fill that names bends, slides or hammer-ons (31 Dec 2026, fills audit)
   const ech=[],bbad=[];let ec=0;for(let i=0;i<40;i++){await make(['folk','pop','blues','country','cinematic'][i%5]);const r=await H(()=>{const S=window.GuitarLabSimpleFills,cur=S.current()||{},st=(S.last()||{}).settings||{},v=(cur.config||{}).vocab||{};
    return {form:cur.formId||cur.form,count:Number(st.count),tech:st.tech,bass:!!v.bass}});if(r.form==='echo'){ec++;if(r.count<9)ech.push(r)}if(r.bass&&['bends','bl','slides','legato'].includes(r.tech))bbad.push(r)}

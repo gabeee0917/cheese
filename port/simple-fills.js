@@ -266,7 +266,7 @@ const SF_BASSRUN={folk:.35,country:.3,gospel:.3,blues:.2,jazz:.3,bossa:.3,funk:.
 /* which genres say their opening lick twice, how often, for licks of up to how many notes, and how the story puts it */
 const SF_TWICE={pop:{p:.8,max:4,say:'played twice like a sung hook before the line lands'},blues:{p:.4,max:3,say:'said twice, the way a blues line is sung twice before the answer'},rock:{p:.35,max:3,say:'played twice, the repeated rock lick, before the line lands'}};
 const SF_VOCAB={
- blues:[{n:'the blues curl, the ♭3 slipping up to the 3',c:[3,4,7],over:'maj',chrom:1},{n:'a 4 → ♭5 → 5 walk',c:[5,6,7],chrom:1},{n:'the 1 → ♭7 → 5 turnaround tail',c:[12,10,7]},{n:'a ♭7 → 5 → ♭3 call',c:[10,7,3],chrom:1}],
+ blues:[{n:'the blues curl, the ♭3 slipping up to the 3',c:[3,4,7],over:'maj',chrom:1},{n:'a 4 → ♭5 → 5 walk',c:[5,6,7],chrom:1},{n:'the 1 → ♭7 → 5 turnaround tail',c:[12,10,7]},{n:'a ♭7 → 5 → ♭3 call',c:[10,7,3],chrom:1},{n:'the repeated-note call, the 1 said three times, then down through ♭7 to 5',c:[12,12,12,10,7]}],
  rock:[{n:'a pentatonic box run, 1 → ♭7 → 5 → 4',c:[12,10,7,5]},{n:'a ♭3 → 4 → 5 climb',c:[3,5,7]},{n:'a 5 → ♭7 → 1 lift',c:[7,10,12]},{n:'a major-pentatonic fall, 6 → 5 → 3',c:[9,7,4],over:'maj'},{n:'a 5 → 6 → 1 climb',c:[7,9,12],over:'maj'}],
  funk:[{n:'a Mixolydian cell, 5 → ♭7 → 1',c:[7,10,12],over:'dom'},{n:'a Dorian cell, ♭3 → 4 → 6',c:[3,5,9],over:'min'},{n:'a ♭7 → 1 → 5 snap',c:[10,12,7]},{n:'a 3 → 5 → 6 stab',c:[4,7,9],over:'maj'},{n:'a 1 → ♭3 → 4 stab',c:[0,3,5],over:'min'}],
  /* + one each for the genres that had three (25 Dec 2026, fills plan S8): soul the Stax slide-up, neo-soul a 7 → 9 rise, folk the walk-down, country a banjo roll, pop a rising hook, dreamy a 7 → 9 → 3 shimmer */
