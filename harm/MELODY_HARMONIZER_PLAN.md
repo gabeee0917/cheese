@@ -1177,3 +1177,13 @@ The 2 January integrated public build is SHA-256 `d68098045263a792f61e554bb5393c
   complete the Memphis piano reference and investigate source-position tradeoffs.
   Retain rendered/heard limits rather than declaring H4 or all moods complete. Keep the priority active without an end date and
   the older task paused.
+
+
+- Hosted run 53351575350 on the first 3 January source head completes all 94
+  native scripts; the Harmonizer, backup/old-save and playback checks pass.
+  Existing public-font findings remain. One Fills test reads a stale requested
+  length: identical seeded native probes on main and feature request seven
+  notes but produce a valid ten-note repeated-hook echo. The supporting `ds2`
+  repair checks the composed configuration, retaining the nine-note minimum
+  and all production Fills code. See the research record and PR 16 for the
+  original failure, final exact-head CI, merge and deployment evidence.

@@ -144,3 +144,31 @@ counterexamples use different source strings. Investigate those tradeoffs,
 complete the piano reference and listen to joins before declaring H4 or mood
 quality complete. The Jazz re-entry listening comparison remains open; the
 measured gap is now filled, so do not repeat the older no-accompaniment finding as current status.
+
+
+## Hosted checklist follow-up
+
+Hosted [run 53351575350](https://github.com/gabeee0917/cheese/actions/runs/53351575350)
+on source head `da0e580` completed all 94 native/legacy scripts on the same
+public hash. All Harmonizer, data, ZIP/old-save, recording and playback checks
+pass, including the expanded native `hz50` comparison (145.748 seconds).
+The two existing Helvetica assertions and two file-origin scan warnings remain
+explicit limitations. One other check fails: `ds2` reports a short octave echo.
+
+The Fills source and `ds2` are byte-identical to main `82777d7`. A targeted
+native probe reproduces the same false assertion on both independently built
+pages: after LCG seed 13, draw 96 in the five-genre cycle is pop with composer
+seed 354611172. The original request has seven notes, but repeating its four-note
+hook expands the actual configuration to ten. The resulting echo has ten
+melody events. `ds2` reads the original requested count from the story settings,
+so it incorrectly tests seven against the nine-note minimum.
+
+The supporting test repair reads the current composition's configured count,
+falling back to the earlier settings only when absent. The nine-note minimum,
+bass-technique assertion and production Fills code remain unchanged. Failure
+output now retains both counts and the offending records. This corrects the
+measured quantity instead of retrying the random sample until it passes.
+The full unchanged-main `ds2` run passes but draws no echo in that portion,
+so it misses the counterexample above. The corrected full feature `ds2` run and the pre-push `ds1` run pass; all 29
+keys and 37 saved items remain. Final exact-head CI remains the release gate
+recorded in PR 16.
